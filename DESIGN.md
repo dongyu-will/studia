@@ -2,20 +2,22 @@
 name: Studia — Calm Study Craft (Adaptive Apple-Inspired Learning UI)
 colors:
   light:
-    background: "#F2F2F7"
+    background: "#F5F5F7"
     surface: "#FFFFFF"
-    foreground: "#1C1C1E"
-    muted: "#636366"
-    accent: "#0066CC"
+    foreground: "#1D1D1F"
+    muted: "#48484A"
+    subtle-foreground: "#5C5C60"
+    accent: "#0071E3"
     on-accent: "#FFFFFF"
     separator: "rgba(60, 60, 67, 0.12)"
     destructive: "#CC2929"
   dark:
     background: "#141416"
     surface: "#1E1E20"
-    foreground: "#F2F2F7"
-    muted: "#98989D"
-    accent: "#0070E0"
+    foreground: "#F5F5F7"
+    muted: "#AEAEB2"
+    subtle-foreground: "#9C9CA2"
+    accent: "#0071E3"
     on-accent: "#FFFFFF"
     separator: "rgba(255, 255, 255, 0.10)"
     destructive: "#D9382E"
@@ -25,12 +27,12 @@ spacing:
   md: 12px
   lg: 16px
   xl: 24px
-  desktop-control: 28px
+  desktop-control: 32px
   mobile-control: 44px
 rounded:
   desktop-control: 8px
   mobile-control: 9999px
-  desktop-panel: 14px
+  desktop-panel: 16px
   mobile-panel: 22px
   capsule: 9999px
 motion:
@@ -64,15 +66,16 @@ Studia 的设计哲学是 **Calm Study Craft（Apple 启发的静谧专注学习
 | 语义变量 | 用途 |
 | --- | --- |
 | `--st-background` / `--st-surface` | 应用画布背景、实色题卡与内容表面 |
-| `--st-surface-subtle` / `--st-field-fill` | 去框化内嵌块、选项默认底色与输入槽位 |
-| `--st-foreground` / `--st-muted` | 主要阅读文本与元信息次要文本 |
-| `--st-accent` / `--st-accent-bg` / `--st-on-accent` | 主操作、选中态底色与强调前景 |
+| `--st-surface-subtle` / `--st-surface-hover` / `--st-field-fill` | 去框化内嵌块、悬停填充与输入槽位 |
+| `--st-foreground` / `--st-muted` / `--st-subtle-foreground` | 三阶文字层级：主要正文、次要描述与辅助元信息 / 快捷键提示 |
+| `--st-accent` / `--st-accent-bg` / `--st-on-accent` | 主操作（默认 `#0071E3`）、选中态底色与强调前景 |
+| `--st-system-{blue,green,orange,red,indigo,teal}` | 图标、状态圆点与时间线/活动微锚点语义色（不铺满整张卡片） |
 | `--st-success` / `--st-warning` / `--st-destructive` | 正确、模糊/提示与错误/不会状态及对应 `*-bg` |
-| `--st-separator` / `--st-border` / `--st-focus` | 极细发丝分隔、控件边界与可见焦点环 |
+| `--st-separator` / `--st-border` / `--st-grabber` / `--st-focus` | 发丝分隔、控件边界、拖拽手柄与可见焦点环 |
 
 ## Typography
 
-使用系统字体栈：`-apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", sans-serif`，不打包专有字体文件。
+使用系统字体栈：`-apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif`，不打包专有字体文件。
 
 - **字重克制（Weight Restraint）**：正文与题干固定 `400`，选项标签/按钮/元信息控件用 `500`，标题/当前编号/关键指标用 `600`；常规 UI 禁止使用 `700/800/900` 粗体。
 - **等宽数字（Tabular Numerals）**：题号计数（`2 / 4`）、复习间隔提示（`3 天`）、快捷键徽标与统计指标统一使用 `font-variant-numeric: tabular-nums`，避免切换题目时数字抖动。
@@ -86,7 +89,7 @@ Studia 的设计哲学是 **Calm Study Craft（Apple 启发的静谧专注学习
 
 ## Layout & Dual-Platform Ergonomics
 
-- **去框化层级（De-boxing）**：优先通过背景阶梯（`--st-background` → `--st-surface` → `--st-surface-subtle`）、留白节奏与发丝分隔建立层级，避免层层套边框或重阴影。
+- **去框化层级（De-boxing）**：优先通过背景阶梯（`--st-background` → `--st-surface` → `--st-surface-subtle`）、Retina 分层卡片阴影（`--st-surface-shadow`，暗色模式带顶部 `0.5px` 高光边）与留白节奏建立层级，避免层层套边框或重阴影。
 - **Desktop 工作台规范**：
   - 主阅读区建议限制舒适阅读宽度（约 `44–48rem`），保证长题干与公式扫视稳定。
   - 选项与评分按钮在桌面端展示克制的快捷键帽（`.st-study-kbd`），支持键盘无鼠标完成选答案、看解析、评分与切题。
@@ -102,13 +105,13 @@ Studia 的设计哲学是 **Calm Study Craft（Apple 启发的静谧专注学习
 
 ## Shapes & Motion
 
-- **同心圆角（Concentric Geometry）**：遵循 $R_{\text{inner}} = \max(0,\ R_{\text{outer}} - \text{inset})$。Desktop 常规控件 `8px`、卡片与弹层 `14px`；Mobile 常规主按钮与悬浮操作条采用全胶囊 `9999px`，选项行 `14px`，大面板与 Sheet `22px`。
+- **同心圆角（Concentric Geometry）**：遵循 $R_{\text{inner}} = \max(0,\ R_{\text{outer}} - \text{inset})$。Desktop 常规控件 `8px`、卡片与弹层 `16px`；Mobile 常规主按钮与悬浮操作条采用全胶囊 `9999px`，选项行 `14px`，大面板与 Sheet `22px`。
 - **克制动效**：Desktop 按钮悬停仅做颜色过渡（包裹在 `@media (hover: hover)` 内），不做 hover 放大或发光阴影；按压快速收紧（`90ms / scale 0.985`）；`ExplanationPanel` 展开/收起使用 `@ui-sdk/solid/collapsible` 的 `--collapsible-panel-height` 平滑过渡；全面尊重 `prefers-reduced-motion`。
 
 ## Core & Study S0 Components
 
 ### 通用基础底座（`studia-ui`）
-覆盖 Button、Input、Textarea、Switch、Slider、SegmentedControl、Select、Checkbox、Radio、Popover、Dialog、Menu、Sheet、Tooltip、Badge、Progress、Separator、List、Card、Sidebar、TabBar（含 4+1 Action Orb）、Toolbar、NavigationBar 共 23 个双端组件。
+覆盖 Button、Input、Textarea、Field、NumberInput、PasswordInput、Switch、Slider、SegmentedControl、Select、Combobox、Command、FileInput、Calendar、DatePicker、Checkbox、Radio、Toggle、Tabs、Accordion、Collapsible、Popover、HoverCard、Dialog、AlertDialog、Menu、Sheet、Tooltip、Toast、Avatar、Badge、Progress、Meter、Separator、List、Card、Pagination、ScrollArea、Resizable、Timeline、Tree、StatusDot、EmptyState、CopyButton、Kbd、Skeleton、Sidebar、TabBar（含 4+1 Action Orb）、Toolbar、NavigationBar 共 50 个双端组件。
 
 ### 学习域 S0 核心组件（`studia-ui/study`）
 

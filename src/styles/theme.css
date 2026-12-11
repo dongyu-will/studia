@@ -6,9 +6,18 @@
   --color-st-surface: var(--st-surface);
   --color-st-surface-elevated: var(--st-surface-elevated);
   --color-st-surface-subtle: var(--st-surface-subtle);
+  --color-st-surface-hover: var(--st-surface-hover);
+  --color-st-grabber: var(--st-grabber);
   --color-st-field-fill: var(--st-field-fill);
   --color-st-foreground: var(--st-foreground);
   --color-st-muted: var(--st-muted);
+  --color-st-subtle-foreground: var(--st-subtle-foreground);
+  --color-st-system-blue: var(--st-system-blue);
+  --color-st-system-green: var(--st-system-green);
+  --color-st-system-orange: var(--st-system-orange);
+  --color-st-system-red: var(--st-system-red);
+  --color-st-system-indigo: var(--st-system-indigo);
+  --color-st-system-teal: var(--st-system-teal);
   --color-st-accent: var(--st-accent);
   --color-st-accent-bg: var(--st-accent-bg);
   --color-st-accent-text: var(--st-accent-text);

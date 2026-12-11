@@ -25,7 +25,13 @@
       "types": "./src/optics/index.ts",
       "default": "./src/optics/index.ts"
     },
+    "./provider": {
+      "types": "./src/provider/index.ts",
+      "default": "./src/provider/index.ts"
+    },
     "./styles.css": "./src/styles/index.css",
+    "./base.css": "./src/styles/base.css",
+    "./study.css": "./src/styles/study.css",
     "./tokens.css": "./src/styles/tokens.css",
     "./theme.css": "./src/styles/theme.css"
   },
@@ -41,8 +47,8 @@
   },
   "peerDependencies": {
     "@solidjs/web": "^2.0.0",
-    "@ui-sdk/core": "^0.1.0-beta.25",
-    "@ui-sdk/solid": "^0.1.0-beta.25",
+    "@ui-sdk/core": ">=0.1.0-beta.24",
+    "@ui-sdk/solid": ">=0.1.0-beta.24",
     "solid-js": "^2.0.0"
   },
   "devDependencies": {

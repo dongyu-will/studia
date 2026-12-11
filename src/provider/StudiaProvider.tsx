@@ -33,6 +33,7 @@ export interface StudiaProviderProps {
   material?: MaterialMode;
   accent?: AccentMode;
   optics?: boolean;
+  transparent?: boolean;
   defaultPlatform?: ResolvedPlatform;
   class?: string;
   style?: JSX.CSSProperties | string;
@@ -187,6 +188,7 @@ export function StudiaProvider(props: StudiaProviderProps) {
         data-material={material()}
         data-accent={accent()}
         data-optics={optics() ? "on" : "off"}
+        data-transparent={props.transparent ? "true" : undefined}
         class={props.class}
         style={props.style}
       >

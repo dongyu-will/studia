@@ -1,3 +1,5 @@
+import { Button as UiButton, type ButtonProps as UiButtonProps } from "@ui-sdk/solid/button";
+import { Tabs as UiTabs, TabsList as UiTabsList, TabsTab as UiTabsTab } from "@ui-sdk/solid/tabs";
 import type { JSX } from "@solidjs/web";
 import { createMemo, For, omit, Show } from "solid-js";
 import { composeRefs, createLoupeTrack, liquidGlass } from "../../optics";
@@ -25,17 +27,9 @@ export interface TabBarProps<T extends string = string> {
 
 export function TabBar<T extends string = string>(props: TabBarProps<T>) {
   const studia = useStudia();
-  let tablistEl: HTMLDivElement | undefined;
 
   const opticsActive = createMemo(() => props.optics !== false && studia.optics());
   const activeIndex = createMemo(() => props.items.findIndex((item) => item.value === props.value));
-  const focusableIndex = createMemo(() => {
-    const active = activeIndex();
-    if (active >= 0 && !props.items[active]?.disabled) {
-      return active;
-    }
-    return props.items.findIndex((item) => !item.disabled);
-  });
 
   const track = createLoupeTrack({
     count: () => props.items.length,
@@ -73,77 +67,69 @@ export function TabBar<T extends string = string>(props: TabBarProps<T>) {
     radius: 9999,
   });
 
-  const handleTrackRef = composeRefs<HTMLDivElement>(
-    (el) => {
-      tablistEl = el;
-    },
-    track.trackRef,
-    barGlassRef,
-  );
+  const handleTrackRef = composeRefs<HTMLDivElement>(track.trackRef, barGlassRef);
 
   return (
     <div class={["st-tabbar-shell", props.class]}>
-      <div
-        ref={handleTrackRef}
-        role="tablist"
-        aria-label={props["aria-label"] ?? "Primary navigation"}
-        data-floating={props.floating === false ? "false" : "true"}
-        onPointerDown={(e) => track.handlers.onPointerDown(e)}
-        onPointerMove={(e) => track.handlers.onPointerMove(e)}
-        onPointerUp={(e) => track.handlers.onPointerUp(e)}
-        onPointerCancel={(e) => track.handlers.onPointerCancel(e)}
-        class="st-tabbar st-glass"
+      <UiTabs<T>
+        value={props.value}
+        onValueChange={(next, details) => {
+          if (track.shouldSuppressClick()) {
+            details.cancel();
+            return;
+          }
+          if (next !== null) {
+            props.onValueChange?.(next);
+          }
+        }}
+        class={() => "st-tabbar-tabs"}
       >
-        <div
-          ref={composeRefs<HTMLDivElement>(track.loupeRef, loupeGlassRef)}
-          aria-hidden="true"
-          data-dragging={track.dragging() ? "true" : "false"}
-          class={["st-tabbar-loupe", { hidden: !track.visible() }]}
-        />
+        <UiTabsList
+          ref={handleTrackRef}
+          aria-label={props["aria-label"] ?? "Primary navigation"}
+          data-floating={props.floating === false ? "false" : "true"}
+          onPointerDown={(e) => track.handlers.onPointerDown(e)}
+          onPointerMove={(e) => track.handlers.onPointerMove(e)}
+          onPointerUp={(e) => track.handlers.onPointerUp(e)}
+          onPointerCancel={(e) => track.handlers.onPointerCancel(e)}
+          class={() => "st-tabbar st-glass"}
+        >
+          <div
+            ref={composeRefs<HTMLDivElement>(track.loupeRef, loupeGlassRef)}
+            aria-hidden="true"
+            data-dragging={track.dragging() ? "true" : "false"}
+            class={["st-tabbar-loupe", { hidden: !track.visible() }]}
+          />
 
-        <For each={props.items}>
-          {(item, index) => (
-            <button
-              type="button"
-              role="tab"
-              aria-selected={track.visualActiveIndex() === index() ? "true" : "false"}
-              tabindex={index() === focusableIndex() ? 0 : -1}
-              disabled={item.disabled}
-              onClick={() => {
-                if (track.shouldSuppressClick() || item.disabled) return;
-                props.onValueChange?.(item.value);
-              }}
-              onKeyDown={(event) => {
-                const nextIdx = resolveNextTabIndex(props.items, index(), event.key);
-                if (nextIdx === null) return;
-                event.preventDefault();
-                const nextItem = props.items[nextIdx];
-                if (nextItem) {
-                  props.onValueChange?.(nextItem.value);
-                  const tabs = tablistEl?.querySelectorAll<HTMLButtonElement>('[role="tab"]');
-                  tabs?.[nextIdx]?.focus();
+          <For each={props.items}>
+            {(item, index) => (
+              <UiTabsTab
+                value={item.value}
+                disabled={item.disabled}
+                data-preview-selected={
+                  track.dragging() && track.visualActiveIndex() === index() ? "true" : undefined
                 }
-              }}
-              class="st-tabbar-item st-focus-ring"
-            >
-              <Show when={item.icon !== undefined || item.badge !== undefined}>
-                <span class="st-tabbar-icon">
-                  {item.icon}
-                  {item.badge}
-                </span>
-              </Show>
-              <span class="st-tabbar-label">{item.label}</span>
-            </button>
-          )}
-        </For>
-      </div>
+                class={() => "st-tabbar-item st-focus-ring"}
+              >
+                <Show when={item.icon !== undefined || item.badge !== undefined}>
+                  <span class="st-tabbar-icon">
+                    {item.icon}
+                    {item.badge}
+                  </span>
+                </Show>
+                <span class="st-tabbar-label">{item.label}</span>
+              </UiTabsTab>
+            )}
+          </For>
+        </UiTabsList>
+      </UiTabs>
 
       <Show when={props.action !== undefined}>{props.action}</Show>
     </div>
   );
 }
 
-export interface TabBarActionProps extends JSX.ButtonHTMLAttributes<HTMLButtonElement> {
+export interface TabBarActionProps extends Omit<UiButtonProps, "class" | "children"> {
   active?: boolean;
   optics?: boolean;
   "aria-label": string;
@@ -166,16 +152,19 @@ export function TabBarAction(props: TabBarActionProps) {
   });
 
   return (
-    <button
+    <UiButton
       {...rest}
-      type="button"
       ref={composeRefs(props.ref as ((el: HTMLButtonElement) => void) | undefined, glassRef)}
       data-active={props.active ? "true" : undefined}
       aria-pressed={props.active !== undefined ? (props.active ? "true" : "false") : undefined}
-      class={["st-tabbar-orb", "st-glass", "st-focus-ring", props.class]}
+      class={() =>
+        props.class
+          ? `st-tabbar-orb st-glass st-focus-ring ${props.class}`
+          : "st-tabbar-orb st-glass st-focus-ring"
+      }
     >
       {props.children}
-    </button>
+    </UiButton>
   );
 }
 

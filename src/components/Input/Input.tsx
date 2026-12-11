@@ -4,6 +4,7 @@ import {
   InputClear as UiInputClear,
   InputGroup as UiInputGroup,
   type InputController,
+  type InputGroupState,
   type InputState,
   type InputValueChangeReason,
 } from "@ui-sdk/solid/input";
@@ -110,11 +111,60 @@ export function Input(props: InputProps) {
   );
 }
 
+export interface InputGroupProps extends Omit<Parameters<typeof UiInputGroup>[0], "class"> {
+  size?: InputSize;
+  invalid?: boolean;
+  class?: string;
+}
+
+export function InputGroup(props: InputGroupProps) {
+  const rest = omit(props, "size", "invalid", "class");
+
+  return (
+    <UiInputGroup
+      {...rest}
+      data-size={props.size ?? "md"}
+      data-invalid={props.invalid ? "" : undefined}
+      class={() => (props.class ? `st-input-group ${props.class}` : "st-input-group")}
+    />
+  );
+}
+
+export interface InputClearProps extends Omit<
+  Parameters<typeof UiInputClear>[0],
+  "class" | "children"
+> {
+  class?: string;
+  children?: JSX.Element | ((state: InputGroupState) => JSX.Element);
+}
+
+export function InputClear(props: InputClearProps) {
+  const rest = omit(props, "class", "children");
+
+  return (
+    <UiInputClear
+      {...rest}
+      aria-label={props["aria-label"] ?? "Clear"}
+      class={() =>
+        props.class ? `st-input-clear st-focus-ring ${props.class}` : "st-input-clear st-focus-ring"
+      }
+    >
+      {(state) => (
+        <Show
+          when={props.children === undefined}
+          fallback={typeof props.children === "function" ? props.children(state) : props.children}
+        >
+          <ClearIcon />
+        </Show>
+      )}
+    </UiInputClear>
+  );
+}
+
 export {
   createInputController,
-  UiInputClear as InputClear,
-  UiInputGroup as InputGroup,
   type InputController,
+  type InputGroupState,
   type InputState,
   type InputValueChangeReason,
 };

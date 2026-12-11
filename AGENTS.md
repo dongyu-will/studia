@@ -45,7 +45,7 @@
 
 ```text
 src/
-  components/       # 23 个核心双端自适应基础组件
+  components/       # 50 个核心双端自适应基础组件
   study/            # studia-ui/study 学习与刷题域组件及纯状态辅助函数
   styles/           # tokens、主题、材质、学习样式与 Tailwind 映射
   provider/         # 最小的平台/主题配置及上下文

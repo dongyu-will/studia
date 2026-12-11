@@ -6,7 +6,7 @@ Live Playground: https://dongyu-will.github.io/studia/
 
 ## Architecture
 
-- **Core Primitives (`studia-ui`)**: 23 unified adaptive primitives (`StudiaProvider`, `Button`, `Input`, `Switch`, `Slider`, `SegmentedControl`, `Select`, `Textarea`, `Checkbox`, `Radio`, `Popover`, `Dialog`, `Menu`, `Sheet`, `Tooltip`, `Badge`, `Progress`, `Separator`, `List`, `Card`, `Sidebar`, `TabBar`, `Toolbar`, `NavigationBar`) — one public API across desktop and mobile.
+- **Core Primitives (`studia-ui`)**: 50 unified adaptive primitives (`StudiaProvider`, `Button`, `Input`, `Textarea`, `Field`, `NumberInput`, `PasswordInput`, `Switch`, `Slider`, `SegmentedControl`, `Select`, `Combobox`, `Command`, `FileInput`, `Calendar`, `DatePicker`, `Checkbox`, `Radio`, `Toggle`, `Tabs`, `Accordion`, `Collapsible`, `Popover`, `HoverCard`, `Dialog`, `AlertDialog`, `Menu`, `Sheet`, `Tooltip`, `Toast`, `Avatar`, `Badge`, `Progress`, `Meter`, `Separator`, `List`, `Card`, `Pagination`, `ScrollArea`, `Resizable`, `Timeline`, `Tree`, `StatusDot`, `EmptyState`, `CopyButton`, `Kbd`, `Skeleton`, `Sidebar`, `TabBar`, `Toolbar`, `NavigationBar`) — one public API across desktop and mobile.
 - **Study & Practice Suite (`studia-ui/study`, S0)**: Domain-agnostic study interaction primitives built on Studia tokens and UI SDK behaviors:
   - `QuestionCard` (`Header`, `Meta`, `Actions`, `Stem`, `Body`, `Footer`) — solid high-contrast reading surface accepting arbitrary text, Markdown, math, or custom figures.
   - `OptionList` & `OptionItem` — single/multiple choice & recall support with dual-channel (icon + tint) `default` / `selected` / `correct` / `incorrect` / `missed` states and keyboard shortcut hints on desktop.

@@ -2,6 +2,9 @@ import { createSignal, For, Show } from "solid-js";
 import {
   Button,
   liquidGlass,
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
   StudiaProvider,
   SegmentedControl,
   SegmentedControlItem,
@@ -60,100 +63,221 @@ function PlaygroundNav(props: PlaygroundNavProps) {
   return (
     <nav
       ref={navGlassRef}
-      class="st-glass sticky top-3 z-20 flex flex-wrap items-center justify-between gap-3 rounded-[var(--st-panel-radius)] px-4 py-2.5"
+      class="st-glass sticky top-2 z-20 rounded-[var(--st-panel-radius)] px-3 py-2 sm:top-3 sm:px-4 sm:py-2.5"
     >
-      <div class="flex flex-wrap items-center gap-3">
-        <div class="flex items-baseline gap-2">
-          <h1 class="text-sm font-semibold tracking-tight text-st-foreground">Studia</h1>
-          <span class="hidden text-xs text-st-muted sm:inline">Calm Study Craft</span>
+      {/* Compact single-row mobile header (< 768px) */}
+      <div class="flex items-center justify-between gap-2 md:hidden">
+        <div class="flex min-w-0 items-center gap-2">
+          <h1 class="shrink-0 text-sm font-semibold tracking-tight text-st-foreground">Studia</h1>
+          <SegmentedControl
+            aria-label="Mobile playground view"
+            value={props.view}
+            onValueChange={(next) => {
+              if (next) props.onViewChange(next);
+            }}
+          >
+            <SegmentedControlItem value="study">Study</SegmentedControlItem>
+            <SegmentedControlItem value="components">UI</SegmentedControlItem>
+            <SegmentedControlItem value="notes">Notes</SegmentedControlItem>
+          </SegmentedControl>
         </div>
 
-        <SegmentedControl
-          aria-label="Playground view"
-          value={props.view}
-          onValueChange={(next) => {
-            if (next) props.onViewChange(next);
-          }}
-        >
-          <SegmentedControlItem value="study">Study Workbench</SegmentedControlItem>
-          <SegmentedControlItem value="components">Components</SegmentedControlItem>
-          <SegmentedControlItem value="notes">Notes</SegmentedControlItem>
-        </SegmentedControl>
+        <Popover>
+          <PopoverTrigger
+            class="st-button st-focus-ring shrink-0"
+            data-variant="secondary"
+            data-size="sm"
+          >
+            样式
+          </PopoverTrigger>
+          <PopoverContent class="w-[min(20rem,calc(100vw-2rem))]">
+            <div class="flex flex-col gap-3 p-1 text-xs">
+              <div class="flex flex-col gap-1.5">
+                <span class="font-medium text-st-muted">Era</span>
+                <SegmentedControl
+                  aria-label="Mobile style era"
+                  fullWidth
+                  value={props.material}
+                  onValueChange={(next) => {
+                    if (next) props.onMaterialChange(next);
+                  }}
+                >
+                  <SegmentedControlItem value="glass">Glass</SegmentedControlItem>
+                  <SegmentedControlItem value="classic">Classic</SegmentedControlItem>
+                  <SegmentedControlItem value="expressive">Expr</SegmentedControlItem>
+                  <SegmentedControlItem value="solid">Solid</SegmentedControlItem>
+                </SegmentedControl>
+              </div>
+
+              <div class="flex flex-col gap-1.5">
+                <span class="font-medium text-st-muted">Platform</span>
+                <SegmentedControl
+                  aria-label="Mobile platform mode"
+                  fullWidth
+                  value={props.viewMode}
+                  onValueChange={(next) => {
+                    if (next) props.onViewModeChange(next);
+                  }}
+                >
+                  <SegmentedControlItem value="auto">Auto</SegmentedControlItem>
+                  <SegmentedControlItem value="desktop">Desk</SegmentedControlItem>
+                  <SegmentedControlItem value="mobile">Mob</SegmentedControlItem>
+                  <SegmentedControlItem value="compare">Cmp</SegmentedControlItem>
+                </SegmentedControl>
+              </div>
+
+              <div class="flex flex-col gap-1.5">
+                <span class="font-medium text-st-muted">Appearance</span>
+                <SegmentedControl
+                  aria-label="Mobile appearance mode"
+                  fullWidth
+                  value={props.appearance}
+                  onValueChange={(next) => {
+                    if (next) props.onAppearanceChange(next);
+                  }}
+                >
+                  <SegmentedControlItem value="system">System</SegmentedControlItem>
+                  <SegmentedControlItem value="light">Light</SegmentedControlItem>
+                  <SegmentedControlItem value="dark">Dark</SegmentedControlItem>
+                </SegmentedControl>
+              </div>
+
+              <div class="flex items-center justify-between gap-2">
+                <div
+                  role="group"
+                  aria-label="Mobile accent preset"
+                  class="flex items-center gap-1 rounded-full bg-st-field-fill px-2 py-1"
+                >
+                  <For each={ACCENT_PRESETS}>
+                    {(preset) => (
+                      <button
+                        type="button"
+                        title={preset.label}
+                        aria-label={preset.label}
+                        aria-pressed={props.accent === preset.value ? "true" : "false"}
+                        onClick={() => props.onAccentChange(preset.value)}
+                        class={[
+                          "st-focus-ring size-4 cursor-pointer rounded-full transition-transform",
+                          preset.swatchClass,
+                          props.accent === preset.value
+                            ? "scale-110 ring-2 ring-st-foreground ring-offset-1 ring-offset-st-surface"
+                            : "opacity-80 hover:opacity-100",
+                        ]}
+                      />
+                    )}
+                  </For>
+                </div>
+
+                <Show when={props.material === "glass" || props.material === "expressive"}>
+                  <Button
+                    size="sm"
+                    variant={props.opticsEnabled ? "primary" : "secondary"}
+                    onClick={() => props.onToggleOptics()}
+                  >
+                    Optics: {props.opticsEnabled ? "On" : "Off"}
+                  </Button>
+                </Show>
+              </div>
+            </div>
+          </PopoverContent>
+        </Popover>
       </div>
 
-      <div class="flex flex-wrap items-center gap-2 text-xs">
-        <SegmentedControl
-          aria-label="Style era"
-          value={props.material}
-          onValueChange={(next) => {
-            if (next) props.onMaterialChange(next);
-          }}
-        >
-          <SegmentedControlItem value="glass">Liquid Glass</SegmentedControlItem>
-          <SegmentedControlItem value="classic">Classic</SegmentedControlItem>
-          <SegmentedControlItem value="expressive">Expressive</SegmentedControlItem>
-          <SegmentedControlItem value="solid">Solid</SegmentedControlItem>
-        </SegmentedControl>
+      {/* Desktop full control bar (>= 768px) */}
+      <div class="hidden flex-wrap items-center justify-between gap-3 md:flex">
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="flex items-baseline gap-2">
+            <h1 class="text-sm font-semibold tracking-tight text-st-foreground">Studia</h1>
+            <span class="hidden text-xs text-st-muted lg:inline">Calm Study Craft</span>
+          </div>
 
-        <div
-          role="group"
-          aria-label="Accent color preset"
-          class="flex items-center gap-1 rounded-full bg-st-field-fill px-2 py-1"
-        >
-          <For each={ACCENT_PRESETS}>
-            {(preset) => (
-              <button
-                type="button"
-                title={preset.label}
-                aria-label={preset.label}
-                aria-pressed={props.accent === preset.value ? "true" : "false"}
-                onClick={() => props.onAccentChange(preset.value)}
-                class={[
-                  "st-focus-ring size-4 cursor-pointer rounded-full transition-transform",
-                  preset.swatchClass,
-                  props.accent === preset.value
-                    ? "scale-110 ring-2 ring-st-foreground ring-offset-1 ring-offset-st-surface"
-                    : "opacity-80 hover:opacity-100",
-                ]}
-              />
-            )}
-          </For>
+          <SegmentedControl
+            aria-label="Playground view"
+            value={props.view}
+            onValueChange={(next) => {
+              if (next) props.onViewChange(next);
+            }}
+          >
+            <SegmentedControlItem value="study">Study Workbench</SegmentedControlItem>
+            <SegmentedControlItem value="components">Components</SegmentedControlItem>
+            <SegmentedControlItem value="notes">Notes</SegmentedControlItem>
+          </SegmentedControl>
         </div>
 
-        <SegmentedControl
-          aria-label="Platform mode"
-          value={props.viewMode}
-          onValueChange={(next) => {
-            if (next) props.onViewModeChange(next);
-          }}
-        >
-          <SegmentedControlItem value="auto">Auto</SegmentedControlItem>
-          <SegmentedControlItem value="desktop">Desktop</SegmentedControlItem>
-          <SegmentedControlItem value="mobile">Mobile</SegmentedControlItem>
-          <SegmentedControlItem value="compare">Compare</SegmentedControlItem>
-        </SegmentedControl>
-
-        <SegmentedControl
-          aria-label="Appearance mode"
-          value={props.appearance}
-          onValueChange={(next) => {
-            if (next) props.onAppearanceChange(next);
-          }}
-        >
-          <SegmentedControlItem value="system">System</SegmentedControlItem>
-          <SegmentedControlItem value="light">Light</SegmentedControlItem>
-          <SegmentedControlItem value="dark">Dark</SegmentedControlItem>
-        </SegmentedControl>
-
-        <Show when={props.material === "glass" || props.material === "expressive"}>
-          <Button
-            size="sm"
-            variant={props.opticsEnabled ? "primary" : "secondary"}
-            onClick={() => props.onToggleOptics()}
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <SegmentedControl
+            aria-label="Style era"
+            value={props.material}
+            onValueChange={(next) => {
+              if (next) props.onMaterialChange(next);
+            }}
           >
-            Optics: {props.opticsEnabled ? "On" : "Off"}
-          </Button>
-        </Show>
+            <SegmentedControlItem value="glass">Liquid Glass</SegmentedControlItem>
+            <SegmentedControlItem value="classic">Classic</SegmentedControlItem>
+            <SegmentedControlItem value="expressive">Expressive</SegmentedControlItem>
+            <SegmentedControlItem value="solid">Solid</SegmentedControlItem>
+          </SegmentedControl>
+
+          <div
+            role="group"
+            aria-label="Accent color preset"
+            class="flex items-center gap-1 rounded-full bg-st-field-fill px-2 py-1"
+          >
+            <For each={ACCENT_PRESETS}>
+              {(preset) => (
+                <button
+                  type="button"
+                  title={preset.label}
+                  aria-label={preset.label}
+                  aria-pressed={props.accent === preset.value ? "true" : "false"}
+                  onClick={() => props.onAccentChange(preset.value)}
+                  class={[
+                    "st-focus-ring size-4 cursor-pointer rounded-full transition-transform",
+                    preset.swatchClass,
+                    props.accent === preset.value
+                      ? "scale-110 ring-2 ring-st-foreground ring-offset-1 ring-offset-st-surface"
+                      : "opacity-80 hover:opacity-100",
+                  ]}
+                />
+              )}
+            </For>
+          </div>
+
+          <SegmentedControl
+            aria-label="Platform mode"
+            value={props.viewMode}
+            onValueChange={(next) => {
+              if (next) props.onViewModeChange(next);
+            }}
+          >
+            <SegmentedControlItem value="auto">Auto</SegmentedControlItem>
+            <SegmentedControlItem value="desktop">Desktop</SegmentedControlItem>
+            <SegmentedControlItem value="mobile">Mobile</SegmentedControlItem>
+            <SegmentedControlItem value="compare">Compare</SegmentedControlItem>
+          </SegmentedControl>
+
+          <SegmentedControl
+            aria-label="Appearance mode"
+            value={props.appearance}
+            onValueChange={(next) => {
+              if (next) props.onAppearanceChange(next);
+            }}
+          >
+            <SegmentedControlItem value="system">System</SegmentedControlItem>
+            <SegmentedControlItem value="light">Light</SegmentedControlItem>
+            <SegmentedControlItem value="dark">Dark</SegmentedControlItem>
+          </SegmentedControl>
+
+          <Show when={props.material === "glass" || props.material === "expressive"}>
+            <Button
+              size="sm"
+              variant={props.opticsEnabled ? "primary" : "secondary"}
+              onClick={() => props.onToggleOptics()}
+            >
+              Optics: {props.opticsEnabled ? "On" : "Off"}
+            </Button>
+          </Show>
+        </div>
       </div>
     </nav>
   );
@@ -181,7 +305,7 @@ export function App() {
       optics={opticsEnabled()}
       class="relative min-h-screen overflow-x-clip bg-st-background text-st-foreground"
     >
-      <div class="mx-auto flex max-w-6xl flex-col gap-5 px-4 py-4 sm:px-6 sm:py-5">
+      <div class="mx-auto flex max-w-6xl flex-col gap-3 px-2 py-2 sm:gap-5 sm:px-6 sm:py-5">
         <PlaygroundNav
           view={view()}
           viewMode={viewMode()}

@@ -39,7 +39,7 @@
 
 ## 4. 分层组件体系与路线图
 
-### Layer 1：基础自适应底座（`studia-ui`，23 个基础组件已实现）
+### Layer 1：基础自适应底座（`studia-ui`，50 个基础组件已实现）
 
 | 阶段 | 组件 | 验证目标 |
 | --- | --- | --- |
@@ -47,13 +47,16 @@
 | M1：基础与弹层（8） | Textarea、Checkbox、Radio Group、Popover、Dialog、Menu、Sheet、Tooltip | 表单完整性、焦点、弹层栈与手势 |
 | M2：内容（5） | Badge、Progress、Separator、List（含 Grouped List）、Card | 内容层、语义与信息密度 |
 | M3：应用结构（4） | Sidebar、Tab Bar（含 4+1 悬浮操作球）、Toolbar、Navigation Bar | 桌面工作台与移动伴侣导航模式 |
+| M4：表单、交互与基础原语（11） | Field（含 FieldSet）、Toggle（含 ToggleGroup）、Tabs、AlertDialog、Toast、Accordion、StatusDot、EmptyState、CopyButton、Kbd、Skeleton | 校验与分组、复合切换、确认弹窗、轻提示栈、折叠与轻量操作原语 |
+| M5：UI SDK 深化与扩展底座（10） | Combobox、NumberInput、PasswordInput、Collapsible、HoverCard、Avatar、Meter、Pagination、ScrollArea、Resizable（含 TabBar → Tabs/Button 与 Kbd → Shortcuts 底层对齐） | 可检索选择、数值微调与密文输入、渐进披露与悬停预览、头像与计量、分页、滚动容器与分栏调整 |
+| M6：macOS Sequoia 质感对齐与生产力组件（6） | Command、FileInput、Calendar、DatePicker、Timeline、Tree（含 `--st-subtle-foreground`、`--st-system-*` 与 Retina 分层卡片阴影升级） | 命令检索、文件拖拽、日历/日期选择、时间线、树形导航与三阶文字/去框化阴影对齐 |
 
 ### Layer 2：学习与刷题核心层（`studia-ui/study`）
 
 | 阶段 | 组件与原语 | 职责与边界 |
 | --- | --- | --- |
 | **S0：首批核心样板（当前实现）** | `QuestionCard`（含 Header/Meta/Actions/Stem/Body/Footer）、`OptionList` & `OptionItem`、`ExplanationPanel`（基于 UI SDK Collapsible）、`ReviewBar` | 覆盖单选/多选/无选项回忆卡、双通道对错与漏选表达（图标+色块）、解析折叠、先看解析再评分的两段式复习流 |
-| **S1：后续演进（规划中）** | `StudyHeatmap`、`AttemptTimeline`、`SplitStudyPane`、基础补充原语（`StatusDot`、`EmptyState`、`FilterPopover`、`CopyButton`），以及独立评估的题网组件（`QuestionGrid` / `QuestionGraph`，S0 暂不纳入） | 承接 `daguan-2.0` 的双栏刷题、做题热力、复习历史与列表筛选闭环 |
+| **S1：后续演进（规划中）** | `StudyHeatmap`、`AttemptTimeline`、`SplitStudyPane`、`FilterPopover`，以及独立评估的题网组件（`QuestionGrid` / `QuestionGraph`，S0 暂不纳入） | 承接 `daguan-2.0` 的双栏刷题、做题热力、复习历史与列表筛选闭环（基础原语 `StatusDot`、`EmptyState`、`CopyButton` 已先期落入 Layer 1） |
 
 ### Layer 3：远期开源场景扩展（规划中）
 
@@ -95,7 +98,7 @@ import {
 
 Playground（`pnpm dev`）是设计与工程验证的默认样板工作台：
 - **默认首屏 — `Study Workbench`**：真实可交互的双端刷题工作台样板，覆盖单选、多选（含漏选态）、无选项主观/闪卡回忆、收藏/拉黑状态、查公式 `Sheet`、桌面键盘流（`1–4` / `Space` / `←→`）及移动端 `4+1 悬浮导航 ↔ 单行悬浮 ReviewBar` 切换；同时支持 `Desktop / Mobile / Auto / Compare`（左 Desktop Light × 右 Mobile Dark 同屏对比）与材质/强调色实时切换。
-- **辅助视图**：`Components`（23 个基础组件目录与材质降级对比）与 `Notes`（通用纸感多栏参考示例）。
+- **辅助视图**：`Components`（50 个基础组件目录与材质降级对比）与 `Notes`（通用纸感多栏参考示例）。
 - 首次对外正式发布前需补齐独立无 Tailwind 消费验证、目标浏览器支持矩阵与第三方声明核对。
 
 ## 7. 暂不做（明确留在宿主业务层）

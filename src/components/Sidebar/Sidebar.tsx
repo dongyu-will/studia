@@ -4,13 +4,14 @@ import { createUniqueId, omit, Show } from "solid-js";
 export interface SidebarProps extends Omit<JSX.HTMLAttributes<HTMLElement>, "style"> {
   width?: string;
   collapsed?: boolean;
+  floating?: boolean;
   style?: JSX.CSSProperties | string;
   class?: string;
   children?: JSX.Element;
 }
 
 export function Sidebar(props: SidebarProps) {
-  const rest = omit(props, "width", "collapsed", "style", "class", "children");
+  const rest = omit(props, "width", "collapsed", "floating", "style", "class", "children");
 
   const mergedStyle = (): JSX.CSSProperties | string | undefined => {
     if (!props.width) return props.style;
@@ -31,6 +32,7 @@ export function Sidebar(props: SidebarProps) {
     <aside
       {...rest}
       data-collapsed={props.collapsed ? "true" : undefined}
+      data-floating={props.floating ? "true" : undefined}
       style={mergedStyle()}
       class={["st-sidebar", props.class]}
     >

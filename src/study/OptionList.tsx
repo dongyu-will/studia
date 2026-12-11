@@ -1,4 +1,5 @@
-import { Button as UiButton, type ButtonProps as UiButtonProps } from "@ui-sdk/solid/button";
+import { Button as UiButton } from "@ui-sdk/solid/button";
+import type { ComponentProps, Accessor } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import {
   createContext,
@@ -10,7 +11,6 @@ import {
   Show,
   Switch,
   useContext,
-  type Accessor,
 } from "solid-js";
 import { composeRefs } from "../optics";
 import {
@@ -19,6 +19,8 @@ import {
   type OptionSelectionMode,
   type OptionStatus,
 } from "./state";
+
+type UiButtonProps = ComponentProps<typeof UiButton>;
 
 interface RegisteredOption {
   value: string;
@@ -84,6 +86,7 @@ function CrossIcon() {
 
 export interface OptionListProps extends Omit<JSX.HTMLAttributes<HTMLDivElement>, "children"> {
   mode?: OptionSelectionMode;
+  columns?: 1 | 2;
   value?: readonly string[];
   defaultValue?: readonly string[];
   onValueChange?: (value: string[]) => void;
@@ -198,6 +201,7 @@ export function OptionList(props: OptionListProps) {
   const rest = omit(
     props,
     "mode",
+    "columns",
     "value",
     "defaultValue",
     "onValueChange",
@@ -232,6 +236,7 @@ export function OptionList(props: OptionListProps) {
         role={props.role ?? (mode() === "single" ? "radiogroup" : "group")}
         data-slot="option-list"
         data-mode={mode()}
+        data-columns={props.columns ?? 1}
         data-revealed={revealed() ? "true" : undefined}
         onKeyDown={handleKeyDown}
         class={props.class ? `st-option-list ${props.class}` : "st-option-list"}

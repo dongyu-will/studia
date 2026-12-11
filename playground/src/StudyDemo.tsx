@@ -650,7 +650,7 @@ export function StudyDemo(props: StudyDemoProps) {
                   <Badge tone="neutral">{q().subject}</Badge>
                   <span>{q().topic}</span>
                   <span class="hidden sm:inline">· {q().source}</span>
-                  <Badge tone="accent" variant="outline" size="sm">
+                  <Badge tone="neutral" size="sm">
                     {kindLabel(q().kind)}
                   </Badge>
                   <Show when={rating()}>
@@ -694,6 +694,7 @@ export function StudyDemo(props: StudyDemoProps) {
                 >
                   <OptionList
                     mode={q().kind === "multiple" ? "multiple" : "single"}
+                    columns={q().options.length === 4 && !props.compact ? 2 : 1}
                     value={selectedById()[q().id] ?? []}
                     onValueChange={(next) => setQuestionSelection(q().id, next)}
                     revealed={revealed()}
@@ -789,10 +790,10 @@ export function StudyDemo(props: StudyDemoProps) {
       <Show
         when={isMobile()}
         fallback={
-          /* Desktop Study Workbench */
-          <div class="flex min-h-[38rem] overflow-hidden rounded-[var(--st-panel-radius)] border border-st-border bg-st-background">
+          /* Desktop Study Workbench (open de-boxed canvas with floating white sidebar) */
+          <div class="flex min-h-[38rem] items-start gap-5 bg-st-background">
             <Show when={!props.compact}>
-              <Sidebar width="13.75rem">
+              <Sidebar floating width="14rem" class="sticky top-20">
                 <SidebarHeader>
                   <div class="flex flex-col">
                     <span class="text-sm font-semibold text-st-foreground">Studia 研习台</span>
@@ -892,8 +893,8 @@ export function StudyDemo(props: StudyDemoProps) {
               </Sidebar>
             </Show>
 
-            <main class="flex min-w-0 flex-1 flex-col justify-between gap-5 p-5 sm:p-6">
-              <div class="mx-auto flex w-full max-w-3xl flex-col gap-4">
+            <main class="flex min-w-0 flex-1 flex-col justify-between gap-5">
+              <div class="mx-auto flex w-full max-w-4xl flex-col gap-4">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <div class="flex items-center gap-2">
                     <Show when={props.compact}>
@@ -927,7 +928,7 @@ export function StudyDemo(props: StudyDemoProps) {
                 <ActiveQuestionView />
               </div>
 
-              <div class="mx-auto w-full max-w-3xl">
+              <div class="mx-auto w-full max-w-4xl">
                 <ReviewBar
                   revealed={currentRevealed()}
                   onReveal={() => {
@@ -950,7 +951,13 @@ export function StudyDemo(props: StudyDemoProps) {
         }
       >
         {/* Mobile Lightweight Companion */}
-        <div class="relative mx-auto flex h-[38rem] w-full max-w-md flex-col overflow-hidden rounded-[var(--st-panel-radius)] border border-st-border bg-st-background">
+        <div
+          class={
+            props.compact
+              ? "relative mx-auto flex h-[38rem] w-full max-w-md flex-col overflow-hidden rounded-[var(--st-panel-radius)] border border-st-border bg-st-background"
+              : "relative mx-auto flex h-[calc(100dvh-5rem)] min-h-[34rem] w-full max-w-md flex-col overflow-hidden bg-st-background sm:h-[40rem] sm:rounded-[var(--st-panel-radius)] sm:border sm:border-st-border"
+          }
+        >
           <Show
             when={mobileScreen() === "practice"}
             fallback={
