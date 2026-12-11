@@ -1,0 +1,28 @@
+export {
+  StudiaProvider,
+  useStudia,
+  type StudiaContextValue,
+  type StudiaProviderProps,
+  type StudiaScopeAttrs,
+} from "./StudiaProvider";
+export {
+  ACCENT_MODES,
+  MOBILE_MAX_WIDTH,
+  readMaterialCapabilities,
+  readSystemDarkPreference,
+  readViewportMetrics,
+  resolveAccent,
+  resolveMaterial,
+  resolvePlatform,
+  resolveTheme,
+  TABLET_MAX_WIDTH,
+  type AccentMode,
+  type AppearanceMode,
+  type MaterialCapabilities,
+  type MaterialMode,
+  type PlatformMode,
+  type ResolvedMaterial,
+  type ResolvedPlatform,
+  type ResolvedTheme,
+  type ViewportMetrics,
+} from "./platform";

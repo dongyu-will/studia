@@ -1,0 +1,28 @@
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@theme inline {
+  --color-st-background: var(--st-background);
+  --color-st-sidebar: var(--st-sidebar-background);
+  --color-st-surface: var(--st-surface);
+  --color-st-surface-elevated: var(--st-surface-elevated);
+  --color-st-surface-subtle: var(--st-surface-subtle);
+  --color-st-field-fill: var(--st-field-fill);
+  --color-st-foreground: var(--st-foreground);
+  --color-st-muted: var(--st-muted);
+  --color-st-accent: var(--st-accent);
+  --color-st-accent-bg: var(--st-accent-bg);
+  --color-st-accent-text: var(--st-accent-text);
+  --color-st-on-accent: var(--st-on-accent);
+  --color-st-separator: var(--st-separator);
+  --color-st-border: var(--st-border);
+  --color-st-success: var(--st-success);
+  --color-st-warning: var(--st-warning);
+  --color-st-destructive: var(--st-destructive);
+  --color-st-destructive-text: var(--st-destructive-text);
+  --color-st-on-destructive: var(--st-on-destructive);
+  --color-st-focus: var(--st-focus);
+  --radius-st-control: var(--st-control-radius);
+  --radius-st-panel: var(--st-panel-radius);
+  --radius-st-capsule: var(--st-capsule-radius);
+  --spacing-st-control: var(--st-control-height);
+}

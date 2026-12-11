@@ -1,0 +1,529 @@
+/* studia:light-tokens */
+:root,
+[data-studia-root],
+[data-theme="light"] {
+  color-scheme: light;
+  --st-background: #f2f2f7;
+  --st-sidebar-background: #f5f5f7;
+  --st-surface: #ffffff;
+  --st-surface-elevated: #ffffff;
+  --st-surface-subtle: rgba(118, 118, 128, 0.09);
+  --st-surface-subtle-hover: rgba(118, 118, 128, 0.14);
+  --st-field-fill: rgba(118, 118, 128, 0.12);
+  --st-button-secondary-bg: #ffffff;
+  --st-button-secondary-hover: #f7f7f9;
+  --st-sidebar-active: rgba(0, 0, 0, 0.065);
+  --st-foreground: #1c1c1e;
+  --st-muted: #636366;
+  --st-accent: #0066cc;
+  --st-accent-hover: #0058b3;
+  --st-accent-active: #004a99;
+  --st-accent-text: #0066cc;
+  --st-accent-bg: rgba(0, 122, 255, 0.12);
+  --st-accent-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.28), 0 1px 2px rgba(0, 0, 0, 0.12);
+  --st-on-accent: #ffffff;
+  --st-separator: rgba(60, 60, 67, 0.12);
+  --st-border: rgba(60, 60, 67, 0.14);
+  --st-border-strong: rgba(60, 60, 67, 0.28);
+  --st-success: #1c7432;
+  --st-success-bg: rgba(52, 199, 89, 0.14);
+  --st-warning: #a15200;
+  --st-warning-bg: rgba(255, 149, 0, 0.14);
+  --st-destructive: #cc2929;
+  --st-destructive-text: #c90014;
+  --st-destructive-bg: rgba(255, 59, 48, 0.12);
+  --st-destructive-hover: #b32222;
+  --st-on-destructive: #ffffff;
+  --st-focus: #007aff;
+  --st-switch-track-off: rgba(120, 120, 128, 0.28);
+  --st-switch-track-on: #34c759;
+  --st-switch-thumb: #ffffff;
+  --st-switch-thumb-shadow: 0 2px 5px rgba(0, 0, 0, 0.14), 0 0.5px 1px rgba(0, 0, 0, 0.08);
+  --st-surface-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.03);
+  --st-glass-background: rgba(255, 255, 255, 0.72);
+  --st-glass-background-strong: rgba(255, 255, 255, 0.86);
+  --st-glass-refract: rgba(255, 255, 255, 0.44);
+  --st-glass-crystal: rgba(255, 255, 255, 0.24);
+  --st-glass-sheen: linear-gradient(
+    160deg,
+    rgba(255, 255, 255, 0.65) 0%,
+    rgba(255, 255, 255, 0.14) 50%,
+    rgba(255, 255, 255, 0.36) 100%
+  );
+  --st-pointer-glow: radial-gradient(
+    120px circle at var(--st-px, 50%) var(--st-py, 50%),
+    rgba(255, 255, 255, 0.52) 0%,
+    rgba(255, 255, 255, 0.14) 45%,
+    rgba(255, 255, 255, 0) 75%
+  );
+  --st-glass-border: rgba(255, 255, 255, 0.88);
+  --st-glass-highlight:
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.92), inset 0 -0.5px 0 rgba(0, 0, 0, 0.04);
+  --st-glass-shadow:
+    0 0 0 0.5px rgba(0, 0, 0, 0.06), 0 6px 20px -4px rgba(0, 0, 0, 0.09),
+    0 1px 3px rgba(0, 0, 0, 0.04);
+  --st-glass-text-shadow: 0 0.5px 1px rgba(255, 255, 255, 0.35);
+  --st-popover-background: rgba(255, 255, 255, 0.86);
+  --st-popover-border: rgba(60, 60, 67, 0.12);
+  --st-popover-shadow:
+    0 0 0 0.5px rgba(0, 0, 0, 0.06), 0 10px 28px -6px rgba(0, 0, 0, 0.13),
+    0 2px 6px rgba(0, 0, 0, 0.05);
+  --st-control-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.8), 0 0.5px 1px rgba(0, 0, 0, 0.06);
+  --st-input-background: #ffffff;
+  --st-segmented-indicator: #ffffff;
+  --st-segmented-indicator-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.09), 0 0.5px 1px rgba(0, 0, 0, 0.05), 0 0 0 0.5px rgba(0, 0, 0, 0.04);
+  --st-item-highlight: rgba(0, 122, 255, 0.12);
+  --st-sheet-backdrop: rgba(0, 0, 0, 0.22);
+}
+
+/* studia:dark-tokens */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --st-background: #141416;
+  --st-sidebar-background: #1c1c1e;
+  --st-surface: #1e1e20;
+  --st-surface-elevated: #2c2c2e;
+  --st-surface-subtle: rgba(118, 118, 128, 0.18);
+  --st-surface-subtle-hover: rgba(118, 118, 128, 0.26);
+  --st-field-fill: rgba(118, 118, 128, 0.24);
+  --st-button-secondary-bg: #2c2c2e;
+  --st-button-secondary-hover: #3a3a3c;
+  --st-sidebar-active: rgba(255, 255, 255, 0.1);
+  --st-foreground: #f2f2f7;
+  --st-muted: #98989d;
+  --st-accent: #0070e0;
+  --st-accent-hover: #007bf5;
+  --st-accent-active: #005ec4;
+  --st-accent-text: #409cff;
+  --st-accent-bg: rgba(10, 132, 255, 0.2);
+  --st-accent-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.22), 0 1px 2px rgba(0, 0, 0, 0.32);
+  --st-on-accent: #ffffff;
+  --st-separator: rgba(255, 255, 255, 0.1);
+  --st-border: rgba(255, 255, 255, 0.11);
+  --st-border-strong: rgba(255, 255, 255, 0.28);
+  --st-success: #30d158;
+  --st-success-bg: rgba(48, 209, 88, 0.18);
+  --st-warning: #ff9f0a;
+  --st-warning-bg: rgba(255, 159, 10, 0.18);
+  --st-destructive: #d9382e;
+  --st-destructive-text: #ff6961;
+  --st-destructive-bg: rgba(255, 69, 58, 0.18);
+  --st-destructive-hover: #e5483e;
+  --st-on-destructive: #ffffff;
+  --st-focus: #409cff;
+  --st-switch-track-off: rgba(255, 255, 255, 0.2);
+  --st-switch-track-on: #30d158;
+  --st-switch-thumb: #ffffff;
+  --st-switch-thumb-shadow: 0 2px 6px rgba(0, 0, 0, 0.4), 0 0.5px 1px rgba(0, 0, 0, 0.25);
+  --st-surface-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.08), 0 1px 2px rgba(0, 0, 0, 0.24);
+  --st-glass-background: rgba(34, 34, 38, 0.72);
+  --st-glass-background-strong: rgba(46, 46, 52, 0.86);
+  --st-glass-refract: rgba(28, 28, 34, 0.48);
+  --st-glass-crystal: rgba(255, 255, 255, 0.16);
+  --st-glass-sheen: linear-gradient(
+    160deg,
+    rgba(255, 255, 255, 0.13) 0%,
+    rgba(255, 255, 255, 0.03) 48%,
+    rgba(255, 255, 255, 0.07) 100%
+  );
+  --st-pointer-glow: radial-gradient(
+    120px circle at var(--st-px, 50%) var(--st-py, 50%),
+    rgba(255, 255, 255, 0.26) 0%,
+    rgba(255, 255, 255, 0.07) 45%,
+    rgba(255, 255, 255, 0) 75%
+  );
+  --st-glass-border: rgba(255, 255, 255, 0.15);
+  --st-glass-highlight:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 -0.5px 1px rgba(0, 0, 0, 0.3);
+  --st-glass-shadow:
+    0 0 0 0.5px rgba(255, 255, 255, 0.08), 0 8px 24px -6px rgba(0, 0, 0, 0.48),
+    0 1px 4px rgba(0, 0, 0, 0.24);
+  --st-glass-text-shadow: 0 0.5px 1.5px rgba(0, 0, 0, 0.32);
+  --st-popover-background: rgba(36, 36, 40, 0.86);
+  --st-popover-border: rgba(255, 255, 255, 0.11);
+  --st-popover-shadow:
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.1), 0 0 0 0.5px rgba(255, 255, 255, 0.08),
+    0 12px 28px -6px rgba(0, 0, 0, 0.5), 0 2px 6px rgba(0, 0, 0, 0.24);
+  --st-control-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.08), 0 1px 2px rgba(0, 0, 0, 0.28);
+  --st-input-background: rgba(255, 255, 255, 0.06);
+  --st-segmented-indicator: #48484a;
+  --st-segmented-indicator-shadow:
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.12), 0 1px 3px rgba(0, 0, 0, 0.38),
+    0 0 0 0.5px rgba(255, 255, 255, 0.06);
+  --st-item-highlight: rgba(10, 132, 255, 0.2);
+  --st-sheet-backdrop: rgba(0, 0, 0, 0.54);
+}
+
+/* Mobile dark OLED grouped canvas */
+[data-platform="mobile"][data-theme="dark"] {
+  --st-background: #000000;
+  --st-sidebar-background: #000000;
+  --st-surface: #1c1c1e;
+}
+
+/* Accent presets (Light) */
+[data-accent="amber"] {
+  --st-accent: #d69800;
+  --st-accent-hover: #c48b00;
+  --st-accent-active: #b07c00;
+  --st-accent-text: #9a6800;
+  --st-accent-bg: rgba(214, 152, 0, 0.16);
+  --st-on-accent: #1c1c1e;
+  --st-focus: #c48b00;
+  --st-item-highlight: rgba(214, 152, 0, 0.16);
+}
+
+[data-accent="orange"] {
+  --st-accent: #b85600;
+  --st-accent-hover: #a04a00;
+  --st-accent-active: #8a3f00;
+  --st-accent-text: #b35300;
+  --st-accent-bg: rgba(255, 149, 0, 0.15);
+  --st-on-accent: #ffffff;
+  --st-focus: #b85600;
+  --st-item-highlight: rgba(255, 149, 0, 0.15);
+}
+
+[data-accent="red"] {
+  --st-accent: #d92b21;
+  --st-accent-hover: #c0241b;
+  --st-accent-active: #a81e16;
+  --st-accent-text: #c41e16;
+  --st-accent-bg: rgba(255, 59, 48, 0.13);
+  --st-on-accent: #ffffff;
+  --st-focus: #d92b21;
+  --st-item-highlight: rgba(255, 59, 48, 0.13);
+}
+
+[data-accent="green"] {
+  --st-accent: #1b7a34;
+  --st-accent-hover: #15662b;
+  --st-accent-active: #105422;
+  --st-accent-text: #187531;
+  --st-accent-bg: rgba(52, 199, 89, 0.15);
+  --st-on-accent: #ffffff;
+  --st-focus: #1b7a34;
+  --st-item-highlight: rgba(52, 199, 89, 0.15);
+}
+
+[data-accent="graphite"] {
+  --st-accent: #48484a;
+  --st-accent-hover: #3a3a3c;
+  --st-accent-active: #2c2c2e;
+  --st-accent-text: #48484a;
+  --st-accent-bg: rgba(118, 118, 128, 0.16);
+  --st-on-accent: #ffffff;
+  --st-focus: #636366;
+  --st-item-highlight: rgba(118, 118, 128, 0.16);
+}
+
+/* Accent presets (Dark) */
+[data-theme="dark"][data-accent="amber"] {
+  --st-accent: #ffd60a;
+  --st-accent-hover: #ffdf38;
+  --st-accent-active: #e6be00;
+  --st-accent-text: #ffd60a;
+  --st-accent-bg: rgba(255, 214, 10, 0.18);
+  --st-on-accent: #1c1c1e;
+  --st-focus: #ffd60a;
+  --st-item-highlight: rgba(255, 214, 10, 0.18);
+}
+
+[data-theme="dark"][data-accent="orange"] {
+  --st-accent: #ff9f0a;
+  --st-accent-hover: #ffb340;
+  --st-accent-active: #e68c00;
+  --st-accent-text: #ff9f0a;
+  --st-accent-bg: rgba(255, 159, 10, 0.2);
+  --st-on-accent: #1c1c1e;
+  --st-focus: #ff9f0a;
+  --st-item-highlight: rgba(255, 159, 10, 0.2);
+}
+
+[data-theme="dark"][data-accent="red"] {
+  --st-accent: #ff453a;
+  --st-accent-hover: #ff6961;
+  --st-accent-active: #e0372d;
+  --st-accent-text: #ff6961;
+  --st-accent-bg: rgba(255, 69, 58, 0.2);
+  --st-on-accent: #1c1c1e;
+  --st-focus: #ff6961;
+  --st-item-highlight: rgba(255, 69, 58, 0.2);
+}
+
+[data-theme="dark"][data-accent="green"] {
+  --st-accent: #30d158;
+  --st-accent-hover: #53db75;
+  --st-accent-active: #25b849;
+  --st-accent-text: #30d158;
+  --st-accent-bg: rgba(48, 209, 88, 0.2);
+  --st-on-accent: #1c1c1e;
+  --st-focus: #30d158;
+  --st-item-highlight: rgba(48, 209, 88, 0.2);
+}
+
+[data-theme="dark"][data-accent="graphite"] {
+  --st-accent: #aeaeb2;
+  --st-accent-hover: #c7c7cc;
+  --st-accent-active: #8e8e93;
+  --st-accent-text: #d1d1d6;
+  --st-accent-bg: rgba(174, 174, 178, 0.2);
+  --st-on-accent: #1c1c1e;
+  --st-focus: #aeaeb2;
+  --st-item-highlight: rgba(174, 174, 178, 0.2);
+}
+
+/* Shared layout, concentric geometry, glass, and motion defaults (desktop baseline) */
+:root,
+[data-studia-root],
+[data-platform="desktop"] {
+  --st-font-sans: -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", sans-serif;
+  --st-space-xs: 4px;
+  --st-space-sm: 8px;
+  --st-space-md: 12px;
+  --st-space-lg: 16px;
+  --st-space-xl: 24px;
+  --st-control-height: 28px;
+  --st-control-height-sm: 24px;
+  --st-control-height-lg: 34px;
+  --st-control-radius: 8px;
+  --st-field-radius: 8px;
+  --st-panel-radius: 14px;
+  --st-popover-item-radius: max(6px, calc(var(--st-panel-radius) - var(--st-space-xs)));
+  --st-capsule-radius: 9999px;
+  --st-control-px: 11px;
+  --st-font-size-control: 0.8125rem;
+  --st-font-size-body: 0.875rem;
+  --st-font-size-muted: 0.75rem;
+  --st-switch-width: 44px;
+  --st-switch-height: 22px;
+  --st-switch-thumb-width: 24px;
+  --st-switch-thumb-height: 18px;
+  --st-switch-pad: 2px;
+  --st-slider-track-height: 5px;
+  --st-slider-thumb-width: 28px;
+  --st-slider-thumb-height: 18px;
+  --st-segmented-radius: 9px;
+  --st-segmented-item-radius: 7px;
+  --st-check-size: 16px;
+  --st-checkbox-radius: 5px;
+  --st-radio-dot-size: 6px;
+  --st-textarea-min-height: 5.5rem;
+  --st-glass-blur: 22px;
+  --st-popover-blur: 20px;
+  --st-motion-state: 130ms;
+  --st-motion-hover: 140ms;
+  --st-motion-press: 90ms;
+  --st-motion-disclosure: 240ms;
+  --st-motion-enter: 240ms;
+  --st-motion-exit: 170ms;
+  --st-ease-state: ease-out;
+  --st-ease-disclosure: cubic-bezier(0.22, 1, 0.36, 1);
+  --st-ease-enter: cubic-bezier(0.22, 1.08, 0.36, 1);
+  --st-ease-exit: ease-in;
+  --st-kbd-display: inline-flex;
+}
+
+[data-platform="mobile"] {
+  --st-control-height: 44px;
+  --st-control-height-sm: 36px;
+  --st-control-height-lg: 50px;
+  --st-control-radius: 9999px;
+  --st-field-radius: 14px;
+  --st-panel-radius: 22px;
+  --st-control-px: 18px;
+  --st-font-size-control: 1rem;
+  --st-font-size-body: 1.0625rem;
+  --st-font-size-muted: 0.875rem;
+  --st-switch-width: 64px;
+  --st-switch-height: 28px;
+  --st-switch-thumb-width: 38px;
+  --st-switch-thumb-height: 24px;
+  --st-switch-pad: 2px;
+  --st-slider-track-height: 6px;
+  --st-slider-thumb-width: 38px;
+  --st-slider-thumb-height: 24px;
+  --st-segmented-radius: 9999px;
+  --st-segmented-item-radius: 9999px;
+  --st-check-size: 22px;
+  --st-checkbox-radius: 9999px;
+  --st-radio-dot-size: 8px;
+  --st-textarea-min-height: 6.5rem;
+  --st-glass-blur: 26px;
+  --st-popover-blur: 24px;
+  --st-kbd-display: none;
+}
+
+/* Classic macOS Sequoia / iOS 18 Notes era */
+[data-material="classic"] {
+  --st-control-radius: 6px;
+  --st-field-radius: 6px;
+  --st-panel-radius: 10px;
+  --st-segmented-radius: 7px;
+  --st-segmented-item-radius: 5px;
+  --st-switch-width: 34px;
+  --st-switch-height: 20px;
+  --st-switch-thumb-width: 16px;
+  --st-switch-thumb-height: 16px;
+  --st-switch-pad: 2px;
+  --st-slider-track-height: 4px;
+  --st-slider-thumb-width: 16px;
+  --st-slider-thumb-height: 16px;
+  --st-glass-background: rgba(255, 255, 255, 0.86);
+  --st-glass-background-strong: rgba(255, 255, 255, 0.94);
+  --st-glass-refract: rgba(255, 255, 255, 0.86);
+  --st-glass-crystal: #ffffff;
+  --st-glass-sheen: none;
+  --st-glass-border: var(--st-border);
+  --st-glass-highlight: 0 0 0 0 transparent;
+  --st-glass-shadow: var(--st-popover-shadow);
+  --st-glass-text-shadow: none;
+  --st-glass-blur: 20px;
+  --st-popover-blur: 20px;
+}
+
+[data-theme="dark"][data-material="classic"] {
+  --st-glass-background: rgba(38, 38, 42, 0.86);
+  --st-glass-background-strong: rgba(50, 50, 56, 0.94);
+  --st-glass-refract: rgba(38, 38, 42, 0.86);
+  --st-glass-crystal: #ffffff;
+  --st-glass-border: var(--st-border);
+  --st-glass-shadow: var(--st-popover-shadow);
+}
+
+[data-platform="mobile"][data-material="classic"] {
+  --st-control-radius: 12px;
+  --st-field-radius: 10px;
+  --st-panel-radius: 14px;
+  --st-segmented-radius: 9px;
+  --st-segmented-item-radius: 7px;
+  --st-switch-width: 51px;
+  --st-switch-height: 31px;
+  --st-switch-thumb-width: 27px;
+  --st-switch-thumb-height: 27px;
+  --st-switch-pad: 2px;
+  --st-slider-track-height: 4px;
+  --st-slider-thumb-width: 24px;
+  --st-slider-thumb-height: 24px;
+  --st-checkbox-radius: 6px;
+}
+
+[data-material="expressive"] {
+  --st-control-radius: 9999px;
+  --st-field-radius: 12px;
+  --st-panel-radius: 18px;
+  --st-segmented-radius: 9999px;
+  --st-segmented-item-radius: 9999px;
+  --st-glass-blur: 24px;
+  --st-popover-blur: 24px;
+  --st-accent-shadow: 0 6px 18px rgba(0, 122, 255, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+  --st-glass-background: rgba(255, 255, 255, 0.58);
+  --st-glass-background-strong: rgba(255, 255, 255, 0.76);
+  --st-glass-refract: rgba(255, 255, 255, 0.28);
+  --st-glass-crystal: rgba(255, 255, 255, 0.2);
+  --st-glass-shadow: 0 14px 36px rgba(0, 0, 0, 0.1), 0 2px 6px rgba(0, 0, 0, 0.05);
+  --st-popover-background: rgba(255, 255, 255, 0.68);
+  --st-popover-border: rgba(255, 255, 255, 0.84);
+  --st-popover-shadow: var(--st-glass-highlight), var(--st-glass-shadow);
+}
+
+[data-platform="mobile"][data-material="expressive"] {
+  --st-field-radius: 16px;
+  --st-panel-radius: 26px;
+}
+
+[data-theme="dark"][data-material="expressive"] {
+  --st-accent-shadow: 0 6px 20px rgba(10, 132, 255, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  --st-glass-background: rgba(28, 30, 36, 0.56);
+  --st-glass-background-strong: rgba(40, 44, 54, 0.76);
+  --st-glass-refract: rgba(24, 26, 32, 0.3);
+  --st-glass-crystal: rgba(255, 255, 255, 0.15);
+  --st-glass-border: rgba(255, 255, 255, 0.22);
+  --st-glass-highlight:
+    inset 0 1px 1px rgba(255, 255, 255, 0.28), inset 0 -1px 1px rgba(0, 0, 0, 0.34);
+  --st-glass-shadow: 0 16px 40px rgba(0, 0, 0, 0.46), 0 2px 6px rgba(0, 0, 0, 0.26);
+  --st-popover-background: rgba(30, 32, 38, 0.7);
+  --st-popover-border: rgba(255, 255, 255, 0.2);
+  --st-popover-shadow: var(--st-glass-highlight), var(--st-glass-shadow);
+}
+
+[data-material="solid"] {
+  --st-glass-background: var(--st-surface-elevated);
+  --st-glass-background-strong: var(--st-surface-elevated);
+  --st-glass-refract: var(--st-surface-elevated);
+  --st-glass-crystal: var(--st-switch-thumb);
+  --st-glass-sheen: none;
+  --st-glass-border: var(--st-border);
+  --st-glass-highlight: 0 0 0 0 transparent;
+  --st-glass-shadow: var(--st-surface-shadow);
+  --st-glass-text-shadow: none;
+  --st-glass-blur: 0px;
+  --st-popover-background: var(--st-surface-elevated);
+  --st-popover-border: var(--st-border);
+  --st-popover-shadow: var(--st-surface-shadow);
+  --st-popover-blur: 0px;
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  [data-studia-root][data-material],
+  [data-material="classic"],
+  [data-material="expressive"] {
+    --st-glass-background: var(--st-surface-elevated);
+    --st-glass-background-strong: var(--st-surface-elevated);
+    --st-glass-refract: var(--st-surface-elevated);
+    --st-glass-crystal: var(--st-switch-thumb);
+    --st-glass-sheen: none;
+    --st-glass-border: var(--st-border);
+    --st-glass-highlight: 0 0 0 0 transparent;
+    --st-glass-shadow: var(--st-surface-shadow);
+    --st-glass-text-shadow: none;
+    --st-glass-blur: 0px;
+    --st-popover-background: var(--st-surface-elevated);
+    --st-popover-border: var(--st-border);
+    --st-popover-shadow: var(--st-surface-shadow);
+    --st-popover-blur: 0px;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  [data-studia-root][data-material],
+  [data-material="classic"],
+  [data-material="expressive"] {
+    --st-glass-background: var(--st-surface-elevated);
+    --st-glass-background-strong: var(--st-surface-elevated);
+    --st-glass-refract: var(--st-surface-elevated);
+    --st-glass-crystal: var(--st-switch-thumb);
+    --st-glass-sheen: none;
+    --st-glass-border: var(--st-border);
+    --st-glass-highlight: 0 0 0 0 transparent;
+    --st-glass-shadow: var(--st-surface-shadow);
+    --st-glass-text-shadow: none;
+    --st-glass-blur: 0px;
+    --st-popover-background: var(--st-surface-elevated);
+    --st-popover-border: var(--st-border);
+    --st-popover-shadow: var(--st-surface-shadow);
+    --st-popover-blur: 0px;
+  }
+}
+
+@media (prefers-contrast: more) {
+  [data-studia-root][data-material],
+  [data-material="classic"],
+  [data-material="expressive"] {
+    --st-border: var(--st-border-strong);
+    --st-glass-border: var(--st-border-strong);
+    --st-popover-border: var(--st-border-strong);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-studia-root] {
+    --st-motion-state: 0ms;
+    --st-motion-hover: 0ms;
+    --st-motion-press: 0ms;
+    --st-motion-disclosure: 0ms;
+    --st-motion-enter: 0ms;
+    --st-motion-exit: 0ms;
+  }
+}
