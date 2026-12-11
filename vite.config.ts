@@ -1,0 +1,29 @@
+import { resolve } from "node:path";
+import tailwindcss from "@tailwindcss/vite";
+import solid from "@solidjs/vite-plugin";
+import { defineConfig } from "vite";
+
+export default defineConfig({
+  root: resolve(import.meta.dirname, "playground"),
+  plugins: [solid(), tailwindcss()],
+  optimizeDeps: {
+    exclude: ["@ui-sdk/core"],
+  },
+  resolve: {
+    alias: [
+      { find: "studia-ui/study", replacement: resolve(import.meta.dirname, "src/study/index.ts") },
+      {
+        find: "studia-ui/optics",
+        replacement: resolve(import.meta.dirname, "src/optics/index.ts"),
+      },
+      { find: /^studia-ui$/, replacement: resolve(import.meta.dirname, "src/index.ts") },
+    ],
+  },
+  server: {
+    port: 4173,
+  },
+  build: {
+    outDir: resolve(import.meta.dirname, "dist-playground"),
+    emptyOutDir: true,
+  },
+});
