@@ -5,6 +5,7 @@ import { defineConfig } from "vite";
 
 export default defineConfig({
   root: resolve(import.meta.dirname, "playground"),
+  base: "./",
   plugins: [solid(), tailwindcss()],
   optimizeDeps: {
     exclude: ["@ui-sdk/core"],

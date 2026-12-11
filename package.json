@@ -4,6 +4,11 @@
   "description": "Open-source adaptive learning & study UI system for SolidJS 2, @ui-sdk/solid, and Tailwind CSS 4",
   "type": "module",
   "license": "MIT",
+  "homepage": "https://dongyu-will.github.io/studia/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/dongyu-will/studia.git"
+  },
   "sideEffects": [
     "**/*.css"
   ],

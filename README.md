@@ -2,6 +2,8 @@
 
 An open-source, Apple-inspired adaptive learning & study UI system for **SolidJS 2 + `@ui-sdk/solid` + Tailwind CSS 4**, crafted around **Calm Study Craft** (**One API. Desktop Study Workbench × Mobile Companion.**).
 
+Live Playground: https://dongyu-will.github.io/studia/
+
 ## Architecture
 
 - **Core Primitives (`studia-ui`)**: 23 unified adaptive primitives (`StudiaProvider`, `Button`, `Input`, `Switch`, `Slider`, `SegmentedControl`, `Select`, `Textarea`, `Checkbox`, `Radio`, `Popover`, `Dialog`, `Menu`, `Sheet`, `Tooltip`, `Badge`, `Progress`, `Separator`, `List`, `Card`, `Sidebar`, `TabBar`, `Toolbar`, `NavigationBar`) — one public API across desktop and mobile.
