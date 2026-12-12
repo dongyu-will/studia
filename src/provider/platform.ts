@@ -18,6 +18,36 @@ export const ACCENT_MODES: readonly AccentMode[] = [
   "graphite",
 ];
 
+export interface StudiaScopeAttrs {
+  "data-studia-root": "";
+  "data-transparent": "true";
+  "data-platform": ResolvedPlatform;
+  "data-theme": ResolvedTheme;
+  "data-material": ResolvedMaterial;
+  "data-accent": AccentMode;
+  "data-optics": "on" | "off";
+}
+
+export interface StudiaScopeInput {
+  platform: ResolvedPlatform;
+  theme: ResolvedTheme;
+  material: ResolvedMaterial;
+  accent: AccentMode;
+  optics: boolean;
+}
+
+export function buildStudiaScopeAttrs(state: StudiaScopeInput): StudiaScopeAttrs {
+  return {
+    "data-studia-root": "",
+    "data-transparent": "true",
+    "data-platform": state.platform,
+    "data-theme": state.theme,
+    "data-material": state.material,
+    "data-accent": state.accent,
+    "data-optics": state.optics ? "on" : "off",
+  };
+}
+
 export function resolveAccent(mode?: AccentMode): AccentMode {
   return mode ?? "blue";
 }

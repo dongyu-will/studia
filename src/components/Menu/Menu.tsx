@@ -124,12 +124,8 @@ export function MenuContent<Payload = unknown>(props: MenuContentProps<Payload>)
   return (
     <UiMenuContent<Payload>
       {...rest}
+      {...studia.scopeAttrs()}
       ref={composeRefs(props.ref as ((el: HTMLDivElement) => void) | undefined, glassRef)}
-      data-platform={studia.platform()}
-      data-theme={studia.theme()}
-      data-material={studia.material()}
-      data-accent={studia.accent()}
-      data-optics={studia.optics() ? "on" : "off"}
       class={() =>
         props.class ? `st-menu-content st-popover ${props.class}` : "st-menu-content st-popover"
       }
@@ -145,12 +141,8 @@ export function MenuSubContent<Payload = unknown>(props: MenuContentProps<Payloa
   return (
     <UiMenuSubContent<Payload>
       {...rest}
+      {...studia.scopeAttrs()}
       ref={composeRefs(props.ref as ((el: HTMLDivElement) => void) | undefined, glassRef)}
-      data-platform={studia.platform()}
-      data-theme={studia.theme()}
-      data-material={studia.material()}
-      data-accent={studia.accent()}
-      data-optics={studia.optics() ? "on" : "off"}
       class={() =>
         props.class ? `st-menu-content st-popover ${props.class}` : "st-menu-content st-popover"
       }

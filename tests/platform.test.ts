@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  buildStudiaScopeAttrs,
   resolveAccent,
   resolveMaterial,
   resolvePlatform,
@@ -105,5 +106,45 @@ describe("resolveAccent", () => {
     expect(resolveAccent(undefined)).toBe("blue");
     expect(resolveAccent("amber")).toBe("amber");
     expect(resolveAccent("graphite")).toBe("graphite");
+  });
+});
+
+describe("buildStudiaScopeAttrs", () => {
+  it("always includes data-studia-root and data-transparent for portaled overlays", () => {
+    expect(
+      buildStudiaScopeAttrs({
+        platform: "mobile",
+        theme: "dark",
+        material: "expressive",
+        accent: "amber",
+        optics: true,
+      }),
+    ).toEqual({
+      "data-studia-root": "",
+      "data-transparent": "true",
+      "data-platform": "mobile",
+      "data-theme": "dark",
+      "data-material": "expressive",
+      "data-accent": "amber",
+      "data-optics": "on",
+    });
+
+    expect(
+      buildStudiaScopeAttrs({
+        platform: "desktop",
+        theme: "light",
+        material: "solid",
+        accent: "blue",
+        optics: false,
+      }),
+    ).toEqual({
+      "data-studia-root": "",
+      "data-transparent": "true",
+      "data-platform": "desktop",
+      "data-theme": "light",
+      "data-material": "solid",
+      "data-accent": "blue",
+      "data-optics": "off",
+    });
   });
 });

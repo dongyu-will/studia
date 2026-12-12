@@ -1,0 +1,252 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { renderToString } from "@solidjs/web";
+import { describe, expect, it } from "vitest";
+import * as StudiaCore from "../src/index";
+import * as StudiaOptics from "../src/optics/index";
+import * as StudiaProviderEntry from "../src/provider/index";
+import * as StudiaStudy from "../src/study/index";
+
+const ROOT_DIR = resolve(import.meta.dirname, "..");
+
+function collectTsxFiles(dir: string, out: string[] = []): string[] {
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const full = join(dir, entry.name);
+    if (entry.isDirectory()) collectTsxFiles(full, out);
+    else if (entry.isFile() && entry.name.endsWith(".tsx")) out.push(full);
+  }
+  return out;
+}
+
+function findOpeningTagByTestId(html: string, testId: string): string {
+  const escaped = testId.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const match = new RegExp(`<[^>]*data-testid="${escaped}"[^>]*>`).exec(html);
+  expect(match, `expected opening tag with data-testid="${testId}"`).not.toBeNull();
+  return match![0];
+}
+
+function expectPortalScopeTag(tag: string, label: string) {
+  expect(tag, `${label} missing data-studia-root`).toMatch(/\bdata-studia-root(?:="")?(?=[\s>])/);
+  expect(tag, `${label} missing data-transparent="true"`).toContain('data-transparent="true"');
+  expect(tag, `${label} wrong data-platform`).toContain('data-platform="mobile"');
+  expect(tag, `${label} wrong data-theme`).toContain('data-theme="dark"');
+  expect(tag, `${label} wrong data-material`).toContain('data-material="classic"');
+  expect(tag, `${label} wrong data-accent`).toContain('data-accent="amber"');
+  expect(tag, `${label} wrong data-optics`).toContain('data-optics="off"');
+}
+
+describe("runtime barrel entrypoint smoke tests", () => {
+  it("loads core, study, optics, and provider entrypoints at runtime with expected exports", () => {
+    expect(typeof StudiaCore.StudiaProvider).toBe("function");
+    expect(typeof StudiaCore.useStudia).toBe("function");
+    expect(typeof StudiaCore.Button).toBe("function");
+    expect(typeof StudiaCore.Dialog).toBe("function");
+    expect(typeof StudiaCore.DialogContent).toBe("function");
+    expect(typeof StudiaCore.DatePicker).toBe("function");
+    expect(typeof StudiaCore.DatePickerContent).toBe("function");
+    expect(typeof StudiaCore.Popover).toBe("function");
+    expect(typeof StudiaCore.PopoverContent).toBe("function");
+    expect(typeof StudiaCore.Select).toBe("function");
+    expect(typeof StudiaCore.Sheet).toBe("function");
+    expect(typeof StudiaCore.ToastRegion).toBe("function");
+    expect(typeof StudiaCore.TooltipContent).toBe("function");
+
+    expect(typeof StudiaStudy.QuestionCard).toBe("function");
+    expect(typeof StudiaStudy.OptionList).toBe("function");
+    expect(typeof StudiaStudy.OptionItem).toBe("function");
+    expect(typeof StudiaStudy.ExplanationPanel).toBe("function");
+    expect(typeof StudiaStudy.ReviewBar).toBe("function");
+    expect(typeof StudiaStudy.resolveOptionStatus).toBe("function");
+
+    expect(typeof StudiaOptics.evaluateOpticsSupport).toBe("function");
+    expect(typeof StudiaOptics.computeLiquidGlassSample).toBe("function");
+    expect(typeof StudiaOptics.liquidGlass).toBe("function");
+    expect(typeof StudiaOptics.stepSpring).toBe("function");
+
+    expect(typeof StudiaProviderEntry.StudiaProvider).toBe("function");
+    expect(typeof StudiaProviderEntry.useStudia).toBe("function");
+    expect(StudiaProviderEntry.StudiaProvider).toBe(StudiaCore.StudiaProvider);
+    expect(StudiaProviderEntry.useStudia).toBe(StudiaCore.useStudia);
+  });
+
+  it("renders StudiaProvider, every portaled overlay part, and study components with consistent scope attrs", () => {
+    const {
+      AlertDialog,
+      AlertDialogBackdrop,
+      AlertDialogContent,
+      Button,
+      Combobox,
+      ComboboxContent,
+      ComboboxInput,
+      DatePicker,
+      DatePickerContent,
+      DatePickerInput,
+      Dialog,
+      DialogBackdrop,
+      DialogContent,
+      HoverCard,
+      HoverCardContent,
+      Menu,
+      MenuContent,
+      MenuSub,
+      MenuSubContent,
+      Popover,
+      PopoverContent,
+      Select,
+      SelectContent,
+      Sheet,
+      SheetBackdrop,
+      SheetContent,
+      StudiaProvider,
+      ToastRegion,
+      Tooltip,
+      TooltipContent,
+      useStudia,
+    } = StudiaCore;
+    const { OptionItem, OptionList, QuestionCard, QuestionCardStem } = StudiaStudy;
+
+    let fallbackScope: StudiaProviderEntry.StudiaScopeAttrs | undefined;
+
+    function FallbackProbe() {
+      const studia = useStudia();
+      fallbackScope = studia.scopeAttrs();
+      return <div data-testid="fallback-probe" {...studia.scopeAttrs()} />;
+    }
+
+    const fallbackHtml = renderToString(() => <FallbackProbe />);
+    expect(fallbackScope).toEqual({
+      "data-studia-root": "",
+      "data-transparent": "true",
+      "data-platform": "desktop",
+      "data-theme": "light",
+      "data-material": "glass",
+      "data-accent": "blue",
+      "data-optics": "off",
+    });
+    const fallbackTag = findOpeningTagByTestId(fallbackHtml, "fallback-probe");
+    expect(fallbackTag).toMatch(/\bdata-studia-root(?:="")?(?=[\s>])/);
+    expect(fallbackTag).toContain('data-transparent="true"');
+
+    const html = renderToString(() => (
+      <StudiaProvider platform="mobile" appearance="dark" material="classic" accent="amber">
+        <Button variant="primary">Submit</Button>
+        <AlertDialog open>
+          <AlertDialogBackdrop data-testid="alert-dialog-backdrop" />
+          <AlertDialogContent data-testid="alert-dialog-content">Alert</AlertDialogContent>
+        </AlertDialog>
+        <Combobox open>
+          <ComboboxInput />
+          <ComboboxContent data-testid="combobox-content">Options</ComboboxContent>
+        </Combobox>
+        <DatePicker open>
+          <DatePickerInput />
+          <DatePickerContent data-testid="date-picker-content">Calendar</DatePickerContent>
+        </DatePicker>
+        <Dialog open>
+          <DialogBackdrop data-testid="dialog-backdrop" />
+          <DialogContent data-testid="dialog-content">Modal</DialogContent>
+        </Dialog>
+        <HoverCard open>
+          <HoverCardContent data-testid="hover-card-content">Preview</HoverCardContent>
+        </HoverCard>
+        <Menu open>
+          <MenuContent data-testid="menu-content">
+            <MenuSub open>
+              <MenuSubContent data-testid="menu-sub-content">Submenu</MenuSubContent>
+            </MenuSub>
+          </MenuContent>
+        </Menu>
+        <Popover open>
+          <PopoverContent data-testid="popover-content">Details</PopoverContent>
+        </Popover>
+        <Select open>
+          <SelectContent data-testid="select-content">Choices</SelectContent>
+        </Select>
+        <Sheet open>
+          <SheetBackdrop data-testid="sheet-backdrop" />
+          <SheetContent data-testid="sheet-content" data-platform="desktop">
+            Sheet body
+          </SheetContent>
+        </Sheet>
+        <ToastRegion data-testid="toast-region" />
+        <Tooltip open>
+          <TooltipContent data-testid="tooltip-content">Tip</TooltipContent>
+        </Tooltip>
+        <QuestionCard>
+          <QuestionCardStem>Which option is correct?</QuestionCardStem>
+          <OptionList>
+            <OptionItem value="a" label="A">
+              Choice A
+            </OptionItem>
+          </OptionList>
+        </QuestionCard>
+      </StudiaProvider>
+    ));
+
+    const renderedOverlayTestIds = [
+      "alert-dialog-backdrop",
+      "alert-dialog-content",
+      "combobox-content",
+      "date-picker-content",
+      "dialog-backdrop",
+      "dialog-content",
+      "hover-card-content",
+      "menu-content",
+      "menu-sub-content",
+      "popover-content",
+      "select-content",
+      "sheet-backdrop",
+      "sheet-content",
+      "toast-region",
+      "tooltip-content",
+    ] as const;
+
+    for (const testId of renderedOverlayTestIds) {
+      expectPortalScopeTag(findOpeningTagByTestId(html, testId), testId);
+    }
+
+    // Provider scope wins over a conflicting forwarded data-platform on SheetContent.
+    const sheetTag = findOpeningTagByTestId(html, "sheet-content");
+    expect(sheetTag).toContain('data-side="bottom"');
+    expect(sheetTag).toContain('data-platform="mobile"');
+    expect(sheetTag).not.toContain('data-platform="desktop"');
+
+    expect(html).toContain("Submit");
+    expect(html).toContain("Which option is correct?");
+  });
+});
+
+describe("portal scope forwarding & packaging invariants", () => {
+  it("forbids hand-rolled portal scope attributes across src/components", () => {
+    const componentsDir = resolve(ROOT_DIR, "src/components");
+    const handRolledPattern = /\bdata-(?:studia-root|platform|theme|material|accent|optics)=/;
+
+    for (const file of collectTsxFiles(componentsDir)) {
+      const source = readFileSync(file, "utf8");
+      expect(source, `${file} must not hand-roll portal scope attributes`).not.toMatch(
+        handRolledPattern,
+      );
+    }
+  });
+
+  it("covers [data-material='glass'] in tokens.css fallback and contrast media blocks", () => {
+    const tokensCss = readFileSync(resolve(ROOT_DIR, "src/styles/tokens.css"), "utf8");
+    const glassSelectorMatches = tokensCss.match(/\[data-material="glass"\]/g) ?? [];
+    expect(glassSelectorMatches.length).toBeGreaterThanOrEqual(3);
+  });
+
+  it("keeps package.json files allowlist and vite.config.ts subpath aliases aligned", () => {
+    const pkg = JSON.parse(readFileSync(resolve(ROOT_DIR, "package.json"), "utf8")) as {
+      files?: string[];
+    };
+    expect(pkg.files).toEqual(expect.arrayContaining(["src", "README.md", "LICENSE"]));
+    expect(pkg.files).not.toContain("playground");
+    expect(pkg.files).not.toContain("tests");
+    expect(pkg.files).not.toContain("scripts");
+
+    const viteConfig = readFileSync(resolve(ROOT_DIR, "vite.config.ts"), "utf8");
+    expect(viteConfig).toContain("studia-ui/study");
+    expect(viteConfig).toContain("studia-ui/optics");
+    expect(viteConfig).toContain("studia-ui/provider");
+  });
+});

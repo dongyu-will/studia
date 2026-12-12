@@ -32,11 +32,7 @@ export function TooltipContent<Payload = unknown>(props: TooltipContentProps<Pay
   return (
     <UiTooltipContent<Payload>
       {...rest}
-      data-platform={studia.platform()}
-      data-theme={studia.theme()}
-      data-material={studia.material()}
-      data-accent={studia.accent()}
-      data-optics={studia.optics() ? "on" : "off"}
+      {...studia.scopeAttrs()}
       class={() =>
         props.class
           ? `st-tooltip-content st-popover ${props.class}`

@@ -56,10 +56,7 @@ export function DialogBackdrop(props: DialogBackdropProps) {
   return (
     <UiDialogBackdrop
       {...rest}
-      data-platform={studia.platform()}
-      data-theme={studia.theme()}
-      data-material={studia.material()}
-      data-accent={studia.accent()}
+      {...studia.scopeAttrs()}
       class={() => (props.class ? `st-dialog-backdrop ${props.class}` : "st-dialog-backdrop")}
     />
   );
@@ -79,11 +76,7 @@ export function DialogContent<Payload = unknown>(props: DialogContentProps<Paylo
   return (
     <UiDialogContent<Payload>
       {...rest}
-      data-platform={studia.platform()}
-      data-theme={studia.theme()}
-      data-material={studia.material()}
-      data-accent={studia.accent()}
-      data-optics={studia.optics() ? "on" : "off"}
+      {...studia.scopeAttrs()}
       class={() =>
         props.class ? `st-dialog-content st-popover ${props.class}` : "st-dialog-content st-popover"
       }

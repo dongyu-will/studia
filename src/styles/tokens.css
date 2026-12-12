@@ -515,6 +515,7 @@
 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   [data-studia-root][data-material],
+  [data-material="glass"],
   [data-material="classic"],
   [data-material="expressive"] {
     --st-glass-background: var(--st-surface-elevated);
@@ -536,6 +537,7 @@
 
 @media (prefers-reduced-transparency: reduce) {
   [data-studia-root][data-material],
+  [data-material="glass"],
   [data-material="classic"],
   [data-material="expressive"] {
     --st-glass-background: var(--st-surface-elevated);
@@ -557,6 +559,7 @@
 
 @media (prefers-contrast: more) {
   [data-studia-root][data-material],
+  [data-material="glass"],
   [data-material="classic"],
   [data-material="expressive"] {
     --st-border: var(--st-border-strong);

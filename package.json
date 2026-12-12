@@ -12,6 +12,12 @@
   "sideEffects": [
     "**/*.css"
   ],
+  "files": [
+    "src",
+    "README.md",
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md"
+  ],
   "exports": {
     ".": {
       "types": "./src/index.ts",

@@ -256,12 +256,8 @@ export function ComboboxContent(props: ComboboxContentProps) {
   return (
     <UiComboboxContent
       {...rest}
+      {...studia.scopeAttrs()}
       ref={composeRefs(props.ref as ((el: HTMLDivElement) => void) | undefined, glassRef)}
-      data-platform={studia.platform()}
-      data-theme={studia.theme()}
-      data-material={studia.material()}
-      data-accent={studia.accent()}
-      data-optics={studia.optics() ? "on" : "off"}
       class={() =>
         props.class
           ? `st-select-content st-combobox-content st-popover ${props.class}`

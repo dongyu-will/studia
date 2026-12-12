@@ -49,10 +49,7 @@ export function AlertDialogBackdrop(props: AlertDialogBackdropProps) {
   return (
     <UiAlertDialogBackdrop
       {...rest}
-      data-platform={studia.platform()}
-      data-theme={studia.theme()}
-      data-material={studia.material()}
-      data-accent={studia.accent()}
+      {...studia.scopeAttrs()}
       class={() => (props.class ? `st-dialog-backdrop ${props.class}` : "st-dialog-backdrop")}
     />
   );
@@ -72,11 +69,7 @@ export function AlertDialogContent<Payload = unknown>(props: AlertDialogContentP
   return (
     <UiAlertDialogContent<Payload>
       {...rest}
-      data-platform={studia.platform()}
-      data-theme={studia.theme()}
-      data-material={studia.material()}
-      data-accent={studia.accent()}
-      data-optics={studia.optics() ? "on" : "off"}
+      {...studia.scopeAttrs()}
       class={() =>
         props.class
           ? `st-dialog-content st-alert-dialog-content st-popover ${props.class}`

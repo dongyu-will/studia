@@ -155,12 +155,7 @@ export function DatePickerContent(props: DatePickerContentProps) {
   return (
     <UiDatePickerContent
       {...rest}
-      data-studia-root=""
-      data-platform={studia.platform()}
-      data-theme={studia.theme()}
-      data-material={studia.material()}
-      data-accent={studia.accent()}
-      data-optics={studia.optics() ? "on" : "off"}
+      {...studia.scopeAttrs()}
       class={() =>
         props.class
           ? `st-popover st-date-picker-content ${props.class}`

@@ -74,10 +74,7 @@ export function SheetBackdrop(props: SheetBackdropProps) {
   return (
     <UiDrawerBackdrop
       {...rest}
-      data-platform={studia.platform()}
-      data-theme={studia.theme()}
-      data-material={studia.material()}
-      data-accent={studia.accent()}
+      {...studia.scopeAttrs()}
       class={() => (props.class ? `st-sheet-backdrop ${props.class}` : "st-sheet-backdrop")}
     />
   );
@@ -100,11 +97,7 @@ export function SheetContent<Payload = unknown>(props: SheetContentProps<Payload
   return (
     <UiDrawerContent<Payload>
       {...rest}
-      data-platform={studia.platform()}
-      data-theme={studia.theme()}
-      data-material={studia.material()}
-      data-accent={studia.accent()}
-      data-optics={studia.optics() ? "on" : "off"}
+      {...studia.scopeAttrs()}
       class={() =>
         props.class ? `st-sheet-content st-popover ${props.class}` : "st-sheet-content st-popover"
       }

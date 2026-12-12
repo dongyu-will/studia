@@ -36,11 +36,7 @@ export function HoverCardContent<Payload = unknown>(props: HoverCardContentProps
   return (
     <UiHoverCardContent<Payload>
       {...rest}
-      data-platform={studia.platform()}
-      data-theme={studia.theme()}
-      data-material={studia.material()}
-      data-accent={studia.accent()}
-      data-optics={studia.optics() ? "on" : "off"}
+      {...studia.scopeAttrs()}
       class={() =>
         props.class
           ? `st-hover-card-content st-popover ${props.class}`

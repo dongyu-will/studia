@@ -143,7 +143,7 @@ export function evaluateOpticsSupport(env: BrowserCapabilityInput): boolean {
   if (!env.supportsUrlBackdrop) return false;
 
   const ua = env.userAgent;
-  return /Chrome\/|Chromium\/|Edg\//.test(ua) && !/OPR\//.test(ua) ? true : /Chrome\//.test(ua);
+  return /Chrome\/|Chromium\/|Edg\//.test(ua) && !/OPR\//.test(ua);
 }
 
 export function detectSvgBackdropSupport(): boolean {

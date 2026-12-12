@@ -78,8 +78,14 @@ describe("Snell meniscus refraction", () => {
   it("enables SVG backdrop refraction only on supported Chromium without a11y reduction", () => {
     const chromeUa =
       "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36";
+    const edgeUa =
+      "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36 Edg/134.0.0.0";
+    const operaUa =
+      "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36 OPR/118.0.0.0";
     const safariUa =
       "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.3 Safari/605.1.15";
+    const firefoxUa =
+      "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:136.0) Gecko/20100101 Firefox/136.0";
 
     expect(
       evaluateOpticsSupport({
@@ -95,7 +101,37 @@ describe("Snell meniscus refraction", () => {
       evaluateOpticsSupport({
         hasWindow: true,
         supportsUrlBackdrop: true,
+        userAgent: edgeUa,
+        reducedMotion: false,
+        reducedTransparency: false,
+      }),
+    ).toBe(true);
+
+    expect(
+      evaluateOpticsSupport({
+        hasWindow: true,
+        supportsUrlBackdrop: true,
+        userAgent: operaUa,
+        reducedMotion: false,
+        reducedTransparency: false,
+      }),
+    ).toBe(false);
+
+    expect(
+      evaluateOpticsSupport({
+        hasWindow: true,
+        supportsUrlBackdrop: true,
         userAgent: safariUa,
+        reducedMotion: false,
+        reducedTransparency: false,
+      }),
+    ).toBe(false);
+
+    expect(
+      evaluateOpticsSupport({
+        hasWindow: true,
+        supportsUrlBackdrop: true,
+        userAgent: firefoxUa,
         reducedMotion: false,
         reducedTransparency: false,
       }),
@@ -108,6 +144,16 @@ describe("Snell meniscus refraction", () => {
         userAgent: chromeUa,
         reducedMotion: true,
         reducedTransparency: false,
+      }),
+    ).toBe(false);
+
+    expect(
+      evaluateOpticsSupport({
+        hasWindow: true,
+        supportsUrlBackdrop: true,
+        userAgent: chromeUa,
+        reducedMotion: false,
+        reducedTransparency: true,
       }),
     ).toBe(false);
   });

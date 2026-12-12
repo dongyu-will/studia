@@ -9,6 +9,7 @@ import {
 } from "solid-js";
 import { detectSvgBackdropSupport } from "../optics/refraction";
 import {
+  buildStudiaScopeAttrs,
   readMaterialCapabilities,
   readSystemDarkPreference,
   readViewportMetrics,
@@ -24,8 +25,11 @@ import {
   type ResolvedMaterial,
   type ResolvedPlatform,
   type ResolvedTheme,
+  type StudiaScopeAttrs,
   type ViewportMetrics,
 } from "./platform";
+
+export type { StudiaScopeAttrs };
 
 export interface StudiaProviderProps {
   platform?: PlatformMode;
@@ -40,15 +44,6 @@ export interface StudiaProviderProps {
   children?: JSX.Element;
 }
 
-export interface StudiaScopeAttrs {
-  "data-studia-root": "";
-  "data-platform": ResolvedPlatform;
-  "data-theme": ResolvedTheme;
-  "data-material": ResolvedMaterial;
-  "data-accent": AccentMode;
-  "data-optics": "on" | "off";
-}
-
 export interface StudiaContextValue {
   platform: Accessor<ResolvedPlatform>;
   theme: Accessor<ResolvedTheme>;
@@ -60,14 +55,13 @@ export interface StudiaContextValue {
   scopeAttrs: Accessor<StudiaScopeAttrs>;
 }
 
-const DEFAULT_SCOPE_ATTRS: StudiaScopeAttrs = {
-  "data-studia-root": "",
-  "data-platform": "desktop",
-  "data-theme": "light",
-  "data-material": "glass",
-  "data-accent": "blue",
-  "data-optics": "off",
-};
+const DEFAULT_SCOPE_ATTRS: StudiaScopeAttrs = buildStudiaScopeAttrs({
+  platform: "desktop",
+  theme: "light",
+  material: "glass",
+  accent: "blue",
+  optics: false,
+});
 
 const FALLBACK_CONTEXT: StudiaContextValue = {
   platform: () => "desktop",
@@ -159,14 +153,15 @@ export function StudiaProvider(props: StudiaProviderProps) {
     return svgSupport();
   });
 
-  const scopeAttrs = createMemo<StudiaScopeAttrs>(() => ({
-    "data-studia-root": "",
-    "data-platform": platform(),
-    "data-theme": theme(),
-    "data-material": material(),
-    "data-accent": accent(),
-    "data-optics": optics() ? "on" : "off",
-  }));
+  const scopeAttrs = createMemo<StudiaScopeAttrs>(() =>
+    buildStudiaScopeAttrs({
+      platform: platform(),
+      theme: theme(),
+      material: material(),
+      accent: accent(),
+      optics: optics(),
+    }),
+  );
 
   const contextValue: StudiaContextValue = {
     platform,

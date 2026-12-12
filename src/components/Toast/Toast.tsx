@@ -132,13 +132,9 @@ export function ToastRegion(props: ToastRegionProps) {
   return (
     <UiToastRegion
       {...rest}
+      {...studia.scopeAttrs()}
       side={placement().side}
       align={placement().align}
-      data-platform={studia.platform()}
-      data-theme={studia.theme()}
-      data-material={studia.material()}
-      data-accent={studia.accent()}
-      data-optics={studia.optics() ? "on" : "off"}
       class={() => (props.class ? `st-toast-region ${props.class}` : "st-toast-region")}
     >
       {(toastData, item) => (
