@@ -2,7 +2,7 @@
 
 ## 1. 项目目标与文档职责
 
-本项目是面向 SolidJS 2 的开源自适应学习与刷题 UI 系统（**Studia**，`studia-ui`），采用 `@ui-sdk/solid` 底层能力与 Tailwind CSS 4，遵循 **Calm Study Craft（Apple 启发的静谧专注学习美学）**。同一组件 API 在桌面端呈现专注刷题工作台体验，在移动端呈现单手轻伴侣体验。
+Studia（`studia-ui`）是面向 SolidJS 2 的基础组件与学习工具组件库，采用 `@ui-sdk/solid` 与 Tailwind CSS 4。桌面和移动布局共用公开 API。默认使用实色，按需开启玻璃效果，学习工具通过独立子入口提供。组件命名与默认行为保持平台中立。
 
 开始任务前阅读本文件；涉及产品范围与 API 时阅读 [PRODUCT.md](PRODUCT.md)，涉及视觉、布局、材质时阅读 [DESIGN.md](DESIGN.md)。三份文档分别管理工程行为、产品决策和设计规范，不重复维护同一规则。用户明确指令优先；发现文档与代码冲突时，说明差异并修正对应事实，不自行扩大需求。
 
@@ -30,7 +30,7 @@
 
 ## 4. 组件开发规则
 
-- 保持一个公开组件 API、一个状态模型；不把 macOS / iOS 拆成两套公开组件库。优先组合 UI SDK 原生 parts，保留受控/非受控语义、事件、ref、children、表单和无障碍能力，不丢失原有属性。
+- 保持一个公开组件 API、一个状态模型；桌面和移动端共用公开接口。优先组合 UI SDK 原生 parts，保留受控/非受控语义、事件、ref、children、表单和无障碍能力，不丢失原有属性。
 - 采用 Solid 2 当前官方响应式与 JSX API；状态尽可能就近维护。不要为已有底层状态建立镜像状态或多余 effect；避免破坏 props 的响应式。以安装版本类型与文档为准。
 - 类型明确，按需导出，保持命名一致；不以 `any` 或类型断言掩盖不兼容。复杂组件优先组合式 API，不制造封装层链条。
 - 先用 CSS Variables 处理视觉差异，再用 UI SDK 原生 presentation 处理行为差异，只有结构确实不同才分支。适配器应当轻薄；手动平台覆盖必须与主题及弹层一致。
@@ -45,20 +45,20 @@
 
 ```text
 src/
-  components/       # 50 个核心双端自适应基础组件
+  components/       # 51 个通用自适应组件
   study/            # studia-ui/study 学习与刷题域组件及纯状态辅助函数
   styles/           # tokens、主题、材质、学习样式与 Tailwind 映射
   provider/         # 最小的平台/主题配置及上下文
   optics/           # 渐进式 SVG 折射与阻尼弹簧原语
   index.ts          # 核心公开导出
-playground/         # Study Workbench 样板、组件目录及双端预览
+playground/         # 当前维护的通用控件与玻璃效果双端预览
 tests/              # 关键交互、状态逻辑与回归测试
 AGENTS.md
 DESIGN.md
 PRODUCT.md
 ```
 
-- 样式交付分两阶段推进：第一阶段面向当前 Solid 2 + Tailwind 4 宿主项目，通过 `@source` 扫描组件源码配合 `@import 'studia-ui/styles.css'` 接入；第二阶段（对外正式发布前）提供不依赖 Tailwind 的预编译独立 `styles.css`（隔离前缀、不注入全局 Preflight，且限制默认规则作用域）。
+- 样式交付分两阶段推进：第一阶段面向当前 Solid 2 + Tailwind 4 宿主项目，通过 `@source` 扫描组件源码并导入 `studia-ui/core.css`，含学习扩展时可使用 `studia-ui/styles.css`；第二阶段（对外正式发布前）提供不依赖 Tailwind 的预编译独立 `styles.css`（隔离前缀、不注入全局 Preflight，且限制默认规则作用域）。
 - `src/optics/` 为轻量级渐进增强引擎（零外部依赖的 SVG `feDisplacementMap` 折射与阻尼弹簧物理），仅在受支持浏览器且 `optics` 开启时作用于标志性交互控件，不引入 WebGL 或第三方动画库，不支持时自动无损退回纯 CSS 玻璃。
 - 实际兼容性验证后才对外发布。
 
@@ -80,10 +80,10 @@ PRODUCT.md
 
 ## 8. Studia 仓库现有约定
 
-本仓库（**Studia**，`studia-ui`，MIT 协议）为面向学习与刷题生态的开源 Apple 启发双平台自适应 UI 系统，采用单包仓库结构（`src/`、`playground/`、`tests/`、`scripts/`）：
+本仓库（**Studia**，`studia-ui`，MIT 协议）为面向 SolidJS 2 的开源基础组件与学习工具组件库，采用单包仓库结构（`src/`、`playground/`、`tests/`、`scripts/`）：
 - **公开 API 形态**：统一自适应组件 API（`<StudiaProvider>`、`useStudia`、`<Button>`、`<Switch>` 等）与领域子入口 `studia-ui/study`（`<QuestionCard>`、`<OptionList>`、`<ExplanationPanel>`、`<ReviewBar>`），不拆分为两套独立的桌面 / 移动公开组件库。
 - **领域解耦（Domain-Agnostic Study Layer）**：`studia-ui/study` 仅封装学习交互与视觉语义，必须采用插槽（`JSX.Element`）和数据驱动 Props；严禁在库内硬编码特定考纲分类、FSRS/SM-2 排程计算、后端 Schema 或固定的 Markdown / LaTeX / 图标库依赖。
-- **内容实色红线（Content Surface Redline）**：阅读正文、题干、选项与解析表面保持实色高对比，不对正文卡片使用毛玻璃或模糊；玻璃材质与 `optics` 仅作用于浮动导航、浮动评分条与弹层。
+- **内容实色红线（Content Surface Redline）**：阅读正文、题干、选项与解析表面保持实色高对比，不对正文卡片使用毛玻璃或模糊；玻璃材质与 `optics` 按需作用于浮动导航、操作栏、弹层和控件指示器。
 - **Solid 2.0 具体约束**：Never destructure `props`. Read reactive props inside JSX, `createMemo`, or 2-argument `createEffect(compute, apply)`. Use `<Show>` instead of early returns. Prefer `@ui-sdk/solid/*` primitives over bare interactive HTML elements.
 - **图标零依赖（Icon Independence）**：`studia-ui` must not depend on any third-party icon package. Use tiny inline SVGs for default close/search/chevron chrome and accept `JSX.Element` icon slots.
 - **CSS 规范（CSS Hygiene）**：Keep hex literals strictly in `src/styles/tokens.css`, keep Light/Dark parity across `--st-*` tokens, and wrap `:hover` rules in `@media (hover: hover) { ... }`.

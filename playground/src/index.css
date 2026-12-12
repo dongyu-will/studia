@@ -1,11 +1,114 @@
 @import "@ui-sdk/core/layer.css";
 @import "tailwindcss";
 @source '../../src';
-@import "../../src/styles/index.css";
+@import "../../src/styles/core.css";
 
 html,
 body,
 #root {
   margin: 0;
   min-height: 100%;
+}
+
+.playground-shell {
+  --st-directory-width: 12rem;
+  --st-preview-top: calc(var(--st-playground-nav-height, 6rem) + 1.25rem);
+}
+
+.catalog-title {
+  display: none;
+}
+
+.catalog-sidebar {
+  top: var(--st-preview-top);
+  display: none;
+  max-height: calc(100dvh - var(--st-preview-top) - 2.5rem);
+}
+
+.catalog-items .st-sidebar-item {
+  min-height: max(var(--st-control-height), 2.5rem);
+  gap: 0.625rem;
+}
+
+.catalog-items .st-sidebar-item[data-active="true"] {
+  background-color: var(--st-accent-bg);
+  color: var(--st-accent-text);
+}
+
+.catalog-items .st-sidebar-item-label {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.catalog-filter {
+  order: 1;
+  flex-basis: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  margin: -0.25rem;
+  padding: 0.25rem;
+}
+
+@media (min-width: 64rem) {
+  [data-platform="desktop"] > .playground-shell {
+    display: grid;
+    grid-template-columns: var(--st-directory-width) minmax(0, 1fr);
+    align-items: start;
+    max-width: 80rem;
+
+    > nav {
+      grid-column: 1 / -1;
+    }
+
+    @media (min-height: 36rem) {
+      .playground-preview > header {
+        position: sticky;
+        top: var(--st-preview-top);
+        z-index: 10;
+      }
+    }
+
+    .catalog-title {
+      display: block;
+    }
+
+    .catalog-sidebar {
+      display: flex;
+    }
+
+    .catalog-filter {
+      order: 0;
+      flex: 1;
+      flex-wrap: wrap;
+      overflow: visible;
+      margin: 0;
+      padding: 0;
+    }
+
+    .catalog-compact {
+      display: none;
+    }
+  }
+}
+
+@media (width < 40rem) {
+  .preview-platform .st-segmented-item {
+    padding-inline: 0.625rem;
+    font-size: clamp(0.8125rem, 3.8vw, 1rem);
+  }
+}
+
+.catalog-grid > section {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+.catalog-search::-webkit-search-cancel-button {
+  appearance: none;
+}
+
+@container catalog (min-width: 48rem) {
+  .catalog-grid:not([data-filtered]) > .catalog-pair {
+    grid-column: auto;
+  }
 }

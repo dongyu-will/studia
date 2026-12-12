@@ -1,7 +1,7 @@
 {
   "name": "studia-ui",
   "version": "0.1.0",
-  "description": "Open-source adaptive learning & study UI system for SolidJS 2, @ui-sdk/solid, and Tailwind CSS 4",
+  "description": "Adaptive UI primitives and study tools for SolidJS 2",
   "type": "module",
   "license": "MIT",
   "homepage": "https://dongyu-will.github.io/studia/",
@@ -23,9 +23,29 @@
       "types": "./src/index.ts",
       "default": "./src/index.ts"
     },
+    "./button": {
+      "types": "./src/components/Button/Button.tsx",
+      "default": "./src/components/Button/Button.tsx"
+    },
+    "./segmented-control": {
+      "types": "./src/components/SegmentedControl/SegmentedControl.tsx",
+      "default": "./src/components/SegmentedControl/SegmentedControl.tsx"
+    },
+    "./sheet": {
+      "types": "./src/components/Sheet/Sheet.tsx",
+      "default": "./src/components/Sheet/Sheet.tsx"
+    },
+    "./highlighted-text": {
+      "types": "./src/components/HighlightedText/HighlightedText.tsx",
+      "default": "./src/components/HighlightedText/HighlightedText.tsx"
+    },
     "./study": {
       "types": "./src/study/index.ts",
       "default": "./src/study/index.ts"
+    },
+    "./optics/math": {
+      "types": "./src/optics/math.ts",
+      "default": "./src/optics/math.ts"
     },
     "./optics": {
       "types": "./src/optics/index.ts",
@@ -35,6 +55,7 @@
       "types": "./src/provider/index.ts",
       "default": "./src/provider/index.ts"
     },
+    "./core.css": "./src/styles/core.css",
     "./styles.css": "./src/styles/index.css",
     "./base.css": "./src/styles/base.css",
     "./study.css": "./src/styles/study.css",

@@ -44,7 +44,7 @@ export function Switch(props: SwitchProps) {
 
   const [pressed, setPressed] = createSignal(false);
   const initialChecked = untrack(() => Boolean(props.checked ?? props.defaultChecked ?? false));
-  const [checkedForSpring, setCheckedForSpring] = createSignal(initialChecked);
+  const [uncontrolledChecked, setUncontrolledChecked] = createSignal(initialChecked);
   const [springPos, setSpringPos] = createSignal<SpringState>({
     value: initialChecked ? 1 : 0,
     velocity: 0,
@@ -52,18 +52,9 @@ export function Switch(props: SwitchProps) {
   const [engaged, setEngaged] = createSignal(false);
 
   createEffect(
-    () => props.checked,
-    (controlled) => {
-      if (controlled !== undefined) {
-        setCheckedForSpring(controlled);
-      }
-    },
-  );
-
-  createEffect(
     () => ({
       active: opticsActive(),
-      target: checkedForSpring() ? 1 : 0,
+      target: (props.checked ?? uncontrolledChecked()) ? 1 : 0,
       isPressed: pressed(),
     }),
     (next) => {
@@ -73,12 +64,6 @@ export function Switch(props: SwitchProps) {
         return;
       }
 
-      if (isSpringSettled(springPos(), next.target) && !next.isPressed) {
-        setEngaged(false);
-        return;
-      }
-
-      setEngaged(true);
       let rafId = 0;
       let lastTime = performance.now();
 
@@ -87,12 +72,13 @@ export function Switch(props: SwitchProps) {
         lastTime = now;
 
         const updated = stepSpring(springPos(), next.target, dt, SPRING_PRESETS.loupe);
-        setSpringPos(updated);
-
-        if (isSpringSettled(updated, next.target) && !pressed()) {
-          setEngaged(false);
+        if (isSpringSettled(updated, next.target)) {
+          setSpringPos({ value: next.target, velocity: 0 });
+          setEngaged(next.isPressed);
           return;
         }
+        setSpringPos(updated);
+        setEngaged(true);
         rafId = requestAnimationFrame(tick);
       };
 
@@ -119,8 +105,8 @@ export function Switch(props: SwitchProps) {
     details: ChangeDetails<SwitchCheckedChangeReason>,
   ) => {
     props.onCheckedChange?.(checked, details);
-    if (!details.canceled && untrack(() => props.checked) === undefined) {
-      setCheckedForSpring(checked);
+    if (!details.canceled && props.checked === undefined) {
+      setUncontrolledChecked(checked);
     }
   };
 

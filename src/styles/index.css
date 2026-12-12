@@ -1,5 +1,2 @@
-@import "./tokens.css";
-@import "./theme.css";
-@import "./base.css";
-@import "./materials.css";
+@import "./core.css";
 @import "./study.css";

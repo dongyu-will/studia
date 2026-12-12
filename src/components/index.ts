@@ -731,6 +731,8 @@ export {
   type UiScrollAreaScrollbarProps,
 } from "./ScrollArea/ScrollArea";
 export {
+  SegmentedOptions,
+  type SegmentedOptionsProps,
   createSegmentedControlController,
   SegmentedControl,
   SegmentedControlItem,
@@ -1062,3 +1064,5 @@ export {
   type UiTreeGroupProps,
   type UiTreeItemProps,
 } from "./Tree/Tree";
+
+export { HighlightedText, type HighlightedTextProps } from "./HighlightedText/HighlightedText";

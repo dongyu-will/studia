@@ -324,9 +324,7 @@
 :root,
 [data-studia-root],
 [data-platform="desktop"] {
-  --st-font-sans:
-    -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB",
-    "Microsoft YaHei", system-ui, sans-serif;
+  --st-font-sans: system-ui, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
   --st-space-xs: 4px;
   --st-space-sm: 8px;
   --st-space-md: 12px;
@@ -338,19 +336,21 @@
   --st-control-radius: 8px;
   --st-field-radius: 8px;
   --st-panel-radius: 16px;
+  --st-floating-radius: var(--st-panel-radius);
+  --st-slider-drag-scale: 1.08;
   --st-popover-item-radius: max(6px, calc(var(--st-panel-radius) - var(--st-space-xs)));
   --st-capsule-radius: 9999px;
   --st-control-px: 11px;
   --st-font-size-control: 0.8125rem;
   --st-font-size-body: 0.875rem;
   --st-font-size-muted: 0.75rem;
-  --st-switch-width: 44px;
+  --st-switch-width: 38px;
   --st-switch-height: 22px;
-  --st-switch-thumb-width: 24px;
+  --st-switch-thumb-width: 18px;
   --st-switch-thumb-height: 18px;
   --st-switch-pad: 2px;
   --st-slider-track-height: 5px;
-  --st-slider-thumb-width: 28px;
+  --st-slider-thumb-width: 18px;
   --st-slider-thumb-height: 18px;
   --st-segmented-radius: 9px;
   --st-segmented-item-radius: 7px;
@@ -359,6 +359,8 @@
   --st-radio-dot-size: 6px;
   --st-textarea-min-height: 5.5rem;
   --st-glass-blur: 22px;
+  --st-glass-filter: blur(var(--st-glass-blur)) saturate(195%);
+  --st-popover-filter: blur(var(--st-popover-blur)) saturate(165%);
   --st-popover-blur: 20px;
   --st-motion-state: 130ms;
   --st-motion-hover: 140ms;
@@ -380,6 +382,8 @@
   --st-control-radius: 9999px;
   --st-field-radius: 14px;
   --st-panel-radius: 22px;
+  --st-floating-radius: var(--st-capsule-radius);
+  --st-slider-drag-scale: 1.26;
   --st-control-px: 18px;
   --st-font-size-control: 1rem;
   --st-font-size-body: 1.0625rem;
@@ -403,97 +407,14 @@
   --st-kbd-display: none;
 }
 
-/* Classic macOS Sequoia / iOS 18 Notes era */
-[data-material="classic"] {
-  --st-control-radius: 6px;
-  --st-field-radius: 6px;
-  --st-panel-radius: 10px;
-  --st-segmented-radius: 7px;
-  --st-segmented-item-radius: 5px;
-  --st-switch-width: 34px;
-  --st-switch-height: 20px;
-  --st-switch-thumb-width: 16px;
-  --st-switch-thumb-height: 16px;
-  --st-switch-pad: 2px;
-  --st-slider-track-height: 4px;
-  --st-slider-thumb-width: 16px;
-  --st-slider-thumb-height: 16px;
-  --st-glass-background: rgba(255, 255, 255, 0.86);
-  --st-glass-background-strong: rgba(255, 255, 255, 0.94);
-  --st-glass-refract: rgba(255, 255, 255, 0.86);
-  --st-glass-crystal: #ffffff;
+/* Desktop glass keeps the denser toolbar and menu text on a quieter background. */
+[data-platform="desktop"][data-material="glass"] {
+  --st-glass-background: var(--st-glass-background-strong);
+  --st-glass-refract: color-mix(in oklab, var(--st-surface-elevated) 82%, transparent);
   --st-glass-sheen: none;
   --st-glass-border: var(--st-border);
   --st-glass-highlight: 0 0 0 0 transparent;
-  --st-glass-shadow: var(--st-popover-shadow);
   --st-glass-text-shadow: none;
-  --st-glass-blur: 20px;
-  --st-popover-blur: 20px;
-}
-
-[data-theme="dark"][data-material="classic"] {
-  --st-glass-background: rgba(38, 38, 42, 0.86);
-  --st-glass-background-strong: rgba(50, 50, 56, 0.94);
-  --st-glass-refract: rgba(38, 38, 42, 0.86);
-  --st-glass-crystal: #ffffff;
-  --st-glass-border: var(--st-border);
-  --st-glass-shadow: var(--st-popover-shadow);
-}
-
-[data-platform="mobile"][data-material="classic"] {
-  --st-control-radius: 12px;
-  --st-field-radius: 10px;
-  --st-panel-radius: 14px;
-  --st-segmented-radius: 9px;
-  --st-segmented-item-radius: 7px;
-  --st-switch-width: 51px;
-  --st-switch-height: 31px;
-  --st-switch-thumb-width: 27px;
-  --st-switch-thumb-height: 27px;
-  --st-switch-pad: 2px;
-  --st-slider-track-height: 4px;
-  --st-slider-thumb-width: 24px;
-  --st-slider-thumb-height: 24px;
-  --st-checkbox-radius: 6px;
-}
-
-[data-material="expressive"] {
-  --st-control-radius: 9999px;
-  --st-field-radius: 12px;
-  --st-panel-radius: 18px;
-  --st-segmented-radius: 9999px;
-  --st-segmented-item-radius: 9999px;
-  --st-glass-blur: 24px;
-  --st-popover-blur: 24px;
-  --st-accent-shadow: 0 6px 18px rgba(0, 122, 255, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.32);
-  --st-glass-background: rgba(255, 255, 255, 0.58);
-  --st-glass-background-strong: rgba(255, 255, 255, 0.76);
-  --st-glass-refract: rgba(255, 255, 255, 0.28);
-  --st-glass-crystal: rgba(255, 255, 255, 0.2);
-  --st-glass-shadow: 0 14px 36px rgba(0, 0, 0, 0.1), 0 2px 6px rgba(0, 0, 0, 0.05);
-  --st-popover-background: rgba(255, 255, 255, 0.68);
-  --st-popover-border: rgba(255, 255, 255, 0.84);
-  --st-popover-shadow: var(--st-glass-highlight), var(--st-glass-shadow);
-}
-
-[data-platform="mobile"][data-material="expressive"] {
-  --st-field-radius: 16px;
-  --st-panel-radius: 26px;
-}
-
-[data-theme="dark"][data-material="expressive"] {
-  --st-accent-shadow: 0 6px 20px rgba(10, 132, 255, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.24);
-  --st-glass-background: rgba(28, 30, 36, 0.56);
-  --st-glass-background-strong: rgba(40, 44, 54, 0.76);
-  --st-glass-refract: rgba(24, 26, 32, 0.3);
-  --st-glass-crystal: rgba(255, 255, 255, 0.15);
-  --st-glass-border: rgba(255, 255, 255, 0.22);
-  --st-glass-highlight:
-    inset 0 1px 1px rgba(255, 255, 255, 0.28), inset 0 -1px 1px rgba(0, 0, 0, 0.34);
-  --st-glass-shadow: 0 16px 40px rgba(0, 0, 0, 0.46), 0 2px 6px rgba(0, 0, 0, 0.26);
-  --st-popover-background: rgba(30, 32, 38, 0.7);
-  --st-popover-border: rgba(255, 255, 255, 0.2);
-  --st-popover-shadow: var(--st-glass-highlight), var(--st-glass-shadow);
 }
 
 [data-material="solid"] {
@@ -507,6 +428,8 @@
   --st-glass-shadow: var(--st-surface-shadow);
   --st-glass-text-shadow: none;
   --st-glass-blur: 0px;
+  --st-glass-filter: none;
+  --st-popover-filter: none;
   --st-popover-background: var(--st-surface-elevated);
   --st-popover-border: var(--st-border);
   --st-popover-shadow: var(--st-surface-shadow);
@@ -515,9 +438,7 @@
 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   [data-studia-root][data-material],
-  [data-material="glass"],
-  [data-material="classic"],
-  [data-material="expressive"] {
+  [data-material="glass"] {
     --st-glass-background: var(--st-surface-elevated);
     --st-glass-background-strong: var(--st-surface-elevated);
     --st-glass-refract: var(--st-surface-elevated);
@@ -528,6 +449,8 @@
     --st-glass-shadow: var(--st-surface-shadow);
     --st-glass-text-shadow: none;
     --st-glass-blur: 0px;
+    --st-glass-filter: none;
+    --st-popover-filter: none;
     --st-popover-background: var(--st-surface-elevated);
     --st-popover-border: var(--st-border);
     --st-popover-shadow: var(--st-surface-shadow);
@@ -537,9 +460,7 @@
 
 @media (prefers-reduced-transparency: reduce) {
   [data-studia-root][data-material],
-  [data-material="glass"],
-  [data-material="classic"],
-  [data-material="expressive"] {
+  [data-material="glass"] {
     --st-glass-background: var(--st-surface-elevated);
     --st-glass-background-strong: var(--st-surface-elevated);
     --st-glass-refract: var(--st-surface-elevated);
@@ -550,6 +471,8 @@
     --st-glass-shadow: var(--st-surface-shadow);
     --st-glass-text-shadow: none;
     --st-glass-blur: 0px;
+    --st-glass-filter: none;
+    --st-popover-filter: none;
     --st-popover-background: var(--st-surface-elevated);
     --st-popover-border: var(--st-border);
     --st-popover-shadow: var(--st-surface-shadow);
@@ -559,9 +482,7 @@
 
 @media (prefers-contrast: more) {
   [data-studia-root][data-material],
-  [data-material="glass"],
-  [data-material="classic"],
-  [data-material="expressive"] {
+  [data-material="glass"] {
     --st-border: var(--st-border-strong);
     --st-glass-border: var(--st-border-strong);
     --st-popover-border: var(--st-border-strong);

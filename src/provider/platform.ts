@@ -4,7 +4,7 @@ export type ResolvedPlatform = "desktop" | "mobile";
 export type AppearanceMode = "system" | "light" | "dark";
 export type ResolvedTheme = "light" | "dark";
 
-export type MaterialMode = "classic" | "glass" | "expressive" | "solid";
+export type MaterialMode = "solid" | "glass";
 export type ResolvedMaterial = MaterialMode;
 
 export type AccentMode = "blue" | "amber" | "orange" | "red" | "green" | "graphite";
@@ -101,23 +101,9 @@ export function resolveTheme(mode: AppearanceMode, prefersDark: boolean): Resolv
   return prefersDark ? "dark" : "light";
 }
 
-/**
- * Progressive material degradation contract (`expressive` -> `glass` -> `solid`, and `classic` -> `solid`):
- * - explicit `'solid'`, missing backdrop-filter, or `prefers-reduced-transparency` -> `'solid'`
- * - `'expressive'` under `prefers-reduced-motion`, `prefers-contrast: more`, or `optics={false}` -> `'glass'`
- * - otherwise honors requested material (`'classic'`, `'glass'`, or `'expressive'`)
- */
+/** Glass remains available without SVG refraction. */
 export function resolveMaterial(mode: MaterialMode, caps: MaterialCapabilities): ResolvedMaterial {
-  if (mode === "solid") {
-    return "solid";
-  }
-  if (!caps.backdropFilter || caps.reducedTransparency) {
-    return "solid";
-  }
-  if (mode === "expressive" && (caps.reducedMotion || caps.moreContrast || !caps.opticsEnabled)) {
-    return "glass";
-  }
-  return mode;
+  return mode === "glass" && caps.backdropFilter && !caps.reducedTransparency ? "glass" : "solid";
 }
 
 export function readMaterialCapabilities(opticsEnabled: boolean): MaterialCapabilities {

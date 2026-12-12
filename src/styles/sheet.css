@@ -1,0 +1,270 @@
+@layer components {
+  .st-dialog-backdrop,
+  .st-sheet-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    width: auto;
+    height: auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background-color: var(--st-sheet-backdrop);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+  }
+
+  [data-slot="drawer-backdrop"][data-hidden] {
+    display: none;
+  }
+
+  .st-dialog-header,
+  .st-sheet-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--st-space-sm);
+  }
+
+  .st-dialog-title,
+  .st-sheet-title {
+    margin: 0;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    color: var(--st-foreground);
+  }
+
+  .st-dialog-description,
+  .st-sheet-description {
+    margin: 0;
+    font-size: var(--st-font-size-control);
+    line-height: 1.5;
+    color: var(--st-muted);
+  }
+
+  .st-dialog-close-icon,
+  .st-sheet-close-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 1.75rem;
+    height: 1.75rem;
+    border: 0;
+    border-radius: var(--st-capsule-radius);
+    background-color: var(--st-surface-subtle);
+    color: var(--st-muted);
+    cursor: pointer;
+    touch-action: manipulation;
+    transition:
+      background-color var(--st-motion-state) var(--st-ease-state),
+      color var(--st-motion-state) var(--st-ease-state);
+  }
+
+  @media (hover: hover) {
+    .st-dialog-close-icon:hover,
+    .st-sheet-close-icon:hover {
+      background-color: var(--st-surface-subtle-hover);
+      color: var(--st-foreground);
+    }
+  }
+
+  .st-dialog-footer,
+  .st-sheet-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--st-space-sm);
+    margin-top: var(--st-space-xs);
+  }
+
+  /* Sheet (Drawer) */
+  [data-slot="drawer-viewport"] {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    pointer-events: none;
+  }
+
+  [data-slot="drawer-viewport"][data-side="top"] {
+    justify-content: flex-start;
+  }
+
+  [data-slot="drawer-viewport"]:is([data-side="left"], [data-side="right"]) {
+    flex-direction: row;
+  }
+
+  [data-slot="drawer-viewport"][data-side="left"] > * {
+    margin-right: auto;
+  }
+
+  [data-slot="drawer-viewport"][data-side="right"] > * {
+    margin-left: auto;
+  }
+
+  [data-slot="drawer-viewport"] > * {
+    pointer-events: auto;
+  }
+
+  .st-sheet-content {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--st-space-md);
+    width: 100%;
+    max-height: 85dvh;
+    padding: var(--st-space-lg);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    outline: none;
+  }
+
+  .st-sheet-content::after {
+    position: absolute;
+    content: "";
+    background: inherit;
+    pointer-events: none;
+  }
+
+  .st-sheet-content[data-side="bottom"] {
+    max-width: 34rem;
+    height: fit-content;
+    margin-inline: auto;
+    padding-bottom: max(var(--st-space-lg), env(safe-area-inset-bottom));
+    border-bottom: 0;
+    border-radius: var(--st-panel-radius) var(--st-panel-radius) 0 0;
+  }
+
+  .st-sheet-content[data-side="bottom"][data-st-expandable] {
+    height: 85dvh;
+    /* Let the drawer viewport receive touch drags. Long content scrolls inside the sheet. */
+    overflow: hidden;
+    overscroll-behavior: auto;
+    padding-bottom: calc(
+      max(var(--st-space-lg), env(safe-area-inset-bottom)) + 35dvh * (1 - var(--drawer-expand, 0))
+    );
+  }
+
+  /* The scroll region owns its safe area. Reserve only the hidden part of a snapped sheet. */
+  .st-sheet-content[data-side="bottom"].st-sheet-inset {
+    max-width: none;
+    gap: 0;
+    overflow: hidden;
+    padding: 0;
+
+    &[data-st-expandable] {
+      padding-bottom: calc(35dvh * (1 - var(--drawer-expand, 0)));
+    }
+  }
+  .st-sheet-inset > .st-sheet-handle {
+    margin: 0 auto -1rem;
+    cursor: row-resize;
+  }
+  .st-sheet-grabber,
+  .st-sheet-inset > .st-sheet-handle:empty::before {
+    flex-shrink: 0;
+    width: 2.25rem;
+    height: 0.25rem;
+    border-radius: var(--st-capsule-radius);
+    background-color: color-mix(in oklab, var(--st-grabber) 60%, transparent);
+  }
+  .st-sheet-grabber {
+    margin: 0.625rem auto 0.25rem;
+  }
+  .st-sheet-heading {
+    min-width: 0;
+    flex-shrink: 0;
+    padding: 0.375rem 1.25rem;
+  }
+  .st-sheet-heading .st-sheet-title {
+    font-size: 1.0625rem;
+    line-height: 1.375rem;
+    letter-spacing: -0.02em;
+  }
+  .st-sheet-body {
+    min-height: 0;
+    flex: 1;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0.25rem 1.25rem calc(1rem + env(safe-area-inset-bottom));
+  }
+
+  .st-sheet-content[data-side="bottom"]::after {
+    inset-inline: -1px;
+    top: 100%;
+    height: 6rem;
+  }
+
+  .st-sheet-content[data-side="top"] {
+    max-width: 34rem;
+    height: fit-content;
+    margin-inline: auto;
+    border-top: 0;
+    border-radius: 0 0 var(--st-panel-radius) var(--st-panel-radius);
+  }
+
+  .st-sheet-content[data-side="top"]::after {
+    inset-inline: -1px;
+    bottom: 100%;
+    height: 6rem;
+  }
+
+  .st-sheet-content:is([data-side="left"], [data-side="right"]) {
+    width: min(24rem, 88vw);
+    height: 100%;
+    max-height: none;
+    border-radius: 0;
+  }
+
+  .st-sheet-content:is([data-side="left"], [data-side="right"])::after {
+    inset-block: 0;
+    width: 6rem;
+  }
+
+  .st-sheet-content[data-side="right"] {
+    border-right: 0;
+    border-start-start-radius: var(--st-panel-radius);
+    border-end-start-radius: var(--st-panel-radius);
+  }
+
+  .st-sheet-content[data-side="right"]::after {
+    left: 100%;
+  }
+
+  .st-sheet-content[data-side="left"] {
+    border-left: 0;
+    border-start-end-radius: var(--st-panel-radius);
+    border-end-end-radius: var(--st-panel-radius);
+  }
+
+  .st-sheet-content[data-side="left"]::after {
+    right: 100%;
+  }
+
+  .st-sheet-handle {
+    display: flex;
+    flex-shrink: 0;
+    justify-content: center;
+    width: 6rem;
+    height: 2.75rem;
+    margin: calc(-1 * var(--st-space-lg)) auto calc(-1 * var(--st-space-md));
+    padding: var(--st-space-md) 0 0;
+    border: 0;
+    border-radius: var(--st-capsule-radius);
+    background: transparent;
+    cursor: grab;
+  }
+
+  .st-sheet-handle:empty::before {
+    content: "";
+    width: 2.5rem;
+    height: 0.3rem;
+    border-radius: inherit;
+    background-color: var(--st-grabber);
+  }
+}

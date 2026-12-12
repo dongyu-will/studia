@@ -30,7 +30,7 @@ function expectPortalScopeTag(tag: string, label: string) {
   expect(tag, `${label} missing data-transparent="true"`).toContain('data-transparent="true"');
   expect(tag, `${label} wrong data-platform`).toContain('data-platform="mobile"');
   expect(tag, `${label} wrong data-theme`).toContain('data-theme="dark"');
-  expect(tag, `${label} wrong data-material`).toContain('data-material="classic"');
+  expect(tag, `${label} wrong data-material`).toContain('data-material="glass"');
   expect(tag, `${label} wrong data-accent`).toContain('data-accent="amber"');
   expect(tag, `${label} wrong data-optics`).toContain('data-optics="off"');
 }
@@ -67,6 +67,105 @@ describe("runtime barrel entrypoint smoke tests", () => {
     expect(typeof StudiaProviderEntry.useStudia).toBe("function");
     expect(StudiaProviderEntry.StudiaProvider).toBe(StudiaCore.StudiaProvider);
     expect(StudiaProviderEntry.useStudia).toBe(StudiaCore.useStudia);
+  });
+
+  it("keeps class lists and selection semantics for custom host styles", () => {
+    const { Button, SegmentedOptions } = StudiaCore;
+    const html = renderToString(() => (
+      <>
+        <Button
+          aria-label="Add"
+          variant="tinted"
+          iconOnly
+          size="xs"
+          class={["host", { active: true }]}
+          data-testid="action"
+        >
+          +
+        </Button>
+        <Button unstyled class="host-row" data-testid="row">
+          Open
+        </Button>
+        <SegmentedOptions
+          aria-label="Density"
+          value="small"
+          options={[
+            { value: "small", label: "Small", count: 0 },
+            { value: "large", label: "Large" },
+          ]}
+          onValueChange={() => {}}
+        />
+      </>
+    ));
+    const tag = findOpeningTagByTestId(html, "action");
+    expect(tag).toContain('data-variant="tinted"');
+    expect(tag).toContain('data-icon-only="true"');
+    expect(tag).toContain('data-size="xs"');
+    expect(tag).toContain("host active");
+    expect(tag).toContain("st-button");
+    const row = findOpeningTagByTestId(html, "row");
+    expect(row).toContain('class="host-row"');
+    expect(row).toContain('data-slot="button"');
+    expect(html.match(/data-slot="segmented-control-indicator"/g)).toHaveLength(1);
+    expect(html.match(/role="radio"/g)).toHaveLength(2);
+    expect(html.match(/class="st-segmented-count"/g)).toHaveLength(1);
+    expect(html).toMatch(/st-segmented-count">(?:<!--.*?-->)*0/);
+    expect(html.match(/aria-checked="true"/g)).toHaveLength(1);
+  });
+
+  it.each([false, true])("keeps mobile navigation when revealed is %s", (revealed) => {
+    const { StudiaProvider } = StudiaCore;
+    const { ReviewBar } = StudiaStudy;
+    const html = renderToString(() => (
+      <StudiaProvider platform="mobile">
+        <ReviewBar
+          revealed={revealed}
+          ratings={[{ value: "again", label: "Retry", hint: "10m" }]}
+          selectedRating="again"
+          revealLabel="Reveal"
+          prevLabel="Previous"
+          nextLabel="Next"
+          canPrev={false}
+          onPrev={() => {}}
+          onNext={() => {}}
+        />
+      </StudiaProvider>
+    ));
+    expect(html).toMatch(/aria-label="Previous"[^>]*disabled|disabled[^>]*aria-label="Previous"/);
+    expect(html).toContain('aria-label="Next"');
+    expect(html).toContain(revealed ? "Retry" : "Reveal");
+    expect(html).not.toContain(revealed ? "Reveal" : "Retry");
+    if (revealed) expect(html).toContain('aria-pressed="true"');
+  });
+
+  it("only sizes bottom sheets using the expandable preset and leaves host themes alone", () => {
+    const { Sheet, SheetContent } = StudiaCore;
+    const render = (side: "bottom" | "right", points?: number[]) =>
+      findOpeningTagByTestId(
+        renderToString(() => (
+          <Sheet open side={side} expandable snapPoints={points}>
+            <SheetContent data-testid="content" aria-label="Inspector">
+              Inspector
+            </SheetContent>
+          </Sheet>
+        )),
+        "content",
+      );
+    expect(render("bottom")).toContain("data-st-expandable");
+    expect(render("bottom")).not.toContain("data-theme=");
+    expect(render("right")).not.toContain("data-st-expandable");
+    expect(render("bottom", [0.3, 0.7])).not.toContain("data-st-expandable");
+  });
+
+  it("defaults to solid surfaces and preserves explicit glass requests", () => {
+    const { StudiaProvider } = StudiaCore;
+    const html = renderToString(() => <StudiaProvider />);
+    expect(html).toContain('data-material="solid"');
+    expect(html).toContain('data-optics="off"');
+    expect(renderToString(() => <StudiaProvider material="glass" />)).toContain(
+      'data-material="glass"',
+    );
+    expect(StudiaCore).not.toHaveProperty("QuestionCard");
   });
 
   it("renders StudiaProvider, every portaled overlay part, and study components with consistent scope attrs", () => {
@@ -119,7 +218,7 @@ describe("runtime barrel entrypoint smoke tests", () => {
       "data-transparent": "true",
       "data-platform": "desktop",
       "data-theme": "light",
-      "data-material": "glass",
+      "data-material": "solid",
       "data-accent": "blue",
       "data-optics": "off",
     });
@@ -128,7 +227,7 @@ describe("runtime barrel entrypoint smoke tests", () => {
     expect(fallbackTag).toContain('data-transparent="true"');
 
     const html = renderToString(() => (
-      <StudiaProvider platform="mobile" appearance="dark" material="classic" accent="amber">
+      <StudiaProvider platform="mobile" appearance="dark" material="glass" accent="amber">
         <Button variant="primary">Submit</Button>
         <AlertDialog open>
           <AlertDialogBackdrop data-testid="alert-dialog-backdrop" />

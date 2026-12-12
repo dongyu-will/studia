@@ -104,7 +104,7 @@ export type MenuContentProps<Payload = unknown> = Omit<
 function useMenuGlassRef(studia: ReturnType<typeof useStudia>) {
   return liquidGlass({
     get enabled() {
-      return studia.material() === "expressive";
+      return studia.platform() === "mobile";
     },
     bezelWidth: 16,
     strength: 0.9,

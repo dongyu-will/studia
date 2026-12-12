@@ -148,7 +148,7 @@ export function SelectContent(props: SelectContentProps) {
   const studia = useStudia();
   const glassRef = liquidGlass({
     get enabled() {
-      return studia.material() === "expressive";
+      return studia.platform() === "mobile";
     },
     bezelWidth: 16,
     strength: 0.9,

@@ -1,10 +1,12 @@
-import { createSignal, For, Show } from "solid-js";
+import { createEffect, createSignal, For, Show } from "solid-js";
 import {
   Button,
   liquidGlass,
   Popover,
   PopoverContent,
   PopoverTrigger,
+  readViewportMetrics,
+  resolvePlatform,
   StudiaProvider,
   SegmentedControl,
   SegmentedControlItem,
@@ -12,47 +14,119 @@ import {
   type AccentMode,
   type AppearanceMode,
   type MaterialMode,
-  type PlatformMode,
 } from "studia-ui";
+import { language, toggleLanguage, t } from "./language";
+import {
+  CatalogDirectory,
+  CategoryPicker,
+  ExampleFilter,
+  initialSelection,
+  selectionSummary,
+} from "./CatalogDirectory";
 import { ComponentCatalog } from "./ComponentCatalog";
-import { NotesDemo } from "./NotesDemo";
-import { StudyDemo } from "./StudyDemo";
-
-type PlaygroundView = "study" | "components" | "notes";
 
 const ACCENT_PRESETS: ReadonlyArray<{
   value: AccentMode;
   label: string;
   swatchClass: string;
 }> = [
-  { value: "blue", label: "System Blue", swatchClass: "bg-[#007aff]" },
-  { value: "amber", label: "Notes Amber", swatchClass: "bg-[#d69800]" },
-  { value: "orange", label: "Orange", swatchClass: "bg-[#ff9500]" },
-  { value: "red", label: "Red", swatchClass: "bg-[#ff3b30]" },
-  { value: "green", label: "Green", swatchClass: "bg-[#34c759]" },
-  { value: "graphite", label: "Graphite", swatchClass: "bg-[#636366]" },
+  {
+    value: "blue",
+    get label() {
+      return t("Blue", "蓝色");
+    },
+    swatchClass: "bg-[#007aff]",
+  },
+  {
+    value: "amber",
+    get label() {
+      return t("Amber", "琥珀色");
+    },
+    swatchClass: "bg-[#d69800]",
+  },
+  {
+    value: "orange",
+    get label() {
+      return t("Orange", "橙色");
+    },
+    swatchClass: "bg-[#ff9500]",
+  },
+  {
+    value: "red",
+    get label() {
+      return t("Red", "红色");
+    },
+    swatchClass: "bg-[#ff3b30]",
+  },
+  {
+    value: "green",
+    get label() {
+      return t("Green", "绿色");
+    },
+    swatchClass: "bg-[#34c759]",
+  },
+  {
+    value: "graphite",
+    get label() {
+      return t("Graphite", "石墨色");
+    },
+    swatchClass: "bg-[#636366]",
+  },
 ];
 
 interface PlaygroundNavProps {
-  view: PlaygroundView;
-  viewMode: PlatformMode | "compare";
   appearance: AppearanceMode;
-  material: MaterialMode;
+  mobileMaterial: MaterialMode | undefined;
   accent: AccentMode;
   opticsEnabled: boolean;
-  onViewChange: (view: PlaygroundView) => void;
-  onViewModeChange: (mode: PlatformMode | "compare") => void;
   onAppearanceChange: (mode: AppearanceMode) => void;
   onMaterialChange: (mode: MaterialMode) => void;
   onAccentChange: (accent: AccentMode) => void;
   onToggleOptics: () => void;
 }
 
+function LanguageSwitch() {
+  return (
+    <Button
+      size="sm"
+      variant="secondary"
+      class="shrink-0 min-w-11 max-[58rem]:min-h-11 max-[58rem]:px-2"
+      lang={t("zh-CN", "en")}
+      aria-label={t("切换到中文", "Switch to English")}
+      onClick={toggleLanguage}
+    >
+      {t("中文", "English")}
+    </Button>
+  );
+}
+
+function MaterialOptions() {
+  return (
+    <>
+      <SegmentedControlItem value="solid">{t("Solid", "实色")}</SegmentedControlItem>
+      <SegmentedControlItem value="glass">{t("Glass", "玻璃")}</SegmentedControlItem>
+    </>
+  );
+}
+
 function PlaygroundNav(props: PlaygroundNavProps) {
   const studia = useStudia();
+  const [nav, setNav] = createSignal<HTMLElement>();
+  createEffect(nav, (element) => {
+    if (!element) return;
+    const observer = new ResizeObserver(() => {
+      element.parentElement?.style.setProperty(
+        "--st-playground-nav-height",
+        element.offsetHeight + "px",
+      );
+    });
+    observer.observe(element);
+    return () => observer.disconnect();
+  });
+  const canAdjustOptics = () => studia.material() === "glass" && studia.opticsSupported();
   const navGlassRef = liquidGlass({
-    get enabled() {
-      return studia.material() === "glass" || studia.material() === "expressive";
+    get radius() {
+      return studia.platform() === "mobile" ? 22 : 16;
     },
     bezelWidth: 16,
     strength: 1.0,
@@ -62,170 +136,131 @@ function PlaygroundNav(props: PlaygroundNavProps) {
 
   return (
     <nav
-      ref={navGlassRef}
+      ref={(element) => {
+        navGlassRef(element);
+        setNav(element);
+      }}
       class="st-glass sticky top-2 z-20 rounded-[var(--st-panel-radius)] px-3 py-2 sm:top-3 sm:px-4 sm:py-2.5"
     >
-      {/* Compact single-row mobile header (< 768px) */}
-      <div class="flex items-center justify-between gap-2 md:hidden">
-        <div class="flex min-w-0 items-center gap-2">
-          <h1 class="shrink-0 text-sm font-semibold tracking-tight text-st-foreground">Studia</h1>
-          <SegmentedControl
-            aria-label="Mobile playground view"
-            value={props.view}
-            onValueChange={(next) => {
-              if (next) props.onViewChange(next);
-            }}
-          >
-            <SegmentedControlItem value="study">Study</SegmentedControlItem>
-            <SegmentedControlItem value="components">UI</SegmentedControlItem>
-            <SegmentedControlItem value="notes">Notes</SegmentedControlItem>
-          </SegmentedControl>
-        </div>
+      {/* Compact header */}
+      <div class="flex flex-wrap items-center justify-between gap-1 min-[58rem]:hidden">
+        <h1 class="text-base font-semibold tracking-tight text-st-foreground">Studia</h1>
+        <div class="flex items-center gap-1">
+          <LanguageSwitch />
+          <Popover>
+            <PopoverTrigger
+              class="st-button st-focus-ring min-h-11 min-w-11 shrink-0 px-2"
+              data-variant="secondary"
+              data-size="sm"
+            >
+              {t("Style", "样式")}
+            </PopoverTrigger>
+            <PopoverContent class="w-[min(20rem,calc(100vw-2rem))]">
+              <div class="flex flex-col gap-3 p-1 text-xs">
+                <Show when={props.mobileMaterial !== undefined}>
+                  <div class="flex flex-col gap-1.5">
+                    <span class="font-medium text-st-muted">{t("Material", "材质")}</span>
+                    <SegmentedControl
+                      aria-label={t("Mobile material", "移动端材质")}
+                      fullWidth
+                      value={props.mobileMaterial}
+                      onValueChange={(next) => {
+                        if (next) props.onMaterialChange(next);
+                      }}
+                    >
+                      <MaterialOptions />
+                    </SegmentedControl>
+                  </div>
+                </Show>
 
-        <Popover>
-          <PopoverTrigger
-            class="st-button st-focus-ring shrink-0"
-            data-variant="secondary"
-            data-size="sm"
-          >
-            样式
-          </PopoverTrigger>
-          <PopoverContent class="w-[min(20rem,calc(100vw-2rem))]">
-            <div class="flex flex-col gap-3 p-1 text-xs">
-              <div class="flex flex-col gap-1.5">
-                <span class="font-medium text-st-muted">Era</span>
-                <SegmentedControl
-                  aria-label="Mobile style era"
-                  fullWidth
-                  value={props.material}
-                  onValueChange={(next) => {
-                    if (next) props.onMaterialChange(next);
-                  }}
-                >
-                  <SegmentedControlItem value="glass">Glass</SegmentedControlItem>
-                  <SegmentedControlItem value="classic">Classic</SegmentedControlItem>
-                  <SegmentedControlItem value="expressive">Expr</SegmentedControlItem>
-                  <SegmentedControlItem value="solid">Solid</SegmentedControlItem>
-                </SegmentedControl>
-              </div>
-
-              <div class="flex flex-col gap-1.5">
-                <span class="font-medium text-st-muted">Platform</span>
-                <SegmentedControl
-                  aria-label="Mobile platform mode"
-                  fullWidth
-                  value={props.viewMode}
-                  onValueChange={(next) => {
-                    if (next) props.onViewModeChange(next);
-                  }}
-                >
-                  <SegmentedControlItem value="auto">Auto</SegmentedControlItem>
-                  <SegmentedControlItem value="desktop">Desk</SegmentedControlItem>
-                  <SegmentedControlItem value="mobile">Mob</SegmentedControlItem>
-                  <SegmentedControlItem value="compare">Cmp</SegmentedControlItem>
-                </SegmentedControl>
-              </div>
-
-              <div class="flex flex-col gap-1.5">
-                <span class="font-medium text-st-muted">Appearance</span>
-                <SegmentedControl
-                  aria-label="Mobile appearance mode"
-                  fullWidth
-                  value={props.appearance}
-                  onValueChange={(next) => {
-                    if (next) props.onAppearanceChange(next);
-                  }}
-                >
-                  <SegmentedControlItem value="system">System</SegmentedControlItem>
-                  <SegmentedControlItem value="light">Light</SegmentedControlItem>
-                  <SegmentedControlItem value="dark">Dark</SegmentedControlItem>
-                </SegmentedControl>
-              </div>
-
-              <div class="flex items-center justify-between gap-2">
-                <div
-                  role="group"
-                  aria-label="Mobile accent preset"
-                  class="flex items-center gap-1 rounded-full bg-st-field-fill px-2 py-1"
-                >
-                  <For each={ACCENT_PRESETS}>
-                    {(preset) => (
-                      <button
-                        type="button"
-                        title={preset.label}
-                        aria-label={preset.label}
-                        aria-pressed={props.accent === preset.value ? "true" : "false"}
-                        onClick={() => props.onAccentChange(preset.value)}
-                        class={[
-                          "st-focus-ring size-4 cursor-pointer rounded-full transition-transform",
-                          preset.swatchClass,
-                          props.accent === preset.value
-                            ? "scale-110 ring-2 ring-st-foreground ring-offset-1 ring-offset-st-surface"
-                            : "opacity-80 hover:opacity-100",
-                        ]}
-                      />
-                    )}
-                  </For>
+                <div class="flex flex-col gap-1.5">
+                  <span class="font-medium text-st-muted">{t("Appearance", "外观")}</span>
+                  <SegmentedControl
+                    aria-label={t("Mobile appearance mode", "移动端外观")}
+                    fullWidth
+                    value={props.appearance}
+                    onValueChange={(next) => {
+                      if (next) props.onAppearanceChange(next);
+                    }}
+                  >
+                    <SegmentedControlItem value="system">
+                      {t("System", "跟随系统")}
+                    </SegmentedControlItem>
+                    <SegmentedControlItem value="light">{t("Light", "浅色")}</SegmentedControlItem>
+                    <SegmentedControlItem value="dark">{t("Dark", "深色")}</SegmentedControlItem>
+                  </SegmentedControl>
                 </div>
 
-                <Show when={props.material === "glass" || props.material === "expressive"}>
-                  <Button
-                    size="sm"
-                    variant={props.opticsEnabled ? "primary" : "secondary"}
-                    onClick={() => props.onToggleOptics()}
+                <div class="flex items-center justify-between gap-2">
+                  <div
+                    role="group"
+                    aria-label={t("Mobile accent preset", "移动端强调色")}
+                    class="flex items-center gap-1 rounded-full bg-st-field-fill px-2 py-1"
                   >
-                    Optics: {props.opticsEnabled ? "On" : "Off"}
-                  </Button>
-                </Show>
+                    <For each={ACCENT_PRESETS}>
+                      {(preset) => (
+                        <Button
+                          unstyled
+                          type="button"
+                          title={preset.label}
+                          aria-label={preset.label}
+                          aria-pressed={props.accent === preset.value ? "true" : "false"}
+                          onClick={() => props.onAccentChange(preset.value)}
+                          class={[
+                            "st-focus-ring size-4 cursor-pointer rounded-full transition-transform",
+                            preset.swatchClass,
+                            props.accent === preset.value
+                              ? "scale-110 ring-2 ring-st-foreground ring-offset-1 ring-offset-st-surface"
+                              : "opacity-80 hover:opacity-100",
+                          ]}
+                        />
+                      )}
+                    </For>
+                  </div>
+
+                  <Show when={canAdjustOptics()}>
+                    <Button
+                      size="sm"
+                      variant={props.opticsEnabled ? "primary" : "secondary"}
+                      aria-pressed={props.opticsEnabled ? "true" : "false"}
+                      onClick={() => props.onToggleOptics()}
+                    >
+                      {t("Optics:", "光学效果")}{" "}
+                      {props.opticsEnabled ? t("On", "开") : t("Off", "关")}
+                    </Button>
+                  </Show>
+                </div>
               </div>
-            </div>
-          </PopoverContent>
-        </Popover>
+            </PopoverContent>
+          </Popover>
+        </div>
       </div>
 
-      {/* Desktop full control bar (>= 768px) */}
-      <div class="hidden flex-wrap items-center justify-between gap-3 md:flex">
-        <div class="flex flex-wrap items-center gap-3">
-          <div class="flex items-baseline gap-2">
-            <h1 class="text-sm font-semibold tracking-tight text-st-foreground">Studia</h1>
-            <span class="hidden text-xs text-st-muted lg:inline">Calm Study Craft</span>
-          </div>
-
-          <SegmentedControl
-            aria-label="Playground view"
-            value={props.view}
-            onValueChange={(next) => {
-              if (next) props.onViewChange(next);
-            }}
-          >
-            <SegmentedControlItem value="study">Study Workbench</SegmentedControlItem>
-            <SegmentedControlItem value="components">Components</SegmentedControlItem>
-            <SegmentedControlItem value="notes">Notes</SegmentedControlItem>
-          </SegmentedControl>
-        </div>
-
+      {/* Full control bar */}
+      <div class="hidden flex-wrap items-center justify-between gap-3 min-[58rem]:flex">
+        <h1 class="text-base font-semibold tracking-tight text-st-foreground">Studia</h1>
         <div class="flex flex-wrap items-center gap-2 text-xs">
-          <SegmentedControl
-            aria-label="Style era"
-            value={props.material}
-            onValueChange={(next) => {
-              if (next) props.onMaterialChange(next);
-            }}
-          >
-            <SegmentedControlItem value="glass">Liquid Glass</SegmentedControlItem>
-            <SegmentedControlItem value="classic">Classic</SegmentedControlItem>
-            <SegmentedControlItem value="expressive">Expressive</SegmentedControlItem>
-            <SegmentedControlItem value="solid">Solid</SegmentedControlItem>
-          </SegmentedControl>
+          <Show when={props.mobileMaterial !== undefined}>
+            <SegmentedControl
+              aria-label={t("Material", "材质")}
+              value={props.mobileMaterial}
+              onValueChange={(next) => {
+                if (next) props.onMaterialChange(next);
+              }}
+            >
+              <MaterialOptions />
+            </SegmentedControl>
+          </Show>
 
           <div
             role="group"
-            aria-label="Accent color preset"
+            aria-label={t("Accent color preset", "强调色")}
             class="flex items-center gap-1 rounded-full bg-st-field-fill px-2 py-1"
           >
             <For each={ACCENT_PRESETS}>
               {(preset) => (
-                <button
+                <Button
+                  unstyled
                   type="button"
                   title={preset.label}
                   aria-label={preset.label}
@@ -244,39 +279,28 @@ function PlaygroundNav(props: PlaygroundNavProps) {
           </div>
 
           <SegmentedControl
-            aria-label="Platform mode"
-            value={props.viewMode}
-            onValueChange={(next) => {
-              if (next) props.onViewModeChange(next);
-            }}
-          >
-            <SegmentedControlItem value="auto">Auto</SegmentedControlItem>
-            <SegmentedControlItem value="desktop">Desktop</SegmentedControlItem>
-            <SegmentedControlItem value="mobile">Mobile</SegmentedControlItem>
-            <SegmentedControlItem value="compare">Compare</SegmentedControlItem>
-          </SegmentedControl>
-
-          <SegmentedControl
-            aria-label="Appearance mode"
+            aria-label={t("Appearance mode", "外观模式")}
             value={props.appearance}
             onValueChange={(next) => {
               if (next) props.onAppearanceChange(next);
             }}
           >
-            <SegmentedControlItem value="system">System</SegmentedControlItem>
-            <SegmentedControlItem value="light">Light</SegmentedControlItem>
-            <SegmentedControlItem value="dark">Dark</SegmentedControlItem>
+            <SegmentedControlItem value="system">{t("System", "跟随系统")}</SegmentedControlItem>
+            <SegmentedControlItem value="light">{t("Light", "浅色")}</SegmentedControlItem>
+            <SegmentedControlItem value="dark">{t("Dark", "深色")}</SegmentedControlItem>
           </SegmentedControl>
 
-          <Show when={props.material === "glass" || props.material === "expressive"}>
+          <Show when={canAdjustOptics()}>
             <Button
               size="sm"
               variant={props.opticsEnabled ? "primary" : "secondary"}
+              aria-pressed={props.opticsEnabled ? "true" : "false"}
               onClick={() => props.onToggleOptics()}
             >
-              Optics: {props.opticsEnabled ? "On" : "Off"}
+              {t("Optics:", "光学效果")} {props.opticsEnabled ? t("On", "开") : t("Off", "关")}
             </Button>
           </Show>
+          <LanguageSwitch />
         </div>
       </div>
     </nav>
@@ -284,116 +308,78 @@ function PlaygroundNav(props: PlaygroundNavProps) {
 }
 
 export function App() {
-  const [view, setView] = createSignal<PlaygroundView>("study");
-  const [viewMode, setViewMode] = createSignal<PlatformMode | "compare">("auto");
+  createEffect(language, (lang) => {
+    document.documentElement.lang = lang;
+    document.title = lang === "en" ? "Studia — Shared controls" : "Studia — 通用控件";
+  });
+
+  const [selection, setSelection] = createSignal(initialSelection);
+  const [viewMode, setViewMode] = createSignal(resolvePlatform("auto", readViewportMetrics()));
   const [appearance, setAppearance] = createSignal<AppearanceMode>("system");
-  const [material, setMaterial] = createSignal<MaterialMode>("glass");
+  const [mobileMaterial, setMobileMaterial] = createSignal<MaterialMode>("solid");
+  const material = () => (viewMode() === "mobile" ? mobileMaterial() : "solid");
   const [accent, setAccent] = createSignal<AccentMode>("blue");
   const [opticsEnabled, setOpticsEnabled] = createSignal(true);
 
-  const singlePlatform = (): PlatformMode => {
-    const mode = viewMode();
-    return mode === "compare" ? "auto" : mode;
-  };
-
   return (
     <StudiaProvider
-      platform={singlePlatform()}
       appearance={appearance()}
       material={material()}
       accent={accent()}
       optics={opticsEnabled()}
       class="relative min-h-screen overflow-x-clip bg-st-background text-st-foreground"
     >
-      <div class="mx-auto flex max-w-6xl flex-col gap-3 px-2 py-2 sm:gap-5 sm:px-6 sm:py-5">
+      <div class="playground-shell mx-auto flex max-w-6xl flex-col gap-3 px-2 py-2 sm:gap-4 sm:px-6 sm:py-4">
         <PlaygroundNav
-          view={view()}
-          viewMode={viewMode()}
           appearance={appearance()}
-          material={material()}
+          mobileMaterial={viewMode() === "mobile" ? mobileMaterial() : undefined}
           accent={accent()}
           opticsEnabled={opticsEnabled()}
-          onViewChange={setView}
-          onViewModeChange={setViewMode}
           onAppearanceChange={setAppearance}
-          onMaterialChange={setMaterial}
+          onMaterialChange={setMobileMaterial}
           onAccentChange={setAccent}
           onToggleOptics={() => setOpticsEnabled((v) => !v)}
         />
 
-        <Show
-          when={viewMode() === "compare"}
-          fallback={
-            <Show
-              when={view() === "study"}
-              fallback={
-                <Show when={view() === "notes"} fallback={<ComponentCatalog />}>
-                  <NotesDemo />
-                </Show>
+        <CatalogDirectory selection={selection()} onSelect={setSelection} />
+        <div class="playground-preview flex min-w-0 flex-col gap-3 sm:gap-4">
+          <header class="st-surface flex flex-wrap items-center justify-between gap-x-3 gap-y-2 px-3 py-2 sm:px-4 sm:py-2.5">
+            <h2
+              class={
+                selection().category.examples.length === 1
+                  ? "catalog-title text-sm font-semibold"
+                  : "sr-only"
               }
+              aria-live="polite"
             >
-              <StudyDemo />
+              {selectionSummary(selection())}
+            </h2>
+            <CategoryPicker selection={selection()} onSelect={setSelection} />
+            <Show when={selection().category.examples.length > 1}>
+              <ExampleFilter selection={selection()} onSelect={setSelection} />
             </Show>
-          }
-        >
-          <div class="grid gap-6 xl:grid-cols-2">
-            <StudiaProvider
-              platform="desktop"
-              appearance="light"
-              material={material()}
-              accent={accent()}
-              optics={opticsEnabled()}
-              class="rounded-[var(--st-panel-radius)] border border-st-border bg-st-background p-4"
+            <SegmentedControl
+              aria-label={t("Platform mode", "平台模式")}
+              class="preview-platform shrink-0"
+              value={viewMode()}
+              onValueChange={(next) => {
+                if (next) setViewMode(next);
+              }}
             >
-              <Show
-                when={view() === "study"}
-                fallback={
-                  <Show
-                    when={view() === "notes"}
-                    fallback={
-                      <ComponentCatalog
-                        title="Desktop · Light"
-                        subtitle="macOS productivity geometry, crisp paper & grouped surfaces"
-                      />
-                    }
-                  >
-                    <NotesDemo title="Desktop · Light" compact />
-                  </Show>
-                }
-              >
-                <StudyDemo title="Desktop · Light" compact enableKeyboard={false} />
-              </Show>
-            </StudiaProvider>
-
-            <StudiaProvider
-              platform="mobile"
-              appearance="dark"
-              material={material()}
-              accent={accent()}
-              optics={opticsEnabled()}
-              class="rounded-[var(--st-panel-radius)] border border-st-border bg-st-background p-4"
-            >
-              <Show
-                when={view() === "study"}
-                fallback={
-                  <Show
-                    when={view() === "notes"}
-                    fallback={
-                      <ComponentCatalog
-                        title="Mobile · Dark"
-                        subtitle="iOS touch targets, OLED dark grouped canvas & Sheet overlays"
-                      />
-                    }
-                  >
-                    <NotesDemo title="Mobile · Dark" />
-                  </Show>
-                }
-              >
-                <StudyDemo title="Mobile · Dark" enableKeyboard={false} />
-              </Show>
-            </StudiaProvider>
-          </div>
-        </Show>
+              <SegmentedControlItem value="desktop">{t("Desktop", "桌面")}</SegmentedControlItem>
+              <SegmentedControlItem value="mobile">{t("Mobile", "移动")}</SegmentedControlItem>
+            </SegmentedControl>
+          </header>
+          <StudiaProvider
+            platform={viewMode()}
+            appearance={appearance()}
+            material={material()}
+            accent={accent()}
+            optics={opticsEnabled()}
+          >
+            <ComponentCatalog selection={selection()} />
+          </StudiaProvider>
+        </div>
       </div>
     </StudiaProvider>
   );

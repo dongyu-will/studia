@@ -1,4 +1,5 @@
-import { createEffect, createMemo, createSignal, type Accessor } from "solid-js";
+import { bindDrag } from "@ui-sdk/core";
+import { createEffect, createMemo, createSignal, onSettled, type Accessor } from "solid-js";
 import { createDomSpring, type DomSpringFrame, type SpringConfig } from "./spring";
 
 export interface CreateLoupeTrackOptions {
@@ -7,16 +8,14 @@ export interface CreateLoupeTrackOptions {
   paddingPx: number;
   dragThresholdPx?: number;
   spring?: SpringConfig;
-  onCommit: (index: number) => void;
+  onCommit: (index: number, track: HTMLElement) => void;
 }
 
 export interface LoupeTrackHandle {
   trackRef: (el: HTMLElement | undefined) => void;
-  loupeRef: (el: HTMLDivElement | undefined) => void;
-  dragging: Accessor<boolean>;
+  loupeRef: (el: HTMLElement | undefined) => void;
+  pressed: Accessor<boolean>;
   previewIndex: Accessor<number | null>;
-  visible: Accessor<boolean>;
-  visualActiveIndex: Accessor<number>;
   shouldSuppressClick: () => boolean;
   handlers: {
     onPointerDown: (e: PointerEvent & { currentTarget: HTMLElement }) => void;
@@ -24,47 +23,49 @@ export interface LoupeTrackHandle {
     onPointerUp: (e: PointerEvent & { currentTarget: HTMLElement }) => void;
     onPointerCancel: (e: PointerEvent & { currentTarget: HTMLElement }) => void;
   };
+
+  dragging: Accessor<boolean>;
+  visible: Accessor<boolean>;
+  visualActiveIndex: Accessor<number>;
+  onPointerDown: (e: PointerEvent & { currentTarget: HTMLElement }) => void;
 }
 
-/**
- * Shared Solid 2.0 track behavior primitive for sliding + draggable liquid-glass loupes.
- * Discrete states (`dragging`, `previewIndex`, `visible`) stay reactive while 60fps
- * spring motion writes `translate3d` / `scale` directly to the loupe element.
- */
 export function createLoupeTrack(options: CreateLoupeTrackOptions): LoupeTrackHandle {
   const dragThreshold = options.dragThresholdPx ?? 6;
   const paddingPx = options.paddingPx;
 
   const [trackEl, setTrackEl] = createSignal<HTMLElement | undefined>(undefined);
   const [innerWidth, setInnerWidth] = createSignal(0);
+  const [pressed, setPressed] = createSignal(false);
   const [dragging, setDragging] = createSignal(false);
-  const [previewIndex, setPreviewIndex] = createSignal<number | null>(null);
+  const [visualIndex, setVisualIndex] = createSignal(-1);
 
-  let loupeEl: HTMLDivElement | undefined;
+  let loupeEl: HTMLElement | undefined;
   let lastFrame: DomSpringFrame = { x: 0, velocity: 0, scaleX: 1, scaleY: 1 };
   let lastWidth = 0;
+  let lastCount = 0;
+  let rtl = false;
+  let suppressClick = false;
+  const logicalIndex = (index: number, count: number) => (rtl ? count - 1 - index : index);
+  let lastVisualIndex = -1;
   let hasPlacedInitial = false;
-  let suppressClickUntil = 0;
-  let gesture: {
-    pointerId: number;
-    startX: number;
-    startY: number;
-    lastX: number;
-    lastTime: number;
-    rect: DOMRect;
-    slotWidth: number;
-    count: number;
-    isRtl: boolean;
-    active: boolean;
-  } | null = null;
+  let drag: { pointerId: number; stop: () => void } | undefined;
+  let settleFrame = 0;
 
-  function isElementRtl(el: HTMLElement | undefined): boolean {
-    if (!el || typeof getComputedStyle !== "function") return false;
-    return getComputedStyle(el).direction === "rtl";
-  }
+  onSettled(() => () => {
+    cancelAnimationFrame(settleFrame);
+  });
 
   function applyTransform(frame: DomSpringFrame) {
     lastFrame = frame;
+    if (lastWidth > 0) {
+      const slot = Math.max(0, Math.min(lastCount - 1, Math.round(frame.x / lastWidth)));
+      const index = logicalIndex(slot, lastCount);
+      if (lastVisualIndex !== index) {
+        lastVisualIndex = index;
+        setVisualIndex(index);
+      }
+    }
     if (!loupeEl) return;
     loupeEl.style.transform = `translate3d(${paddingPx + frame.x}px, 0, 0) scale(${frame.scaleX}, ${frame.scaleY})`;
   }
@@ -82,14 +83,20 @@ export function createLoupeTrack(options: CreateLoupeTrackOptions): LoupeTrackHa
     (el) => {
       if (!el) return;
       const update = () => {
+        rtl = getComputedStyle(el).direction === "rtl";
         const w = Math.max(0, el.getBoundingClientRect().width - paddingPx * 2);
         setInnerWidth((prev) => (Math.abs(prev - w) < 0.5 ? prev : w));
       };
       update();
-      if (typeof ResizeObserver === "undefined") return;
-      const ro = new ResizeObserver(update);
-      ro.observe(el);
-      return () => ro.disconnect();
+      const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(update) : undefined;
+      ro?.observe(el);
+      el.addEventListener("lostpointercapture", lostCapture);
+      return () => {
+        el.removeEventListener("lostpointercapture", lostCapture);
+        ro?.disconnect();
+        drag?.stop();
+        drag = undefined;
+      };
     },
   );
 
@@ -104,24 +111,24 @@ export function createLoupeTrack(options: CreateLoupeTrackOptions): LoupeTrackHa
     () => ({
       idx: options.activeIndex(),
       sw: slotWidth(),
-      cnt: options.count(),
-      isDragging: dragging(),
-      el: trackEl(),
+      count: options.count(),
     }),
-    ({ idx, sw, cnt, isDragging, el }) => {
+    ({ idx, sw, count }) => {
+      lastCount = count;
       applyWidth(sw);
-      if (sw <= 0 || isDragging || idx < 0) return;
-      const visualIdx = isElementRtl(el) ? Math.max(0, cnt - 1 - idx) : idx;
-      spring.setTarget(visualIdx * sw, !hasPlacedInitial);
+      if (sw <= 0 || drag || idx < 0) return;
+      spring.setTarget(logicalIndex(idx, count) * sw, !hasPlacedInitial);
       hasPlacedInitial = true;
     },
   );
 
-  const visible = () => slotWidth() > 0 && (options.activeIndex() >= 0 || dragging());
-  const visualActiveIndex = () => previewIndex() ?? options.activeIndex();
-  const shouldSuppressClick = () => Date.now() < suppressClickUntil;
-
-  function loupeRef(el: HTMLDivElement | undefined) {
+  const hasSelection = () => options.activeIndex() >= 0 || pressed();
+  const visible = () => slotWidth() > 0 && hasSelection();
+  const visualActiveIndex = () => {
+    if (!hasSelection()) return -1;
+    return visualIndex() < 0 ? options.activeIndex() : visualIndex();
+  };
+  function loupeRef(el: HTMLElement | undefined) {
     loupeEl = el;
     if (!el) return;
     if (lastWidth > 0) {
@@ -130,117 +137,121 @@ export function createLoupeTrack(options: CreateLoupeTrackOptions): LoupeTrackHa
     el.style.transform = `translate3d(${paddingPx + lastFrame.x}px, 0, 0) scale(${lastFrame.scaleX}, ${lastFrame.scaleY})`;
   }
 
-  function handlePointerDown(e: PointerEvent & { currentTarget: HTMLElement }) {
-    if (gesture) return;
-    if (e.button !== 0 && e.pointerType === "mouse") return;
+  function onPointerDown(e: PointerEvent & { currentTarget: HTMLElement }) {
+    if (drag || !e.isPrimary || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)
+      return;
     const sw = slotWidth();
     const count = options.count();
     if (sw <= 0 || count <= 1) return;
+    const track = e.currentTarget;
+    const rect = track.getBoundingClientRect();
+    const scale = rect.width / (sw * count + paddingPx * 2);
+    const trackX = (e.clientX - rect.left) / scale - paddingPx;
+    if (trackX < 0 || trackX >= sw * count) return;
 
-    const isRtl = isElementRtl(e.currentTarget);
-    const curIdx = options.activeIndex();
-    const visualIdx = curIdx >= 0 ? (isRtl ? count - 1 - curIdx : curIdx) : 0;
-    const startOffset = visualIdx * sw;
+    cancelAnimationFrame(settleFrame);
+    suppressClick = false;
+    const anchor = Math.floor(trackX / sw) * sw;
+    const position = (clientX: number) =>
+      Math.max(0, Math.min((count - 1) * sw, anchor + (clientX - e.clientX) / scale));
+    function updateHighlight(clientX: number, left: number) {
+      // The loupe stops at the track edge, but the pointer can keep moving.
+      const localX = (clientX - rect.left) / scale - paddingPx - left;
+      const fraction = Math.max(0, Math.min(1, localX / sw));
+      loupeEl?.style.setProperty("--lg-grab-x", `${fraction * 100}%`);
+    }
+    updateHighlight(e.clientX, anchor);
+    setPressed(true);
+    spring.setTarget(anchor, options.activeIndex() < 0);
 
-    gesture = {
-      pointerId: e.pointerId,
-      startX: e.clientX,
-      startY: e.clientY,
-      lastX: startOffset,
-      lastTime: Date.now(),
-      rect: e.currentTarget.getBoundingClientRect(),
-      slotWidth: sw,
-      count,
-      isRtl,
-      active: false,
-    };
+    let lastX = anchor;
+    let lastTime = e.timeStamp;
+    let axis: "x" | "y" | undefined;
+
+    const stop = bindDrag(track, e, {
+      threshold: dragThreshold,
+      cancelOnEscape: true,
+      onStart: (move) => {
+        axis = Math.abs(move.clientY - e.clientY) > Math.abs(move.clientX - e.clientX) ? "y" : "x";
+        if (axis === "y") {
+          setPressed(false);
+          settle();
+          return;
+        }
+        setDragging(true);
+        spring.setDragging(true);
+      },
+      onMove: ({ x, event }) => {
+        if (axis !== "x") return;
+        const nextX = position(x);
+        updateHighlight(x, nextX);
+        const velocity = ((nextX - lastX) * 1000) / Math.max(4, event.timeStamp - lastTime);
+        lastX = nextX;
+        lastTime = event.timeStamp;
+        spring.jumpTo(nextX, velocity);
+      },
+      onEnd: (up, canceled) => {
+        release();
+        if (canceled || axis === "y" || count !== options.count() || sw !== slotWidth()) {
+          settle();
+          return;
+        }
+        if (axis === "x") {
+          // Release can cross a boundary after the last delivered move.
+          const x = position(up.clientX);
+          const slot = Math.round(x / sw);
+          const index = logicalIndex(slot, count);
+          suppressClick = true;
+          spring.jumpTo(x);
+          spring.setTarget(slot * sw);
+          if (index !== options.activeIndex()) options.onCommit(index, track);
+        }
+        // Taps use the native link or SDK click. Reconcile rejected changes after it runs.
+        settleFrame = requestAnimationFrame(() => {
+          suppressClick = false;
+          settle();
+        });
+      },
+    });
+    drag = { pointerId: e.pointerId, stop };
   }
 
-  function handlePointerMove(e: PointerEvent & { currentTarget: HTMLElement }) {
-    if (!gesture || gesture.pointerId !== e.pointerId) return;
-    const dx = e.clientX - gesture.startX;
-    const dy = e.clientY - gesture.startY;
-
-    if (!gesture.active) {
-      if (Math.abs(dx) < dragThreshold || Math.abs(dx) < Math.abs(dy) * 0.85) {
-        return;
-      }
-      gesture.active = true;
-      setDragging(true);
-      spring.setDragging(true);
-      try {
-        e.currentTarget.setPointerCapture(e.pointerId);
-      } catch {
-        // Ignore capture errors in headless synthetic events
-      }
-    }
-
-    const maxOffset = Math.max(0, (gesture.count - 1) * gesture.slotWidth);
-    const rawX = e.clientX - gesture.rect.left - paddingPx - gesture.slotWidth * 0.5;
-    const clampedX = Math.max(0, Math.min(maxOffset, rawX));
-    const now = Date.now();
-    const dt = Math.max(4, now - gesture.lastTime);
-    const vel = ((clampedX - gesture.lastX) / dt) * 1000;
-
-    gesture.lastX = clampedX;
-    gesture.lastTime = now;
-    spring.jumpTo(clampedX, vel);
-
-    const visualSlot = Math.max(
-      0,
-      Math.min(gesture.count - 1, Math.round(clampedX / gesture.slotWidth)),
-    );
-    const hoverIdx = gesture.isRtl ? gesture.count - 1 - visualSlot : visualSlot;
-    setPreviewIndex(hoverIdx);
+  function settle() {
+    const current = options.activeIndex();
+    if (current >= 0) spring.setTarget(logicalIndex(current, options.count()) * slotWidth());
   }
 
-  function finishDrag(e: PointerEvent & { currentTarget: HTMLElement }, commit: boolean) {
-    if (!gesture || gesture.pointerId !== e.pointerId) return;
-    const g = gesture;
-    gesture = null;
-    if (!g.active) return;
-
-    try {
-      if (e.currentTarget.hasPointerCapture(g.pointerId)) {
-        e.currentTarget.releasePointerCapture(g.pointerId);
-      }
-    } catch {
-      // Ignore capture errors
-    }
-
-    suppressClickUntil = Date.now() + 260;
-    const curIdx = options.activeIndex();
-    const visualSlot = Math.max(0, Math.min(g.count - 1, Math.round(g.lastX / g.slotWidth)));
-    const targetIdx = commit
-      ? g.isRtl
-        ? g.count - 1 - visualSlot
-        : visualSlot
-      : Math.max(0, curIdx);
-
+  function release() {
+    drag = undefined;
+    setPressed(false);
     setDragging(false);
     spring.setDragging(false);
-    setPreviewIndex(null);
-    const finalVisualIdx = g.isRtl ? g.count - 1 - targetIdx : targetIdx;
-    spring.setTarget(finalVisualIdx * g.slotWidth);
+  }
 
-    if (commit) {
-      options.onCommit(targetIdx);
-    }
+  function lostCapture(event: PointerEvent) {
+    // Touch capture moves from the tapped child to the track when dragging starts.
+    if (event.target !== event.currentTarget || event.pointerId !== drag?.pointerId) return;
+    drag.stop();
+    release();
+    settle();
   }
 
   return {
     trackRef: setTrackEl,
     loupeRef,
+    pressed,
     dragging,
-    previewIndex,
     visible,
     visualActiveIndex,
-    shouldSuppressClick,
+    onPointerDown,
+    previewIndex: () => (dragging() ? visualActiveIndex() : null),
+    shouldSuppressClick: () => suppressClick,
+    // Existing consumers may still spread handlers. bindDrag owns move and release.
     handlers: {
-      onPointerDown: handlePointerDown,
-      onPointerMove: handlePointerMove,
-      onPointerUp: (e) => finishDrag(e, true),
-      onPointerCancel: (e) => finishDrag(e, false),
+      onPointerDown,
+      onPointerMove: () => {},
+      onPointerUp: () => {},
+      onPointerCancel: () => {},
     },
   };
 }

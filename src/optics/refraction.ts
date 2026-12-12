@@ -181,6 +181,7 @@ export function buildLiquidGlassMaps(options: {
   bezelWidth: number;
   strength?: number;
   theme?: "light" | "dark";
+  specular?: number;
   ior?: number;
   thickness?: number;
 }): LiquidGlassMapResult | null {
@@ -192,10 +193,11 @@ export function buildLiquidGlassMaps(options: {
   const bezel = Math.max(2, Math.round(options.bezelWidth));
   const strength = options.strength ?? 1;
   const theme = options.theme ?? "light";
+  const specScale = options.specular ?? (theme === "dark" ? 0.52 : 0.78);
   const ior = options.ior ?? DEFAULT_IOR;
   const thickness = options.thickness ?? DEFAULT_THICKNESS;
 
-  const key = `${w}x${h}:${r}:${bezel}:${strength.toFixed(2)}:${theme}:${ior}:${thickness}`;
+  const key = `${w}x${h}:${r}:${bezel}:${strength.toFixed(2)}:${theme}:${specScale}:${ior}:${thickness}`;
   const cached = mapCache.get(key);
   if (cached) {
     mapCache.delete(key);
@@ -246,7 +248,6 @@ export function buildLiquidGlassMaps(options: {
   const specImg = specCtx.createImageData(w, h);
   const dispData = dispImg.data;
   const specData = specImg.data;
-  const specScale = theme === "dark" ? 0.52 : 0.78;
 
   for (let i = 0; i < w * h; i += 1) {
     const p = i * 4;

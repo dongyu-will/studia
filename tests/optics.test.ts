@@ -256,6 +256,11 @@ describe("singleton SVG filter pool", () => {
       const h2 = acquireLiquidGlassFilter(params);
       const h3 = acquireLiquidGlassFilter({ ...params, width: 120 });
 
+      const stronger = acquireLiquidGlassFilter({ ...params, saturation: 1.22 });
+      const softer = acquireLiquidGlassFilter({ ...params, specular: 0.28 });
+      expect(new Set([h1?.id, stronger?.id, softer?.id]).size).toBe(3);
+      stronger?.release();
+      softer?.release();
       expect(h1).not.toBeNull();
       expect(h2).not.toBeNull();
       expect(h3).not.toBeNull();

@@ -40,8 +40,8 @@
     color: var(--st-foreground);
     border: 1px solid var(--st-popover-border);
     box-shadow: var(--st-popover-shadow);
-    backdrop-filter: blur(var(--st-popover-blur)) saturate(165%);
-    -webkit-backdrop-filter: blur(var(--st-popover-blur)) saturate(165%);
+    backdrop-filter: var(--st-popover-filter);
+    -webkit-backdrop-filter: var(--st-popover-filter);
   }
 
   .st-popover[data-st-refract="true"] {
@@ -61,12 +61,11 @@
     text-shadow: var(--st-glass-text-shadow);
     border: 1px solid var(--st-glass-border);
     box-shadow: var(--st-glass-highlight), var(--st-glass-shadow);
-    backdrop-filter: blur(var(--st-glass-blur)) saturate(195%);
-    -webkit-backdrop-filter: blur(var(--st-glass-blur)) saturate(195%);
+    backdrop-filter: var(--st-glass-filter);
+    -webkit-backdrop-filter: var(--st-glass-filter);
   }
 
-  .st-glass[data-st-refract="true"],
-  .st-button[data-variant="glass"][data-st-refract="true"] {
+  .st-glass[data-st-refract="true"] {
     background-color: var(--st-glass-refract);
     background-image: none;
   }
@@ -89,11 +88,6 @@
 
   .st-interactive[data-st-pressed="true"]:not([data-disabled]):not([data-pending]) {
     transform: scale(1.015);
-  }
-
-  [data-material="expressive"]
-    .st-interactive[data-st-pressed="true"]:not([data-disabled]):not([data-pending]) {
-    transform: scale(1.03);
   }
 
   .st-interactive[data-st-pressed="true"]:not([data-disabled]):not([data-pending])::after {

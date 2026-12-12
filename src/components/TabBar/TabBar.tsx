@@ -52,7 +52,7 @@ export function TabBar<T extends string = string>(props: TabBarProps<T>) {
     blur: 1.8,
     dispersion: 0.08,
     get radius() {
-      return props.floating === false ? 18 : 9999;
+      return studia.platform() === "desktop" ? 16 : props.floating === false ? 22 : 9999;
     },
   });
 
@@ -64,7 +64,9 @@ export function TabBar<T extends string = string>(props: TabBarProps<T>) {
     strength: 1.2,
     blur: 0.9,
     dispersion: 0.09,
-    radius: 9999,
+    get radius() {
+      return studia.platform() === "mobile" ? 9999 : 8;
+    },
   });
 
   const handleTrackRef = composeRefs<HTMLDivElement>(track.trackRef, barGlassRef);
@@ -88,10 +90,7 @@ export function TabBar<T extends string = string>(props: TabBarProps<T>) {
           ref={handleTrackRef}
           aria-label={props["aria-label"] ?? "Primary navigation"}
           data-floating={props.floating === false ? "false" : "true"}
-          onPointerDown={(e) => track.handlers.onPointerDown(e)}
-          onPointerMove={(e) => track.handlers.onPointerMove(e)}
-          onPointerUp={(e) => track.handlers.onPointerUp(e)}
-          onPointerCancel={(e) => track.handlers.onPointerCancel(e)}
+          onPointerDown={track.onPointerDown}
           class={() => "st-tabbar st-glass"}
         >
           <div

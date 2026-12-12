@@ -251,6 +251,7 @@ export interface OptionItemProps extends Omit<UiButtonProps, "class" | "children
   value: string;
   label: string;
   status?: OptionStatus;
+  statusLabels?: Partial<Record<"correct" | "incorrect" | "missed", string>>;
   shortcut?: string;
   trailing?: JSX.Element;
   class?: string;
@@ -264,6 +265,7 @@ export function OptionItem(props: OptionItemProps) {
     "value",
     "label",
     "status",
+    "statusLabels",
     "shortcut",
     "trailing",
     "class",
@@ -293,11 +295,11 @@ export function OptionItem(props: OptionItemProps) {
   const statusText = createMemo(() => {
     switch (status()) {
       case "correct":
-        return "正确";
+        return props.statusLabels?.correct ?? "正确";
       case "incorrect":
-        return "错选";
+        return props.statusLabels?.incorrect ?? "错选";
       case "missed":
-        return "漏选";
+        return props.statusLabels?.missed ?? "漏选";
       default:
         return undefined;
     }

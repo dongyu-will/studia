@@ -13,6 +13,8 @@ export interface LiquidGlassFilterParams {
   theme: "light" | "dark";
   ior?: number;
   thickness?: number;
+  saturation?: number;
+  specular?: number;
 }
 
 export interface LiquidGlassFilterHandle {
@@ -52,6 +54,7 @@ function ensurePoolDefs(): SVGDefsElement | null {
       "aria-hidden": "true",
       "data-st-filter-pool": "",
       class: "st-filter-pool",
+      style: "position:fixed;pointer-events:none;overflow:hidden",
     });
     poolDefs = svgEl("defs", {});
     poolSvg.appendChild(poolDefs);
@@ -155,7 +158,7 @@ function buildFilterElement(
     svgEl("feColorMatrix", {
       in: "dispersed",
       type: "saturate",
-      values: "1.38",
+      values: params.saturation ?? 1.38,
       result: "sat",
     }),
   );
@@ -209,6 +212,8 @@ export function acquireLiquidGlassFilter(
     params.theme,
     params.ior ?? 1.5,
     params.thickness ?? 14,
+    params.saturation ?? 1.38,
+    params.specular,
   ].join(":");
 
   let entry = pool.get(key);
@@ -222,6 +227,7 @@ export function acquireLiquidGlassFilter(
       theme: params.theme,
       ior: params.ior,
       thickness: params.thickness,
+      specular: params.specular,
     });
     if (!maps) return null;
 

@@ -55,10 +55,12 @@ export interface StudiaContextValue {
   scopeAttrs: Accessor<StudiaScopeAttrs>;
 }
 
+const DEFAULT_MATERIAL: MaterialMode = "solid";
+
 const DEFAULT_SCOPE_ATTRS: StudiaScopeAttrs = buildStudiaScopeAttrs({
   platform: "desktop",
   theme: "light",
-  material: "glass",
+  material: DEFAULT_MATERIAL,
   accent: "blue",
   optics: false,
 });
@@ -66,8 +68,8 @@ const DEFAULT_SCOPE_ATTRS: StudiaScopeAttrs = buildStudiaScopeAttrs({
 const FALLBACK_CONTEXT: StudiaContextValue = {
   platform: () => "desktop",
   theme: () => "light",
-  requestedMaterial: () => "glass",
-  material: () => "glass",
+  requestedMaterial: () => DEFAULT_MATERIAL,
+  material: () => DEFAULT_MATERIAL,
   accent: () => "blue",
   optics: () => false,
   opticsSupported: () => false,
@@ -136,22 +138,16 @@ export function StudiaProvider(props: StudiaProviderProps) {
     resolveTheme(props.appearance ?? "system", systemDark()),
   );
 
-  const requestedMaterial = createMemo<MaterialMode>(() => props.material ?? "glass");
+  const requestedMaterial = createMemo<MaterialMode>(() => props.material ?? DEFAULT_MATERIAL);
 
-  const material = createMemo<ResolvedMaterial>(() =>
-    resolveMaterial(requestedMaterial(), {
-      ...capabilities(),
-      opticsEnabled: props.optics !== false,
-    }),
-  );
+  const material = createMemo(() => resolveMaterial(requestedMaterial(), capabilities()));
 
   const accent = createMemo<AccentMode>(() => resolveAccent(props.accent));
 
-  const optics = createMemo<boolean>(() => {
-    if (props.optics === false) return false;
-    if (material() === "solid" || material() === "classic") return false;
-    return svgSupport();
-  });
+  const opticsSupported = createMemo(() => svgSupport() && !capabilities().moreContrast);
+  const optics = createMemo(
+    () => material() === "glass" && props.optics !== false && opticsSupported(),
+  );
 
   const scopeAttrs = createMemo<StudiaScopeAttrs>(() =>
     buildStudiaScopeAttrs({
@@ -170,7 +166,7 @@ export function StudiaProvider(props: StudiaProviderProps) {
     material,
     accent,
     optics,
-    opticsSupported: svgSupport,
+    opticsSupported,
     scopeAttrs,
   };
 
@@ -191,6 +187,12 @@ export function StudiaProvider(props: StudiaProviderProps) {
       </div>
     </StudiaContext>
   );
+}
+
+// Unscoped hosts keep their own theme on portaled sheets.
+export function useOptionalStudia() {
+  const context = useContext(StudiaContext);
+  return context === FALLBACK_CONTEXT ? undefined : context;
 }
 
 export function useStudia(): StudiaContextValue {

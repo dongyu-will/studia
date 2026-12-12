@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, expectTypeOf, it } from "vitest";
 import {
   buildStudiaScopeAttrs,
   resolveAccent,
@@ -6,6 +6,7 @@ import {
   resolvePlatform,
   resolveTheme,
   type MaterialCapabilities,
+  type MaterialMode,
 } from "../src/provider/platform";
 
 describe("resolvePlatform", () => {
@@ -55,54 +56,33 @@ const FULL_CAPABILITIES: MaterialCapabilities = {
 };
 
 describe("resolveMaterial", () => {
-  it("preserves expressive, classic, glass, and solid when capabilities are supported", () => {
-    expect(resolveMaterial("expressive", FULL_CAPABILITIES)).toBe("expressive");
-    expect(resolveMaterial("classic", FULL_CAPABILITIES)).toBe("classic");
-    expect(resolveMaterial("glass", FULL_CAPABILITIES)).toBe("glass");
+  it("offers only solid and glass on both platforms", () => {
+    expectTypeOf<MaterialMode>().toEqualTypeOf<"solid" | "glass">();
     expect(resolveMaterial("solid", FULL_CAPABILITIES)).toBe("solid");
+    expect(resolveMaterial("glass", FULL_CAPABILITIES)).toBe("glass");
   });
 
-  it("degrades expressive down to calm glass on reducedMotion, moreContrast, or optics off while preserving classic", () => {
-    expect(resolveMaterial("expressive", { ...FULL_CAPABILITIES, reducedMotion: true })).toBe(
-      "glass",
-    );
-    expect(resolveMaterial("expressive", { ...FULL_CAPABILITIES, moreContrast: true })).toBe(
-      "glass",
-    );
-    expect(resolveMaterial("expressive", { ...FULL_CAPABILITIES, opticsEnabled: false })).toBe(
-      "glass",
-    );
-    expect(resolveMaterial("classic", { ...FULL_CAPABILITIES, opticsEnabled: false })).toBe(
-      "classic",
-    );
+  it("keeps CSS glass when optical enhancement is unavailable", () => {
+    expect(
+      resolveMaterial("glass", {
+        ...FULL_CAPABILITIES,
+        opticsEnabled: false,
+        reducedMotion: true,
+        moreContrast: true,
+      }),
+    ).toBe("glass");
   });
 
-  it("degrades expressive, glass, and classic down to solid on reducedTransparency or no backdrop-filter", () => {
-    expect(resolveMaterial("expressive", { ...FULL_CAPABILITIES, reducedTransparency: true })).toBe(
-      "solid",
-    );
+  it("falls back to solid when transparency or background blur is unavailable", () => {
     expect(resolveMaterial("glass", { ...FULL_CAPABILITIES, reducedTransparency: true })).toBe(
       "solid",
     );
-    expect(resolveMaterial("classic", { ...FULL_CAPABILITIES, reducedTransparency: true })).toBe(
-      "solid",
-    );
-    expect(resolveMaterial("expressive", { ...FULL_CAPABILITIES, backdropFilter: false })).toBe(
-      "solid",
-    );
     expect(resolveMaterial("glass", { ...FULL_CAPABILITIES, backdropFilter: false })).toBe("solid");
-    expect(resolveMaterial("classic", { ...FULL_CAPABILITIES, backdropFilter: false })).toBe(
-      "solid",
-    );
-  });
-
-  it("honors explicit solid regardless of capabilities", () => {
-    expect(resolveMaterial("solid", FULL_CAPABILITIES)).toBe("solid");
   });
 });
 
 describe("resolveAccent", () => {
-  it("defaults to Apple system blue and honors explicit presets", () => {
+  it("defaults to blue and honors explicit presets", () => {
     expect(resolveAccent(undefined)).toBe("blue");
     expect(resolveAccent("amber")).toBe("amber");
     expect(resolveAccent("graphite")).toBe("graphite");
@@ -115,7 +95,7 @@ describe("buildStudiaScopeAttrs", () => {
       buildStudiaScopeAttrs({
         platform: "mobile",
         theme: "dark",
-        material: "expressive",
+        material: "glass",
         accent: "amber",
         optics: true,
       }),
@@ -124,7 +104,7 @@ describe("buildStudiaScopeAttrs", () => {
       "data-transparent": "true",
       "data-platform": "mobile",
       "data-theme": "dark",
-      "data-material": "expressive",
+      "data-material": "glass",
       "data-accent": "amber",
       "data-optics": "on",
     });

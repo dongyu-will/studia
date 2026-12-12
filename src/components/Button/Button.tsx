@@ -1,24 +1,24 @@
-import {
-  Button as UiButton,
-  type ButtonProps as UiButtonProps,
-  type ButtonState,
-} from "@ui-sdk/solid/button";
+import { Button as UiButton, type ButtonState } from "@ui-sdk/solid/button";
 import type { JSX } from "@solidjs/web";
 import { createMemo, omit, Show } from "solid-js";
 import { composeRefs, liquidGlass } from "../../optics";
 
-export type ButtonVariant = "primary" | "secondary" | "glass" | "ghost" | "destructive";
-export type ButtonSize = "sm" | "md" | "lg";
+export type ButtonVariant = "primary" | "tinted" | "secondary" | "glass" | "ghost" | "destructive";
+export type ButtonSize = "xs" | "sm" | "md" | "lg";
 export type ButtonShape = "default" | "capsule" | "rounded";
 
-export interface ButtonProps extends Omit<UiButtonProps, "class" | "children"> {
+export interface ButtonProps extends Omit<Parameters<typeof UiButton>[0], "class" | "children"> {
   variant?: ButtonVariant;
   size?: ButtonSize;
   shape?: ButtonShape;
   loading?: boolean;
+  iconOnly?: boolean;
+  optics?: boolean;
+  unstyled?: boolean;
+  fullWidth?: boolean;
   leadingIcon?: JSX.Element;
   trailingIcon?: JSX.Element;
-  class?: string;
+  class?: JSX.HTMLAttributes<HTMLButtonElement>["class"];
   children?: JSX.Element | ((state: ButtonState) => JSX.Element);
 }
 
@@ -39,18 +39,24 @@ function SpinnerIcon() {
 }
 
 export function Button(props: ButtonProps) {
-  const glassRef = liquidGlass({
-    get enabled() {
-      return props.variant === "glass";
+  const glassRef = liquidGlass(
+    {
+      get enabled() {
+        return !props.unstyled && props.variant === "glass" && props.optics !== false;
+      },
+      get bezelWidth() {
+        return props.size === "lg" ? 16 : 14;
+      },
+      strength: 1.06,
+      blur: 4.5,
+      dispersion: 0.09,
+      saturation: 1.22,
+      get interactive() {
+        return !props.unstyled && props.variant === "glass" && props.optics !== false;
+      },
     },
-    bezelWidth: 14,
-    strength: 1.15,
-    blur: 1.4,
-    dispersion: 0.08,
-    get interactive() {
-      return props.variant === "glass";
-    },
-  });
+    "--st-button-filter",
+  );
 
   const rest = omit(
     props,
@@ -58,6 +64,10 @@ export function Button(props: ButtonProps) {
     "size",
     "shape",
     "loading",
+    "iconOnly",
+    "optics",
+    "unstyled",
+    "fullWidth",
     "leadingIcon",
     "trailingIcon",
     "class",
@@ -75,11 +85,11 @@ export function Button(props: ButtonProps) {
       disabled={isDisabled()}
       data-variant={props.variant ?? "secondary"}
       data-size={props.size ?? "md"}
+      data-icon-only={props.iconOnly ? "true" : undefined}
+      data-full-width={props.fullWidth ? "true" : undefined}
       data-shape={props.shape ?? "default"}
       data-pending={props.loading ? "" : undefined}
-      class={() =>
-        props.class ? `st-button st-focus-ring ${props.class}` : "st-button st-focus-ring"
-      }
+      class={[!props.unstyled && "st-button st-focus-ring", props.class]}
     >
       {(state) => {
         const showSpinner = props.loading || state.pending;

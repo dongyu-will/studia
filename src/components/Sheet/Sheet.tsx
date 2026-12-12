@@ -25,7 +25,7 @@ import {
 } from "@ui-sdk/solid/drawer";
 import type { JSX } from "@solidjs/web";
 import { createContext, createMemo, omit, Show, useContext, type Accessor } from "solid-js";
-import { useStudia } from "../../provider";
+import { useOptionalStudia, useStudia } from "../../provider/StudiaProvider";
 import { resolveSheetSide } from "./presentation";
 
 const SheetSideContext = createContext<Accessor<SheetSide>>(() => "right");
@@ -48,15 +48,39 @@ function CloseIcon() {
   );
 }
 
-export type SheetProps = DrawerProps;
+const ExpandableSheetContext = createContext<Accessor<boolean>>(() => false);
+const bottomSnapPoints = [0.5, 0.85];
+const bottomPhysics = { response: 0.24, dampingRatio: 0.92 };
+export type SheetProps = DrawerProps & { expandable?: boolean };
 
 export function Sheet(props: SheetProps) {
   const studia = useStudia();
   const resolvedSide = createMemo(() => resolveSheetSide(props.side, studia.platform()));
+  const expandable = () => props.expandable && resolvedSide() === "bottom";
+  const usesPreset = createMemo(() => Boolean(expandable() && !props.snapPoints));
+  const points = () => props.snapPoints ?? (expandable() ? bottomSnapPoints : undefined);
+  const rest = omit(
+    props,
+    "expandable",
+    "side",
+    "snapPoints",
+    "defaultSnapPoint",
+    "expandOnScroll",
+    "physics",
+  );
 
   return (
     <SheetSideContext value={resolvedSide}>
-      <UiDrawer {...props} side={resolvedSide()} />
+      <ExpandableSheetContext value={usesPreset}>
+        <UiDrawer
+          {...rest}
+          side={resolvedSide()}
+          physics={props.physics ?? (usesPreset() ? bottomPhysics : undefined)}
+          snapPoints={points()}
+          defaultSnapPoint={props.defaultSnapPoint ?? (expandable() ? points()?.[0] : undefined)}
+          expandOnScroll={props.expandOnScroll ?? expandable()}
+        />
+      </ExpandableSheetContext>
     </SheetSideContext>
   );
 }
@@ -68,13 +92,13 @@ export interface SheetBackdropProps extends Omit<Parameters<typeof UiDrawerBackd
 }
 
 export function SheetBackdrop(props: SheetBackdropProps) {
-  const studia = useStudia();
+  const studia = useOptionalStudia();
   const rest = omit(props, "class");
 
   return (
     <UiDrawerBackdrop
       {...rest}
-      {...studia.scopeAttrs()}
+      {...studia?.scopeAttrs()}
       class={() => (props.class ? `st-sheet-backdrop ${props.class}` : "st-sheet-backdrop")}
     />
   );
@@ -85,22 +109,22 @@ export type SheetContentProps<Payload = unknown> = Omit<
   "class" | "children"
 > & {
   hideHandle?: boolean;
-  class?: string;
+  class?: JSX.HTMLAttributes<HTMLDivElement>["class"];
   children?: JSX.Element | ((state: SheetContentState<Payload>) => JSX.Element);
 };
 
 export function SheetContent<Payload = unknown>(props: SheetContentProps<Payload>) {
-  const studia = useStudia();
+  const studia = useOptionalStudia();
   const side = useContext(SheetSideContext);
+  const preset = useContext(ExpandableSheetContext);
   const rest = omit(props, "hideHandle", "class", "children");
 
   return (
     <UiDrawerContent<Payload>
       {...rest}
-      {...studia.scopeAttrs()}
-      class={() =>
-        props.class ? `st-sheet-content st-popover ${props.class}` : "st-sheet-content st-popover"
-      }
+      {...studia?.scopeAttrs()}
+      data-st-expandable={preset() ? "" : undefined}
+      class={["st-sheet-content st-popover", props.class]}
     >
       {(state) => (
         <>

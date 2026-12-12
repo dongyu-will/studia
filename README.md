@@ -1,32 +1,62 @@
-# Studia
+# Studia — UI and study tools for Solid
 
-An open-source, Apple-inspired adaptive learning & study UI system for **SolidJS 2 + `@ui-sdk/solid` + Tailwind CSS 4**, crafted around **Calm Study Craft** (**One API. Desktop Study Workbench × Mobile Companion.**).
+Studia provides 51 UI primitives and a dedicated set of study tools for SolidJS 2. Use the same API for compact desktop controls and touch-friendly mobile layouts. Choose a theme, an accent color and a surface material for each part of your app.
 
-Live Playground: https://dongyu-will.github.io/studia/
+[Playground](https://dongyu-will.github.io/studia/) · [Component exports](src/components/index.ts) · [Design guidelines](DESIGN.md)
 
-## Architecture
+## Quick start
 
-- **Core Primitives (`studia-ui`)**: 50 unified adaptive primitives (`StudiaProvider`, `Button`, `Input`, `Textarea`, `Field`, `NumberInput`, `PasswordInput`, `Switch`, `Slider`, `SegmentedControl`, `Select`, `Combobox`, `Command`, `FileInput`, `Calendar`, `DatePicker`, `Checkbox`, `Radio`, `Toggle`, `Tabs`, `Accordion`, `Collapsible`, `Popover`, `HoverCard`, `Dialog`, `AlertDialog`, `Menu`, `Sheet`, `Tooltip`, `Toast`, `Avatar`, `Badge`, `Progress`, `Meter`, `Separator`, `List`, `Card`, `Pagination`, `ScrollArea`, `Resizable`, `Timeline`, `Tree`, `StatusDot`, `EmptyState`, `CopyButton`, `Kbd`, `Skeleton`, `Sidebar`, `TabBar`, `Toolbar`, `NavigationBar`) — one public API across desktop and mobile.
-- **Study & Practice Suite (`studia-ui/study`, S0)**: Domain-agnostic study interaction primitives built on Studia tokens and UI SDK behaviors:
-  - `QuestionCard` (`Header`, `Meta`, `Actions`, `Stem`, `Body`, `Footer`) — solid high-contrast reading surface accepting arbitrary text, Markdown, math, or custom figures.
-  - `OptionList` & `OptionItem` — single/multiple choice & recall support with dual-channel (icon + tint) `default` / `selected` / `correct` / `incorrect` / `missed` states and keyboard shortcut hints on desktop.
-  - `ExplanationPanel` (`Trigger`, `Content`, `Section`) — accessible disclosure built on `@ui-sdk/solid/collapsible`.
-  - `ReviewBar` — two-step practice bar (`Reveal` → configurable mastery/FSRS rating pills), adapting between a desktop keyboard bar and a single-row floating mobile glass capsule.
-- **Calm Study Craft & Materials (`src/styles`)**: Scoped `--st-*` CSS variables (`data-platform`, `data-theme`, `data-material`, `data-accent`, `data-optics`) with Tailwind v4 `@theme inline` utilities, switchable `glass` / `classic` / `expressive` / `solid` floating chrome, and strict solid high-contrast reading surfaces.
-- **Progressive Optics (`src/optics`)**: Zero-dependency SVG `feDisplacementMap` refraction + damped spring physics for floating navigation, review capsules, and tactile switches/sliders, gracefully degrading when unsupported or disabled.
+Use SolidJS 2, `@solidjs/web` 2, matching versions of `@ui-sdk/core` and `@ui-sdk/solid` (tested with 0.1.0-beta.25), and Tailwind CSS 4. This package ships TSX source. In a Solid Vite project, install a local checkout with `pnpm add file:../studia` and exclude `@ui-sdk/core` and `studia-ui` from Vite dependency prebundling.
 
-## Quick Start (Solid 2.0 + Tailwind v4)
-
-Import `@ui-sdk/core/layer.css` and `studia-ui/styles.css` in your stylesheet, and point Tailwind v4 `@source` at `studia-ui/src`:
+In your stylesheet, adjust the source path relative to the CSS file.
 
 ```css
 @import "@ui-sdk/core/layer.css";
 @import "tailwindcss";
 @source "../node_modules/studia-ui/src";
-@import "studia-ui/styles.css";
+@import "studia-ui/core.css";
 ```
 
-Wrap your app in `StudiaProvider` and compose core + study primitives:
+Import host tokens after `core.css` to override `--st-*` defaults. SDK triggers can reuse `st-button-primary`, `st-button-secondary` or `st-button-ghost` without changing their layout. For a full-width bottom sheet, put `st-sheet-inset` on `SheetContent`, then use `st-sheet-heading` and `st-sheet-body` for the fixed header and scrollable content. The body includes bottom safe-area padding.
+
+```tsx
+import { createSignal } from "solid-js";
+import { HighlightedText, Input, StudiaProvider } from "studia-ui";
+
+export function SearchExample() {
+  const [query, setQuery] = createSignal("notes");
+  return (
+    <StudiaProvider>
+      <Input type="search" aria-label="Search notes" value={query()} onValueChange={(next) => setQuery(next)} />
+      <p><HighlightedText text="Weekly reading notes" query={query()} /></p>
+    </StudiaProvider>
+  );
+}
+```
+
+`HighlightedText` matches each whitespace-separated term and merges overlapping matches. Choose `contains` (default), `startsWith` or `fuzzy` with the `mode` prop. For an existing app with its own theme, import from `studia-ui/highlighted-text` and supply `markClass` to use the component without Studia CSS or a provider.
+
+## Appearance and layout
+
+- **Material** accepts `solid` (default) or `glass`. Replace previous `classic` and `expressive` values with `glass`. Desktop glass uses a denser frosted background and compact rounded controls. Mobile glass keeps edge highlights and larger pill-shaped controls. Set `optics={false}` to disable refraction. Reading surfaces stay opaque.
+- **Automatic layout** uses the viewport and primary pointer. Set `platform="desktop"` or `platform="mobile"` to follow your own layout rules.
+- **Scoped themes** support `appearance="system"`, `"light"` and `"dark"`. Pick a preset with `accent` or customize the `--st-*` variables. Portaled overlays inherit the active scope.
+
+## Shared controls
+
+| Import | Usage |
+| --- | --- |
+| `studia-ui/button` | `Button` accepts Solid class lists, `fullWidth`, `iconOnly`, sizes from `xs` to `lg` and a `tinted` variant. Give icon buttons an accessible name. Use `unstyled` for a custom host surface with SDK behavior and your own focus styles. Glass buttons keep the label still while the background responds to presses. Set `optics={false}` to skip that enhancement. |
+| `studia-ui/segmented-control` | Use `SegmentedControl` and `SegmentedControlItem` for custom content. The root renders its indicator. For equal widths and drag selection, pass `options`, `value`, `onValueChange` and `aria-label` to `SegmentedOptions`. Each option can include a numeric `count`, including zero. A custom `renderLabel` controls the entire label. |
+| `studia-ui/sheet` | `<Sheet expandable>` adds 50% and 85% stops on bottom sheets. Keep long content in an inner `min-h-0 flex-1 overflow-y-auto` region below the handle. Explicit `snapPoints` take precedence. Desktop inspectors still open from the side. |
+| `studia-ui/optics` | Use `liquidGlass` inside a provider. Hosts with their own theme can use `createLiquidGlassRef(() => ({ enabled: true, theme: "light" }), "--glass-filter")` and apply the variable to a background pseudo-element. |
+| `studia-ui/optics/math` | Access the optics and spring calculations without importing JSX components. |
+
+## Study tools
+
+Import `studia-ui/study.css` after `studia-ui/core.css`, or use `studia-ui/styles.css` for both. The `studia-ui/study` entry provides question cards, choices, explanations and review actions. Your app supplies content and scheduling.
+
+Import host tokens after `core.css` to override `--st-*` defaults. SDK triggers can reuse `st-button-primary`, `st-button-secondary` or `st-button-ghost` without changing their layout. For a full-width bottom sheet, put `st-sheet-inset` on `SheetContent`, then use `st-sheet-heading` and `st-sheet-body` for the fixed header and scrollable content. The body includes bottom safe-area padding.
 
 ```tsx
 import { createSignal } from "solid-js";
@@ -81,11 +111,19 @@ export function StudyExample() {
 }
 ```
 
+On mobile, `ReviewBar` keeps the previous and next buttons in place when ratings replace the reveal action. Supply `onPrev` and `onNext` to show them, and `canPrev` and `canNext` to disable them at queue boundaries. Keep rating labels short. Optional hints appear beneath the labels.
+
+To localize the study controls, pass `statusLabels={{ correct: "Correct", incorrect: "Incorrect", missed: "Missed" }}` to each `OptionItem`. Use `ratingsLabel="Mastery rating"` on `ReviewBar` for the rating group’s accessible name. Supply the button text with `prevLabel`, `nextLabel`, `revealLabel` and the labels in `ratings`.
+
 ## Development
+
+The playground demonstrates buttons, segmented controls, search highlighting and glass effects. Desktop previews limit glass to the floating toolbar. Mobile previews have a separate material setting. On narrow screens, the directory opens in a bottom sheet. Other components and the study entry remain available for compatibility. New work follows verified host application needs.
+
+Use **中文** or **English** in the playground header to switch languages. The playground follows the browser language on first visit and remembers your selection locally.
 
 ```bash
 pnpm install
-pnpm dev       # Start Study Workbench & component playground on http://localhost:4173
+pnpm dev       # Start the component playground on http://localhost:4173
 pnpm check     # Typecheck, oxlint (Solid 2.0), token check, format check, unit tests, and build
 ```
 

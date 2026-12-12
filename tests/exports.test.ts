@@ -122,6 +122,7 @@ const EXPECTED_CORE_EXPORTS = [
   "Sidebar",
   "Skeleton",
   "Slider",
+  "HighlightedText",
   "StatusDot",
   "Switch",
   "TabBar",
@@ -214,6 +215,7 @@ const COMPONENT_MODULES = [
   "Sidebar/Sidebar.tsx",
   "Skeleton/Skeleton.tsx",
   "Slider/Slider.tsx",
+  "HighlightedText/HighlightedText.tsx",
   "StatusDot/StatusDot.tsx",
   "Switch/Switch.tsx",
   "TabBar/TabBar.tsx",
@@ -228,14 +230,14 @@ const COMPONENT_MODULES = [
 ] as const;
 
 describe("studia-ui public core exports", () => {
-  it("keeps all 50 component modules and barrel exports wired", () => {
+  it("keeps all 51 component modules and barrel exports wired", () => {
     const rootDir = resolve(import.meta.dirname, "..");
     const indexTs = readFileSync(resolve(rootDir, "src/index.ts"), "utf8");
     const componentsBarrel = readFileSync(resolve(rootDir, "src/components/index.ts"), "utf8");
 
     expect(indexTs).toContain('export * from "./components"');
     expect(indexTs).toContain('export * from "./provider"');
-    expect(COMPONENT_MODULES).toHaveLength(50);
+    expect(COMPONENT_MODULES).toHaveLength(51);
 
     for (const moduleRel of COMPONENT_MODULES) {
       expect(existsSync(resolve(rootDir, "src/components", moduleRel))).toBe(true);
@@ -258,8 +260,14 @@ describe("studia-ui public core exports", () => {
 
     const requiredSubpaths = [
       ".",
+      "./button",
+      "./sheet",
+      "./segmented-control",
+      "./highlighted-text",
+      "./core.css",
       "./study",
       "./optics",
+      "./optics/math",
       "./provider",
       "./styles.css",
       "./base.css",

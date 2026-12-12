@@ -1,6 +1,6 @@
 import type { JSX } from "@solidjs/web";
-import { createEffect, createSignal, type Accessor } from "solid-js";
-import { useStudia } from "../provider";
+import { createEffect, createMemo, createSignal, type Accessor } from "solid-js";
+import { useOptionalStudia } from "../provider/StudiaProvider";
 import { acquireLiquidGlassFilter } from "./filterPool";
 
 export interface LiquidGlassDirectiveOptions {
@@ -14,6 +14,8 @@ export interface LiquidGlassDirectiveOptions {
   radius?: number | ((w: number, h: number) => number);
   theme?: "light" | "dark";
   interactive?: boolean;
+  saturation?: number;
+  specular?: number;
 }
 
 function updatePointerCoords(el: HTMLElement, clientX: number, clientY: number) {
@@ -55,16 +57,36 @@ export function composeRefs<T extends HTMLElement>(
  */
 export function liquidGlass(
   options?: LiquidGlassDirectiveOptions | Accessor<LiquidGlassDirectiveOptions>,
+  filterProperty?: `--${string}`,
 ): (el: HTMLElement | undefined) => void {
-  const studia = useStudia();
+  const studia = useOptionalStudia();
+  if (!studia) return () => {};
   const readOpts = (): LiquidGlassDirectiveOptions =>
     typeof options === "function" ? options() : (options ?? {});
 
+  return createLiquidGlassRef(() => {
+    const opts = readOpts();
+    const glass = studia.material() === "glass";
+    return {
+      ...opts,
+      theme: opts.theme ?? studia.theme(),
+      enabled: glass && studia.optics() && opts.enabled !== false,
+      interactive: glass && opts.enabled !== false && opts.interactive,
+    };
+  }, filterProperty);
+}
+
+/** For hosts that provide their own theme. A CSS variable keeps refraction on a background layer. */
+export function createLiquidGlassRef(
+  readOpts: Accessor<LiquidGlassDirectiveOptions>,
+  filterProperty?: `--${string}`,
+): (el: HTMLElement | undefined) => void {
   const [hostEl, setHostEl] = createSignal<HTMLElement | undefined>(undefined);
-  const [box, setBox] = createSignal<{ w: number; h: number } | null>(null);
+  const activeHost = createMemo(() => (readOpts().enabled === false ? undefined : hostEl()));
+  const [box, setBox] = createSignal<{ el: HTMLElement; w: number; h: number } | null>(null);
 
   createEffect(
-    () => hostEl(),
+    () => activeHost(),
     (el) => {
       if (!el) {
         setBox(null);
@@ -75,9 +97,10 @@ export function liquidGlass(
         const rect = el.getBoundingClientRect();
         const w = Math.round(rect.width);
         const h = Math.round(rect.height);
-        if (w >= 8 && h >= 8) {
-          setBox((prev) => (prev && prev.w === w && prev.h === h ? prev : { w, h }));
-        }
+        setBox((prev) => {
+          if (w < 8 || h < 8) return null;
+          return prev?.el === el && prev.w === w && prev.h === h ? prev : { el, w, h };
+        });
       };
 
       updateRect();
@@ -90,15 +113,10 @@ export function liquidGlass(
 
   createEffect(
     () => {
-      const el = hostEl();
       const size = box();
+      if (!size || size.el !== activeHost()) return null;
+      const el = size.el;
       const opts = readOpts();
-      const active =
-        opts.enabled !== false &&
-        studia.optics() &&
-        studia.material() !== "solid" &&
-        studia.material() !== "classic";
-      if (!el || !size || !active) return null;
 
       const resolvedRadius =
         typeof opts.radius === "function"
@@ -116,7 +134,9 @@ export function liquidGlass(
         dispersion: opts.dispersion ?? 0.08,
         ior: opts.ior,
         thickness: opts.thickness,
-        theme: opts.theme ?? studia.theme(),
+        theme: opts.theme ?? "light",
+        saturation: opts.saturation,
+        specular: opts.specular,
       };
     },
     (spec) => {
@@ -125,6 +145,13 @@ export function liquidGlass(
       if (!handle) return;
 
       const filterUrl = `url(#${handle.id})`;
+      if (filterProperty) {
+        spec.el.style.setProperty(filterProperty, filterUrl);
+        return () => {
+          handle.release();
+          spec.el.style.removeProperty(filterProperty);
+        };
+      }
       spec.el.style.backdropFilter = filterUrl;
       spec.el.style.setProperty("-webkit-backdrop-filter", filterUrl);
       spec.el.setAttribute("data-st-refract", "true");
@@ -141,15 +168,12 @@ export function liquidGlass(
   createEffect(
     () => ({
       el: hostEl(),
-      interactive:
-        Boolean(readOpts().interactive) &&
-        studia.material() !== "solid" &&
-        studia.material() !== "classic",
+      interactive: Boolean(readOpts().interactive),
     }),
     ({ el, interactive }) => {
       if (!el || !interactive) return;
 
-      const addedClass = !el.classList.contains("st-interactive");
+      const addedClass = !filterProperty && !el.classList.contains("st-interactive");
       if (addedClass) {
         el.classList.add("st-interactive");
       }
@@ -180,6 +204,8 @@ export function liquidGlass(
         el.removeEventListener("pointercancel", onRelease);
         el.removeEventListener("pointerleave", onRelease);
         el.removeAttribute("data-st-pressed");
+        el.style.removeProperty("--st-px");
+        el.style.removeProperty("--st-py");
         if (addedClass) {
           el.classList.remove("st-interactive");
         }
