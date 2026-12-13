@@ -1,0 +1,151 @@
+import { expect, test } from "@playwright/test";
+import { trackPageErrors } from "./helpers";
+
+test.describe("core interactive components", () => {
+  test("SegmentedControl keyboard navigation updates SegmentedOptions counts and stage platform", async ({
+    page,
+  }) => {
+    const tracker = trackPageErrors(page);
+
+    await page.goto("/#/components/segments");
+    const section = page.locator('[data-example-id="segments"]');
+    await expect(section).toBeVisible();
+
+    const weekOption = section.getByRole("radio", { name: "Week" });
+    await expect(weekOption).toHaveAttribute("aria-checked", "true");
+    await expect(section.getByRole("radio", { name: /All\s*24/ })).toBeVisible();
+
+    await weekOption.focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(section.getByRole("radio", { name: "Month" })).toHaveAttribute(
+      "aria-checked",
+      "true",
+    );
+    await expect(section.getByRole("radio", { name: /All\s*90/ })).toBeVisible();
+
+    await section.getByRole("radio", { name: "Today" }).click();
+    await expect(section.getByRole("radio", { name: /Due\s*0/ })).toBeVisible();
+
+    await section.getByRole("radio", { name: "Mobile" }).click();
+    await expect(section).toHaveAttribute("data-example-platform", "mobile");
+
+    tracker.assertNoErrors();
+  });
+
+  test("RichInput supports keyboard autocomplete insertion, submit, and clear", async ({
+    page,
+  }) => {
+    const tracker = trackPageErrors(page);
+
+    await page.goto("/#/components/rich-input");
+    const section = page.locator('[data-example-id="rich-input"]');
+    const input = section.getByRole("combobox", { name: "Structured query input" });
+    await expect(input).toBeVisible();
+
+    await section.getByRole("button", { name: "Clear query" }).click();
+    await expect(input).toHaveValue("");
+
+    await input.click();
+    await input.pressSequentially("status:");
+
+    const listbox = page.getByRole("listbox");
+    await expect(listbox).toBeVisible();
+
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("Enter");
+    await expect(input).toHaveValue(/status:\S+/);
+
+    await page.keyboard.press("Enter");
+    await expect(section.getByRole("status").filter({ hasText: "Submitted:" })).toBeVisible();
+
+    tracker.assertNoErrors();
+  });
+
+  test("Dialog inherits dark scope in portal and restores focus to trigger on Escape", async ({
+    page,
+  }) => {
+    const tracker = trackPageErrors(page);
+
+    await page.goto("/#/components/dialogs");
+    await page.getByRole("radio", { name: "Dark" }).click();
+
+    const trigger = page.getByRole("button", { name: "Open anchored dialog" });
+    await expect(trigger).toBeVisible();
+    await trigger.click();
+
+    const dialog = page.getByRole("dialog");
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole("heading", { name: "Anchored scrollable dialog" })).toBeVisible();
+    await expect(dialog).toHaveAttribute("data-studia-root", "");
+    await expect(dialog).toHaveAttribute("data-theme", "dark");
+
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    await expect(trigger).toBeFocused();
+
+    tracker.assertNoErrors();
+  });
+
+  test("Select updates active option and Combobox filters and toggles selections", async ({
+    page,
+  }) => {
+    const tracker = trackPageErrors(page);
+
+    await page.goto("/#/components/form-controls");
+    const formSection = page.locator('[data-example-id="form-controls"]');
+    const selectTrigger = formSection.getByRole("combobox", { name: "Subject" });
+    await expect(selectTrigger).toContainText("Calculus");
+
+    await selectTrigger.click();
+    await page.getByRole("option", { name: "Linear Algebra" }).click();
+    await expect(selectTrigger).toContainText("Linear Algebra");
+
+    await page.goto("/#/components/pickers");
+    const pickersSection = page.locator('[data-example-id="pickers"]');
+    const comboboxInput = pickersSection.getByPlaceholder("Search topic tags…");
+    await expect(comboboxInput).toBeVisible();
+
+    await comboboxInput.click();
+    await comboboxInput.fill("Bayes");
+    const bayesOption = page.getByRole("option", { name: "Bayes rule" });
+    await expect(bayesOption).toBeVisible();
+    await expect(bayesOption).toHaveAttribute("aria-selected", "false");
+
+    await bayesOption.click();
+    await expect(bayesOption).toHaveAttribute("aria-selected", "true");
+
+    tracker.assertNoErrors();
+  });
+
+  test("Glass floating toolbar toggles material state and updates pagination boundaries", async ({
+    page,
+  }) => {
+    const tracker = trackPageErrors(page);
+
+    await page.goto("/#/components/glass");
+    const section = page.locator('[data-example-id="glass"]');
+    const toolbar = section.getByTestId("floating-chrome-sample");
+    await expect(toolbar).toBeVisible();
+
+    const scopedToolbarRoot = toolbar.locator("xpath=ancestor::*[@data-studia-root][1]");
+    await expect(scopedToolbarRoot).toHaveAttribute("data-material", "glass");
+
+    await section.getByRole("switch", { name: "Glass toolbar" }).click();
+    await expect(scopedToolbarRoot).toHaveAttribute("data-material", "solid");
+
+    const prevBtn = toolbar.getByRole("button", { name: "Previous" });
+    const nextBtn = toolbar.getByRole("button", { name: "Next" });
+    await expect(prevBtn).toBeDisabled();
+    await expect(section.locator('[aria-live="polite"]')).toHaveText("Integration by parts");
+
+    await nextBtn.click();
+    await expect(prevBtn).toBeEnabled();
+    await expect(section.locator('[aria-live="polite"]')).toHaveText("Definite integrals");
+
+    await nextBtn.click();
+    await expect(nextBtn).toBeDisabled();
+    await expect(section.locator('[aria-live="polite"]')).toHaveText("Substitution");
+
+    tracker.assertNoErrors();
+  });
+});

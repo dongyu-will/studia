@@ -1,0 +1,47 @@
+import { expect, test } from "@playwright/test";
+import { trackPageErrors } from "./helpers";
+
+test.describe("mobile WebKit sheet navigation and touch controls", () => {
+  test("opens directory bottom sheet, navigates to a component, and closes cleanly", async ({
+    page,
+  }) => {
+    const tracker = trackPageErrors(page);
+
+    await page.goto("/#/");
+    const openMenuButton = page.getByRole("banner").getByRole("button", { name: "Intro" });
+    await expect(openMenuButton).toBeVisible();
+    await openMenuButton.tap();
+
+    const sheet = page.getByRole("dialog", { name: "Directory" });
+    await expect(sheet).toBeVisible();
+
+    await sheet.getByRole("button", { name: /Inputs & controls/ }).tap();
+    await sheet.getByRole("link", { name: "Buttons" }).tap();
+    await expect(sheet).toBeHidden();
+    await expect(page).toHaveURL(/#\/components\/buttons$/);
+    await expect(page.getByRole("heading", { level: 1, name: "Buttons" })).toBeVisible();
+
+    tracker.assertNoErrors();
+  });
+
+  test("switches mobile glass material cleanly on mobile-only showcase", async ({ page }) => {
+    const tracker = trackPageErrors(page);
+
+    await page.goto("/#/components/mobile-glass");
+    const section = page.locator('[data-example-id="mobile-glass"]');
+    await expect(section).toBeVisible();
+    await expect(section).toHaveAttribute("data-example-platform", "mobile");
+
+    const solidRadio = section.getByRole("radio", { name: "Solid" });
+    const glassRadio = section.getByRole("radio", { name: "Glass" });
+    await expect(glassRadio).toHaveAttribute("aria-checked", "true");
+
+    await solidRadio.tap();
+    await expect(solidRadio).toHaveAttribute("aria-checked", "true");
+
+    await glassRadio.tap();
+    await expect(glassRadio).toHaveAttribute("aria-checked", "true");
+
+    tracker.assertNoErrors();
+  });
+});

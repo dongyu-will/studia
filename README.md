@@ -87,8 +87,6 @@ export function OverviewCardsExample() {
 
 Import `studia-ui/study.css` after `studia-ui/core.css`, or use `studia-ui/styles.css` for both. The `studia-ui/study` entry provides question cards, choices, explanations and review actions. Your app supplies content and scheduling.
 
-Import host tokens after `core.css` to override `--st-*` defaults. SDK triggers can reuse `st-button-primary`, `st-button-secondary` or `st-button-ghost` without changing their layout. For a full-width bottom sheet, put `st-sheet-inset` on `SheetContent`, then use `st-sheet-heading` and `st-sheet-body` for the fixed header and scrollable content. The body includes bottom safe-area padding.
-
 ```tsx
 import { createSignal } from "solid-js";
 import { StudiaProvider } from "studia-ui";
@@ -148,14 +146,15 @@ To localize the study controls, pass `statusLabels={{ correct: "Correct", incorr
 
 ## Development
 
-The playground demonstrates buttons, segmented controls, search highlighting and glass effects. Desktop previews limit glass to the floating toolbar. Mobile previews have a separate material setting. On narrow screens, the directory opens in a bottom sheet. Other components and the study entry remain available for compatibility. New work follows verified host application needs.
+The playground provides five top-level sections (**Intro**, **Docs**, **Core**, **Extensions**, and **Icons**) with single-component hash routing, `⌘K` quick search, and per-stage desktop/mobile previews. On narrow screens, the directory opens in a bottom sheet. New work follows verified host application needs.
 
 Use **中文** or **English** in the playground header to switch languages. The playground follows the browser language on first visit and remembers your selection locally.
 
 ```bash
 pnpm install
 pnpm dev       # Start the component playground on http://localhost:4173
-pnpm check     # Typecheck, oxlint (Solid 2.0), token check, format check, unit tests, and build
+pnpm check     # Typecheck, oxlint (Solid 2.0), token/icon checks, format check, unit tests, and build
+pnpm test:e2e  # Playwright browser regression tests (Chromium, WebKit, and mobile WebKit)
 ```
 
 ## License

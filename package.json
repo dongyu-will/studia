@@ -117,9 +117,11 @@
     "typecheck": "tsc --noEmit",
     "lint": "oxlint src playground tests && node scripts/check-tokens.mjs && node scripts/check-icons.mjs",
     "check:icons": "node scripts/check-icons.mjs",
-    "format": "oxfmt src playground tests scripts oxlint.config.ts vite.config.ts vitest.config.ts",
-    "format:check": "oxfmt --check src playground tests scripts oxlint.config.ts vite.config.ts vitest.config.ts",
+    "format": "oxfmt src playground tests scripts oxlint.config.ts vite.config.ts vitest.config.ts playwright.config.ts",
+    "format:check": "oxfmt --check src playground tests scripts oxlint.config.ts vite.config.ts vitest.config.ts playwright.config.ts",
     "test": "vitest run",
+    "test:e2e": "playwright test",
+    "test:e2e:chromium": "playwright test --project=chromium",
     "check": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm test && pnpm build"
   },
   "peerDependencies": {
@@ -129,6 +131,7 @@
     "solid-js": "^2.0.0"
   },
   "devDependencies": {
+    "@playwright/test": "1.65.1",
     "@solidjs/vite-plugin": "^3.0.1",
     "@solidjs/web": "^2.0.5",
     "@tailwindcss/vite": "^4.3.5",
