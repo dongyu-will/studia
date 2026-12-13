@@ -1,0 +1,559 @@
+import { renderToString } from "@solidjs/web";
+import { describe, expect, it } from "vitest";
+import {
+  ActionListCard,
+  CalloutCard,
+  CardLayoutCustomizer,
+  CardLayoutCustomizerDialog,
+  computeCountdownDays,
+  computeItemPercent,
+  computeProgressSegments,
+  getHiddenCardFields,
+  MetricCard,
+  moveCardField,
+  normalizeQuickSearchChip,
+  ProgressBreakdownCard,
+  QuickSearchCard,
+  resolveActiveCardPreset,
+  sanitizeCardSlotLayout,
+  sliceActionListItems,
+  toggleCardField,
+  type CardLayoutField,
+  type CardLayoutPreset,
+  type CardSlotLayout,
+} from "../src/cards/index";
+import {
+  computeHorizontalDropIndex,
+  TransferBoard,
+  TransferBoardItem,
+  TransferBoardList,
+} from "../src/components/TransferBoard/TransferBoard";
+import { StudiaProvider } from "../src/index";
+
+function renderInProvider(
+  platform: "desktop" | "mobile",
+  ui: () => ReturnType<typeof ProgressBreakdownCard>,
+) {
+  return renderToString(() => <StudiaProvider platform={platform}>{ui()}</StudiaProvider>).replace(
+    /<!--.*?-->/g,
+    "",
+  );
+}
+
+describe("first-screen data card pure helpers", () => {
+  it("computes segment percentages summing to 100 with largest-remainder rounding", () => {
+    const res = computeProgressSegments([
+      { id: "a", label: "Mastered", value: 1, tone: "success" },
+      { id: "b", label: "Fuzzy", value: 1, tone: "warning" },
+      { id: "c", label: "Unfamiliar", value: 1, tone: "destructive" },
+    ]);
+    expect(res.map((s) => s.percent)).toEqual([34, 33, 33]);
+    expect(res.reduce((acc, s) => acc + s.percent, 0)).toBe(100);
+
+    const withZeroAndNegative = computeProgressSegments([
+      { id: "ok", label: "OK", value: 3 },
+      { id: "zero", label: "Zero", value: 0 },
+      { id: "neg", label: "Neg", value: -5 },
+      { id: "nan", label: "NaN", value: Number.NaN },
+    ]);
+    expect(withZeroAndNegative.map((s) => s.percent)).toEqual([100, 0, 0, 0]);
+
+    const allZero = computeProgressSegments([
+      { id: "x", label: "X", value: 0 },
+      { id: "y", label: "Y", value: -1 },
+    ]);
+    expect(allZero.map((s) => s.percent)).toEqual([0, 0]);
+  });
+
+  it("computes clamped item percentages for direct and fractional inputs", () => {
+    expect(computeItemPercent(42)).toBe(42);
+    expect(computeItemPercent(145)).toBe(100);
+    expect(computeItemPercent(-10)).toBe(0);
+    expect(computeItemPercent(Number.NaN)).toBe(0);
+    expect(computeItemPercent(15, 60)).toBe(25);
+    expect(computeItemPercent(90, 60)).toBe(100);
+    expect(computeItemPercent(5, 0)).toBe(0);
+    expect(computeItemPercent(5, -3)).toBe(0);
+  });
+
+  it("computes signed countdown days in local calendar days and rejects invalid dates", () => {
+    const base = new Date(2026, 11, 13, 21, 30, 0);
+    expect(computeCountdownDays("2026-12-20", base)).toBe(7);
+    expect(computeCountdownDays("2026-12-13", base)).toBe(0);
+    expect(computeCountdownDays("2026-12-10", base)).toBe(-3);
+    expect(computeCountdownDays(new Date(2026, 11, 15, 2, 0, 0), base)).toBe(2);
+
+    expect(computeCountdownDays("2026-02-31", base)).toBeNull();
+    expect(computeCountdownDays("not-a-date", base)).toBeNull();
+    expect(computeCountdownDays("2026-12-20", new Date("invalid"))).toBeNull();
+  });
+
+  it("slices action list items and normalizes quick search chips", () => {
+    expect(sliceActionListItems(undefined, 2)).toEqual([]);
+    expect(sliceActionListItems(["a", "b", "c"], 2)).toEqual(["a", "b"]);
+    expect(sliceActionListItems(["a", "b"], 0)).toEqual([]);
+    expect(sliceActionListItems(["a", "b"], -1)).toEqual([]);
+    expect(sliceActionListItems(["a", "b"])).toEqual(["a", "b"]);
+
+    expect(normalizeQuickSearchChip("Limits")).toEqual({ value: "Limits", label: "Limits" });
+    expect(normalizeQuickSearchChip({ value: "calc", label: "Calculus" })).toEqual({
+      value: "calc",
+      label: "Calculus",
+    });
+  });
+});
+
+describe("first-screen data card SSR across desktop & mobile", () => {
+  it.each(["desktop", "mobile"] as const)(
+    "renders ProgressBreakdownCard layouts and plain surface on %s",
+    (platform) => {
+      const wideHtml = renderInProvider(platform, () => (
+        <ProgressBreakdownCard
+          layout="wide"
+          title="Mastery"
+          summary="64/100"
+          value="64%"
+          subtitle="Overall rate"
+          distributionAriaLabel="Distribution 64 22 14"
+          segments={[
+            { id: "m", label: "Mastered", value: 64, tone: "success" },
+            { id: "f", label: "Fuzzy", value: 22, tone: "warning" },
+            { id: "u", label: "Unfamiliar", value: 14, tone: "destructive" },
+          ]}
+          items={[
+            { id: "calc", label: "Calculus", value: 40, max: 50, onClick: () => {} },
+            { id: "la", label: "Linear Algebra", value: 24, max: 50 },
+          ]}
+        />
+      ));
+      expect(wideHtml).toContain('data-slot="progress-breakdown-card"');
+      expect(wideHtml).toContain("st-breakdown-track");
+      expect(wideHtml).toContain('data-surface="card"');
+      expect(wideHtml).toContain('data-layout="wide"');
+      expect(wideHtml).toContain('role="img"');
+      expect(wideHtml).toContain('aria-label="Distribution 64 22 14"');
+      expect(wideHtml).toContain("st-home-row");
+      expect(wideHtml).toContain("Calculus");
+      expect(wideHtml).toContain("80%");
+
+      const plainCompactHtml = renderInProvider(platform, () => (
+        <ProgressBreakdownCard
+          layout="compact"
+          surface="plain"
+          title="Mastery"
+          value="50%"
+          segments={[{ id: "m", label: "Mastered", value: 5 }]}
+        />
+      ));
+      expect(plainCompactHtml).toContain('data-surface="plain"');
+      expect(plainCompactHtml).toContain('data-layout="compact"');
+      expect(plainCompactHtml).not.toContain("st-surface ");
+    },
+  );
+
+  it.each(["desktop", "mobile"] as const)("renders MetricCard variants on %s", (platform) => {
+    const html = renderInProvider(platform, () => (
+      <MetricCard
+        layout="wide"
+        tone="destructive"
+        title="Exam countdown"
+        value={42}
+        unit="days"
+        badge="6 weeks"
+        caption="On track"
+        details={[
+          { label: "Target date", value: "2026-12-20" },
+          { label: "Pace", value: "18/day" },
+        ]}
+      />
+    ));
+    expect(html).toContain('data-slot="metric-card"');
+    expect(html).toContain('data-tone="destructive"');
+    expect(html).toContain("Exam countdown");
+    expect(html).toContain("42");
+    expect(html).toContain("days");
+    expect(html).toContain("2026-12-20");
+
+    const microHtml = renderInProvider(platform, () => (
+      <MetricCard layout="micro" surface="plain" title="Remaining" value={7} unit="d" />
+    ));
+    expect(microHtml).toContain('data-layout="micro"');
+    expect(microHtml).toContain('data-surface="plain"');
+    expect(microHtml).toContain("Remaining");
+  });
+
+  it.each(["desktop", "mobile"] as const)(
+    "renders ActionListCard rows, links, and empty state on %s",
+    (platform) => {
+      const html = renderInProvider(platform, () => (
+        <ActionListCard
+          title="Continue learning"
+          meta="12/40"
+          heading="Core Deck"
+          progress={{ value: 12, max: 40, ariaLabel: "Core Deck progress" }}
+          maxItems={3}
+          items={[
+            { id: "1", title: "Item One", subtitle: "Chapter 1", onClick: () => {} },
+            { id: "2", title: "Item Two", href: "#item-2", meta: "2d", progress: 75 },
+            { id: "3", title: "Item Three", subtitle: "Static row" },
+            { id: "4", title: "Item Four" },
+          ]}
+          actionLabel="Resume"
+          onAction={() => {}}
+        />
+      ));
+      expect(html).toContain('data-slot="action-list-card"');
+      expect(html).toContain("Core Deck");
+      expect(html).toContain("Item One");
+      expect(html).toContain('href="#item-2"');
+      expect(html).toContain('data-static="true"');
+      expect(html).toContain("Item Three");
+      expect(html).not.toContain("Item Four");
+      expect(html).toContain("st-action-list-cta");
+
+      const emptyHtml = renderInProvider(platform, () => (
+        <ActionListCard title="Due today" items={[]} emptyText="All caught up" />
+      ));
+      expect(emptyHtml).toContain("All caught up");
+    },
+  );
+
+  it.each(["desktop", "mobile"] as const)(
+    "renders QuickSearchCard with groups and compact chips on %s",
+    (platform) => {
+      const html = renderInProvider(platform, () => (
+        <QuickSearchCard
+          title="Quick search"
+          value="integral"
+          placeholder="Search topics..."
+          submitLabel="Find"
+          groups={[
+            { id: "hot", label: "Popular", items: ["Limits", { value: "eigen", label: "Eigen" }] },
+          ]}
+        />
+      ));
+      expect(html).toContain('data-slot="quick-search-card"');
+      expect(html).toContain("Quick search");
+      expect(html).toContain('value="integral"');
+      expect(html).toContain("Popular");
+      expect(html).toContain("Limits");
+      expect(html).toContain("Eigen");
+      expect(html).toContain("Find");
+
+      const compactHtml = renderInProvider(platform, () => (
+        <QuickSearchCard
+          layout="compact"
+          defaultValue="series"
+          suggestions={["Taylor", "Fourier"]}
+          submitLabel={null}
+        />
+      ));
+      expect(compactHtml).toContain('data-layout="compact"');
+      expect(compactHtml).toContain("Taylor");
+      expect(compactHtml).toContain("Fourier");
+    },
+  );
+
+  it.each(["desktop", "mobile"] as const)(
+    "renders CalloutCard interactive, link, and static modes on %s",
+    (platform) => {
+      const buttonHtml = renderInProvider(platform, () => (
+        <CalloutCard
+          tone="orange"
+          title="Sign in"
+          description="Sync across devices"
+          actionLabel="Continue"
+          ariaHasPopup="dialog"
+          onClick={() => {}}
+        />
+      ));
+      expect(buttonHtml).toContain("<button");
+      expect(buttonHtml).toContain("st-callout-card");
+      expect(buttonHtml).toContain('data-interactive="true"');
+      expect(buttonHtml).toContain('aria-haspopup="dialog"');
+      expect(buttonHtml).not.toContain('aria-label="Sign in"');
+      expect(buttonHtml).toContain("Sync across devices");
+
+      const linkHtml = renderInProvider(platform, () => (
+        <CalloutCard href="#docs" ariaHasPopup={false} title="Read guide" actionLabel="Open" />
+      ));
+      expect(linkHtml).toContain("<a ");
+      expect(linkHtml).not.toContain("<button");
+      expect(linkHtml).toContain('data-slot="callout-card"');
+      expect(linkHtml).toContain('href="#docs"');
+
+      const staticHtml = renderInProvider(platform, () => (
+        <CalloutCard surface="plain" title="No pending items" description="Enjoy your break" />
+      ));
+      expect(staticHtml).toContain("<section");
+      expect(staticHtml).toContain('data-slot="callout-card"');
+      expect(staticHtml).toContain('data-surface="plain"');
+      expect(staticHtml).not.toContain('data-interactive="true"');
+    },
+  );
+});
+
+describe("card layout customizer pure helpers & SSR", () => {
+  type TestField = "index" | "source" | "note" | "answer" | "mastery";
+  const fields: readonly CardLayoutField<TestField>[] = [
+    { id: "index", label: "Index", defaultSlot: "topLeft" },
+    { id: "source", label: "Source", defaultSlot: "topLeft" },
+    { id: "note", label: "Notes", defaultSlot: "bottomLeft" },
+    { id: "answer", label: "Answer", defaultSlot: "bottomLeft" },
+    { id: "mastery", label: "Mastery", shortLabel: "Mastery", defaultSlot: "bottomRight" },
+  ];
+  const baseLayout: CardSlotLayout<TestField> = {
+    topLeft: ["index", "source"],
+    topRight: [],
+    bottomLeft: ["answer"],
+    bottomRight: ["mastery"],
+  };
+  const presets: readonly CardLayoutPreset<TestField>[] = [
+    { id: "standard", label: "Standard", layout: baseLayout },
+    {
+      id: "minimal",
+      label: "Minimal",
+      layout: { topLeft: ["index"], topRight: [], bottomLeft: [], bottomRight: [] },
+    },
+  ];
+
+  it("moves, toggles, detects hidden fields, resolves presets, and sanitizes layouts", () => {
+    const movedLeft = moveCardField(baseLayout, "source", "topLeft", 0);
+    expect(movedLeft.topLeft).toEqual(["source", "index"]);
+
+    const movedRight = moveCardField(movedLeft, "source", "topLeft", 1);
+    expect(movedRight.topLeft).toEqual(["index", "source"]);
+
+    const crossSlot = moveCardField(baseLayout, "answer", "topRight");
+    expect(crossSlot.bottomLeft).toEqual([]);
+    expect(crossSlot.topRight).toEqual(["answer"]);
+
+    const hiddenNote = getHiddenCardFields(baseLayout, fields);
+    expect(hiddenNote.map((f) => f.id)).toEqual(["note"]);
+
+    const hiddenAfterToggle = toggleCardField(baseLayout, "source", fields);
+    expect(hiddenAfterToggle.topLeft).toEqual(["index"]);
+    const restoredToRemembered = toggleCardField(hiddenAfterToggle, "source", fields, "topRight");
+    expect(restoredToRemembered.topRight).toEqual(["source"]);
+    const restoredToDefault = toggleCardField(baseLayout, "note", fields);
+    expect(restoredToDefault.bottomLeft).toEqual(["answer", "note"]);
+
+    expect(resolveActiveCardPreset(baseLayout, presets)).toBe("standard");
+    expect(resolveActiveCardPreset(crossSlot, presets)).toBe("custom");
+
+    const validIds = new Set<TestField>(fields.map((f) => f.id));
+    expect(sanitizeCardSlotLayout("invalid", validIds, baseLayout)).toEqual(baseLayout);
+    expect(
+      sanitizeCardSlotLayout(
+        {
+          topLeft: ["index", "index", "unknown"],
+          topRight: [123, "source"],
+          bottomLeft: ["source"],
+        },
+        validIds,
+        baseLayout,
+      ),
+    ).toEqual({
+      topLeft: ["index"],
+      topRight: ["source"],
+      bottomLeft: [],
+      bottomRight: [],
+    });
+  });
+
+  it.each(["desktop", "mobile"] as const)(
+    "renders CardLayoutCustomizer and CardLayoutCustomizerDialog on %s",
+    (platform) => {
+      const emptyBottomLayout: CardSlotLayout<TestField> = {
+        topLeft: ["index", "source"],
+        topRight: [],
+        bottomLeft: [],
+        bottomRight: [],
+      };
+      const html = renderInProvider(platform, () => (
+        <CardLayoutCustomizer
+          layout={emptyBottomLayout}
+          onLayoutChange={() => {}}
+          fields={fields}
+          presets={presets}
+          defaultLayout={baseLayout}
+          pinnedTopRight
+        />
+      ));
+      expect(html).toContain('data-slot="card-layout-customizer"');
+      expect(html).toContain('data-card-slot="topLeft"');
+      expect(html).toContain('data-card-slot="topRight"');
+      expect(html).toContain('data-card-slot="bottomLeft"');
+      expect(html).toContain('data-card-slot="bottomRight"');
+      expect(html).toContain('data-card-slot="hidden"');
+      expect(html).toContain("Standard");
+      expect(html).toContain("Minimal");
+      expect(html).toContain("Bottom slots are empty");
+
+      const dialogHtml = renderInProvider(platform, () => (
+        <CardLayoutCustomizerDialog
+          open
+          onOpenChange={() => {}}
+          layout={baseLayout}
+          onLayoutChange={() => {}}
+          fields={fields}
+          presets={presets}
+        />
+      ));
+      expect(dialogHtml).toContain("st-card-customizer-dialog");
+      expect(dialogHtml).toContain("Customize card layout");
+      expect(dialogHtml).toContain("st-dialog-close-icon");
+    },
+  );
+
+  it("honors explicit columns={1} on wide ActionListCard and forwards native aria attributes on CalloutCard", () => {
+    const html = renderInProvider("desktop", () => (
+      <ActionListCard
+        title="Single Column Wide"
+        layout="wide"
+        columns={1}
+        items={[
+          { id: "a", title: "First" },
+          { id: "b", title: "Second" },
+        ]}
+      />
+    ));
+    expect(html).toContain("flex flex-col gap-1.5");
+    expect(html).not.toContain("grid-cols-2");
+
+    const linkCalloutHtml = renderInProvider("desktop", () => (
+      <CalloutCard
+        title="Link Callout"
+        href="https://example.com"
+        aria-label="Open menu link"
+        aria-haspopup="menu"
+      />
+    ));
+    expect(linkCalloutHtml).toContain('aria-label="Open menu link"');
+    expect(linkCalloutHtml).toContain('aria-haspopup="menu"');
+
+    const btnCalloutHtml = renderInProvider("desktop", () => (
+      <CalloutCard
+        title="Button Callout"
+        onClick={() => {}}
+        aria-label="Open menu button"
+        aria-haspopup="dialog"
+      />
+    ));
+    expect(btnCalloutHtml).toContain('aria-label="Open menu button"');
+    expect(btnCalloutHtml).toContain('aria-haspopup="dialog"');
+  });
+
+  it("renders separate keyboard restore button on hidden chips and localized DialogClose", () => {
+    const html = renderInProvider("desktop", () => (
+      <CardLayoutCustomizerDialog
+        open
+        onOpenChange={() => {}}
+        layout={baseLayout}
+        onLayoutChange={() => {}}
+        fields={fields}
+        presets={presets}
+        labels={{
+          closeLabel: "Close editor",
+          showFieldAriaLabel: (name) => `Show ${name}`,
+        }}
+      />
+    ));
+
+    expect(html).toContain('data-hidden-field="note"');
+    expect(html).not.toMatch(/<div[^>]*data-hidden-field="note"[^>]*aria-label="Show Notes"/);
+    expect(html).toMatch(
+      /<button[^>]*data-transfer-ignore\b[^>]*data-restore-field="note"[^>]*aria-label="Show Notes"/,
+    );
+    expect(html).toContain('aria-label="Close editor"');
+    expect(html).toContain("st-dialog-close-icon");
+  });
+
+  it("computes 2D horizontal drop indices across single-row LTR/RTL and wrapped multi-row layouts", () => {
+    const singleRow = [
+      { top: 10, bottom: 36, left: 10, width: 60 },
+      { top: 10, bottom: 36, left: 78, width: 70 },
+      { top: 10, bottom: 36, left: 156, width: 64 },
+    ];
+    expect(computeHorizontalDropIndex(singleRow, 20, 22)).toBe(0);
+    expect(computeHorizontalDropIndex(singleRow, 60, 22)).toBe(1);
+    expect(computeHorizontalDropIndex(singleRow, 130, 22)).toBe(2);
+    expect(computeHorizontalDropIndex(singleRow, 210, 22)).toBe(3);
+
+    // Pointer vertically above or below a single horizontal row still computes X index.
+    expect(computeHorizontalDropIndex(singleRow, 130, 2)).toBe(2);
+    expect(computeHorizontalDropIndex(singleRow, 60, 80)).toBe(1);
+
+    // RTL ordering reverses visual midpoints.
+    expect(computeHorizontalDropIndex(singleRow, 210, 22, true)).toBe(0);
+    expect(computeHorizontalDropIndex(singleRow, 130, 22, true)).toBe(1);
+    expect(computeHorizontalDropIndex(singleRow, 20, 22, true)).toBe(3);
+
+    // Wrapped multi-row layout keeps earlier rows ahead of later rows.
+    const wrappedRows = [
+      { top: 10, bottom: 36, left: 10, width: 80 },
+      { top: 10, bottom: 36, left: 98, width: 80 },
+      { top: 44, bottom: 70, left: 10, width: 80 },
+    ];
+    expect(computeHorizontalDropIndex(wrappedRows, 160, 22)).toBe(2);
+    expect(computeHorizontalDropIndex(wrappedRows, 20, 56)).toBe(2);
+    expect(computeHorizontalDropIndex(wrappedRows, 80, 56)).toBe(3);
+
+    const boardHtml = renderInProvider("desktop", () => (
+      <TransferBoard orientation="horizontal" lists={{ topLeft: ["index", "source"] }}>
+        <TransferBoardList value="topLeft">
+          <TransferBoardItem value="index">Index</TransferBoardItem>
+          <TransferBoardItem value="source">Source</TransferBoardItem>
+        </TransferBoardList>
+      </TransferBoard>
+    ));
+    expect(boardHtml).toContain("Index");
+    expect(boardHtml).toContain("Source");
+  });
+
+  it('distinguishes a preset literally named "custom" and wraps pinnedTopRight in data-card-pinned', () => {
+    const customPresets: readonly CardLayoutPreset<TestField>[] = [
+      ...presets,
+      {
+        id: "custom",
+        label: "Custom Preset",
+        layout: {
+          topLeft: ["index"],
+          topRight: ["answer"],
+          bottomLeft: ["source"],
+          bottomRight: ["mastery"],
+        },
+      },
+    ];
+    const html = renderInProvider("desktop", () => (
+      <CardLayoutCustomizer
+        layout={customPresets[2].layout}
+        onLayoutChange={() => {}}
+        fields={fields}
+        presets={customPresets}
+        pinnedTopRight={<button type="button">Pinned Menu</button>}
+      />
+    ));
+    expect(html).toContain("data-card-pinned");
+    const customBtnMatch = /<button[^>]*data-preset-id="custom"[^>]*>/.exec(html);
+    expect(customBtnMatch).not.toBeNull();
+    expect(customBtnMatch![0]).toContain('aria-pressed="true"');
+
+    const unmatchedHtml = renderInProvider("desktop", () => (
+      <CardLayoutCustomizer
+        layout={{
+          topLeft: ["source", "index"],
+          topRight: [],
+          bottomLeft: ["answer"],
+          bottomRight: ["mastery"],
+        }}
+        onLayoutChange={() => {}}
+        fields={fields}
+        presets={customPresets}
+      />
+    ));
+    const unmatchedCustomBtn = /<button[^>]*data-preset-id="custom"[^>]*>/.exec(unmatchedHtml);
+    expect(unmatchedCustomBtn).not.toBeNull();
+    expect(unmatchedCustomBtn![0]).toContain('aria-pressed="false"');
+  });
+});

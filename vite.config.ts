@@ -13,6 +13,7 @@ export default defineConfig({
   resolve: {
     alias: [
       { find: "studia-ui/study", replacement: resolve(import.meta.dirname, "src/study/index.ts") },
+      { find: "studia-ui/cards", replacement: resolve(import.meta.dirname, "src/cards/index.ts") },
       {
         find: "studia-ui/optics",
         replacement: resolve(import.meta.dirname, "src/optics/index.ts"),

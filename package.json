@@ -75,6 +75,10 @@
       "types": "./src/components/SelectionFloatingToolbar/SelectionFloatingToolbar.tsx",
       "default": "./src/components/SelectionFloatingToolbar/SelectionFloatingToolbar.tsx"
     },
+    "./cards": {
+      "types": "./src/cards/index.ts",
+      "default": "./src/cards/index.ts"
+    },
     "./study": {
       "types": "./src/study/index.ts",
       "default": "./src/study/index.ts"
@@ -103,6 +107,7 @@
     "./styles.css": "./src/styles/index.css",
     "./base.css": "./src/styles/base.css",
     "./study.css": "./src/styles/study.css",
+    "./cards.css": "./src/styles/cards.css",
     "./tokens.css": "./src/styles/tokens.css",
     "./theme.css": "./src/styles/theme.css"
   },

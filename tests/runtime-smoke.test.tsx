@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { renderToString } from "@solidjs/web";
 import { describe, expect, it } from "vitest";
+import * as StudiaCards from "../src/cards/index";
 import * as StudiaCore from "../src/index";
 import * as StudiaOptics from "../src/optics/index";
 import * as StudiaProviderEntry from "../src/provider/index";
@@ -57,6 +58,24 @@ describe("runtime barrel entrypoint smoke tests", () => {
     expect(typeof StudiaStudy.ExplanationPanel).toBe("function");
     expect(typeof StudiaStudy.ReviewBar).toBe("function");
     expect(typeof StudiaStudy.resolveOptionStatus).toBe("function");
+
+    expect(typeof StudiaCards.ProgressBreakdownCard).toBe("function");
+    expect(typeof StudiaCards.MetricCard).toBe("function");
+    expect(typeof StudiaCards.ActionListCard).toBe("function");
+    expect(typeof StudiaCards.QuickSearchCard).toBe("function");
+    expect(typeof StudiaCards.CalloutCard).toBe("function");
+    expect(typeof StudiaCards.CardLayoutCustomizer).toBe("function");
+    expect(typeof StudiaCards.CardLayoutCustomizerDialog).toBe("function");
+    expect(typeof StudiaCards.computeProgressSegments).toBe("function");
+    expect(typeof StudiaCards.computeItemPercent).toBe("function");
+    expect(typeof StudiaCards.computeCountdownDays).toBe("function");
+    expect(typeof StudiaCards.sliceActionListItems).toBe("function");
+    expect(typeof StudiaCards.normalizeQuickSearchChip).toBe("function");
+    expect(typeof StudiaCards.moveCardField).toBe("function");
+    expect(typeof StudiaCards.toggleCardField).toBe("function");
+    expect(typeof StudiaCards.sanitizeCardSlotLayout).toBe("function");
+    expect(typeof StudiaCards.resolveActiveCardPreset).toBe("function");
+    expect(typeof StudiaCards.getHiddenCardFields).toBe("function");
 
     expect(typeof StudiaOptics.evaluateOpticsSupport).toBe("function");
     expect(typeof StudiaOptics.computeLiquidGlassSample).toBe("function");
@@ -215,6 +234,13 @@ describe("runtime barrel entrypoint smoke tests", () => {
     expect(StudiaCore).not.toHaveProperty("QuestionCard");
     expect(StudiaCore).not.toHaveProperty("AiIcon");
     expect(StudiaCore).not.toHaveProperty("HomeIcon");
+    expect(StudiaCore).not.toHaveProperty("ProgressBreakdownCard");
+    expect(StudiaCore).not.toHaveProperty("MetricCard");
+    expect(StudiaCore).not.toHaveProperty("ActionListCard");
+    expect(StudiaCore).not.toHaveProperty("QuickSearchCard");
+    expect(StudiaCore).not.toHaveProperty("CalloutCard");
+    expect(StudiaCore).not.toHaveProperty("CardLayoutCustomizer");
+    expect(StudiaCore).not.toHaveProperty("CardLayoutCustomizerDialog");
   });
 
   it("renders StudiaProvider, every portaled overlay part, and study components with consistent scope attrs", () => {
@@ -394,6 +420,7 @@ describe("portal scope forwarding & packaging invariants", () => {
 
     const viteConfig = readFileSync(resolve(ROOT_DIR, "vite.config.ts"), "utf8");
     expect(viteConfig).toContain("studia-ui/study");
+    expect(viteConfig).toContain("studia-ui/cards");
     expect(viteConfig).toContain("studia-ui/icons");
     expect(viteConfig).toContain("studia-ui/optics");
     expect(viteConfig).toContain("studia-ui/provider");

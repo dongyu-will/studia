@@ -309,6 +309,8 @@ describe("studia-ui public core exports", () => {
       "./transfer-board",
       "./graph-canvas",
       "./selection-floating-toolbar",
+      "./cards",
+      "./cards.css",
       "./core.css",
       "./surfaces.css",
       "./ui-sdk.css",

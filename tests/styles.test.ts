@@ -45,9 +45,10 @@ const RUNTIME_OR_OPTIONAL_ST_VARS = new Set([
 ]);
 
 describe("extracted stylesheet architecture & token integrity", () => {
-  it("wires surfaces.css into core.css while keeping ui-sdk.css and mobile.css opt-in", () => {
+  it("wires surfaces.css into core.css while keeping cards.css, ui-sdk.css, and mobile.css opt-in", () => {
     const coreCss = readStyle("core.css");
     expect(coreCss).toContain('@import "./surfaces.css";');
+    expect(coreCss).not.toContain("cards.css");
     expect(coreCss).not.toContain("ui-sdk.css");
     expect(coreCss).not.toContain("mobile.css");
   });
@@ -91,6 +92,21 @@ describe("extracted stylesheet architecture & token integrity", () => {
       ".st-scan-image",
     ]) {
       expect(surfacesCss).toContain(selector);
+    }
+
+    const cardsCss = readStyle("cards.css");
+    for (const selector of [
+      ".st-home-card",
+      ".st-home-row",
+      ".st-home-chip",
+      ".st-breakdown-track",
+      ".st-callout-card",
+      ".st-card-customizer",
+      ".st-card-slot-zone",
+      ".st-card-field-chip",
+      ".st-card-hidden-tray",
+    ]) {
+      expect(cardsCss).toContain(selector);
     }
 
     const uiSdkCss = readStyle("ui-sdk.css");
