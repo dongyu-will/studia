@@ -13,10 +13,10 @@ import type { StudiaIconProps } from "./types";
 export function ThumbsUpIcon(props: StudiaIconProps) {
   return (
     <IconBase name="thumbs-up" durationMs={420} luminous={ThumbsUpLuminous} {...props}>
-      <rect class="st-ic-tint st-ic-thumb-cuff" x="2.8" y="9.2" width="3.4" height="7.6" rx="1.2" />
+      <rect class="st-ic-tint st-ic-thumb-cuff" x="3" y="11" width="4" height="9" rx="1.44" />
       <path
         class="st-ic-body st-ic-thumb-hand"
-        d="M6.2 9.8L9.0 4.0C9.45 3.15 10.75 3.25 11.0 4.18L11.45 6.4C11.55 6.9 11.48 7.42 11.25 7.88L10.9 8.6H15.0C16.22 8.6 17.1 9.75 16.8 10.93L15.72 15.15C15.46 16.12 14.58 16.8 13.58 16.8H7.4C6.74 16.8 6.2 16.26 6.2 15.6V9.8Z"
+        d="M7 11.76L10.8 4.8C11.34 3.78 12.9 3.9 13.2 5.02L13.74 7.68C13.86 8.28 13.78 8.9 13.5 9.46L13.08 10H18C19.46 10 20.52 11.7 20.16 13.12L18.86 18.18C18.55 19.34 17.5 20 16.3 20H8.88C8.09 20 7 19.51 7 18.72V11.76Z"
       />
     </IconBase>
   );
@@ -26,17 +26,10 @@ export function ThumbsUpIcon(props: StudiaIconProps) {
 export function NoteIcon(props: StudiaIconProps) {
   return (
     <IconBase name="note" durationMs={400} luminous={NoteLuminous} {...props}>
-      <rect
-        class="st-ic-body st-ic-note-page"
-        x="4.0"
-        y="3.0"
-        width="12.0"
-        height="14.0"
-        rx="2.4"
-      />
-      <path class="st-ic-cut-stroke st-ic-note-l1" d="M6.8 7.4H13.2" stroke-linecap="round" />
-      <path class="st-ic-cut-stroke st-ic-note-l2" d="M6.8 10.4H13.2" stroke-linecap="round" />
-      <path class="st-ic-cut-stroke st-ic-note-l3" d="M6.8 13.4H10.4" stroke-linecap="round" />
+      <rect class="st-ic-body st-ic-note-page" x="5" y="3" width="14" height="18" rx="2.88" />
+      <path class="st-ic-cut-stroke st-ic-note-l1" d="M8 8H16" stroke-linecap="round" />
+      <path class="st-ic-cut-stroke st-ic-note-l2" d="M8 12H16" stroke-linecap="round" />
+      <path class="st-ic-cut-stroke st-ic-note-l3" d="M8 16H12.5" stroke-linecap="round" />
     </IconBase>
   );
 }
@@ -45,31 +38,22 @@ export function NoteIcon(props: StudiaIconProps) {
 export function ScratchpadIcon(props: StudiaIconProps) {
   return (
     <IconBase name="scratchpad" durationMs={520} luminous={ScratchpadLuminous} {...props}>
-      <g transform="translate(0 0.5)">
-        <rect
-          class="st-ic-tint st-ic-scratch-board"
-          x="2.4"
-          y="4.8"
-          width="14.0"
-          height="11.6"
-          rx="2.4"
-        />
-        <path
-          class="st-ic-scratch-rim"
-          d="M11.6 4.8H4.8C3.47 4.8 2.4 5.87 2.4 7.2V14.0C2.4 15.33 3.47 16.4 4.8 16.4H14.0C15.33 16.4 16.4 15.33 16.4 14.0V9.6"
-          stroke-linecap="round"
-        />
-        <path
-          class="st-ic-scratch-curve"
-          pathLength="1"
-          d="M5.2 12.6C6.4 10.8 7.8 10.8 8.8 12.6C9.6 13.8 10.8 13.8 11.8 12.6"
-          stroke-linecap="round"
-        />
-        <path
-          class="st-ic-body st-ic-scratch-pen"
-          d="M15.4 3.0C15.9 2.5 16.7 2.5 17.2 3.0C17.7 3.5 17.7 4.3 17.2 4.8L12.6 9.4L10.5 9.9L11.0 7.8L15.4 3.0Z"
-        />
-      </g>
+      <rect class="st-ic-tint st-ic-scratch-board" x="3" y="6" width="18" height="14" rx="2.88" />
+      <path
+        class="st-ic-scratch-rim"
+        d="M14 6H5.76C4.16 6 3 7.04 3 8.64V16.8C3 18.4 4.16 20 5.76 20H17.8C19.4 20 21 18.4 21 16.8V11.52"
+        stroke-linecap="round"
+      />
+      <path
+        class="st-ic-scratch-curve"
+        pathLength="1"
+        d="M6.24 15.12C7.68 12.96 9.36 12.96 10.56 15.12C11.52 16.56 12.96 16.56 14.16 15.12"
+        stroke-linecap="round"
+      />
+      <path
+        class="st-ic-body st-ic-scratch-pen"
+        d="M18.48 3.6C19.08 3 20.04 3 20.64 3.6C21.24 4.2 21.24 5.16 20.64 5.76L15.12 11.28L12.6 11.88L13.2 9.36L18.48 3.6Z"
+      />
     </IconBase>
   );
 }
@@ -80,15 +64,15 @@ export function LightbulbIcon(props: StudiaIconProps) {
     <IconBase name="lightbulb" durationMs={440} luminous={LightbulbLuminous} {...props}>
       <path
         class="st-ic-body st-ic-bulb-glass"
-        d="M10 2.8C6.9 2.8 4.4 5.25 4.4 8.3C4.4 10.25 5.42 11.96 6.95 12.95C7.35 13.22 7.6 13.66 7.6 14.14V14.4H12.4V14.14C12.4 13.66 12.65 13.22 13.05 12.95C14.58 11.96 15.6 10.25 15.6 8.3C15.6 5.25 13.1 2.8 10 2.8Z"
+        d="M12 3.36C8.28 3.36 5.28 6.3 5.28 9.96C5.28 12.3 6.5 14.35 8.34 15.54C8.82 15.86 9 16.39 9 16.97V17H15V16.97C15 16.39 15.18 15.86 15.66 15.54C17.5 14.35 18.72 12.3 18.72 9.96C18.72 6.3 15.72 3.36 12 3.36Z"
       />
       <rect
         class="st-ic-tint st-ic-bulb-base"
-        x="7.8"
-        y="15.7"
-        width="4.4"
-        height="1.7"
-        rx="0.85"
+        x="9.36"
+        y="18.84"
+        width="5.28"
+        height="2.04"
+        rx="1.02"
       />
     </IconBase>
   );
@@ -98,13 +82,13 @@ export function LightbulbIcon(props: StudiaIconProps) {
 export function SnapScanIcon(props: StudiaIconProps) {
   return (
     <IconBase name="snap-scan" durationMs={540} luminous={SnapScanLuminous} {...props}>
-      <rect class="st-ic-scan-inner" x="5.8" y="6.2" width="8.4" height="7.6" rx="1.8" />
+      <rect class="st-ic-scan-inner" x="7" y="7" width="10" height="10" rx="2.16" />
       <path
         class="st-ic-scan-frame"
-        d="M3.0 6.8V5.2C3.0 3.98 3.98 3.0 5.2 3.0H6.8M13.2 3.0H14.8C16.02 3.0 17.0 3.98 17.0 5.2V6.8M17.0 13.2V14.8C17.0 16.02 16.02 17.0 14.8 17.0H13.2M6.8 17.0H5.2C3.98 17.0 3.0 16.02 3.0 14.8V13.2"
+        d="M4 8.16V6.24C4 4.78 4.78 4 6.24 4H8.16M15.84 4H17.76C19.22 4 20 4.78 20 6.24V8.16M20 15.84V17.76C20 19.22 19.22 20 17.76 20H15.84M8.16 20H6.24C4.78 20 4 19.22 4 17.76V15.84"
         stroke-linecap="round"
       />
-      <path class="st-ic-scan-line" d="M4.6 10.0H15.4" stroke-linecap="round" />
+      <path class="st-ic-scan-line" d="M5.52 12H18.48" stroke-linecap="round" />
     </IconBase>
   );
 }
@@ -113,10 +97,10 @@ export function SnapScanIcon(props: StudiaIconProps) {
 export function MicIcon(props: StudiaIconProps) {
   return (
     <IconBase name="mic" durationMs={440} luminous={MicLuminous} {...props}>
-      <rect class="st-ic-body st-ic-mic-head" x="7.4" y="2.8" width="5.2" height="8.6" rx="2.6" />
+      <rect class="st-ic-body st-ic-mic-head" x="9" y="3" width="6" height="10" rx="3.12" />
       <path
         class="st-ic-mic-stand"
-        d="M5.2 9.6C5.2 12.25 7.35 14.4 10 14.4C12.65 14.4 14.8 12.25 14.8 9.6M10 14.4V17.2M7.6 17.2H12.4"
+        d="M6.24 11.52C6.24 14.7 8.82 17.28 12 17.28C15.18 17.28 17.76 14.7 17.76 11.52M12 17.28V21M9.12 21H14.88"
         stroke-linecap="round"
       />
     </IconBase>

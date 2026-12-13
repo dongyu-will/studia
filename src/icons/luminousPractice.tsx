@@ -1,437 +1,308 @@
 import { nextIconUid } from "./uid";
 
-/** Cobalt-azure hand overlapping translucent cyan-indigo wrist cuff with sky-periwinkle seam bloom. */
+/** Crisp azure hand overlapping deep indigo wrist cuff. */
 export function ThumbsUpLuminous() {
   const uid = nextIconUid();
-  const clipHand = `${uid}-thumb-clip`;
   const gradCuff = `${uid}-thumb-cuff`;
   const gradHand = `${uid}-thumb-hand`;
-  const gradSeam = `${uid}-thumb-seam`;
 
   const handD =
-    "M6.2 9.8L9.0 4.0C9.45 3.15 10.75 3.25 11.0 4.18L11.45 6.4C11.55 6.9 11.48 7.42 11.25 7.88L10.9 8.6H15.0C16.22 8.6 17.1 9.75 16.8 10.93L15.72 15.15C15.46 16.12 14.58 16.8 13.58 16.8H7.4C6.74 16.8 6.2 16.26 6.2 15.6V9.8Z";
+    "M7 11.76L10.8 4.8C11.34 3.78 12.9 3.9 13.2 5.02L13.74 7.68C13.86 8.28 13.78 8.9 13.5 9.46L13.08 10H18C19.46 10 20.52 11.7 20.16 13.12L18.86 18.18C18.55 19.34 17.5 20 16.3 20H8.88C8.09 20 7 19.51 7 18.72V11.76Z";
 
   return (
     <>
       <defs>
-        <clipPath id={clipHand}>
-          <path d={handD} />
-        </clipPath>
         <linearGradient
           id={gradCuff}
-          x1="2.8"
-          y1="9.2"
-          x2="6.2"
-          y2="16.8"
+          x1="3.36"
+          y1="11.04"
+          x2="7.44"
+          y2="20.16"
           gradientUnits="userSpaceOnUse"
         >
           <stop offset="0%" stop-color="#38BDF8" />
-          <stop offset="100%" stop-color="#6366F1" />
+          <stop offset="100%" stop-color="#4F46E5" />
         </linearGradient>
         <linearGradient
           id={gradHand}
-          x1="7"
-          y1="3.5"
-          x2="16.8"
-          y2="16.8"
+          x1="8.4"
+          y1="4.2"
+          x2="20.16"
+          y2="20.16"
           gradientUnits="userSpaceOnUse"
         >
-          <stop offset="0%" stop-color="#60A5FA" />
-          <stop offset="55%" stop-color="#3B82F6" />
+          <stop offset="0%" stop-color="#3B82F6" />
           <stop offset="100%" stop-color="#1D4ED8" />
         </linearGradient>
-        <radialGradient id={gradSeam} cx="6.8" cy="12.5" r="4.6" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#BAE6FD" stop-opacity="0.86" />
-          <stop offset="55%" stop-color="#C4B5FD" stop-opacity="0.38" />
-          <stop offset="100%" stop-color="#C4B5FD" stop-opacity="0" />
-        </radialGradient>
       </defs>
 
-      <rect
-        x="2.8"
-        y="9.2"
-        width="3.4"
-        height="7.6"
-        rx="1.2"
-        fill={`url(#${gradCuff})`}
-        fill-opacity="0.92"
-      />
+      <rect x="3" y="11" width="4" height="9" rx="1.44" fill={`url(#${gradCuff})`} />
       <g class="st-ic-thumb-hand">
         <path d={handD} fill={`url(#${gradHand})`} />
-        <g clip-path={`url(#${clipHand})`}>
-          <circle cx="6.8" cy="12.5" r="4.6" fill={`url(#${gradSeam})`} />
-        </g>
       </g>
     </>
   );
 }
 
-/** Docs-inspired azure note card with overlapping cyan-indigo sheen and frosted text bars. */
+/** Crisp cobalt note card with opaque white ruled text lines. */
 export function NoteLuminous() {
   const uid = nextIconUid();
-  const clipPage = `${uid}-note-clip`;
   const gradBase = `${uid}-note-base`;
-  const gradSheen = `${uid}-note-sheen`;
-  const gradBloom = `${uid}-note-bloom`;
 
   return (
     <>
       <defs>
-        <clipPath id={clipPage}>
-          <rect x="4" y="3" width="12" height="14" rx="2.4" />
-        </clipPath>
-        <linearGradient id={gradBase} x1="4" y1="3" x2="16" y2="17" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#60A5FA" />
-          <stop offset="52%" stop-color="#2563EB" />
+        <linearGradient
+          id={gradBase}
+          x1="4.8"
+          y1="3.6"
+          x2="19.2"
+          y2="20.4"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop offset="0%" stop-color="#3B82F6" />
           <stop offset="100%" stop-color="#1D4ED8" />
         </linearGradient>
-        <linearGradient id={gradSheen} x1="5" y1="3" x2="15" y2="15" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.88" />
-          <stop offset="100%" stop-color="#818CF8" stop-opacity="0.58" />
-        </linearGradient>
-        <radialGradient id={gradBloom} cx="13.5" cy="5.2" r="7.5" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#BAE6FD" stop-opacity="0.82" />
-          <stop offset="55%" stop-color="#A5B4FC" stop-opacity="0.32" />
-          <stop offset="100%" stop-color="#A5B4FC" stop-opacity="0" />
-        </radialGradient>
       </defs>
 
-      <rect x="4" y="3" width="12" height="14" rx="2.4" fill={`url(#${gradBase})`} />
-      <g clip-path={`url(#${clipPage})`}>
-        <path
-          d="M9.5 1.5C13.8 2.2 17.2 5.4 17.5 10.6C13.5 11.4 9.2 9.8 6.8 5.8C5.9 4.3 6.6 2.1 9.5 1.5Z"
-          fill={`url(#${gradSheen})`}
-        />
-        <circle cx="13.5" cy="5.2" r="7.5" fill={`url(#${gradBloom})`} />
-      </g>
+      <rect x="5" y="3" width="14" height="18" rx="2.88" fill={`url(#${gradBase})`} />
       <path
         class="st-ic-note-l1"
-        d="M6.8 7.4H13.2"
+        d="M8 8H16"
         stroke="#FFFFFF"
-        stroke-opacity="0.94"
-        stroke-width="1.6"
+        stroke-width="2"
         stroke-linecap="round"
       />
       <path
         class="st-ic-note-l2"
-        d="M6.8 10.4H13.2"
-        stroke="#E0F2FE"
-        stroke-opacity="0.86"
-        stroke-width="1.6"
+        d="M8 12H16"
+        stroke="#FFFFFF"
+        stroke-width="2"
         stroke-linecap="round"
       />
       <path
         class="st-ic-note-l3"
-        d="M6.8 13.4H10.4"
-        stroke="#BAE6FD"
-        stroke-opacity="0.82"
-        stroke-width="1.6"
+        d="M8 16H12.5"
+        stroke="#FFFFFF"
+        stroke-width="2"
         stroke-linecap="round"
       />
     </>
   );
 }
 
-/** Frosted sky-indigo drafting board with glowing cobalt-violet curve and warm amber-coral stylus. */
+/** Crisp sky-indigo drafting board rim with bold cobalt curve and orange-coral stylus. */
 export function ScratchpadLuminous() {
   const uid = nextIconUid();
-  const clipBoard = `${uid}-scr-clip`;
-  const gradBoard = `${uid}-scr-board`;
   const gradRim = `${uid}-scr-rim`;
   const gradCurve = `${uid}-scr-curve`;
   const gradPen = `${uid}-scr-pen`;
-  const gradNib = `${uid}-scr-nib`;
 
   return (
-    <g transform="translate(0 0.5)">
+    <>
       <defs>
-        <clipPath id={clipBoard}>
-          <rect x="2.4" y="4.8" width="14.0" height="11.6" rx="2.4" />
-        </clipPath>
-        <linearGradient
-          id={gradBoard}
-          x1="2.4"
-          y1="4.8"
-          x2="16.4"
-          y2="16.4"
-          gradientUnits="userSpaceOnUse"
-        >
-          <stop offset="0%" stop-color="#BAE6FD" stop-opacity="0.62" />
-          <stop offset="55%" stop-color="#93C5FD" stop-opacity="0.48" />
-          <stop offset="100%" stop-color="#A5B4FC" stop-opacity="0.54" />
-        </linearGradient>
         <linearGradient
           id={gradRim}
-          x1="2.4"
-          y1="4.8"
-          x2="16.4"
-          y2="16.4"
+          x1="2.88"
+          y1="5.76"
+          x2="20.64"
+          y2="19.68"
           gradientUnits="userSpaceOnUse"
         >
-          <stop offset="0%" stop-color="#38BDF8" />
-          <stop offset="100%" stop-color="#6366F1" />
+          <stop offset="0%" stop-color="#0EA5E9" />
+          <stop offset="100%" stop-color="#4F46E5" />
         </linearGradient>
         <linearGradient
           id={gradCurve}
-          x1="5.2"
-          y1="11"
-          x2="11.8"
-          y2="13.8"
+          x1="6.24"
+          y1="13.2"
+          x2="14.16"
+          y2="16.56"
           gradientUnits="userSpaceOnUse"
         >
           <stop offset="0%" stop-color="#2563EB" />
-          <stop offset="100%" stop-color="#7C3AED" />
+          <stop offset="100%" stop-color="#4338CA" />
         </linearGradient>
         <linearGradient
           id={gradPen}
-          x1="17.4"
-          y1="2.8"
-          x2="10.5"
-          y2="9.9"
+          x1="20.88"
+          y1="3.36"
+          x2="12.6"
+          y2="11.88"
           gradientUnits="userSpaceOnUse"
         >
-          <stop offset="0%" stop-color="#FF8A00" />
-          <stop offset="100%" stop-color="#FF4D6D" />
+          <stop offset="0%" stop-color="#F59E0B" />
+          <stop offset="100%" stop-color="#EA580C" />
         </linearGradient>
-        <radialGradient id={gradNib} cx="11.2" cy="9.2" r="4.2" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#FBCFE8" stop-opacity="0.88" />
-          <stop offset="60%" stop-color="#C4B5FD" stop-opacity="0.34" />
-          <stop offset="100%" stop-color="#C4B5FD" stop-opacity="0" />
-        </radialGradient>
       </defs>
 
-      <rect x="2.4" y="4.8" width="14.0" height="11.6" rx="2.4" fill={`url(#${gradBoard})`} />
-      <g clip-path={`url(#${clipBoard})`}>
-        <circle cx="11.2" cy="9.2" r="4.2" fill={`url(#${gradNib})`} />
-      </g>
+      <rect x="3" y="6" width="18" height="14" rx="2.88" fill="#38BDF8" fill-opacity="0.12" />
       <path
-        d="M11.6 4.8H4.8C3.47 4.8 2.4 5.87 2.4 7.2V14.0C2.4 15.33 3.47 16.4 4.8 16.4H14.0C15.33 16.4 16.4 15.33 16.4 14.0V9.6"
+        d="M14 6H5.76C4.16 6 3 7.04 3 8.64V16.8C3 18.4 4.16 20 5.76 20H17.8C19.4 20 21 18.4 21 16.8V11.52"
         fill="none"
         stroke={`url(#${gradRim})`}
-        stroke-width="1.55"
+        stroke-width="2"
         stroke-linecap="round"
       />
       <path
         class="st-ic-lum-scratch-curve"
         pathLength="1"
-        d="M5.2 12.6C6.4 10.8 7.8 10.8 8.8 12.6C9.6 13.8 10.8 13.8 11.8 12.6"
+        d="M6.24 15.12C7.68 12.96 9.36 12.96 10.56 15.12C11.52 16.56 12.96 16.56 14.16 15.12"
         fill="none"
         stroke={`url(#${gradCurve})`}
-        stroke-width="1.75"
+        stroke-width="2"
         stroke-linecap="round"
       />
       <path
         class="st-ic-scratch-pen"
-        d="M15.4 3.0C15.9 2.5 16.7 2.5 17.2 3.0C17.7 3.5 17.7 4.3 17.2 4.8L12.6 9.4L10.5 9.9L11.0 7.8L15.4 3.0Z"
+        d="M18.48 3.6C19.08 3 20.04 3 20.64 3.6C21.24 4.2 21.24 5.16 20.64 5.76L15.12 11.28L12.6 11.88L13.2 9.36L18.48 3.6Z"
         fill={`url(#${gradPen})`}
       />
-    </g>
+    </>
   );
 }
 
-/** Keep-inspired gold bulb overlapping amber-coral base with warm rose-pink third-color bloom. */
+/** Crisp amber-gold bulb overlapping warm orange-coral screw base with white filament bar. */
 export function LightbulbLuminous() {
   const uid = nextIconUid();
-  const clipGlass = `${uid}-bulb-clip`;
   const gradGlass = `${uid}-bulb-glass`;
   const gradBase = `${uid}-bulb-base`;
-  const gradBloom = `${uid}-bulb-bloom`;
-  const gradSpec = `${uid}-bulb-spec`;
 
   const glassD =
-    "M10 2.8C6.9 2.8 4.4 5.25 4.4 8.3C4.4 10.25 5.42 11.96 6.95 12.95C7.35 13.22 7.6 13.66 7.6 14.14V14.4H12.4V14.14C12.4 13.66 12.65 13.22 13.05 12.95C14.58 11.96 15.6 10.25 15.6 8.3C15.6 5.25 13.1 2.8 10 2.8Z";
+    "M12 3.36C8.28 3.36 5.28 6.3 5.28 9.96C5.28 12.3 6.5 14.35 8.34 15.54C8.82 15.86 9 16.39 9 16.97V17H15V16.97C15 16.39 15.18 15.86 15.66 15.54C17.5 14.35 18.72 12.3 18.72 9.96C18.72 6.3 15.72 3.36 12 3.36Z";
 
   return (
     <>
       <defs>
-        <clipPath id={clipGlass}>
-          <path d={glassD} />
-        </clipPath>
         <linearGradient
           id={gradGlass}
-          x1="6"
-          y1="3"
-          x2="14"
-          y2="14.5"
+          x1="7.2"
+          y1="3.6"
+          x2="16.8"
+          y2="17.4"
           gradientUnits="userSpaceOnUse"
         >
-          <stop offset="0%" stop-color="#FFE85C" />
-          <stop offset="52%" stop-color="#FFB800" />
-          <stop offset="100%" stop-color="#FF9500" />
+          <stop offset="0%" stop-color="#FBBF24" />
+          <stop offset="100%" stop-color="#F59E0B" />
         </linearGradient>
         <linearGradient
           id={gradBase}
-          x1="10"
-          y1="12.5"
-          x2="10"
-          y2="17.5"
+          x1="12"
+          y1="18.6"
+          x2="12"
+          y2="21"
           gradientUnits="userSpaceOnUse"
         >
-          <stop offset="0%" stop-color="#FF8A00" />
-          <stop offset="100%" stop-color="#FF4D6D" />
+          <stop offset="0%" stop-color="#EA580C" />
+          <stop offset="100%" stop-color="#E11D48" />
         </linearGradient>
-        <radialGradient id={gradBloom} cx="10" cy="13.5" r="5.6" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#FFF0F5" stop-opacity="0.96" />
-          <stop offset="44%" stop-color="#FF7EB3" stop-opacity="0.72" />
-          <stop offset="100%" stop-color="#FF7EB3" stop-opacity="0" />
-        </radialGradient>
-        <radialGradient id={gradSpec} cx="7.4" cy="6.1" r="3.4" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.72" />
-          <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
-        </radialGradient>
       </defs>
 
-      <rect x="7.8" y="15.7" width="4.4" height="1.7" rx="0.85" fill={`url(#${gradBase})`} />
+      <rect x="9.36" y="18.84" width="5.28" height="2.04" rx="1.02" fill={`url(#${gradBase})`} />
       <g class="st-ic-bulb-glass">
         <path d={glassD} fill={`url(#${gradGlass})`} />
-        <g clip-path={`url(#${clipGlass})`}>
-          <ellipse cx="10" cy="14.5" rx="3.4" ry="2.6" fill={`url(#${gradBase})`} opacity="0.55" />
-          <circle cx="10" cy="13.5" r="5.6" fill={`url(#${gradBloom})`} />
-          <circle cx="7.4" cy="6.1" r="3.4" fill={`url(#${gradSpec})`} />
-          <rect
-            x="8.2"
-            y="12.65"
-            width="3.6"
-            height="1.45"
-            rx="0.725"
-            fill="#FFF7FA"
-            opacity="0.92"
-          />
-        </g>
+        <rect x="9.84" y="15" width="4.32" height="1.8" rx="0.9" fill="#FFFFFF" />
       </g>
     </>
   );
 }
 
-/** Translucent sky-violet OCR card with sapphire-cyan corner brackets and luminous scan sweep. */
+/** Crisp sky-cobalt OCR corner viewfinder with subtle inner crop card and sharp scan line. */
 export function SnapScanLuminous() {
   const uid = nextIconUid();
-  const clipInner = `${uid}-scan-clip`;
-  const gradInner = `${uid}-scan-inner`;
   const gradFrame = `${uid}-scan-frame`;
   const gradLine = `${uid}-scan-line`;
-  const gradSweep = `${uid}-scan-sweep`;
 
   return (
     <>
       <defs>
-        <clipPath id={clipInner}>
-          <rect x="5.8" y="6.2" width="8.4" height="7.6" rx="1.8" />
-        </clipPath>
         <linearGradient
-          id={gradInner}
-          x1="5.8"
-          y1="6.2"
-          x2="14.2"
-          y2="13.8"
+          id={gradFrame}
+          x1="3.6"
+          y1="3.6"
+          x2="20.4"
+          y2="20.4"
           gradientUnits="userSpaceOnUse"
         >
-          <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.52" />
-          <stop offset="100%" stop-color="#818CF8" stop-opacity="0.62" />
-        </linearGradient>
-        <linearGradient id={gradFrame} x1="3" y1="3" x2="17" y2="17" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stop-color="#0EA5E9" />
           <stop offset="100%" stop-color="#2563EB" />
         </linearGradient>
         <linearGradient
           id={gradLine}
-          x1="4.6"
-          y1="10"
-          x2="15.4"
-          y2="10"
+          x1="5.52"
+          y1="12"
+          x2="18.48"
+          y2="12"
           gradientUnits="userSpaceOnUse"
         >
-          <stop offset="0%" stop-color="#22D3EE" />
-          <stop offset="50%" stop-color="#0284C7" />
-          <stop offset="100%" stop-color="#6366F1" />
+          <stop offset="0%" stop-color="#06B6D4" />
+          <stop offset="100%" stop-color="#4F46E5" />
         </linearGradient>
-        <radialGradient id={gradSweep} cx="10" cy="10" r="4.6" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#E0F2FE" stop-opacity="0.88" />
-          <stop offset="55%" stop-color="#67E8F9" stop-opacity="0.4" />
-          <stop offset="100%" stop-color="#67E8F9" stop-opacity="0" />
-        </radialGradient>
       </defs>
 
-      <rect x="5.8" y="6.2" width="8.4" height="7.6" rx="1.8" fill={`url(#${gradInner})`} />
-      <g clip-path={`url(#${clipInner})`}>
-        <circle cx="10" cy="10" r="4.6" fill={`url(#${gradSweep})`} />
-      </g>
+      <rect x="7" y="7" width="10" height="10" rx="2.16" fill="#38BDF8" fill-opacity="0.16" />
       <path
         class="st-ic-lum-scan-frame"
-        d="M3.0 6.8V5.2C3.0 3.98 3.98 3.0 5.2 3.0H6.8M13.2 3.0H14.8C16.02 3.0 17.0 3.98 17.0 5.2V6.8M17.0 13.2V14.8C17.0 16.02 16.02 17.0 14.8 17.0H13.2M6.8 17.0H5.2C3.98 17.0 3.0 16.02 3.0 14.8V13.2"
+        d="M4 8.16V6.24C4 4.78 4.78 4 6.24 4H8.16M15.84 4H17.76C19.22 4 20 4.78 20 6.24V8.16M20 15.84V17.76C20 19.22 19.22 20 17.76 20H15.84M8.16 20H6.24C4.78 20 4 19.22 4 17.76V15.84"
         fill="none"
         stroke={`url(#${gradFrame})`}
-        stroke-width="1.85"
+        stroke-width="2"
         stroke-linecap="round"
       />
       <path
         class="st-ic-lum-scan-line"
-        d="M4.6 10.0H15.4"
+        d="M5.52 12H18.48"
         fill="none"
         stroke={`url(#${gradLine})`}
-        stroke-width="1.8"
+        stroke-width="2"
         stroke-linecap="round"
       />
     </>
   );
 }
 
-/** Coral-magenta voice capsule overlapping warm amber-rose stand with pink base bloom. */
+/** Crisp crimson voice capsule over warm coral-orange stand. */
 export function MicLuminous() {
   const uid = nextIconUid();
-  const clipHead = `${uid}-mic-clip`;
   const gradHead = `${uid}-mic-head`;
   const gradStand = `${uid}-mic-stand`;
-  const gradBloom = `${uid}-mic-bloom`;
 
   return (
     <>
       <defs>
-        <clipPath id={clipHead}>
-          <rect x="7.4" y="2.8" width="5.2" height="8.6" rx="2.6" />
-        </clipPath>
         <linearGradient
           id={gradHead}
-          x1="7.4"
-          y1="2.8"
-          x2="12.6"
-          y2="11.4"
+          x1="8.88"
+          y1="3.36"
+          x2="15.12"
+          y2="13.68"
           gradientUnits="userSpaceOnUse"
         >
-          <stop offset="0%" stop-color="#FB7185" />
-          <stop offset="55%" stop-color="#FF3B30" />
+          <stop offset="0%" stop-color="#F43F5E" />
           <stop offset="100%" stop-color="#E11D48" />
         </linearGradient>
         <linearGradient
           id={gradStand}
-          x1="5.2"
-          y1="9.6"
-          x2="14.8"
-          y2="17.2"
+          x1="6.24"
+          y1="11.52"
+          x2="17.76"
+          y2="20.64"
           gradientUnits="userSpaceOnUse"
         >
-          <stop offset="0%" stop-color="#FF8A00" />
-          <stop offset="100%" stop-color="#EC4899" />
+          <stop offset="0%" stop-color="#EA580C" />
+          <stop offset="100%" stop-color="#E11D48" />
         </linearGradient>
-        <radialGradient id={gradBloom} cx="10" cy="10.2" r="3.4" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#FFE4E6" stop-opacity="0.92" />
-          <stop offset="55%" stop-color="#FDA4AF" stop-opacity="0.45" />
-          <stop offset="100%" stop-color="#FDA4AF" stop-opacity="0" />
-        </radialGradient>
       </defs>
 
       <path
-        d="M5.2 9.6C5.2 12.25 7.35 14.4 10 14.4C12.65 14.4 14.8 12.25 14.8 9.6M10 14.4V17.2M7.6 17.2H12.4"
+        d="M6.24 11.52C6.24 14.7 8.82 17.28 12 17.28C15.18 17.28 17.76 14.7 17.76 11.52M12 17.28V21M9.12 21H14.88"
         fill="none"
         stroke={`url(#${gradStand})`}
-        stroke-width="1.8"
+        stroke-width="2"
         stroke-linecap="round"
       />
       <g class="st-ic-mic-head">
-        <rect x="7.4" y="2.8" width="5.2" height="8.6" rx="2.6" fill={`url(#${gradHead})`} />
-        <g clip-path={`url(#${clipHead})`}>
-          <circle cx="10" cy="10.2" r="3.4" fill={`url(#${gradBloom})`} />
-        </g>
+        <rect x="9" y="3" width="6" height="10" rx="3.12" fill={`url(#${gradHead})`} />
       </g>
     </>
   );

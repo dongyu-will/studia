@@ -3,7 +3,16 @@ import type { JSX } from "@solidjs/web";
 export type StudiaIconVariant = "hybrid" | "duotone" | "luminous";
 export type StudiaIconMode = "duotone" | "luminous";
 export type StudiaIconSize = "xs" | "sm" | "md" | "lg" | number;
-export type StudiaIconCategory = "core" | "navigation" | "practice" | "study";
+export type StudiaIconCategory =
+  | "core"
+  | "navigation"
+  | "practice"
+  | "study"
+  | "workflow"
+  | "workspace"
+  | "insights"
+  | "actions"
+  | "utility";
 export type StudiaIconTone = "accent" | "orange" | "red" | "green" | "indigo" | "teal";
 
 export type StudiaIconName =
@@ -30,7 +39,37 @@ export type StudiaIconName =
   | "linear-algebra"
   | "study-history"
   | "target"
-  | "flame";
+  | "flame"
+  | "formula"
+  | "mistakes"
+  | "exam-paper"
+  | "split-view"
+  | "annotate"
+  | "suspend"
+  | "community"
+  | "import-code"
+  | "print"
+  | "pin"
+  | "layout-grid"
+  | "shortcut"
+  | "diagnostics"
+  | "question-graph"
+  | "solution-compare"
+  | "ai-history"
+  | "calendar"
+  | "timer"
+  | "edit"
+  | "trash"
+  | "refresh"
+  | "share"
+  | "upload"
+  | "sidebar"
+  | "download"
+  | "shuffle"
+  | "eye"
+  | "lock"
+  | "sliders"
+  | "layers";
 
 export interface StudiaIconProps {
   /** Whether the icon represents an active / selected state. */
@@ -41,7 +80,7 @@ export interface StudiaIconProps {
   size?: StudiaIconSize;
   /** Incrementing number or boolean toggle that triggers a one-shot micro-animation. */
   trigger?: number | boolean;
-  /** Enables continuous ambient loading motion where supported (ai, review, study-history). */
+  /** Enables continuous ambient loading motion where supported (ai, review, study-history, refresh, timer). */
   loading?: boolean;
   /** Set false to suppress one-shot trigger and state-change animations. */
   animated?: boolean;

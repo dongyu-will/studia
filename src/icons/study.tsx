@@ -13,19 +13,12 @@ import type { StudiaIconProps } from "./types";
 export function CalculusIcon(props: StudiaIconProps) {
   return (
     <IconBase name="calculus" durationMs={480} luminous={CalculusLuminous} {...props}>
-      <rect
-        class="st-ic-badge st-ic-calc-badge"
-        x="2.6"
-        y="2.6"
-        width="14.8"
-        height="14.8"
-        rx="4.2"
-      />
-      <path class="st-ic-calc-limits" d="M12.4 6.2H14.6M5.4 13.8H7.6" stroke-linecap="round" />
+      <rect class="st-ic-badge st-ic-calc-badge" x="3" y="3" width="18" height="18" rx="5.04" />
+      <path class="st-ic-calc-limits" d="M14.88 7H17.52M6.48 17H9.12" stroke-linecap="round" />
       <path
         class="st-ic-calc-int"
         pathLength="1"
-        d="M12.2 4.9C11.0 4.3 9.9 5.0 9.6 6.6L8.2 13.4C7.9 15.0 6.8 15.7 5.6 15.1"
+        d="M14.64 5.88C13.2 5.16 11.88 6 11.52 7.92L9.84 16.08C9.48 18 8.16 18.84 6.72 18.12"
         stroke-linecap="round"
       />
     </IconBase>
@@ -38,13 +31,13 @@ export function ProbabilityIcon(props: StudiaIconProps) {
     <IconBase name="probability" durationMs={520} luminous={ProbabilityLuminous} {...props}>
       <path
         class="st-ic-prob-area"
-        d="M3.0 15.6C5.2 15.6 6.4 13.0 7.5 8.8C8.3 5.8 9.0 4.0 10.0 4.0C11.0 4.0 11.7 5.8 12.5 8.8C13.6 13.0 14.8 15.6 17.0 15.6Z"
+        d="M3.6 18.72C6.24 18.72 7.68 15.6 9 10.56C9.96 6.96 10.8 4.8 12 4.8C13.2 4.8 14.04 6.96 15 10.56C16.32 15.6 17.76 18.72 20.4 18.72Z"
       />
-      <path class="st-ic-prob-axis" d="M2.6 15.8H17.4M10 4.6V15.6" stroke-linecap="round" />
+      <path class="st-ic-prob-axis" d="M3.12 19H20.88M12 5.52V18.72" stroke-linecap="round" />
       <path
         class="st-ic-prob-curve"
         pathLength="1"
-        d="M3.0 15.6C5.2 15.6 6.4 13.0 7.5 8.8C8.3 5.8 9.0 4.0 10.0 4.0C11.0 4.0 11.7 5.8 12.5 8.8C13.6 13.0 14.8 15.6 17.0 15.6"
+        d="M3.6 18.72C6.24 18.72 7.68 15.6 9 10.56C9.96 6.96 10.8 4.8 12 4.8C13.2 4.8 14.04 6.96 15 10.56C16.32 15.6 17.76 18.72 20.4 18.72"
         stroke-linecap="round"
       />
     </IconBase>
@@ -55,19 +48,19 @@ export function ProbabilityIcon(props: StudiaIconProps) {
 export function LinearAlgebraIcon(props: StudiaIconProps) {
   return (
     <IconBase name="linear-algebra" durationMs={440} luminous={LinearAlgebraLuminous} {...props}>
-      <rect class="st-ic-la-bg" x="4.4" y="3.9" width="11.2" height="12.2" rx="2.2" />
+      <rect class="st-ic-la-bg" x="5" y="5" width="14" height="14" rx="2.5" />
       <path
         class="st-ic-la-brackets"
-        d="M5.6 3.2H4.4C3.63 3.2 3.0 3.83 3.0 4.6V15.4C3.0 16.17 3.63 16.8 4.4 16.8H5.6M14.4 3.2H15.6C16.37 3.2 17.0 3.83 17.0 4.6V15.4C17.0 16.17 16.37 16.8 15.6 16.8H14.4"
+        d="M6.72 4H5.28C4.36 4 4 4.6 4 5.52V18.48C4 19.4 4.36 20 5.28 20H6.72M17.28 4H18.72C19.64 4 20 4.6 20 5.52V18.48C20 19.4 19.64 20 18.72 20H17.28"
         stroke-linecap="round"
       />
       <g class="st-ic-la-off">
-        <circle cx="12.4" cy="7.4" r="1.35" />
-        <circle cx="7.6" cy="12.6" r="1.35" />
+        <circle cx="14.88" cy="8.88" r="1.62" />
+        <circle cx="9.12" cy="15.12" r="1.62" />
       </g>
       <g class="st-ic-la-diag">
-        <circle cx="7.6" cy="7.4" r="1.45" />
-        <circle cx="12.4" cy="12.6" r="1.45" />
+        <circle cx="9.12" cy="8.88" r="1.74" />
+        <circle cx="14.88" cy="15.12" r="1.74" />
       </g>
     </IconBase>
   );
@@ -77,16 +70,16 @@ export function LinearAlgebraIcon(props: StudiaIconProps) {
 export function StudyHistoryIcon(props: StudiaIconProps) {
   return (
     <IconBase name="study-history" durationMs={520} luminous={StudyHistoryLuminous} {...props}>
-      <circle class="st-ic-halo" cx="10" cy="10" r="6.7" />
+      <circle class="st-ic-halo" cx="12" cy="12" r="8.04" />
       <path
         class="st-ic-history-arc"
-        d="M4.3 6.8A6.7 6.7 0 1 1 3.7 12.4M3.4 4.1V7.1H6.4"
+        d="M5.16 8.16A8.04 8.04 0 1 1 4.44 14.88M4 4.92V9H7.68"
         stroke-linecap="round"
         stroke-linejoin="round"
       />
       <path
         class="st-ic-history-hands"
-        d="M10 6.8V10.1L12.4 11.5"
+        d="M12 8.16V12.12L14.88 13.8"
         stroke-linecap="round"
         stroke-linejoin="round"
       />
@@ -98,9 +91,9 @@ export function StudyHistoryIcon(props: StudiaIconProps) {
 export function TargetIcon(props: StudiaIconProps) {
   return (
     <IconBase name="target" durationMs={460} luminous={TargetLuminous} {...props}>
-      <circle class="st-ic-target-ring st-ic-target-3" cx="10" cy="10" r="7.1" />
-      <circle class="st-ic-target-ring st-ic-target-2" cx="10" cy="10" r="4.3" />
-      <circle class="st-ic-target-core st-ic-target-1" cx="10" cy="10" r="1.95" />
+      <circle class="st-ic-target-ring st-ic-target-3" cx="12" cy="12" r="8.52" />
+      <circle class="st-ic-target-ring st-ic-target-2" cx="12" cy="12" r="5.16" />
+      <circle class="st-ic-target-core st-ic-target-1" cx="12" cy="12" r="2.34" />
     </IconBase>
   );
 }
@@ -111,11 +104,11 @@ export function FlameIcon(props: StudiaIconProps) {
     <IconBase name="flame" durationMs={480} luminous={FlameLuminous} {...props}>
       <path
         class="st-ic-body st-ic-flame-outer"
-        d="M10.4 2.6C10.9 5.4 14.8 7.2 15.6 11.0C16.2 14.2 13.7 17.2 10.0 17.2C6.4 17.2 4.2 14.5 4.5 11.2C4.7 9.1 5.9 7.6 7.0 6.5C7.1 8.1 8.1 8.8 8.8 8.3C8.5 6.0 9.1 4.1 10.4 2.6Z"
+        d="M12.48 3.12C13.08 6.48 17.76 8.64 18.72 13.2C19.44 17.04 16.44 20.64 12 20.64C7.68 20.64 5.04 17.4 5.4 13.44C5.64 10.92 7.08 9.12 8.4 7.8C8.52 9.72 9.72 10.56 10.56 9.96C10.2 7.2 10.92 4.92 12.48 3.12Z"
       />
       <path
         class="st-ic-flame-inner"
-        d="M10.1 11.2C11.4 12.2 12.1 13.3 12.0 14.6C11.9 15.8 11.0 16.6 10.0 16.6C8.8 16.6 8.0 15.7 8.1 14.5C8.2 13.2 9.0 12.2 10.1 11.2Z"
+        d="M12.12 13.44C13.68 14.64 14.52 15.96 14.4 17.52C14.28 18.96 13.2 19.92 12 19.92C10.56 19.92 9.6 18.84 9.72 17.4C9.84 15.84 10.8 14.64 12.12 13.44Z"
       />
     </IconBase>
   );

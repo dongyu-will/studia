@@ -85,7 +85,7 @@ export function IconBase(props: IconBaseProps) {
       ref={(el) => {
         svgEl = el;
       }}
-      viewBox="1.5 1.5 17 17"
+      viewBox="0 0 24 24"
       fill="none"
       data-st-icon={props.name}
       data-st-mode={mode()}

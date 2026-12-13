@@ -2,23 +2,25 @@ import { renderToString } from "@solidjs/web";
 import { describe, expect, it } from "vitest";
 import * as StudiaIcons from "../src/icons/index";
 
-const { AiIcon, CopyIcon, STUDIA_ICONS, StudiaIcon } = StudiaIcons;
+const { AiIcon, CopyIcon, RefreshIcon, STUDIA_ICONS, StudiaIcon, StudyHistoryIcon, TimerIcon } =
+  StudiaIcons;
 
 describe("studia-ui/icons", () => {
-  it("exports all 24 unique feature-driven icons in canonical order", () => {
-    expect(STUDIA_ICONS).toHaveLength(24);
+  it("exports all 54 unique feature-driven icons in canonical order", () => {
+    expect(STUDIA_ICONS).toHaveLength(54);
     const names = STUDIA_ICONS.map((entry) => entry.name);
-    expect(new Set(names).size).toBe(24);
+    expect(new Set(names).size).toBe(54);
     for (const entry of STUDIA_ICONS) {
       expect(typeof entry.component).toBe("function");
     }
   });
 
-  it("renders all 24 icons in hybrid, duotone, and luminous modes with clean SVG semantics", () => {
+  it("renders all 54 icons in hybrid, duotone, and luminous modes with clean SVG semantics", () => {
     for (const entry of STUDIA_ICONS) {
       const Icon = entry.component;
       const htmlDefault = renderToString(() => <Icon />);
       expect(htmlDefault).toContain(`data-st-icon="${entry.name}"`);
+      expect(htmlDefault).toContain('viewBox="0 0 24 24"');
       expect(htmlDefault).toContain('data-st-mode="duotone"');
       expect(htmlDefault).toContain('data-st-active="false"');
       expect(htmlDefault).toContain('aria-hidden="true"');
@@ -56,18 +58,52 @@ describe("studia-ui/icons", () => {
     expect(html).toContain("st-ic-lum-copy-check");
   });
 
-  it("supports dynamic StudiaIcon dispatch, explicit sizes, accessible labels, and loading state", () => {
+  it("supports dynamic StudiaIcon dispatch across feature modules, accessible labels, and loading state", () => {
     const html = renderToString(() => (
       <>
         <StudiaIcon name="snap-scan" size={24} label="Snap scan question" />
+        <StudiaIcon name="formula" size={20} active />
+        <StudiaIcon name="mistakes" size={20} active />
+        <StudiaIcon name="exam-paper" size={20} />
+        <StudiaIcon name="split-view" size={20} />
+        <StudiaIcon name="annotate" size={20} />
+        <StudiaIcon name="suspend" size={20} />
+        <StudiaIcon name="diagnostics" size={20} active />
+        <StudiaIcon name="question-graph" size={20} />
+        <StudiaIcon name="layout-grid" size={20} />
+        <StudiaIcon name="sliders" size={20} />
+        <StudiaIcon name="layers" size={20} active />
         <AiIcon loading size="lg" />
+        <StudiaIcon name="review" loading size="md" />
+        <StudyHistoryIcon loading size="sm" />
+        <RefreshIcon loading size="md" />
+        <TimerIcon loading size="sm" />
       </>
     ));
-    expect(html).toContain('data-st-icon="snap-scan"');
+    for (const name of [
+      "snap-scan",
+      "formula",
+      "mistakes",
+      "exam-paper",
+      "split-view",
+      "annotate",
+      "suspend",
+      "diagnostics",
+      "question-graph",
+      "layout-grid",
+      "sliders",
+      "layers",
+      "ai",
+      "review",
+      "study-history",
+      "refresh",
+      "timer",
+    ]) {
+      expect(html).toContain(`data-st-icon="${name}"`);
+    }
     expect(html).toContain('role="img"');
     expect(html).toContain('aria-label="Snap scan question"');
     expect(html).toContain("--st-icon-size:24px");
-    expect(html).toContain('data-st-icon="ai"');
     expect(html).toContain('data-st-loading="true"');
   });
 });

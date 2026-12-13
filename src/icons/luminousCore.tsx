@@ -1,95 +1,56 @@
 import { nextIconUid } from "./uid";
 
-/** Azure house with translucent violet-indigo doorway arch and periwinkle bloom. */
+/** Crisp azure house with sharp indigo doorway arch. */
 export function HomeLuminous() {
   const uid = nextIconUid();
-  const clipHouse = `${uid}-home-clip`;
   const gradBody = `${uid}-home-body`;
-  const gradRoof = `${uid}-home-roof`;
   const gradDoor = `${uid}-home-door`;
-  const gradBloom = `${uid}-home-bloom`;
 
   const houseD =
-    "M10 2.9C10.38 2.9 10.75 3.04 11.04 3.3L16.84 8.5C17.26 8.88 17.5 9.42 17.5 9.99V15.5A2.5 2.5 0 0 1 15 18H12.5V13.75A1.75 1.75 0 0 0 10.75 12H9.25A1.75 1.75 0 0 0 7.5 13.75V18H5A2.5 2.5 0 0 1 2.5 15.5V9.99C2.5 9.42 2.74 8.88 3.16 8.5L8.96 3.3C9.25 3.04 9.62 2.9 10 2.9Z";
+    "M12 3C12.46 3 12.9 3.17 13.25 3.48L20.21 9.7C20.71 10.16 21 10.8 21 11.5V18A3 3 0 0 1 18 21H15V15.5A2.1 2.1 0 0 0 12.9 13H11.1A2.1 2.1 0 0 0 9 15.5V21H6A3 3 0 0 1 3 18V11.5C3 10.8 3.29 10.16 3.79 9.7L10.75 3.48C11.1 3.17 11.54 3 12 3Z";
 
   return (
-    <g transform="translate(0 -0.45)">
-      <g class="st-ic-home-group">
-        <defs>
-          <clipPath id={clipHouse}>
-            <path d={houseD} />
-          </clipPath>
-          <linearGradient
-            id={gradBody}
-            x1="3"
-            y1="3"
-            x2="17"
-            y2="18"
-            gradientUnits="userSpaceOnUse"
-          >
-            <stop offset="0%" stop-color="#60A5FA" />
-            <stop offset="55%" stop-color="#3B82F6" />
-            <stop offset="100%" stop-color="#2563EB" />
-          </linearGradient>
-          <linearGradient
-            id={gradRoof}
-            x1="4"
-            y1="3"
-            x2="15"
-            y2="11"
-            gradientUnits="userSpaceOnUse"
-          >
-            <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.82" />
-            <stop offset="100%" stop-color="#818CF8" stop-opacity="0.32" />
-          </linearGradient>
-          <linearGradient
-            id={gradDoor}
-            x1="10"
-            y1="12"
-            x2="10"
-            y2="18"
-            gradientUnits="userSpaceOnUse"
-          >
-            <stop offset="0%" stop-color="#818CF8" />
-            <stop offset="100%" stop-color="#6366F1" />
-          </linearGradient>
-          <radialGradient id={gradBloom} cx="10" cy="13.8" r="5.2" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#C4B5FD" stop-opacity="0.9" />
-            <stop offset="55%" stop-color="#93C5FD" stop-opacity="0.45" />
-            <stop offset="100%" stop-color="#93C5FD" stop-opacity="0" />
-          </radialGradient>
-        </defs>
+    <g class="st-ic-home-group">
+      <defs>
+        <linearGradient
+          id={gradBody}
+          x1="3.6"
+          y1="3.6"
+          x2="20.4"
+          y2="21.6"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop offset="0%" stop-color="#3B82F6" />
+          <stop offset="100%" stop-color="#1D4ED8" />
+        </linearGradient>
+        <linearGradient
+          id={gradDoor}
+          x1="12"
+          y1="14.4"
+          x2="12"
+          y2="21.6"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop offset="0%" stop-color="#FFFFFF" />
+          <stop offset="100%" stop-color="#DBEAFE" />
+        </linearGradient>
+      </defs>
 
-        <path d={houseD} fill={`url(#${gradBody})`} />
-        <g clip-path={`url(#${clipHouse})`}>
-          <path d="M10 2.5L18.2 9.4L14.5 11.4L6.2 6.8L10 2.5Z" fill={`url(#${gradRoof})`} />
-          <circle cx="10" cy="13.8" r="5.2" fill={`url(#${gradBloom})`} />
-        </g>
-        <rect x="8.6" y="13.4" width="2.8" height="4.6" rx="1.15" fill={`url(#${gradDoor})`} />
-        <rect
-          x="9.25"
-          y="14.2"
-          width="1.5"
-          height="3.2"
-          rx="0.75"
-          fill="#EEF2FF"
-          fill-opacity="0.85"
-        />
-      </g>
+      <path d={houseD} fill={`url(#${gradBody})`} />
+      <rect x="10" y="15" width="4" height="6" rx="1.4" fill={`url(#${gradDoor})`} />
     </g>
   );
 }
 
-/** Gold star with warm coral-rose facet, peach-pink core bloom, and glint rays. */
+/** Crisp gold-amber star with subtle coral facet and clean top glint rays. */
 export function StarLuminous() {
   const uid = nextIconUid();
   const clipStar = `${uid}-star-clip`;
   const gradBody = `${uid}-star-body`;
   const gradFacet = `${uid}-star-facet`;
-  const gradCore = `${uid}-star-core`;
 
   const starD =
-    "M9.25 3.5C9.55 2.85 10.45 2.85 10.75 3.5L12.1 6.75C12.25 7.05 12.55 7.25 12.88 7.3L16.45 7.82C17.18 7.93 17.47 8.83 16.95 9.34L14.35 11.87C14.12 12.1 14.01 12.42 14.07 12.74L14.68 16.32C14.81 17.05 14.04 17.61 13.38 17.26L10.42 15.7C10.16 15.56 9.84 15.56 9.58 15.7L6.62 17.26C5.96 17.61 5.19 17.05 5.32 16.32L5.93 12.74C5.99 12.42 5.88 12.1 5.65 11.87L3.05 9.34C2.53 8.83 2.82 7.93 3.55 7.82L7.12 7.3C7.45 7.25 7.75 7.05 7.9 6.75Z";
+    "M11.1 4.7C11.46 3.92 12.54 3.92 12.9 4.7L14.52 8.6C14.7 8.96 15.06 9.2 15.46 9.26L19.74 9.88C20.62 10.02 20.96 11.1 20.34 11.71L17.22 14.74C16.94 15.02 16.81 15.4 16.88 15.79L17.62 20.08C17.77 20.96 16.85 21.63 16.06 21.21L12.5 19.34C12.19 19.17 11.81 19.17 11.5 19.34L7.94 21.21C7.15 21.63 6.23 20.96 6.38 20.08L7.12 15.79C7.19 15.4 7.06 15.02 6.78 14.74L3.66 11.71C3.04 11.1 3.38 10.02 4.26 9.88L8.54 9.26C8.94 9.2 9.3 8.96 9.48 8.6Z";
 
   return (
     <>
@@ -97,46 +58,46 @@ export function StarLuminous() {
         <clipPath id={clipStar}>
           <path d={starD} />
         </clipPath>
-        <linearGradient id={gradBody} x1="4" y1="3" x2="15" y2="17" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#FFE85C" />
-          <stop offset="52%" stop-color="#FFB800" />
-          <stop offset="100%" stop-color="#FF8A00" />
+        <linearGradient
+          id={gradBody}
+          x1="4.8"
+          y1="3.6"
+          x2="18"
+          y2="20.4"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop offset="0%" stop-color="#FBBF24" />
+          <stop offset="100%" stop-color="#F59E0B" />
         </linearGradient>
         <linearGradient
           id={gradFacet}
-          x1="11"
-          y1="6"
-          x2="16"
-          y2="17"
+          x1="13.2"
+          y1="7.2"
+          x2="19.2"
+          y2="20.4"
           gradientUnits="userSpaceOnUse"
         >
-          <stop offset="0%" stop-color="#FF6B6B" stop-opacity="0.72" />
-          <stop offset="100%" stop-color="#FF4D8D" stop-opacity="0.82" />
+          <stop offset="0%" stop-color="#F97316" stop-opacity="0.72" />
+          <stop offset="100%" stop-color="#EA580C" stop-opacity="0.82" />
         </linearGradient>
-        <radialGradient id={gradCore} cx="10" cy="10.8" r="4.8" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#FFF0F5" stop-opacity="0.92" />
-          <stop offset="50%" stop-color="#FF9EBB" stop-opacity="0.58" />
-          <stop offset="100%" stop-color="#FF9EBB" stop-opacity="0" />
-        </radialGradient>
       </defs>
 
-      <g class="st-ic-lum-star-rays" stroke="#F59E0B" stroke-width="1.4" stroke-linecap="round">
-        <line x1="10" y1="1.1" x2="10" y2="2.2" />
-        <line x1="17.2" y1="4.8" x2="16.2" y2="5.5" />
-        <line x1="2.8" y1="4.8" x2="3.8" y2="5.5" />
+      <g class="st-ic-lum-star-rays" stroke="#F59E0B" stroke-width="2" stroke-linecap="round">
+        <line x1="12" y1="2" x2="12" y2="3" />
+        <line x1="20" y1="6" x2="19" y2="7" />
+        <line x1="4" y1="6" x2="5" y2="7" />
       </g>
       <g class="st-ic-star-body">
         <path d={starD} fill={`url(#${gradBody})`} />
         <g clip-path={`url(#${clipStar})`}>
-          <path d="M10 9.6L18 7.5L15.6 18L8.2 15.8L10 9.6Z" fill={`url(#${gradFacet})`} />
-          <circle cx="10" cy="10.8" r="4.8" fill={`url(#${gradCore})`} />
+          <path d="M12 12L21.6 9.5L18.72 22L9.84 19.5L12 12Z" fill={`url(#${gradFacet})`} />
         </g>
       </g>
     </>
   );
 }
 
-/** Tri-Lens AI with clipped pairwise third-color blooms and cyclic lobe swap when loading. */
+/** Tri-Lens AI with sharp Venn intersections and cyclic lobe swap when loading. */
 export function AiLuminous() {
   const uid = nextIconUid();
   const clipTop = `${uid}-ai-top`;
@@ -145,19 +106,18 @@ export function AiLuminous() {
   const gradTop = `${uid}-ai-g-top`;
   const gradLeft = `${uid}-ai-g-left`;
   const gradRight = `${uid}-ai-g-right`;
-  const gradCenter = `${uid}-ai-g-center`;
 
   return (
     <g class="st-ic-ai-group">
       <defs>
         <clipPath id={clipTop}>
-          <circle cx="10" cy="6.75" r="3.9" />
+          <circle cx="12" cy="8.1" r="4.68" />
         </clipPath>
         <clipPath id={clipLeft}>
-          <circle cx="6.62" cy="12.6" r="3.9" />
+          <circle cx="7.94" cy="15.12" r="4.68" />
         </clipPath>
         <clipPath id={clipTopLeft} clip-path={`url(#${clipTop})`}>
-          <circle cx="6.62" cy="12.6" r="3.9" />
+          <circle cx="7.94" cy="15.12" r="4.68" />
         </clipPath>
         <linearGradient
           id={gradTop}
@@ -167,7 +127,7 @@ export function AiLuminous() {
           y2="0.95"
           gradientUnits="objectBoundingBox"
         >
-          <stop offset="0%" stop-color="#60A5FA" />
+          <stop offset="0%" stop-color="#38BDF8" />
           <stop offset="100%" stop-color="#2563EB" />
         </linearGradient>
         <linearGradient
@@ -178,8 +138,8 @@ export function AiLuminous() {
           y2="0.95"
           gradientUnits="objectBoundingBox"
         >
-          <stop offset="0%" stop-color="#22D3EE" />
-          <stop offset="100%" stop-color="#0EA5E9" />
+          <stop offset="0%" stop-color="#2DD4BF" />
+          <stop offset="100%" stop-color="#0284C7" />
         </linearGradient>
         <linearGradient
           id={gradRight}
@@ -189,239 +149,192 @@ export function AiLuminous() {
           y2="0.95"
           gradientUnits="objectBoundingBox"
         >
-          <stop offset="0%" stop-color="#A855F7" />
+          <stop offset="0%" stop-color="#8B5CF6" />
           <stop offset="100%" stop-color="#EC4899" />
         </linearGradient>
-        <radialGradient id={gradCenter} cx="10" cy="10.65" r="3.0" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.95" />
-          <stop offset="55%" stop-color="#E0F2FE" stop-opacity="0.55" />
-          <stop offset="100%" stop-color="#E0F2FE" stop-opacity="0" />
-        </radialGradient>
       </defs>
 
       <circle
         class="st-ic-lum-lobe st-ic-lum-lobe-3"
-        cx="6.62"
-        cy="12.6"
-        r="3.9"
+        cx="7.94"
+        cy="15.12"
+        r="4.68"
         fill={`url(#${gradLeft})`}
-        fill-opacity="0.92"
       />
       <circle
         class="st-ic-lum-lobe st-ic-lum-lobe-2"
-        cx="13.38"
-        cy="12.6"
-        r="3.9"
+        cx="16.06"
+        cy="15.12"
+        r="4.68"
         fill={`url(#${gradRight})`}
-        fill-opacity="0.9"
       />
       <circle
         class="st-ic-lum-lobe st-ic-lum-lobe-1"
-        cx="10"
-        cy="6.75"
-        r="3.9"
+        cx="12"
+        cy="8.1"
+        r="4.68"
         fill={`url(#${gradTop})`}
-        fill-opacity="0.94"
       />
 
       <g class="st-ic-lum-ai-overlaps">
         <g clip-path={`url(#${clipTop})`}>
-          <circle cx="6.62" cy="12.6" r="3.9" fill="#67E8F9" fill-opacity="0.72" />
-          <circle cx="13.38" cy="12.6" r="3.9" fill="#E879F9" fill-opacity="0.72" />
+          <circle cx="7.94" cy="15.12" r="4.68" fill="#38BDF8" />
+          <circle cx="16.06" cy="15.12" r="4.68" fill="#A855F7" />
         </g>
         <g clip-path={`url(#${clipLeft})`}>
-          <circle cx="13.38" cy="12.6" r="3.9" fill="#C4B5FD" fill-opacity="0.78" />
+          <circle cx="16.06" cy="15.12" r="4.68" fill="#818CF8" />
         </g>
         <g clip-path={`url(#${clipTopLeft})`}>
-          <circle cx="13.38" cy="12.6" r="3.9" fill={`url(#${gradCenter})`} />
+          <circle cx="16.06" cy="15.12" r="4.68" fill="#FFFFFF" />
         </g>
       </g>
     </g>
   );
 }
 
-/** Coral-crimson bell with warm amber-gold rim and peach-rose mouth bloom. */
+/** Crisp crimson bell with warm amber-gold clapper. */
 export function BellLuminous() {
   const uid = nextIconUid();
   const clipBell = `${uid}-bell-clip`;
   const gradBody = `${uid}-bell-body`;
   const gradClapper = `${uid}-bell-clapper`;
-  const gradBloom = `${uid}-bell-bloom`;
 
   const bellD =
-    "M10 2.5C10.65 2.5 11.1 2.95 11.1 3.6V4.1C13.85 4.55 15.6 6.8 15.6 9.65V12.1C15.6 12.8 15.88 13.48 16.38 13.98L16.85 14.45C17.28 14.88 16.98 15.6 16.37 15.6H3.63C3.02 15.6 2.72 14.88 3.15 14.45L3.62 13.98C4.12 13.48 4.4 12.8 4.4 12.1V9.65C4.4 6.8 6.15 4.55 8.9 4.1V3.6C8.9 2.95 9.35 2.5 10 2.5Z";
+    "M12 3C12.78 3 13 3.54 13 4.32V4.72C16.62 5.26 19 7.96 19 11.38V14C19 14.84 19.06 15.66 19.66 16.26L20.22 16.82C20.74 17.34 20.38 18 19.64 18H4.36C3.62 18 3.26 17.34 3.78 16.82L4.34 16.26C4.94 15.66 5 14.84 5 14V11.38C5 7.96 7.38 5.26 11 4.72V4.32C11 3.54 11.22 3 12 3Z";
 
   return (
-    <g transform="translate(0 -0.3)">
+    <>
       <defs>
         <clipPath id={clipBell}>
           <path d={bellD} />
         </clipPath>
         <linearGradient
           id={gradBody}
-          x1="5"
-          y1="3"
-          x2="15"
-          y2="15.6"
+          x1="6"
+          y1="3.6"
+          x2="18"
+          y2="18"
           gradientUnits="userSpaceOnUse"
         >
-          <stop offset="0%" stop-color="#FF6B6B" />
-          <stop offset="52%" stop-color="#FF3B30" />
+          <stop offset="0%" stop-color="#F43F5E" />
           <stop offset="100%" stop-color="#E11D48" />
         </linearGradient>
         <linearGradient
           id={gradClapper}
-          x1="8"
-          y1="15"
-          x2="12"
-          y2="18.1"
+          x1="9.6"
+          y1="17"
+          x2="14.4"
+          y2="21"
           gradientUnits="userSpaceOnUse"
         >
-          <stop offset="0%" stop-color="#FFB800" />
-          <stop offset="100%" stop-color="#FF7A00" />
+          <stop offset="0%" stop-color="#FBBF24" />
+          <stop offset="100%" stop-color="#EA580C" />
         </linearGradient>
-        <radialGradient id={gradBloom} cx="10" cy="14.8" r="5.6" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#FFE4E6" stop-opacity="0.92" />
-          <stop offset="50%" stop-color="#FDA4AF" stop-opacity="0.58" />
-          <stop offset="100%" stop-color="#FDA4AF" stop-opacity="0" />
-        </radialGradient>
       </defs>
 
       <path
         class="st-ic-bell-clapper"
-        d="M7.9 16.3C8.25 17.5 9.05 18.1 10 18.1C10.95 18.1 11.75 17.5 12.1 16.3Z"
+        d="M9.5 18.6C9.9 20.1 10.86 21 12 21C13.14 21 14.1 20.1 14.5 18.6Z"
         fill={`url(#${gradClapper})`}
       />
       <g class="st-ic-bell-body">
         <path d={bellD} fill={`url(#${gradBody})`} />
         <g clip-path={`url(#${clipBell})`}>
-          <rect
-            x="2.6"
-            y="13.4"
-            width="14.8"
-            height="2.8"
-            fill={`url(#${gradClapper})`}
-            opacity="0.52"
-          />
-          <circle cx="10" cy="14.8" r="5.6" fill={`url(#${gradBloom})`} />
+          <rect x="3" y="16" width="18" height="2" fill={`url(#${gradClapper})`} />
         </g>
       </g>
-    </g>
+    </>
   );
 }
 
-/** Emerald-mint front sheet overlapping translucent teal-cyan back sheet with seafoam bloom. */
+/** Crisp emerald-mint front sheet overlapping deep azure back sheet with white check hook. */
 export function CopyLuminous() {
   const uid = nextIconUid();
-  const clipFront = `${uid}-copy-clip`;
   const gradBack = `${uid}-copy-back`;
   const gradFront = `${uid}-copy-front`;
-  const gradOverlap = `${uid}-copy-overlap`;
 
   return (
     <>
       <defs>
-        <clipPath id={clipFront}>
-          <rect x="3.5" y="6.2" width="9.3" height="10.8" rx="2.3" />
-        </clipPath>
         <linearGradient
           id={gradBack}
-          x1="7.2"
-          y1="2.8"
-          x2="16.5"
-          y2="13.6"
+          x1="8.64"
+          y1="3.36"
+          x2="19.8"
+          y2="16.32"
           gradientUnits="userSpaceOnUse"
         >
-          <stop offset="0%" stop-color="#2DD4BF" />
-          <stop offset="100%" stop-color="#0EA5E9" />
+          <stop offset="0%" stop-color="#14B8A6" />
+          <stop offset="100%" stop-color="#0284C7" />
         </linearGradient>
         <linearGradient
           id={gradFront}
-          x1="3.5"
-          y1="6.2"
-          x2="12.8"
-          y2="17"
+          x1="4.2"
+          y1="7.44"
+          x2="15.36"
+          y2="20.4"
           gradientUnits="userSpaceOnUse"
         >
-          <stop offset="0%" stop-color="#34D399" />
-          <stop offset="55%" stop-color="#10B981" />
+          <stop offset="0%" stop-color="#10B981" />
           <stop offset="100%" stop-color="#059669" />
         </linearGradient>
-        <radialGradient id={gradOverlap} cx="11.2" cy="7.4" r="5.2" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#99F6E4" stop-opacity="0.88" />
-          <stop offset="55%" stop-color="#5EEAD4" stop-opacity="0.38" />
-          <stop offset="100%" stop-color="#5EEAD4" stop-opacity="0" />
-        </radialGradient>
       </defs>
 
       <rect
         class="st-ic-lum-copy-back"
-        x="7.2"
-        y="2.8"
-        width="9.3"
-        height="10.8"
-        rx="2.3"
+        x="9"
+        y="3"
+        width="11"
+        height="13"
+        rx="2.76"
         fill={`url(#${gradBack})`}
-        fill-opacity="0.86"
       />
-      <rect x="3.5" y="6.2" width="9.3" height="10.8" rx="2.3" fill={`url(#${gradFront})`} />
-      <g clip-path={`url(#${clipFront})`}>
-        <circle cx="11.2" cy="7.4" r="5.2" fill={`url(#${gradOverlap})`} />
-      </g>
+      <rect x="4" y="7" width="11" height="13" rx="2.76" fill={`url(#${gradFront})`} />
       <path
         class="st-ic-lum-copy-check"
         pathLength="1"
         stroke="#FFFFFF"
-        stroke-width="1.8"
+        stroke-width="2"
         stroke-linecap="round"
         stroke-linejoin="round"
-        d="M5.8 11.8L7.5 13.5L10.7 9.9"
+        d="M6.96 14.16L9 16.2L12.84 11.88"
       />
     </>
   );
 }
 
-/** Cobalt left page + translucent sky-cyan right page with periwinkle spine bloom and coral ribbon. */
+/** Crisp cobalt & sky open book pages with high-contrast coral bookmark ribbon. */
 export function KnowledgeLuminous() {
   const uid = nextIconUid();
-  const clipLeft = `${uid}-book-clip-l`;
-  const clipRight = `${uid}-book-clip-r`;
   const gradLeft = `${uid}-book-l`;
   const gradRight = `${uid}-book-r`;
   const gradRibbon = `${uid}-book-ribbon`;
-  const gradSpine = `${uid}-book-spine`;
 
   const leftD =
-    "M10 5.4C8.4 4.1 6.1 3.7 3.6 4.0C3.0 4.08 2.6 4.58 2.6 5.18V14.6C2.6 15.25 3.15 15.75 3.8 15.68C6.15 15.42 8.35 15.82 10 17.0V5.4Z";
+    "M12 6C10.08 4.44 7.32 4 4.32 4.36C3.6 4.46 3 5.06 3 5.78V17C3 17.78 3.78 18.38 4.56 18.3C7.38 17.98 10.02 18.46 12 19.88V6Z";
   const rightD =
-    "M10 5.4C11.6 4.1 13.9 3.7 16.4 4.0C17.0 4.08 17.4 4.58 17.4 5.18V14.6C17.4 15.25 16.85 15.75 16.2 15.68C13.85 15.42 11.65 15.82 10 17.0V5.4Z";
+    "M12 6C13.92 4.44 16.68 4 19.68 4.36C20.4 4.46 21 5.06 21 5.78V17C21 17.78 20.22 18.38 19.44 18.3C16.62 17.98 13.98 18.46 12 19.88V6Z";
 
   return (
-    <g transform="translate(0 -0.45)">
+    <>
       <defs>
-        <clipPath id={clipLeft}>
-          <path d={leftD} />
-        </clipPath>
-        <clipPath id={clipRight}>
-          <path d={rightD} />
-        </clipPath>
         <linearGradient
           id={gradLeft}
-          x1="2.6"
-          y1="4"
-          x2="10"
-          y2="17"
+          x1="3.12"
+          y1="4.4"
+          x2="12"
+          y2="19.88"
           gradientUnits="userSpaceOnUse"
         >
-          <stop offset="0%" stop-color="#60A5FA" />
-          <stop offset="100%" stop-color="#2563EB" />
+          <stop offset="0%" stop-color="#3B82F6" />
+          <stop offset="100%" stop-color="#1D4ED8" />
         </linearGradient>
         <linearGradient
           id={gradRight}
-          x1="10"
-          y1="4"
-          x2="17.4"
-          y2="17"
+          x1="12"
+          y1="4.4"
+          x2="20.88"
+          y2="19.88"
           gradientUnits="userSpaceOnUse"
         >
           <stop offset="0%" stop-color="#38BDF8" />
@@ -429,35 +342,24 @@ export function KnowledgeLuminous() {
         </linearGradient>
         <linearGradient
           id={gradRibbon}
-          x1="13.6"
-          y1="4.3"
-          x2="13.6"
-          y2="9.2"
+          x1="16.5"
+          y1="5"
+          x2="16.5"
+          y2="10.5"
           gradientUnits="userSpaceOnUse"
         >
-          <stop offset="0%" stop-color="#FF8A00" />
-          <stop offset="100%" stop-color="#FF4D6D" />
+          <stop offset="0%" stop-color="#F97316" />
+          <stop offset="100%" stop-color="#E11D48" />
         </linearGradient>
-        <radialGradient id={gradSpine} cx="10" cy="10.8" r="4.8" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#BAE6FD" stop-opacity="0.82" />
-          <stop offset="55%" stop-color="#A5B4FC" stop-opacity="0.35" />
-          <stop offset="100%" stop-color="#A5B4FC" stop-opacity="0" />
-        </radialGradient>
       </defs>
 
       <g class="st-ic-lum-book-l">
         <path d={leftD} fill={`url(#${gradLeft})`} />
-        <g clip-path={`url(#${clipLeft})`}>
-          <circle cx="10" cy="10.8" r="4.8" fill={`url(#${gradSpine})`} />
-        </g>
       </g>
       <g class="st-ic-lum-book-r">
-        <path d={rightD} fill={`url(#${gradRight})`} fill-opacity="0.88" />
-        <g clip-path={`url(#${clipRight})`}>
-          <circle cx="10" cy="10.8" r="4.8" fill={`url(#${gradSpine})`} />
-        </g>
-        <path d="M12.3 4.3H14.9V9.2L13.6 8.2L12.3 9.2V4.3Z" fill={`url(#${gradRibbon})`} />
+        <path d={rightD} fill={`url(#${gradRight})`} />
+        <path d="M15 5H18V10.5L16.5 9.3L15 10.5V5Z" fill={`url(#${gradRibbon})`} />
       </g>
-    </g>
+    </>
   );
 }

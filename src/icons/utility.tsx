@@ -1,0 +1,119 @@
+import { IconBase } from "./IconBase";
+import {
+  DownloadLuminous,
+  EyeLuminous,
+  LayersLuminous,
+  LockLuminous,
+  ShuffleLuminous,
+  SlidersLuminous,
+} from "./luminousUtility";
+import type { StudiaIconProps } from "./types";
+
+/** Download dock tray with crisp bold U-tray and downward arrow drop feedback. */
+export function DownloadIcon(props: StudiaIconProps) {
+  return (
+    <IconBase name="download" durationMs={440} luminous={DownloadLuminous} {...props}>
+      <path
+        class="st-ic-stroke"
+        d="M3 14.64V17.76C3 19.36 4.64 21 6.24 21H17.76C19.36 21 21 19.36 21 17.76V14.64"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+      <g class="st-ic-download-arrow">
+        <path
+          class="st-ic-stroke"
+          d="M12 3.36V14.88M7.68 10.56L12 14.88L16.32 10.56"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </g>
+    </IconBase>
+  );
+}
+
+/** Clean full-scale shuffle arrows for random practice order without background box clutter. */
+export function ShuffleIcon(props: StudiaIconProps) {
+  return (
+    <IconBase name="shuffle" durationMs={420} luminous={ShuffleLuminous} {...props}>
+      <path
+        class="st-ic-stroke-muted st-ic-shuffle-b"
+        d="M3.84 17H6.48C8.16 17 9.24 15.48 10.44 13.92M13.56 10.08C14.76 8.52 15.84 7 17.52 7H20.16M17.28 4.32L20.16 7L17.28 10.08"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+      <path
+        class="st-ic-stroke st-ic-shuffle-a"
+        d="M3.84 7H6.48C8.88 7 10.2 9.72 12 12C13.8 14.28 15.12 17 17.52 17H20.16M17.28 13.92L20.16 17L17.28 19.68"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+    </IconBase>
+  );
+}
+
+/** Visibility / preview eye icon with crisp high-contrast contour, iris, and center pupil. */
+export function EyeIcon(props: StudiaIconProps) {
+  return (
+    <IconBase name="eye" durationMs={420} luminous={EyeLuminous} {...props}>
+      <g class="st-ic-eye-group">
+        <path
+          class="st-ic-body"
+          d="M2.64 12C4.8 7.44 8.16 5.28 12 5.28C15.84 5.28 19.2 7.44 21.36 12C19.2 16.56 15.84 18.72 12 18.72C8.16 18.72 4.8 16.56 2.64 12Z"
+        />
+        <circle class="st-ic-tint" cx="12" cy="12" r="3.36" />
+        <circle class="st-ic-cut" cx="12" cy="12" r="1.38" />
+      </g>
+    </IconBase>
+  );
+}
+
+/** Security padlock icon with crisp shackle, lock body, and keyhole. */
+export function LockIcon(props: StudiaIconProps) {
+  return (
+    <IconBase name="lock" durationMs={440} luminous={LockLuminous} {...props}>
+      <path
+        class="st-ic-stroke st-ic-lock-shackle"
+        d="M8 10.08V7.2C8 4.94 9.74 3.12 12 3.12C14.26 3.12 16 4.94 16 7.2V10.08"
+        stroke-linecap="round"
+      />
+      <rect class="st-ic-body" x="4" y="10" width="16" height="11" rx="3.12" />
+      <circle class="st-ic-cut" cx="12" cy="14.64" r="1.44" />
+      <path class="st-ic-cut-stroke" d="M12 15.84V17.76" stroke-linecap="round" />
+    </IconBase>
+  );
+}
+
+/** Basic controls / slider adjustment icon featuring three clean rails and bold knobs. */
+export function SlidersIcon(props: StudiaIconProps) {
+  return (
+    <IconBase name="sliders" durationMs={460} luminous={SlidersLuminous} {...props}>
+      <path class="st-ic-stroke-muted" d="M3.6 6H20.4" stroke-linecap="round" />
+      <circle class="st-ic-body st-ic-slider-1" cx="8.16" cy="6" r="2.22" />
+      <path class="st-ic-stroke-muted" d="M3.6 12H20.4" stroke-linecap="round" />
+      <circle class="st-ic-body st-ic-slider-2" cx="15.84" cy="12" r="2.22" />
+      <path class="st-ic-stroke-muted" d="M3.6 18H20.4" stroke-linecap="round" />
+      <circle class="st-ic-body st-ic-slider-3" cx="10.32" cy="18" r="2.22" />
+    </IconBase>
+  );
+}
+
+/** Stacked optical glass layers icon for surfaces, depth, and translucent material states. */
+export function LayersIcon(props: StudiaIconProps) {
+  return (
+    <IconBase name="layers" durationMs={460} luminous={LayersLuminous} {...props}>
+      <path
+        class="st-ic-stroke-muted st-ic-layers-bot"
+        d="M3.36 16.32L12 20.4L20.64 16.32"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+      <path
+        class="st-ic-stroke st-ic-layers-mid"
+        d="M3.36 12.24L12 16.32L20.64 12.24"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+      <path class="st-ic-body st-ic-layers-top" d="M12 3.36L20.64 7.44L12 11.52L3.36 7.44Z" />
+    </IconBase>
+  );
+}

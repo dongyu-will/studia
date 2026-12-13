@@ -1,0 +1,359 @@
+import { nextIconUid } from "./uid";
+
+/** Crisp indigo-cobalt download dock U-tray with vibrant azure descending arrow. */
+export function DownloadLuminous() {
+  const uid = nextIconUid();
+  const gradTray = `${uid}-dn-tray`;
+  const gradArrow = `${uid}-dn-arrow`;
+
+  return (
+    <>
+      <defs>
+        <linearGradient
+          id={gradTray}
+          x1="3.36"
+          y1="14.64"
+          x2="20.64"
+          y2="20.64"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop offset="0%" stop-color="#6366F1" />
+          <stop offset="100%" stop-color="#2563EB" />
+        </linearGradient>
+        <linearGradient
+          id={gradArrow}
+          x1="12"
+          y1="3.36"
+          x2="12"
+          y2="14.88"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop offset="0%" stop-color="#38BDF8" />
+          <stop offset="100%" stop-color="#2563EB" />
+        </linearGradient>
+      </defs>
+
+      <path
+        d="M3 14.64V17.76C3 19.36 4.64 21 6.24 21H17.76C19.36 21 21 19.36 21 17.76V14.64"
+        fill="none"
+        stroke={`url(#${gradTray})`}
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+      <g class="st-ic-download-arrow">
+        <path
+          d="M12 3.36V14.88M7.68 10.56L12 14.88L16.32 10.56"
+          fill="none"
+          stroke={`url(#${gradArrow})`}
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </g>
+    </>
+  );
+}
+
+/** Crisp bare crossing violet-pink and cyan-cobalt shuffle arrows. */
+export function ShuffleLuminous() {
+  const uid = nextIconUid();
+  const gradA = `${uid}-shuf-a`;
+  const gradB = `${uid}-shuf-b`;
+
+  return (
+    <>
+      <defs>
+        <linearGradient
+          id={gradB}
+          x1="3.84"
+          y1="16.8"
+          x2="20.16"
+          y2="7.2"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop offset="0%" stop-color="#A855F7" />
+          <stop offset="100%" stop-color="#EC4899" />
+        </linearGradient>
+        <linearGradient
+          id={gradA}
+          x1="3.84"
+          y1="7.2"
+          x2="20.16"
+          y2="16.8"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop offset="0%" stop-color="#06B6D4" />
+          <stop offset="100%" stop-color="#2563EB" />
+        </linearGradient>
+      </defs>
+
+      <path
+        class="st-ic-shuffle-b"
+        d="M3.84 17H6.48C8.16 17 9.24 15.48 10.44 13.92M13.56 10.08C14.76 8.52 15.84 7 17.52 7H20.16M17.28 4.32L20.16 7L17.28 10.08"
+        fill="none"
+        stroke={`url(#${gradB})`}
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+      <path
+        class="st-ic-shuffle-a"
+        d="M3.84 7H6.48C8.88 7 10.2 9.72 12 12C13.8 14.28 15.12 17 17.52 17H20.16M17.28 13.92L20.16 17L17.28 19.68"
+        fill="none"
+        stroke={`url(#${gradA})`}
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+    </>
+  );
+}
+
+/** Crisp teal-azure eye contour with bold gradient iris and solid white center pupil. */
+export function EyeLuminous() {
+  const uid = nextIconUid();
+  const gradSclera = `${uid}-eye-sclera`;
+  const gradIris = `${uid}-eye-iris`;
+
+  const eyeD =
+    "M2.64 12C4.8 7.44 8.16 5.28 12 5.28C15.84 5.28 19.2 7.44 21.36 12C19.2 16.56 15.84 18.72 12 18.72C8.16 18.72 4.8 16.56 2.64 12Z";
+
+  return (
+    <g class="st-ic-eye-group">
+      <defs>
+        <linearGradient
+          id={gradSclera}
+          x1="2.64"
+          y1="5.28"
+          x2="21.36"
+          y2="18.72"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop offset="0%" stop-color="#14B8A6" />
+          <stop offset="100%" stop-color="#2563EB" />
+        </linearGradient>
+        <linearGradient
+          id={gradIris}
+          x1="8.52"
+          y1="8.52"
+          x2="15.48"
+          y2="15.48"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop offset="0%" stop-color="#0EA5E9" />
+          <stop offset="100%" stop-color="#4F46E5" />
+        </linearGradient>
+      </defs>
+
+      <path
+        d={eyeD}
+        fill={`url(#${gradSclera})`}
+        fill-opacity="0.1"
+        stroke={`url(#${gradSclera})`}
+        stroke-width="2"
+        stroke-linejoin="round"
+      />
+      <circle cx="12" cy="12" r="3.48" fill={`url(#${gradIris})`} />
+      <circle cx="12" cy="12" r="1.26" fill="#FFFFFF" />
+    </g>
+  );
+}
+
+/** Crisp indigo-shackled amber-orange padlock with pure white keyhole. */
+export function LockLuminous() {
+  const uid = nextIconUid();
+  const gradBody = `${uid}-lock-body`;
+  const gradShackle = `${uid}-lock-shackle`;
+
+  return (
+    <>
+      <defs>
+        <linearGradient
+          id={gradShackle}
+          x1="7.92"
+          y1="3.12"
+          x2="16.08"
+          y2="10.08"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop offset="0%" stop-color="#6366F1" />
+          <stop offset="100%" stop-color="#4338CA" />
+        </linearGradient>
+        <linearGradient
+          id={gradBody}
+          x1="4.32"
+          y1="10.08"
+          x2="19.68"
+          y2="20.88"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop offset="0%" stop-color="#F59E0B" />
+          <stop offset="100%" stop-color="#EA580C" />
+        </linearGradient>
+      </defs>
+
+      <path
+        class="st-ic-lock-shackle"
+        d="M8 10.08V7.2C8 4.94 9.74 3.12 12 3.12C14.26 3.12 16 4.94 16 7.2V10.08"
+        fill="none"
+        stroke={`url(#${gradShackle})`}
+        stroke-width="2"
+        stroke-linecap="round"
+      />
+      <rect x="4" y="10" width="16" height="11" rx="3.12" fill={`url(#${gradBody})`} />
+      <circle cx="12" cy="14.64" r="1.44" fill="#FFFFFF" />
+      <path
+        d="M12 15.84V17.76"
+        fill="none"
+        stroke="#FFFFFF"
+        stroke-width="2"
+        stroke-linecap="round"
+      />
+    </>
+  );
+}
+
+/** Crisp three-rail control sliders with cobalt, teal, and indigo solid circular knobs. */
+export function SlidersLuminous() {
+  const uid = nextIconUid();
+  const gradTrack = `${uid}-sl-track`;
+  const gradK1 = `${uid}-sl-k1`;
+  const gradK2 = `${uid}-sl-k2`;
+  const gradK3 = `${uid}-sl-k3`;
+
+  return (
+    <>
+      <defs>
+        <linearGradient
+          id={gradTrack}
+          x1="3.6"
+          y1="12"
+          x2="20.4"
+          y2="12"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop offset="0%" stop-color="#60A5FA" />
+          <stop offset="100%" stop-color="#6366F1" />
+        </linearGradient>
+        <linearGradient
+          id={gradK1}
+          x1="5.88"
+          y1="4.2"
+          x2="10.44"
+          y2="8.76"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop offset="0%" stop-color="#38BDF8" />
+          <stop offset="100%" stop-color="#2563EB" />
+        </linearGradient>
+        <linearGradient
+          id={gradK2}
+          x1="13.56"
+          y1="9.72"
+          x2="18.12"
+          y2="14.28"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop offset="0%" stop-color="#14B8A6" />
+          <stop offset="100%" stop-color="#0284C7" />
+        </linearGradient>
+        <linearGradient
+          id={gradK3}
+          x1="8.04"
+          y1="15.24"
+          x2="12.6"
+          y2="19.8"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop offset="0%" stop-color="#818CF8" />
+          <stop offset="100%" stop-color="#4338CA" />
+        </linearGradient>
+      </defs>
+
+      <path
+        d="M3.6 6H20.4M3.6 12H20.4M3.6 18H20.4"
+        fill="none"
+        stroke={`url(#${gradTrack})`}
+        stroke-opacity="0.55"
+        stroke-width="2"
+        stroke-linecap="round"
+      />
+      <circle class="st-ic-slider-1" cx="8.16" cy="6" r="2.28" fill={`url(#${gradK1})`} />
+      <circle class="st-ic-slider-2" cx="15.84" cy="12" r="2.28" fill={`url(#${gradK2})`} />
+      <circle class="st-ic-slider-3" cx="10.32" cy="18" r="2.28" fill={`url(#${gradK3})`} />
+    </>
+  );
+}
+
+/** Crisp stacked teal, azure, and indigo glass planes representing optical material layers. */
+export function LayersLuminous() {
+  const uid = nextIconUid();
+  const gradTop = `${uid}-ly-top`;
+  const gradMid = `${uid}-ly-mid`;
+  const gradBot = `${uid}-ly-bot`;
+
+  return (
+    <>
+      <defs>
+        <linearGradient
+          id={gradTop}
+          x1="3.36"
+          y1="3.36"
+          x2="20.64"
+          y2="11.52"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop offset="0%" stop-color="#2DD4BF" />
+          <stop offset="100%" stop-color="#0284C7" />
+        </linearGradient>
+        <linearGradient
+          id={gradMid}
+          x1="3.36"
+          y1="12.24"
+          x2="20.64"
+          y2="16.32"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop offset="0%" stop-color="#38BDF8" />
+          <stop offset="100%" stop-color="#2563EB" />
+        </linearGradient>
+        <linearGradient
+          id={gradBot}
+          x1="3.36"
+          y1="16.32"
+          x2="20.64"
+          y2="20.4"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop offset="0%" stop-color="#818CF8" />
+          <stop offset="100%" stop-color="#4338CA" />
+        </linearGradient>
+      </defs>
+
+      <path
+        class="st-ic-layers-bot"
+        d="M3.36 16.32L12 20.4L20.64 16.32"
+        fill="none"
+        stroke={`url(#${gradBot})`}
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+      <path
+        class="st-ic-layers-mid"
+        d="M3.36 12.24L12 16.32L20.64 12.24"
+        fill="none"
+        stroke={`url(#${gradMid})`}
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+      <path
+        class="st-ic-layers-top"
+        d="M12 3.36L20.64 7.44L12 11.52L3.36 7.44Z"
+        fill={`url(#${gradTop})`}
+      />
+    </>
+  );
+}
