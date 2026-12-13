@@ -43,7 +43,7 @@ description: 在 Studia 组件库（studia-ui/icons）中设计、重绘、对�
 - **`luminous`（炫彩）**：
   - 每个 `*Luminous()` 必须调用 `nextIconUid()` 生成唯一渐变与裁切 ID。
   - 仅使用线性渐变 `<linearGradient>`，禁止 `<radialGradient>` 浑浊扩散、禁止对 `.st-ic-lum-root` 做整体缩放。
-  - 描边全部显式使用 `stroke-width="2"`，几何尺寸与对应双态组件保持同步。
+  - 描边全部显式使用 `stroke-width="2"`，纯填充外轮廓须向外补偿对齐双态 `stroke-width: 2` 的实际渲染外框（即每侧外扩 `1px` 或补同渐变 `stroke-width="2"`），由 `scripts/check-icons.mjs` 自动校验。
 
 ## 5. 纯 CSS 语义微动效
 

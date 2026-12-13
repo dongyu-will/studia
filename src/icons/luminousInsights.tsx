@@ -8,20 +8,13 @@ export function DiagnosticsLuminous() {
   return (
     <>
       <defs>
-        <linearGradient
-          id={gradFrame}
-          x1="2.88"
-          y1="3.6"
-          x2="21.12"
-          y2="20.4"
-          gradientUnits="userSpaceOnUse"
-        >
+        <linearGradient id={gradFrame} x1="2" y1="3" x2="22" y2="21" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stop-color="#10B981" />
           <stop offset="100%" stop-color="#047857" />
         </linearGradient>
       </defs>
 
-      <rect x="3" y="4" width="18" height="16" rx="3.36" fill={`url(#${gradFrame})`} />
+      <rect x="2" y="3" width="20" height="18" rx="4.36" fill={`url(#${gradFrame})`} />
       <path
         class="st-ic-diag-line"
         pathLength="1"
@@ -62,10 +55,10 @@ export function QuestionGraphLuminous() {
         </linearGradient>
         <linearGradient
           id={gradCore}
-          x1="8.64"
-          y1="8.64"
-          x2="15.36"
-          y2="15.36"
+          x1="7.64"
+          y1="7.64"
+          x2="16.36"
+          y2="16.36"
           gradientUnits="userSpaceOnUse"
         >
           <stop offset="0%" stop-color="#14B8A6" />
@@ -73,10 +66,10 @@ export function QuestionGraphLuminous() {
         </linearGradient>
         <linearGradient
           id={gradN1}
-          x1="3.24"
-          y1="3.48"
-          x2="8.28"
-          y2="8.52"
+          x1="2.24"
+          y1="2.48"
+          x2="9.28"
+          y2="9.52"
           gradientUnits="userSpaceOnUse"
         >
           <stop offset="0%" stop-color="#818CF8" />
@@ -84,10 +77,10 @@ export function QuestionGraphLuminous() {
         </linearGradient>
         <linearGradient
           id={gradN2}
-          x1="16.08"
-          y1="3.84"
-          x2="20.88"
-          y2="8.64"
+          x1="15.08"
+          y1="2.84"
+          x2="21.88"
+          y2="9.64"
           gradientUnits="userSpaceOnUse"
         >
           <stop offset="0%" stop-color="#38BDF8" />
@@ -95,10 +88,10 @@ export function QuestionGraphLuminous() {
         </linearGradient>
         <linearGradient
           id={gradN3}
-          x1="14.16"
-          y1="16.32"
-          x2="18.96"
-          y2="21.12"
+          x1="13.16"
+          y1="15.32"
+          x2="19.96"
+          y2="22.12"
           gradientUnits="userSpaceOnUse"
         >
           <stop offset="0%" stop-color="#F59E0B" />
@@ -113,10 +106,10 @@ export function QuestionGraphLuminous() {
         stroke-width="2"
         stroke-linecap="round"
       />
-      <circle class="st-ic-qgraph-n1" cx="5.76" cy="6" r="2.52" fill={`url(#${gradN1})`} />
-      <circle class="st-ic-qgraph-n2" cx="18.48" cy="6.24" r="2.4" fill={`url(#${gradN2})`} />
-      <circle class="st-ic-qgraph-n3" cx="16.56" cy="18.72" r="2.4" fill={`url(#${gradN3})`} />
-      <circle class="st-ic-qgraph-core" cx="12" cy="12" r="3.36" fill={`url(#${gradCore})`} />
+      <circle class="st-ic-qgraph-n1" cx="5.76" cy="6" r="3.52" fill={`url(#${gradN1})`} />
+      <circle class="st-ic-qgraph-n2" cx="18.48" cy="6.24" r="3.4" fill={`url(#${gradN2})`} />
+      <circle class="st-ic-qgraph-n3" cx="16.56" cy="18.72" r="3.4" fill={`url(#${gradN3})`} />
+      <circle class="st-ic-qgraph-core" cx="12" cy="12" r="4.36" fill={`url(#${gradCore})`} />
       <circle cx="12" cy="12" r="1.2" fill="#FFFFFF" />
     </>
   );
@@ -131,23 +124,16 @@ export function SolutionCompareLuminous() {
   return (
     <>
       <defs>
-        <linearGradient
-          id={gradLeft}
-          x1="2.64"
-          y1="3.6"
-          x2="10.8"
-          y2="20.4"
-          gradientUnits="userSpaceOnUse"
-        >
+        <linearGradient id={gradLeft} x1="2" y1="3" x2="11" y2="21" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stop-color="#3B82F6" />
           <stop offset="100%" stop-color="#1D4ED8" />
         </linearGradient>
         <linearGradient
           id={gradRight}
-          x1="13.2"
-          y1="3.6"
-          x2="21.36"
-          y2="20.4"
+          x1="13"
+          y1="3"
+          x2="22"
+          y2="21"
           gradientUnits="userSpaceOnUse"
         >
           <stop offset="0%" stop-color="#10B981" />
@@ -156,9 +142,9 @@ export function SolutionCompareLuminous() {
       </defs>
 
       <g class="st-ic-compare-l">
-        <rect x="3" y="4" width="8" height="16" rx="2.4" fill={`url(#${gradLeft})`} />
+        <rect x="2" y="3" width="9" height="18" rx="3.2" fill={`url(#${gradLeft})`} />
         <path
-          d="M4.8 10H8.64M4.8 14H8.64"
+          d="M4.5 10H8.5M4.5 14H8.5"
           fill="none"
           stroke="#FFFFFF"
           stroke-width="2"
@@ -166,9 +152,9 @@ export function SolutionCompareLuminous() {
         />
       </g>
       <g class="st-ic-compare-r">
-        <rect x="13" y="4" width="8" height="16" rx="2.4" fill={`url(#${gradRight})`} />
+        <rect x="13" y="3" width="9" height="18" rx="3.2" fill={`url(#${gradRight})`} />
         <path
-          d="M15.12 12.24L16.68 13.92L19.56 10.32"
+          d="M15.2 12.24L16.76 13.92L19.64 10.32"
           fill="none"
           stroke="#FFFFFF"
           stroke-width="2"
@@ -204,7 +190,13 @@ export function AiHistoryLuminous() {
         </linearGradient>
       </defs>
 
-      <path d={bubbleD} fill={`url(#${gradBubble})`} />
+      <path
+        d={bubbleD}
+        fill={`url(#${gradBubble})`}
+        stroke={`url(#${gradBubble})`}
+        stroke-width="2"
+        stroke-linejoin="round"
+      />
       <g class="st-ic-aihist-hands">
         <path
           d="M12 7.44V11.28L15.12 13.08"
@@ -232,25 +224,18 @@ export function CalendarLuminous() {
     <g class="st-ic-cal-group">
       <defs>
         <clipPath id={clipCard}>
-          <rect x="3" y="5" width="18" height="16" rx="3.36" />
+          <rect x="2" y="4" width="20" height="18" rx="4.36" />
         </clipPath>
-        <linearGradient
-          id={gradCard}
-          x1="3.12"
-          y1="5.04"
-          x2="20.88"
-          y2="20.64"
-          gradientUnits="userSpaceOnUse"
-        >
+        <linearGradient id={gradCard} x1="2" y1="4" x2="22" y2="22" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stop-color="#F43F5E" />
           <stop offset="100%" stop-color="#E11D48" />
         </linearGradient>
         <linearGradient
           id={gradHeader}
-          x1="3.12"
-          y1="5.04"
-          x2="20.88"
-          y2="10.08"
+          x1="2"
+          y1="4"
+          x2="22"
+          y2="10"
           gradientUnits="userSpaceOnUse"
         >
           <stop offset="0%" stop-color="#E11D48" />
@@ -269,9 +254,9 @@ export function CalendarLuminous() {
         </linearGradient>
       </defs>
 
-      <rect x="3" y="5" width="18" height="16" rx="3.36" fill={`url(#${gradCard})`} />
+      <rect x="2" y="4" width="20" height="18" rx="4.36" fill={`url(#${gradCard})`} />
       <g clip-path={`url(#${clipCard})`}>
-        <rect x="3" y="5" width="18" height="5" fill={`url(#${gradHeader})`} />
+        <rect x="2" y="4" width="20" height="6" fill={`url(#${gradHeader})`} />
       </g>
       <path
         d="M8 2.88V6M16 2.88V6"
@@ -296,10 +281,10 @@ export function TimerLuminous() {
       <defs>
         <linearGradient
           id={gradDial}
-          x1="4.8"
-          y1="6"
-          x2="19.2"
-          y2="21"
+          x1="3.44"
+          y1="4.88"
+          x2="20.56"
+          y2="22"
           gradientUnits="userSpaceOnUse"
         >
           <stop offset="0%" stop-color="#F59E0B" />
@@ -333,7 +318,7 @@ export function TimerLuminous() {
         stroke-width="2"
         stroke-linecap="round"
       />
-      <circle cx="12" cy="13.44" r="7.56" fill={`url(#${gradDial})`} />
+      <circle cx="12" cy="13.44" r="8.56" fill={`url(#${gradDial})`} />
       <path
         class="st-ic-timer-hand"
         d="M12 13.44V9.12"

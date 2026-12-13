@@ -12,8 +12,8 @@ export function CommunityLuminous() {
       <defs>
         <linearGradient
           id={gradBack}
-          x1="14.4"
-          y1="6"
+          x1="13.16"
+          y1="5"
           x2="20.64"
           y2="18.24"
           gradientUnits="userSpaceOnUse"
@@ -23,10 +23,10 @@ export function CommunityLuminous() {
         </linearGradient>
         <linearGradient
           id={gradFront}
-          x1="3.12"
-          y1="5.04"
-          x2="15.12"
-          y2="19.68"
+          x1="2.12"
+          y1="4.04"
+          x2="16.12"
+          y2="20.68"
           gradientUnits="userSpaceOnUse"
         >
           <stop offset="0%" stop-color="#14B8A6" />
@@ -45,7 +45,7 @@ export function CommunityLuminous() {
         </linearGradient>
       </defs>
 
-      <circle cx="16.56" cy="8.4" r="2.46" fill={`url(#${gradBack})`} />
+      <circle cx="16.56" cy="8.4" r="3.4" fill={`url(#${gradBack})`} />
       <path
         d="M14.64 18H20.64C20.64 15.66 18.84 13.92 16.56 13.92"
         fill="none"
@@ -54,10 +54,13 @@ export function CommunityLuminous() {
         stroke-linecap="round"
       />
       <g class="st-ic-comm-front">
-        <circle cx="9.12" cy="7.92" r="2.88" fill={`url(#${gradFront})`} />
+        <circle cx="9.12" cy="7.92" r="3.88" fill={`url(#${gradFront})`} />
         <path
           d="M3.12 19.68C3.12 16.38 5.76 13.8 9.12 13.8C12.48 13.8 15.12 16.38 15.12 19.68Z"
           fill={`url(#${gradFront})`}
+          stroke={`url(#${gradFront})`}
+          stroke-width="2"
+          stroke-linejoin="round"
         />
       </g>
       <circle class="st-ic-comm-badge" cx="19.44" cy="4.8" r="1.5" fill={`url(#${gradBadge})`} />
@@ -136,32 +139,18 @@ export function PrintLuminous() {
   return (
     <>
       <defs>
-        <linearGradient
-          id={gradBody}
-          x1="2.88"
-          y1="7.44"
-          x2="21.12"
-          y2="16.32"
-          gradientUnits="userSpaceOnUse"
-        >
+        <linearGradient id={gradBody} x1="2" y1="6" x2="22" y2="17" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stop-color="#3B82F6" />
           <stop offset="100%" stop-color="#1D4ED8" />
         </linearGradient>
-        <linearGradient
-          id={gradPaper}
-          x1="6.24"
-          y1="2.88"
-          x2="17.76"
-          y2="7.44"
-          gradientUnits="userSpaceOnUse"
-        >
+        <linearGradient id={gradPaper} x1="5" y1="2" x2="19" y2="8" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stop-color="#93C5FD" />
           <stop offset="100%" stop-color="#60A5FA" />
         </linearGradient>
       </defs>
 
-      <rect x="6" y="3" width="12" height="5" rx="1.32" fill={`url(#${gradPaper})`} />
-      <rect x="3" y="7" width="18" height="9" rx="2.64" fill={`url(#${gradBody})`} />
+      <rect x="5" y="2" width="14" height="6" rx="2.32" fill={`url(#${gradPaper})`} />
+      <rect x="2" y="6" width="20" height="11" rx="3.64" fill={`url(#${gradBody})`} />
       <circle cx="17.28" cy="10.8" r="1.08" fill="#FFFFFF" />
       <g class="st-ic-print-sheet">
         <rect
@@ -230,6 +219,9 @@ export function PinLuminous() {
         <path
           d="M14.16 3.36L20.64 9.84L17.88 11.4L15.36 13.92L14.64 16.56L7.44 9.36L10.08 8.64L12.6 6.12L14.16 3.36Z"
           fill={`url(#${gradPin})`}
+          stroke={`url(#${gradPin})`}
+          stroke-width="2"
+          stroke-linejoin="round"
         />
         <path
           d="M12.6 6.12L17.88 11.4"
@@ -254,47 +246,19 @@ export function LayoutGridLuminous() {
   return (
     <>
       <defs>
-        <linearGradient
-          id={gradA}
-          x1="2.88"
-          y1="3.12"
-          x2="13.2"
-          y2="10.8"
-          gradientUnits="userSpaceOnUse"
-        >
+        <linearGradient id={gradA} x1="2" y1="2" x2="13" y2="11" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stop-color="#818CF8" />
           <stop offset="100%" stop-color="#4F46E5" />
         </linearGradient>
-        <linearGradient
-          id={gradB}
-          x1="15.36"
-          y1="3.12"
-          x2="21.12"
-          y2="10.8"
-          gradientUnits="userSpaceOnUse"
-        >
+        <linearGradient id={gradB} x1="15" y1="2" x2="22" y2="11" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stop-color="#38BDF8" />
           <stop offset="100%" stop-color="#2563EB" />
         </linearGradient>
-        <linearGradient
-          id={gradC}
-          x1="2.88"
-          y1="13.2"
-          x2="8.64"
-          y2="20.88"
-          gradientUnits="userSpaceOnUse"
-        >
+        <linearGradient id={gradC} x1="2" y1="13" x2="9" y2="22" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stop-color="#2DD4BF" />
           <stop offset="100%" stop-color="#0D9488" />
         </linearGradient>
-        <linearGradient
-          id={gradD}
-          x1="10.8"
-          y1="13.2"
-          x2="21.12"
-          y2="20.88"
-          gradientUnits="userSpaceOnUse"
-        >
+        <linearGradient id={gradD} x1="11" y1="13" x2="22" y2="22" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stop-color="#60A5FA" />
           <stop offset="100%" stop-color="#1D4ED8" />
         </linearGradient>
@@ -302,38 +266,38 @@ export function LayoutGridLuminous() {
 
       <rect
         class="st-ic-bento-1"
-        x="3"
-        y="3"
-        width="10"
-        height="8"
-        rx="2.4"
+        x="2"
+        y="2"
+        width="11"
+        height="9"
+        rx="3"
         fill={`url(#${gradA})`}
       />
       <rect
         class="st-ic-bento-2"
         x="15"
-        y="3"
-        width="6"
-        height="8"
-        rx="2.4"
+        y="2"
+        width="7"
+        height="9"
+        rx="3"
         fill={`url(#${gradB})`}
       />
       <rect
         class="st-ic-bento-3"
-        x="3"
+        x="2"
         y="13"
-        width="6"
-        height="8"
-        rx="2.4"
+        width="7"
+        height="9"
+        rx="3"
         fill={`url(#${gradC})`}
       />
       <rect
         class="st-ic-bento-4"
         x="11"
         y="13"
-        width="10"
-        height="8"
-        rx="2.4"
+        width="11"
+        height="9"
+        rx="3"
         fill={`url(#${gradD})`}
       />
     </>

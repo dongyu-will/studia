@@ -8,13 +8,13 @@ export function FormulaLuminous() {
   return (
     <>
       <defs>
-        <linearGradient id={gradCard} x1="3" y1="3" x2="21" y2="21" gradientUnits="userSpaceOnUse">
+        <linearGradient id={gradCard} x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stop-color="#6366F1" />
           <stop offset="100%" stop-color="#4338CA" />
         </linearGradient>
       </defs>
 
-      <rect x="3" y="3" width="18" height="18" rx="3.6" fill={`url(#${gradCard})`} />
+      <rect x="2" y="2" width="20" height="20" rx="4.6" fill={`url(#${gradCard})`} />
       <path
         class="st-ic-formula-sym"
         pathLength="1"
@@ -40,28 +40,21 @@ export function MistakesLuminous() {
     <>
       <defs>
         <clipPath id={clipBook}>
-          <rect x="3" y="3" width="18" height="18" rx="3.36" />
+          <rect x="2" y="2" width="20" height="20" rx="4.36" />
         </clipPath>
-        <linearGradient id={gradCover} x1="3" y1="3" x2="21" y2="21" gradientUnits="userSpaceOnUse">
+        <linearGradient id={gradCover} x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stop-color="#F43F5E" />
           <stop offset="100%" stop-color="#E11D48" />
         </linearGradient>
-        <linearGradient
-          id={gradSpine}
-          x1="3"
-          y1="3"
-          x2="7.2"
-          y2="21"
-          gradientUnits="userSpaceOnUse"
-        >
+        <linearGradient id={gradSpine} x1="2" y1="2" x2="7" y2="22" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stop-color="#BE123C" />
           <stop offset="100%" stop-color="#9F1239" />
         </linearGradient>
       </defs>
 
-      <rect x="3" y="3" width="18" height="18" rx="3.36" fill={`url(#${gradCover})`} />
+      <rect x="2" y="2" width="20" height="20" rx="4.36" fill={`url(#${gradCover})`} />
       <g clip-path={`url(#${clipBook})`}>
-        <rect x="3" y="3" width="4" height="18" fill={`url(#${gradSpine})`} />
+        <rect x="2" y="2" width="5" height="20" fill={`url(#${gradSpine})`} />
       </g>
       <g class="st-ic-mistakes-x">
         <path
@@ -84,20 +77,13 @@ export function ExamPaperLuminous() {
   return (
     <>
       <defs>
-        <linearGradient
-          id={gradSheet}
-          x1="3.6"
-          y1="2.64"
-          x2="20.4"
-          y2="21.36"
-          gradientUnits="userSpaceOnUse"
-        >
+        <linearGradient id={gradSheet} x1="3" y1="2" x2="21" y2="22" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stop-color="#38BDF8" />
           <stop offset="100%" stop-color="#1D4ED8" />
         </linearGradient>
       </defs>
 
-      <rect x="4" y="3" width="16" height="18" rx="3.12" fill={`url(#${gradSheet})`} />
+      <rect x="3" y="2" width="18" height="20" rx="4.12" fill={`url(#${gradSheet})`} />
       <rect x="7.2" y="6" width="9.6" height="2.4" rx="1.2" fill="#FFFFFF" />
       <g class="st-ic-paper-lines">
         <path
@@ -131,25 +117,18 @@ export function SplitViewLuminous() {
     <>
       <defs>
         <clipPath id={clipFrame}>
-          <rect x="3" y="4" width="18" height="16" rx="3.12" />
+          <rect x="2" y="3" width="20" height="18" rx="4.12" />
         </clipPath>
-        <linearGradient
-          id={gradLeft}
-          x1="2.64"
-          y1="4.08"
-          x2="12.96"
-          y2="19.92"
-          gradientUnits="userSpaceOnUse"
-        >
+        <linearGradient id={gradLeft} x1="2" y1="3" x2="13" y2="21" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stop-color="#3B82F6" />
           <stop offset="100%" stop-color="#1D4ED8" />
         </linearGradient>
         <linearGradient
           id={gradRight}
-          x1="12.96"
-          y1="4.08"
-          x2="21.36"
-          y2="19.92"
+          x1="13"
+          y1="3"
+          x2="22"
+          y2="21"
           gradientUnits="userSpaceOnUse"
         >
           <stop offset="0%" stop-color="#2DD4BF" />
@@ -157,24 +136,18 @@ export function SplitViewLuminous() {
         </linearGradient>
       </defs>
 
+      <rect x="2" y="3" width="20" height="18" rx="4.12" fill={`url(#${gradLeft})`} />
       <g clip-path={`url(#${clipFrame})`}>
-        <rect x="3" y="4" width="18" height="16" fill={`url(#${gradLeft})`} />
         <rect
           class="st-ic-split-right"
           x="13"
-          y="4"
-          width="8"
-          height="16"
+          y="3"
+          width="9"
+          height="18"
           fill={`url(#${gradRight})`}
         />
+        <path d="M13 3V21" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="butt" />
       </g>
-      <path
-        d="M13 4.32V19.68"
-        fill="none"
-        stroke="#FFFFFF"
-        stroke-width="2"
-        stroke-linecap="butt"
-      />
       <path
         d="M6 9H9.84M6 13H9.84"
         fill="none"
@@ -231,7 +204,13 @@ export function AnnotateLuminous() {
         stroke-linecap="round"
       />
       <g class="st-ic-annotate-pen">
-        <path d={penD} fill={`url(#${gradPen})`} />
+        <path
+          d={penD}
+          fill={`url(#${gradPen})`}
+          stroke={`url(#${gradPen})`}
+          stroke-width="2"
+          stroke-linejoin="round"
+        />
         <path
           d="M12.48 5.64L17.04 10.2"
           fill="none"

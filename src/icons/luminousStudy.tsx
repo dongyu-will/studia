@@ -279,7 +279,7 @@ export function TargetLuminous() {
         class="st-ic-target-3"
         cx="12"
         cy="12"
-        r="8.4"
+        r="8.52"
         fill="#3B82F6"
         fill-opacity="0.1"
         stroke={`url(#${gradOuter})`}
@@ -289,13 +289,13 @@ export function TargetLuminous() {
         class="st-ic-target-2"
         cx="12"
         cy="12"
-        r="5.04"
+        r="5.16"
         fill="#6366F1"
         fill-opacity="0.14"
         stroke={`url(#${gradMid})`}
         stroke-width="2"
       />
-      <circle class="st-ic-target-1" cx="12" cy="12" r="2.4" fill={`url(#${gradCore})`} />
+      <circle class="st-ic-target-1" cx="12" cy="12" r="2.34" fill={`url(#${gradCore})`} />
     </>
   );
 }
@@ -315,9 +315,9 @@ export function FlameLuminous() {
         <linearGradient
           id={gradOuter}
           x1="12"
-          y1="3.12"
+          y1="2.12"
           x2="12"
-          y2="20.64"
+          y2="21.64"
           gradientUnits="userSpaceOnUse"
         >
           <stop offset="0%" stop-color="#F59E0B" />
@@ -337,7 +337,13 @@ export function FlameLuminous() {
         </linearGradient>
       </defs>
 
-      <path d={outerD} fill={`url(#${gradOuter})`} />
+      <path
+        d={outerD}
+        fill={`url(#${gradOuter})`}
+        stroke={`url(#${gradOuter})`}
+        stroke-width="2"
+        stroke-linejoin="round"
+      />
       <path
         class="st-ic-lum-flame-inner"
         d="M12.12 13.44C13.68 14.64 14.52 15.96 14.4 17.52C14.28 18.96 13.2 19.92 12 19.92C10.56 19.92 9.6 18.84 9.72 17.4C9.84 15.84 10.8 14.64 12.12 13.44Z"

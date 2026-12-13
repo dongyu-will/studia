@@ -135,10 +135,10 @@ export function EyeLuminous() {
         </linearGradient>
         <linearGradient
           id={gradIris}
-          x1="8.52"
-          y1="8.52"
-          x2="15.48"
-          y2="15.48"
+          x1="7.64"
+          y1="7.64"
+          x2="16.36"
+          y2="16.36"
           gradientUnits="userSpaceOnUse"
         >
           <stop offset="0%" stop-color="#0EA5E9" />
@@ -154,7 +154,7 @@ export function EyeLuminous() {
         stroke-width="2"
         stroke-linejoin="round"
       />
-      <circle cx="12" cy="12" r="3.48" fill={`url(#${gradIris})`} />
+      <circle cx="12" cy="12" r="4.36" fill={`url(#${gradIris})`} />
       <circle cx="12" cy="12" r="1.26" fill="#FFFFFF" />
     </g>
   );
@@ -180,14 +180,7 @@ export function LockLuminous() {
           <stop offset="0%" stop-color="#6366F1" />
           <stop offset="100%" stop-color="#4338CA" />
         </linearGradient>
-        <linearGradient
-          id={gradBody}
-          x1="4.32"
-          y1="10.08"
-          x2="19.68"
-          y2="20.88"
-          gradientUnits="userSpaceOnUse"
-        >
+        <linearGradient id={gradBody} x1="3" y1="9" x2="21" y2="22" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stop-color="#F59E0B" />
           <stop offset="100%" stop-color="#EA580C" />
         </linearGradient>
@@ -201,7 +194,7 @@ export function LockLuminous() {
         stroke-width="2"
         stroke-linecap="round"
       />
-      <rect x="4" y="10" width="16" height="11" rx="3.12" fill={`url(#${gradBody})`} />
+      <rect x="3" y="9" width="18" height="13" rx="4.12" fill={`url(#${gradBody})`} />
       <circle cx="12" cy="14.64" r="1.44" fill="#FFFFFF" />
       <path
         d="M12 15.84V17.76"
@@ -238,10 +231,10 @@ export function SlidersLuminous() {
         </linearGradient>
         <linearGradient
           id={gradK1}
-          x1="5.88"
-          y1="4.2"
-          x2="10.44"
-          y2="8.76"
+          x1="4.94"
+          y1="2.78"
+          x2="11.38"
+          y2="9.22"
           gradientUnits="userSpaceOnUse"
         >
           <stop offset="0%" stop-color="#38BDF8" />
@@ -249,10 +242,10 @@ export function SlidersLuminous() {
         </linearGradient>
         <linearGradient
           id={gradK2}
-          x1="13.56"
-          y1="9.72"
-          x2="18.12"
-          y2="14.28"
+          x1="12.62"
+          y1="8.78"
+          x2="19.06"
+          y2="15.22"
           gradientUnits="userSpaceOnUse"
         >
           <stop offset="0%" stop-color="#14B8A6" />
@@ -260,10 +253,10 @@ export function SlidersLuminous() {
         </linearGradient>
         <linearGradient
           id={gradK3}
-          x1="8.04"
-          y1="15.24"
-          x2="12.6"
-          y2="19.8"
+          x1="7.1"
+          y1="14.78"
+          x2="13.54"
+          y2="21.22"
           gradientUnits="userSpaceOnUse"
         >
           <stop offset="0%" stop-color="#818CF8" />
@@ -279,9 +272,9 @@ export function SlidersLuminous() {
         stroke-width="2"
         stroke-linecap="round"
       />
-      <circle class="st-ic-slider-1" cx="8.16" cy="6" r="2.28" fill={`url(#${gradK1})`} />
-      <circle class="st-ic-slider-2" cx="15.84" cy="12" r="2.28" fill={`url(#${gradK2})`} />
-      <circle class="st-ic-slider-3" cx="10.32" cy="18" r="2.28" fill={`url(#${gradK3})`} />
+      <circle class="st-ic-slider-1" cx="8.16" cy="6" r="3.22" fill={`url(#${gradK1})`} />
+      <circle class="st-ic-slider-2" cx="15.84" cy="12" r="3.22" fill={`url(#${gradK2})`} />
+      <circle class="st-ic-slider-3" cx="10.32" cy="18" r="3.22" fill={`url(#${gradK3})`} />
     </>
   );
 }
@@ -353,6 +346,9 @@ export function LayersLuminous() {
         class="st-ic-layers-top"
         d="M12 3.36L20.64 7.44L12 11.52L3.36 7.44Z"
         fill={`url(#${gradTop})`}
+        stroke={`url(#${gradTop})`}
+        stroke-width="2"
+        stroke-linejoin="round"
       />
     </>
   );

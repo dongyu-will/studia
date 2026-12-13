@@ -28,7 +28,7 @@ export function HomeLuminous() {
           x1="12"
           y1="14.4"
           x2="12"
-          y2="21.6"
+          y2="22"
           gradientUnits="userSpaceOnUse"
         >
           <stop offset="0%" stop-color="#FFFFFF" />
@@ -36,8 +36,14 @@ export function HomeLuminous() {
         </linearGradient>
       </defs>
 
-      <path d={houseD} fill={`url(#${gradBody})`} />
-      <rect x="10" y="15" width="4" height="6" rx="1.4" fill={`url(#${gradDoor})`} />
+      <path
+        d={houseD}
+        fill={`url(#${gradBody})`}
+        stroke={`url(#${gradBody})`}
+        stroke-width="2"
+        stroke-linejoin="round"
+      />
+      <rect x="10" y="15" width="4" height="7" rx="1.4" fill={`url(#${gradDoor})`} />
     </g>
   );
 }
@@ -50,7 +56,7 @@ export function StarLuminous() {
   const gradFacet = `${uid}-star-facet`;
 
   const starD =
-    "M11.1 4.7C11.46 3.92 12.54 3.92 12.9 4.7L14.52 8.6C14.7 8.96 15.06 9.2 15.46 9.26L19.74 9.88C20.62 10.02 20.96 11.1 20.34 11.71L17.22 14.74C16.94 15.02 16.81 15.4 16.88 15.79L17.62 20.08C17.77 20.96 16.85 21.63 16.06 21.21L12.5 19.34C12.19 19.17 11.81 19.17 11.5 19.34L7.94 21.21C7.15 21.63 6.23 20.96 6.38 20.08L7.12 15.79C7.19 15.4 7.06 15.02 6.78 14.74L3.66 11.71C3.04 11.1 3.38 10.02 4.26 9.88L8.54 9.26C8.94 9.2 9.3 8.96 9.48 8.6Z";
+    "M11 3.81C11.4 2.95 12.6 2.95 13 3.81L14.8 8.14C15 8.54 15.4 8.81 15.84 8.88L20.59 9.56C21.57 9.72 21.95 10.92 21.26 11.6L17.79 14.96C17.48 15.27 17.34 15.69 17.42 16.12L18.24 20.89C18.4 21.86 17.38 22.61 16.51 22.14L12.55 20.06C12.21 19.88 11.79 19.88 11.45 20.06L7.49 22.14C6.62 22.61 5.6 21.86 5.76 20.89L6.58 16.12C6.66 15.69 6.52 15.27 6.21 14.96L2.74 11.6C2.05 10.92 2.43 9.72 3.41 9.56L8.16 8.88C8.6 8.81 9 8.54 9.2 8.14Z";
 
   return (
     <>
@@ -90,7 +96,7 @@ export function StarLuminous() {
       <g class="st-ic-star-body">
         <path d={starD} fill={`url(#${gradBody})`} />
         <g clip-path={`url(#${clipStar})`}>
-          <path d="M12 12L21.6 9.5L18.72 22L9.84 19.5L12 12Z" fill={`url(#${gradFacet})`} />
+          <path d="M12 12L22.4 9.2L19.2 22.8L9.6 20.2L12 12Z" fill={`url(#${gradFacet})`} />
         </g>
       </g>
     </>
@@ -111,13 +117,13 @@ export function AiLuminous() {
     <g class="st-ic-ai-group">
       <defs>
         <clipPath id={clipTop}>
-          <circle cx="12" cy="8.1" r="4.68" />
+          <circle cx="12" cy="8.1" r="5.68" />
         </clipPath>
         <clipPath id={clipLeft}>
-          <circle cx="7.94" cy="15.12" r="4.68" />
+          <circle cx="7.94" cy="15.12" r="5.68" />
         </clipPath>
         <clipPath id={clipTopLeft} clip-path={`url(#${clipTop})`}>
-          <circle cx="7.94" cy="15.12" r="4.68" />
+          <circle cx="7.94" cy="15.12" r="5.68" />
         </clipPath>
         <linearGradient
           id={gradTop}
@@ -158,34 +164,34 @@ export function AiLuminous() {
         class="st-ic-lum-lobe st-ic-lum-lobe-3"
         cx="7.94"
         cy="15.12"
-        r="4.68"
+        r="5.68"
         fill={`url(#${gradLeft})`}
       />
       <circle
         class="st-ic-lum-lobe st-ic-lum-lobe-2"
         cx="16.06"
         cy="15.12"
-        r="4.68"
+        r="5.68"
         fill={`url(#${gradRight})`}
       />
       <circle
         class="st-ic-lum-lobe st-ic-lum-lobe-1"
         cx="12"
         cy="8.1"
-        r="4.68"
+        r="5.68"
         fill={`url(#${gradTop})`}
       />
 
       <g class="st-ic-lum-ai-overlaps">
         <g clip-path={`url(#${clipTop})`}>
-          <circle cx="7.94" cy="15.12" r="4.68" fill="#38BDF8" />
-          <circle cx="16.06" cy="15.12" r="4.68" fill="#A855F7" />
+          <circle cx="7.94" cy="15.12" r="5.68" fill="#38BDF8" />
+          <circle cx="16.06" cy="15.12" r="5.68" fill="#A855F7" />
         </g>
         <g clip-path={`url(#${clipLeft})`}>
-          <circle cx="16.06" cy="15.12" r="4.68" fill="#818CF8" />
+          <circle cx="16.06" cy="15.12" r="5.68" fill="#818CF8" />
         </g>
         <g clip-path={`url(#${clipTopLeft})`}>
-          <circle cx="16.06" cy="15.12" r="4.68" fill="#FFFFFF" />
+          <circle cx="16.06" cy="15.12" r="5.68" fill="#FFFFFF" />
         </g>
       </g>
     </g>
@@ -200,7 +206,7 @@ export function BellLuminous() {
   const gradClapper = `${uid}-bell-clapper`;
 
   const bellD =
-    "M12 3C12.78 3 13 3.54 13 4.32V4.72C16.62 5.26 19 7.96 19 11.38V14C19 14.84 19.06 15.66 19.66 16.26L20.22 16.82C20.74 17.34 20.38 18 19.64 18H4.36C3.62 18 3.26 17.34 3.78 16.82L4.34 16.26C4.94 15.66 5 14.84 5 14V11.38C5 7.96 7.38 5.26 11 4.72V4.32C11 3.54 11.22 3 12 3Z";
+    "M12 2C13.2 2 14 2.8 14 3.9V4.1C17.6 4.8 20 7.7 20 11.4V14C20 14.6 20.08 15.2 20.5 15.62L21.08 16.2C22 17.12 21.35 19 19.8 19H4.2C2.65 19 2 17.12 2.92 16.2L3.5 15.62C3.92 15.2 4 14.6 4 14V11.4C4 7.7 6.4 4.8 10 4.1V3.9C10 2.8 10.8 2 12 2Z";
 
   return (
     <>
@@ -208,14 +214,7 @@ export function BellLuminous() {
         <clipPath id={clipBell}>
           <path d={bellD} />
         </clipPath>
-        <linearGradient
-          id={gradBody}
-          x1="6"
-          y1="3.6"
-          x2="18"
-          y2="18"
-          gradientUnits="userSpaceOnUse"
-        >
+        <linearGradient id={gradBody} x1="6" y1="2" x2="18" y2="19" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stop-color="#F43F5E" />
           <stop offset="100%" stop-color="#E11D48" />
         </linearGradient>
@@ -224,7 +223,7 @@ export function BellLuminous() {
           x1="9.6"
           y1="17"
           x2="14.4"
-          y2="21"
+          y2="22"
           gradientUnits="userSpaceOnUse"
         >
           <stop offset="0%" stop-color="#FBBF24" />
@@ -236,11 +235,14 @@ export function BellLuminous() {
         class="st-ic-bell-clapper"
         d="M9.5 18.6C9.9 20.1 10.86 21 12 21C13.14 21 14.1 20.1 14.5 18.6Z"
         fill={`url(#${gradClapper})`}
+        stroke={`url(#${gradClapper})`}
+        stroke-width="2"
+        stroke-linejoin="round"
       />
       <g class="st-ic-bell-body">
         <path d={bellD} fill={`url(#${gradBody})`} />
         <g clip-path={`url(#${clipBell})`}>
-          <rect x="3" y="16" width="18" height="2" fill={`url(#${gradClapper})`} />
+          <rect x="2" y="17" width="20" height="2" fill={`url(#${gradClapper})`} />
         </g>
       </g>
     </>
@@ -256,25 +258,11 @@ export function CopyLuminous() {
   return (
     <>
       <defs>
-        <linearGradient
-          id={gradBack}
-          x1="8.64"
-          y1="3.36"
-          x2="19.8"
-          y2="16.32"
-          gradientUnits="userSpaceOnUse"
-        >
+        <linearGradient id={gradBack} x1="8" y1="2" x2="21" y2="17" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stop-color="#14B8A6" />
           <stop offset="100%" stop-color="#0284C7" />
         </linearGradient>
-        <linearGradient
-          id={gradFront}
-          x1="4.2"
-          y1="7.44"
-          x2="15.36"
-          y2="20.4"
-          gradientUnits="userSpaceOnUse"
-        >
+        <linearGradient id={gradFront} x1="3" y1="6" x2="16" y2="21" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stop-color="#10B981" />
           <stop offset="100%" stop-color="#059669" />
         </linearGradient>
@@ -282,14 +270,14 @@ export function CopyLuminous() {
 
       <rect
         class="st-ic-lum-copy-back"
-        x="9"
-        y="3"
-        width="11"
-        height="13"
-        rx="2.76"
+        x="8"
+        y="2"
+        width="13"
+        height="15"
+        rx="3.76"
         fill={`url(#${gradBack})`}
       />
-      <rect x="4" y="7" width="11" height="13" rx="2.76" fill={`url(#${gradFront})`} />
+      <rect x="3" y="6" width="13" height="15" rx="3.76" fill={`url(#${gradFront})`} />
       <path
         class="st-ic-lum-copy-check"
         pathLength="1"
@@ -343,7 +331,7 @@ export function KnowledgeLuminous() {
         <linearGradient
           id={gradRibbon}
           x1="16.5"
-          y1="5"
+          y1="4"
           x2="16.5"
           y2="10.5"
           gradientUnits="userSpaceOnUse"
@@ -354,11 +342,23 @@ export function KnowledgeLuminous() {
       </defs>
 
       <g class="st-ic-lum-book-l">
-        <path d={leftD} fill={`url(#${gradLeft})`} />
+        <path
+          d={leftD}
+          fill={`url(#${gradLeft})`}
+          stroke={`url(#${gradLeft})`}
+          stroke-width="2"
+          stroke-linejoin="round"
+        />
       </g>
       <g class="st-ic-lum-book-r">
-        <path d={rightD} fill={`url(#${gradRight})`} />
-        <path d="M15 5H18V10.5L16.5 9.3L15 10.5V5Z" fill={`url(#${gradRibbon})`} />
+        <path
+          d={rightD}
+          fill={`url(#${gradRight})`}
+          stroke={`url(#${gradRight})`}
+          stroke-width="2"
+          stroke-linejoin="round"
+        />
+        <path d="M15 4H18V10.5L16.5 9.3L15 10.5V4Z" fill={`url(#${gradRibbon})`} />
       </g>
     </>
   );

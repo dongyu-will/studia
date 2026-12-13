@@ -32,14 +32,7 @@ export function BankLuminous() {
           <stop offset="0%" stop-color="#818CF8" />
           <stop offset="100%" stop-color="#4F46E5" />
         </linearGradient>
-        <linearGradient
-          id={gradFront}
-          x1="3.6"
-          y1="9.6"
-          x2="20.4"
-          y2="20.4"
-          gradientUnits="userSpaceOnUse"
-        >
+        <linearGradient id={gradFront} x1="2" y1="9" x2="22" y2="22" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stop-color="#3B82F6" />
           <stop offset="100%" stop-color="#1D4ED8" />
         </linearGradient>
@@ -49,14 +42,20 @@ export function BankLuminous() {
         class="st-ic-lum-bank-top"
         d="M7 6.72V5.4C7 4.4 7.76 4 8.76 4H15.24C16.24 4 17 4.4 17 5.4V6.72Z"
         fill={`url(#${gradTop})`}
+        stroke={`url(#${gradTop})`}
+        stroke-width="2"
+        stroke-linejoin="round"
       />
       <path
         class="st-ic-lum-bank-mid"
         d="M5 10.08V8.16C5 7.16 5.84 6 6.84 6H17.16C18.16 6 19 7.16 19 8.16V10.08Z"
         fill={`url(#${gradMid})`}
+        stroke={`url(#${gradMid})`}
+        stroke-width="2"
+        stroke-linejoin="round"
       />
-      <rect x="3" y="10" width="18" height="11" rx="2.88" fill={`url(#${gradFront})`} />
-      <rect x="9" y="14" width="6" height="2" rx="1" fill="#FFFFFF" />
+      <rect x="2" y="9" width="20" height="13" rx="3.88" fill={`url(#${gradFront})`} />
+      <rect x="9" y="14.5" width="6" height="2" rx="1" fill="#FFFFFF" />
     </>
   );
 }
@@ -72,23 +71,16 @@ export function ReviewLuminous() {
       <defs>
         <linearGradient
           id={gradBack}
-          x1="4.08"
-          y1="5.52"
-          x2="19.2"
-          y2="17.76"
+          x1="3.08"
+          y1="4.52"
+          x2="20.2"
+          y2="18.76"
           gradientUnits="userSpaceOnUse"
         >
           <stop offset="0%" stop-color="#2DD4BF" />
           <stop offset="100%" stop-color="#0D9488" />
         </linearGradient>
-        <linearGradient
-          id={gradFront}
-          x1="3.84"
-          y1="7.44"
-          x2="20.16"
-          y2="19.92"
-          gradientUnits="userSpaceOnUse"
-        >
+        <linearGradient id={gradFront} x1="3" y1="6" x2="21" y2="20" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stop-color="#38BDF8" />
           <stop offset="100%" stop-color="#2563EB" />
         </linearGradient>
@@ -97,16 +89,16 @@ export function ReviewLuminous() {
       <g class="st-ic-review-back">
         <rect
           transform="rotate(-11 12 12.6)"
-          x="4.08"
-          y="5.52"
-          width="15.12"
-          height="12.24"
-          rx="2.88"
+          x="3.08"
+          y="4.52"
+          width="17.12"
+          height="14.24"
+          rx="3.88"
           fill={`url(#${gradBack})`}
         />
       </g>
       <g class="st-ic-review-front">
-        <rect x="4" y="7" width="16" height="12" rx="3" fill={`url(#${gradFront})`} />
+        <rect x="3" y="6" width="18" height="14" rx="4" fill={`url(#${gradFront})`} />
         <path
           class="st-ic-review-check"
           pathLength="1"
@@ -142,14 +134,7 @@ export function ListLuminous() {
           <stop offset="0%" stop-color="#818CF8" />
           <stop offset="100%" stop-color="#4F46E5" />
         </linearGradient>
-        <linearGradient
-          id={gradFront}
-          x1="3.36"
-          y1="8.76"
-          x2="20.64"
-          y2="20.04"
-          gradientUnits="userSpaceOnUse"
-        >
+        <linearGradient id={gradFront} x1="2" y1="8" x2="22" y2="21" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stop-color="#3B82F6" />
           <stop offset="100%" stop-color="#1D4ED8" />
         </linearGradient>
@@ -159,8 +144,11 @@ export function ListLuminous() {
         class="st-ic-lum-list-back"
         d="M3 6.84C3 5.24 4.64 4 6.24 4H9.72C10.49 4 11.22 4.3 11.72 4.87L12.72 6H17.76C19.36 6 21 7.28 21 8.88V17.16C21 18.76 19.36 20 17.76 20H6.24C4.64 20 3 18.76 3 17.16V6.84Z"
         fill={`url(#${gradBack})`}
+        stroke={`url(#${gradBack})`}
+        stroke-width="2"
+        stroke-linejoin="round"
       />
-      <rect x="3" y="9" width="18" height="11" rx="2.76" fill={`url(#${gradFront})`} />
+      <rect x="2" y="8" width="20" height="13" rx="3.76" fill={`url(#${gradFront})`} />
       <circle cx="7.32" cy="12.48" r="1.08" fill="#FFFFFF" />
       <rect x="9.72" y="11.58" width="7.68" height="1.8" rx="0.9" fill="#FFFFFF" />
       <circle cx="7.32" cy="16.32" r="1.08" fill="#FFFFFF" />
@@ -194,7 +182,13 @@ export function SettingsLuminous() {
       </defs>
 
       <g class="st-ic-settings-hex">
-        <path d={hexD} fill={`url(#${gradHex})`} />
+        <path
+          d={hexD}
+          fill={`url(#${gradHex})`}
+          stroke={`url(#${gradHex})`}
+          stroke-width="2"
+          stroke-linejoin="round"
+        />
       </g>
       <circle cx="12" cy="12" r="3.18" fill="#FFFFFF" />
     </>

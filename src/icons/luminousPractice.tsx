@@ -12,23 +12,16 @@ export function ThumbsUpLuminous() {
   return (
     <>
       <defs>
-        <linearGradient
-          id={gradCuff}
-          x1="3.36"
-          y1="11.04"
-          x2="7.44"
-          y2="20.16"
-          gradientUnits="userSpaceOnUse"
-        >
+        <linearGradient id={gradCuff} x1="2" y1="10" x2="8" y2="21" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stop-color="#38BDF8" />
           <stop offset="100%" stop-color="#4F46E5" />
         </linearGradient>
         <linearGradient
           id={gradHand}
-          x1="8.4"
-          y1="4.2"
-          x2="20.16"
-          y2="20.16"
+          x1="7.5"
+          y1="3.2"
+          x2="21.16"
+          y2="21"
           gradientUnits="userSpaceOnUse"
         >
           <stop offset="0%" stop-color="#3B82F6" />
@@ -36,9 +29,15 @@ export function ThumbsUpLuminous() {
         </linearGradient>
       </defs>
 
-      <rect x="3" y="11" width="4" height="9" rx="1.44" fill={`url(#${gradCuff})`} />
+      <rect x="2" y="10" width="6" height="11" rx="2.2" fill={`url(#${gradCuff})`} />
       <g class="st-ic-thumb-hand">
-        <path d={handD} fill={`url(#${gradHand})`} />
+        <path
+          d={handD}
+          fill={`url(#${gradHand})`}
+          stroke={`url(#${gradHand})`}
+          stroke-width="2"
+          stroke-linejoin="round"
+        />
       </g>
     </>
   );
@@ -52,20 +51,13 @@ export function NoteLuminous() {
   return (
     <>
       <defs>
-        <linearGradient
-          id={gradBase}
-          x1="4.8"
-          y1="3.6"
-          x2="19.2"
-          y2="20.4"
-          gradientUnits="userSpaceOnUse"
-        >
+        <linearGradient id={gradBase} x1="4" y1="2" x2="20" y2="22" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stop-color="#3B82F6" />
           <stop offset="100%" stop-color="#1D4ED8" />
         </linearGradient>
       </defs>
 
-      <rect x="5" y="3" width="14" height="18" rx="2.88" fill={`url(#${gradBase})`} />
+      <rect x="4" y="2" width="16" height="20" rx="3.88" fill={`url(#${gradBase})`} />
       <path
         class="st-ic-note-l1"
         d="M8 8H16"
@@ -157,6 +149,9 @@ export function ScratchpadLuminous() {
         class="st-ic-scratch-pen"
         d="M18.48 3.6C19.08 3 20.04 3 20.64 3.6C21.24 4.2 21.24 5.16 20.64 5.76L15.12 11.28L12.6 11.88L13.2 9.36L18.48 3.6Z"
         fill={`url(#${gradPen})`}
+        stroke={`url(#${gradPen})`}
+        stroke-width="2"
+        stroke-linejoin="round"
       />
     </>
   );
@@ -176,10 +171,10 @@ export function LightbulbLuminous() {
       <defs>
         <linearGradient
           id={gradGlass}
-          x1="7.2"
-          y1="3.6"
-          x2="16.8"
-          y2="17.4"
+          x1="5.28"
+          y1="2.36"
+          x2="18.72"
+          y2="18"
           gradientUnits="userSpaceOnUse"
         >
           <stop offset="0%" stop-color="#FBBF24" />
@@ -187,10 +182,10 @@ export function LightbulbLuminous() {
         </linearGradient>
         <linearGradient
           id={gradBase}
-          x1="12"
-          y1="18.6"
-          x2="12"
-          y2="21"
+          x1="8.5"
+          y1="19.2"
+          x2="15.5"
+          y2="21.88"
           gradientUnits="userSpaceOnUse"
         >
           <stop offset="0%" stop-color="#EA580C" />
@@ -198,9 +193,15 @@ export function LightbulbLuminous() {
         </linearGradient>
       </defs>
 
-      <rect x="9.36" y="18.84" width="5.28" height="2.04" rx="1.02" fill={`url(#${gradBase})`} />
+      <rect x="8.5" y="19.2" width="7" height="2.68" rx="1.34" fill={`url(#${gradBase})`} />
       <g class="st-ic-bulb-glass">
-        <path d={glassD} fill={`url(#${gradGlass})`} />
+        <path
+          d={glassD}
+          fill={`url(#${gradGlass})`}
+          stroke={`url(#${gradGlass})`}
+          stroke-width="2"
+          stroke-linejoin="round"
+        />
         <rect x="9.84" y="15" width="4.32" height="1.8" rx="0.9" fill="#FFFFFF" />
       </g>
     </>
@@ -270,14 +271,7 @@ export function MicLuminous() {
   return (
     <>
       <defs>
-        <linearGradient
-          id={gradHead}
-          x1="8.88"
-          y1="3.36"
-          x2="15.12"
-          y2="13.68"
-          gradientUnits="userSpaceOnUse"
-        >
+        <linearGradient id={gradHead} x1="8" y1="2" x2="16" y2="14" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stop-color="#F43F5E" />
           <stop offset="100%" stop-color="#E11D48" />
         </linearGradient>
@@ -302,7 +296,7 @@ export function MicLuminous() {
         stroke-linecap="round"
       />
       <g class="st-ic-mic-head">
-        <rect x="9" y="3" width="6" height="10" rx="3.12" fill={`url(#${gradHead})`} />
+        <rect x="8" y="2" width="8" height="12" rx="4" fill={`url(#${gradHead})`} />
       </g>
     </>
   );

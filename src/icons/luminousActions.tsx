@@ -3,7 +3,6 @@ import { nextIconUid } from "./uid";
 /** Crisp azure pencil with sharp coral eraser tip and saturated baseline. */
 export function EditLuminous() {
   const uid = nextIconUid();
-  const clipPen = `${uid}-edit-clip`;
   const gradShaft = `${uid}-edit-shaft`;
   const gradEraser = `${uid}-edit-eraser`;
   const gradLine = `${uid}-edit-line`;
@@ -14,9 +13,6 @@ export function EditLuminous() {
   return (
     <>
       <defs>
-        <clipPath id={clipPen}>
-          <path d={penD} />
-        </clipPath>
         <linearGradient
           id={gradShaft}
           x1="4.8"
@@ -62,10 +58,20 @@ export function EditLuminous() {
         stroke-linecap="round"
       />
       <g class="st-ic-edit-pen">
-        <path d={penD} fill={`url(#${gradShaft})`} />
-        <g clip-path={`url(#${clipPen})`}>
-          <path d="M13.44 6.12L17.88 10.56L21.6 6.84L17.16 2.4Z" fill={`url(#${gradEraser})`} />
-        </g>
+        <path
+          d={penD}
+          fill={`url(#${gradShaft})`}
+          stroke={`url(#${gradShaft})`}
+          stroke-width="2"
+          stroke-linejoin="round"
+        />
+        <path
+          d="M15.48 4.08C16.38 3.18 17.82 3.18 18.72 4.08L19.92 5.28C20.82 6.18 20.82 7.62 19.92 8.52L17.88 10.56L13.44 6.12Z"
+          fill={`url(#${gradEraser})`}
+          stroke={`url(#${gradEraser})`}
+          stroke-width="2"
+          stroke-linejoin="round"
+        />
         <path
           d="M13.44 6.12L17.88 10.56"
           fill="none"
@@ -114,6 +120,20 @@ export function TrashLuminous() {
         </linearGradient>
       </defs>
 
+      <path
+        d={binD}
+        fill={`url(#${gradBin})`}
+        stroke={`url(#${gradBin})`}
+        stroke-width="2"
+        stroke-linejoin="round"
+      />
+      <path
+        d="M10 10.56V16.56M14 10.56V16.56"
+        fill="none"
+        stroke="#FFFFFF"
+        stroke-width="2"
+        stroke-linecap="round"
+      />
       <g class="st-ic-trash-lid">
         <path
           d="M9 6V4.92C9 4.19 9.71 4 10.44 4H13.56C14.29 4 15 4.19 15 4.92V6"
@@ -131,14 +151,6 @@ export function TrashLuminous() {
           stroke-linecap="round"
         />
       </g>
-      <path d={binD} fill={`url(#${gradBin})`} />
-      <path
-        d="M10 10.56V16.56M14 10.56V16.56"
-        fill="none"
-        stroke="#FFFFFF"
-        stroke-width="2"
-        stroke-linecap="round"
-      />
     </>
   );
 }
@@ -202,10 +214,10 @@ export function ShareLuminous() {
         </linearGradient>
         <linearGradient
           id={gradHub}
-          x1="3.6"
-          y1="9.12"
-          x2="9.36"
-          y2="14.88"
+          x1="2.6"
+          y1="8.12"
+          x2="10.36"
+          y2="15.88"
           gradientUnits="userSpaceOnUse"
         >
           <stop offset="0%" stop-color="#14B8A6" />
@@ -213,10 +225,10 @@ export function ShareLuminous() {
         </linearGradient>
         <linearGradient
           id={gradTop}
-          x1="14.88"
-          y1="3.36"
-          x2="20.16"
-          y2="8.64"
+          x1="13.88"
+          y1="2.36"
+          x2="21.16"
+          y2="9.64"
           gradientUnits="userSpaceOnUse"
         >
           <stop offset="0%" stop-color="#38BDF8" />
@@ -224,10 +236,10 @@ export function ShareLuminous() {
         </linearGradient>
         <linearGradient
           id={gradLow}
-          x1="14.88"
-          y1="15.36"
-          x2="20.16"
-          y2="20.64"
+          x1="13.88"
+          y1="14.36"
+          x2="21.16"
+          y2="21.64"
           gradientUnits="userSpaceOnUse"
         >
           <stop offset="0%" stop-color="#10B981" />
@@ -242,12 +254,12 @@ export function ShareLuminous() {
         stroke-width="2"
         stroke-linecap="round"
       />
-      <circle cx="6.48" cy="12" r="2.88" fill={`url(#${gradHub})`} />
+      <circle cx="6.48" cy="12" r="3.88" fill={`url(#${gradHub})`} />
       <g class="st-ic-share-node-1">
-        <circle cx="17.52" cy="6" r="2.64" fill={`url(#${gradTop})`} />
+        <circle cx="17.52" cy="6" r="3.64" fill={`url(#${gradTop})`} />
       </g>
       <g class="st-ic-share-node-2">
-        <circle cx="17.52" cy="18" r="2.64" fill={`url(#${gradLow})`} />
+        <circle cx="17.52" cy="18" r="3.64" fill={`url(#${gradLow})`} />
       </g>
     </>
   );
@@ -319,38 +331,24 @@ export function SidebarLuminous() {
     <>
       <defs>
         <clipPath id={clipFrame}>
-          <rect x="3" y="4" width="18" height="16" rx="3.36" />
+          <rect x="2" y="3" width="20" height="18" rx="4.36" />
         </clipPath>
-        <linearGradient
-          id={gradFrame}
-          x1="9.36"
-          y1="4.08"
-          x2="20.88"
-          y2="19.92"
-          gradientUnits="userSpaceOnUse"
-        >
+        <linearGradient id={gradFrame} x1="9" y1="3" x2="22" y2="21" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stop-color="#6366F1" />
           <stop offset="100%" stop-color="#4338CA" />
         </linearGradient>
-        <linearGradient
-          id={gradRail}
-          x1="3.12"
-          y1="4.08"
-          x2="9.36"
-          y2="19.92"
-          gradientUnits="userSpaceOnUse"
-        >
+        <linearGradient id={gradRail} x1="2" y1="3" x2="9" y2="21" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stop-color="#4338CA" />
           <stop offset="100%" stop-color="#312E81" />
         </linearGradient>
       </defs>
 
-      <rect x="3" y="4" width="18" height="16" rx="3.36" fill={`url(#${gradFrame})`} />
+      <rect x="2" y="3" width="20" height="18" rx="4.36" fill={`url(#${gradFrame})`} />
       <g clip-path={`url(#${clipFrame})`}>
         <g class="st-ic-sidebar-rail">
-          <rect x="3" y="4" width="6" height="16" fill={`url(#${gradRail})`} />
+          <rect x="2" y="3" width="7" height="18" fill={`url(#${gradRail})`} />
           <path
-            d="M5.52 9H6.96M5.52 12H6.96"
+            d="M4.8 9H6.4M4.8 12H6.4"
             fill="none"
             stroke="#FFFFFF"
             stroke-width="2"
