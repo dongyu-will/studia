@@ -14,10 +14,16 @@ In your stylesheet, adjust the source path relative to the CSS file.
 @import "@ui-sdk/core/layer.css";
 @import "tailwindcss";
 @source "../node_modules/studia-ui/src";
+/* Include @ui-sdk/core/web.css when styling bare @ui-sdk/solid overlays with ui-sdk.css */
+@import "@ui-sdk/core/web.css" layer(components);
 @import "studia-ui/core.css";
+/* Optional add-on layers */
+@import "studia-ui/ui-sdk.css";
+@import "studia-ui/mobile.css";
+@import "studia-ui/study.css";
 ```
 
-Import host tokens after `core.css` to override `--st-*` defaults. SDK triggers can reuse `st-button-primary`, `st-button-secondary` or `st-button-ghost` without changing their layout. For a full-width bottom sheet, put `st-sheet-inset` on `SheetContent`, then use `st-sheet-heading` and `st-sheet-body` for the fixed header and scrollable content. The body includes bottom safe-area padding.
+Import host tokens after `core.css` to override `--st-*` defaults. `core.css` already includes `surfaces.css` (interactive surfaces, frosted sticky header `.st-header-frost`, scrollbars, recessed composers `.st-composer`, inverted floating toast `.st-toast-inverted`, and anchored dialogs `<DialogContent anchored>`). Add `studia-ui/ui-sdk.css` (paired with `@ui-sdk/core/web.css`) when styling bare `@ui-sdk/solid` primitives directly with `--st-*` tokens, `studia-ui/mobile.css` for mobile liquid glass surfaces (`.st-mobile-glass`), sliding loupes (`.st-loupe`), and trigger-to-menu morphing (`.st-trigger-menu`), and `studia-ui/study.css` for study cards and inline reading annotations. SDK triggers can reuse `st-button-primary`, `st-button-secondary` or `st-button-ghost` without changing their layout. For a full-width bottom sheet, put `st-sheet-inset` on `SheetContent`, then use `st-sheet-heading` and `st-sheet-body` for the fixed header and scrollable content. The body includes bottom safe-area padding.
 
 ```tsx
 import { createSignal } from "solid-js";

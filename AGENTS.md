@@ -13,7 +13,7 @@ Studia（`studia-ui`）是面向 SolidJS 2 的基础组件与学习工具组件�
 - UI SDK 仍处于 Beta。锁定已验证的版本与 lockfile；升级必须独立检查 API 变化、双端交互和构建结果，不为了追新而升级。
 - 使用 UI SDK 前，若已安装 `ui-sdk` skill，先遵循它；阅读 `node_modules/@ui-sdk/solid/docs/llms.txt`。创建自定义组件前，按需查阅同目录 `core.md`、`rendering.md` 及组件文档；文件缺失时查官方文档。不要猜测 API 或套用 Solid 1 / React 写法。
 - 按组件子路径导入 UI SDK；保持单一 `@ui-sdk/core` 实例。Vite 开发配置遵循官方建议，将 `@ui-sdk/core` 放入 `optimizeDeps.exclude`。基础 CSS 是否引入、层级与顺序按实际组件需求和当前官方文档核对；不要盲目覆盖驱动交互的样式。
-- 不引入 React、Base UI、Kobalte、corvu 或其他重复的 Headless UI；暂不选择图标库。不默认引入动画库、CVA、tailwind-variants、CSS-in-JS、全局状态库、Token 生成器或复杂构建系统。确有缺口时先说明原因。
+- 不引入 React、Base UI、Kobalte、corvu 或其他重复的 Headless UI；不引入第三方图标库（可选功能图标由零依赖子入口 `studia-ui/icons` 提供）。不默认引入动画库、CVA、tailwind-variants、CSS-in-JS、全局状态库、Token 生成器或复杂构建系统。确有缺口时先说明原因。
 
 ## 3. 复用优先
 
@@ -45,20 +45,22 @@ Studia（`studia-ui`）是面向 SolidJS 2 的基础组件与学习工具组件�
 
 ```text
 src/
-  components/       # 51 个通用自适应组件
+  components/       # 52 个通用自适应组件
   study/            # studia-ui/study 学习与刷题域组件及纯状态辅助函数
-  styles/           # tokens、主题、材质、学习样式与 Tailwind 映射
+  icons/            # studia-ui/icons 54 个零依赖双态与微动效图标组件
+  styles/           # tokens、主题、表面、材质、UI SDK 皮肤、移动端、图标、学习样式与 Tailwind 映射
   provider/         # 最小的平台/主题配置及上下文
   optics/           # 渐进式 SVG 折射与阻尼弹簧原语
   index.ts          # 核心公开导出
-playground/         # 当前维护的通用控件与玻璃效果双端预览
+playground/         # 分类化双端交互预览（核心组件 + 学习与图标扩展）
 tests/              # 关键交互、状态逻辑与回归测试
+scripts/            # 静态门禁脚本（check-tokens.mjs、check-icons.mjs）
 AGENTS.md
 DESIGN.md
 PRODUCT.md
 ```
 
-- 样式交付分两阶段推进：第一阶段面向当前 Solid 2 + Tailwind 4 宿主项目，通过 `@source` 扫描组件源码并导入 `studia-ui/core.css`，含学习扩展时可使用 `studia-ui/styles.css`；第二阶段（对外正式发布前）提供不依赖 Tailwind 的预编译独立 `styles.css`（隔离前缀、不注入全局 Preflight，且限制默认规则作用域）。
+- 样式交付分两阶段推进：第一阶段面向当前 Solid 2 + Tailwind 4 宿主项目，通过 `@source` 扫描组件源码并导入 `studia-ui/core.css`，按需叠加 `studia-ui/icons.css`、`studia-ui/ui-sdk.css`、`studia-ui/mobile.css` 或完整入口 `studia-ui/styles.css`；第二阶段（对外正式发布前）提供不依赖 Tailwind 的预编译独立 `styles.css`（隔离前缀、不注入全局 Preflight，且限制默认规则作用域）。
 - `src/optics/` 为轻量级渐进增强引擎（零外部依赖的 SVG `feDisplacementMap` 折射与阻尼弹簧物理），仅在受支持浏览器且 `optics` 开启时作用于标志性交互控件，不引入 WebGL 或第三方动画库，不支持时自动无损退回纯 CSS 玻璃。
 - 实际兼容性验证后才对外发布。
 
@@ -81,10 +83,10 @@ PRODUCT.md
 ## 8. Studia 仓库现有约定
 
 本仓库（**Studia**，`studia-ui`，MIT 协议）为面向 SolidJS 2 的开源基础组件与学习工具组件库，采用单包仓库结构（`src/`、`playground/`、`tests/`、`scripts/`）：
-- **公开 API 形态**：统一自适应组件 API（`<StudiaProvider>`、`useStudia`、`<Button>`、`<Switch>` 等）与领域子入口 `studia-ui/study`（`<QuestionCard>`、`<OptionList>`、`<ExplanationPanel>`、`<ReviewBar>`），不拆分为两套独立的桌面 / 移动公开组件库。
+- **公开 API 形态**：统一自适应组件 API（`<StudiaProvider>`、`useStudia`、`<Button>`、`<Switch>` 等）与独立领域/资产子入口 `studia-ui/study`、`studia-ui/icons`，不拆分为两套独立的桌面 / 移动公开组件库。
 - **领域解耦（Domain-Agnostic Study Layer）**：`studia-ui/study` 仅封装学习交互与视觉语义，必须采用插槽（`JSX.Element`）和数据驱动 Props；严禁在库内硬编码特定考纲分类、FSRS/SM-2 排程计算、后端 Schema 或固定的 Markdown / LaTeX / 图标库依赖。
 - **内容实色红线（Content Surface Redline）**：阅读正文、题干、选项与解析表面保持实色高对比，不对正文卡片使用毛玻璃或模糊；玻璃材质与 `optics` 按需作用于浮动导航、操作栏、弹层和控件指示器。
 - **Solid 2.0 具体约束**：Never destructure `props`. Read reactive props inside JSX, `createMemo`, or 2-argument `createEffect(compute, apply)`. Use `<Show>` instead of early returns. Prefer `@ui-sdk/solid/*` primitives over bare interactive HTML elements.
-- **图标零依赖（Icon Independence）**：`studia-ui` must not depend on any third-party icon package. Use tiny inline SVGs for default close/search/chevron chrome and accept `JSX.Element` icon slots.
+- **图标零依赖（Icon Independence）**：`studia-ui` core must not depend on any third-party icon package (inline SVGs for default chrome + `JSX.Element` icon slots); optional feature icons live in zero-dependency `studia-ui/icons` (`24×24` integer grid, `stroke-width: 2`, guarded by `scripts/check-icons.mjs`).
 - **CSS 规范（CSS Hygiene）**：Keep hex literals strictly in `src/styles/tokens.css`, keep Light/Dark parity across `--st-*` tokens, and wrap `:hover` rules in `@media (hover: hover) { ... }`.
-- **验证门禁（Verification Gate）**：Run `pnpm format && pnpm check` before finishing edits.
+- **验证门禁（Verification Gate）**：Run `pnpm format && pnpm check` (`typecheck`, `oxlint`, `check-tokens.mjs`, `check-icons.mjs`, `oxfmt --check`, `vitest`, `vite build`) before finishing edits.
