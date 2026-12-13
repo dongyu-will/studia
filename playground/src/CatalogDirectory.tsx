@@ -14,46 +14,107 @@ import {
   Toggle,
   ToggleGroup,
 } from "studia-ui";
-import { AiIcon, BankIcon, ListIcon, SettingsIcon } from "studia-ui/icons";
+import {
+  BellIcon,
+  FormulaIcon,
+  LayersIcon,
+  LayoutGridIcon,
+  ListIcon,
+  SidebarIcon,
+  SlidersIcon,
+} from "studia-ui/icons";
 import { language, t } from "./language";
 
 const categories = [
   {
     id: "basic",
+    group: "core",
     label: () => t("Basic controls", "基础控件"),
     examples: [
       { id: "buttons", label: () => t("Buttons", "按钮") },
       { id: "segments", label: () => t("Segmented controls", "分段选择") },
-      { id: "highlight", label: () => t("Search highlights", "搜索高亮") },
+      { id: "highlight", label: () => t("Search & highlights", "搜索与高亮") },
+      { id: "rich-input", label: () => t("Rich input", "结构化搜索框") },
+      { id: "expandable-search", label: () => t("Expandable search", "折叠搜索") },
+      { id: "composer", label: () => t("Composer", "组合输入框") },
+      { id: "form-controls", label: () => t("Form controls", "表单控件") },
+      { id: "pickers", label: () => t("Pickers & upload", "选择器与上传") },
+    ],
+  },
+  {
+    id: "surfaces",
+    group: "core",
+    label: () => t("Surfaces & nav", "表面与导航"),
+    examples: [
+      { id: "cards-nav", label: () => t("Cards & navigation", "卡片与导航") },
+      { id: "header-frost", label: () => t("Header frost", "页头磨砂") },
+      { id: "paper", label: () => t("Canvas paper", "草稿底纹") },
+      { id: "tabs-disclosure", label: () => t("Tabs, tree & pages", "标签、树与分页") },
+      { id: "data-display", label: () => t("Feedback & data", "进度、徽标与时间线") },
+    ],
+  },
+  {
+    id: "overlays",
+    group: "core",
+    label: () => t("Overlays & feedback", "弹层与反馈"),
+    examples: [
+      { id: "toasts", label: () => t("Toasts", "提示条") },
+      { id: "dialogs", label: () => t("Anchored dialog", "锚定弹窗") },
+      { id: "morph-menu", label: () => t("Morph menu", "变形菜单") },
+      { id: "command-overlays", label: () => t("Command & tooltips", "命令面板与轻弹层") },
     ],
   },
   {
     id: "materials",
+    group: "core",
     label: () => t("Materials", "材质效果"),
-    examples: [{ id: "glass", label: () => t("Glass toolbar", "玻璃工具栏") }],
+    examples: [
+      { id: "glass", label: () => t("Glass toolbar", "玻璃工具栏") },
+      { id: "mobile-glass", label: () => t("Mobile glass search", "移动液态玻璃") },
+    ],
+  },
+  {
+    id: "study",
+    group: "extensions",
+    label: () => t("Study", "学习组件"),
+    examples: [
+      { id: "annotations", label: () => t("Inline annotations", "内联批注") },
+      { id: "mastery", label: () => t("Mastery pills", "掌握度胶囊") },
+    ],
   },
   {
     id: "icons",
+    group: "extensions",
     label: () => t("Icons", "图标系统"),
     examples: [
-      { id: "icons-wall", label: () => t("24 Core icons", "24 核心图标") },
+      { id: "icons-wall", label: () => t("54 Feature icons", "54 功能图标") },
       { id: "icons-motion", label: () => t("Motion lab", "动效实验室") },
     ],
   },
 ] as const;
 
-type Example = (typeof categories)[number]["examples"][number];
+type RawCategory = (typeof categories)[number];
+type Example = RawCategory["examples"][number];
 export type ExampleId = Example["id"];
 
+export interface CatalogCategory {
+  readonly id: RawCategory["id"];
+  readonly group: RawCategory["group"];
+  readonly label: () => string;
+  readonly examples: readonly Example[];
+}
+
 export interface CatalogSelection {
-  category: (typeof categories)[number];
+  category: CatalogCategory;
   example?: Example;
 }
 
 export const initialSelection: CatalogSelection = { category: categories[0] };
 
 export function selectionSummary(selection: CatalogSelection) {
-  if (selection.category.examples.length === 1) return selection.category.examples[0].label();
+  if (selection.category.examples.length === 1) {
+    return selection.category.examples[0]?.label() ?? selection.category.label();
+  }
   const category = selection.category.label();
   if (selection.example) return `${category} / ${selection.example.label()}`;
   const count = selection.category.examples.length;
@@ -65,26 +126,62 @@ interface DirectoryProps {
   onSelect: (selection: CatalogSelection) => void;
 }
 
-function DirectoryItems(props: DirectoryProps) {
+function CategoryGlyph(props: { id: RawCategory["id"]; active: boolean }) {
   return (
-    <nav class="catalog-items" aria-label={t("Component directory", "组件目录")}>
-      <SidebarGroup aria-label={t("Categories", "示例分类")}>
-        <For each={categories}>
+    <Switch>
+      <Match when={props.id === "basic"}>
+        <SlidersIcon active={props.active} size={18} />
+      </Match>
+      <Match when={props.id === "surfaces"}>
+        <SidebarIcon active={props.active} size={18} />
+      </Match>
+      <Match when={props.id === "overlays"}>
+        <BellIcon active={props.active} size={18} />
+      </Match>
+      <Match when={props.id === "materials"}>
+        <LayersIcon active={props.active} size={18} />
+      </Match>
+      <Match when={props.id === "study"}>
+        <FormulaIcon active={props.active} size={18} />
+      </Match>
+      <Match when={props.id === "icons"}>
+        <LayoutGridIcon active={props.active} size={18} />
+      </Match>
+    </Switch>
+  );
+}
+
+function DirectoryItems(props: DirectoryProps) {
+  const coreCategories = categories.filter((c) => c.group === "core");
+  const extensionCategories = categories.filter((c) => c.group === "extensions");
+
+  return (
+    <nav
+      class="catalog-items flex flex-col gap-3"
+      aria-label={t("Component directory", "组件目录")}
+    >
+      <SidebarGroup label={t("Core", "核心组件")}>
+        <For each={coreCategories}>
           {(category) => (
             <SidebarItem
               active={props.selection.category === category}
               leading={
-                <Switch>
-                  <Match when={category.id === "basic"}>
-                    <SettingsIcon active={props.selection.category === category} size={18} />
-                  </Match>
-                  <Match when={category.id === "materials"}>
-                    <BankIcon active={props.selection.category === category} size={18} />
-                  </Match>
-                  <Match when={category.id === "icons"}>
-                    <AiIcon active={props.selection.category === category} size={18} />
-                  </Match>
-                </Switch>
+                <CategoryGlyph id={category.id} active={props.selection.category === category} />
+              }
+              onClick={() => props.onSelect({ category })}
+            >
+              {category.label()}
+            </SidebarItem>
+          )}
+        </For>
+      </SidebarGroup>
+      <SidebarGroup label={t("Extensions", "扩展模块")}>
+        <For each={extensionCategories}>
+          {(category) => (
+            <SidebarItem
+              active={props.selection.category === category}
+              leading={
+                <CategoryGlyph id={category.id} active={props.selection.category === category} />
               }
               onClick={() => props.onSelect({ category })}
             >

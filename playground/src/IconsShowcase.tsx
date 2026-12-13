@@ -10,17 +10,38 @@ import {
 } from "studia-ui";
 import {
   AiIcon,
+  AnnotateIcon,
   BellIcon,
   CalculusIcon,
+  CommunityIcon,
   CopyIcon,
+  DiagnosticsIcon,
+  DownloadIcon,
+  ExamPaperIcon,
+  EyeIcon,
+  FormulaIcon,
   HomeIcon,
+  ImportCodeIcon,
+  LayersIcon,
+  LockIcon,
+  MistakesIcon,
+  PinIcon,
   ProbabilityIcon,
+  QuestionGraphIcon,
+  RefreshIcon,
   ReviewIcon,
   ScratchpadIcon,
+  SlidersIcon,
   SnapScanIcon,
+  SolutionCompareIcon,
+  SplitViewIcon,
   StarIcon,
   STUDIA_ICONS,
   StudiaIcon,
+  SuspendIcon,
+  TimerIcon,
+  TrashIcon,
+  UploadIcon,
   type StudiaIconCategory,
   type StudiaIconName,
   type StudiaIconTone,
@@ -42,16 +63,78 @@ const GROUPS: ReadonlyArray<{
   title: () => string;
 }> = [
   { category: "core", title: () => t("Core & Knowledge", "核心壳层与知识") },
-  { category: "navigation", title: () => t("Navigation & Organization", "题库、复习与筛选") },
+  { category: "navigation", title: () => t("Navigation & Organization", "题库、复习与检索") },
   { category: "practice", title: () => t("Practice & Capture", "刷题、笔记与采集") },
   { category: "study", title: () => t("Math Syllabus & Signals", "考纲学科与学习信号") },
+  { category: "workflow", title: () => t("Study Workflow & Modes", "刷题与复习专属") },
+  { category: "workspace", title: () => t("Lists, Community & Workspace", "题单与工作台") },
+  { category: "insights", title: () => t("Diagnostics & Deep Solutions", "学习诊断与深度解析") },
+  { category: "actions", title: () => t("Actions & Controls", "常用操作与控制") },
+  { category: "utility", title: () => t("Utility & Material Controls", "实用工具与控件") },
 ];
+
+const ICON_LABELS: Record<StudiaIconName, () => string> = {
+  home: () => t("Home", "首页"),
+  star: () => t("Favorite", "收藏"),
+  ai: () => t("AI Assistant", "AI 助教"),
+  bell: () => t("Notifications", "通知提醒"),
+  copy: () => t("Copy", "复制"),
+  knowledge: () => t("Knowledge", "知识点"),
+  bank: () => t("Question bank", "题库"),
+  review: () => t("Due review", "今日复习"),
+  list: () => t("Question list", "题单列表"),
+  settings: () => t("Settings", "偏好设置"),
+  search: () => t("Search", "全局检索"),
+  filter: () => t("Filter", "条件筛选"),
+  "thumbs-up": () => t("Mastered", "学会点赞"),
+  note: () => t("Notes", "学习笔记"),
+  scratchpad: () => t("Scratchpad", "草稿演算"),
+  lightbulb: () => t("Hint", "思路提示"),
+  "snap-scan": () => t("Snap scan", "拍题框选"),
+  mic: () => t("Voice input", "语音输入"),
+  calculus: () => t("Calculus", "高等数学"),
+  probability: () => t("Probability", "概率统计"),
+  "linear-algebra": () => t("Linear algebra", "线性代数"),
+  "study-history": () => t("Study log", "学习历史"),
+  target: () => t("Exam target", "考研目标"),
+  flame: () => t("Streak", "连续打卡"),
+  formula: () => t("Formula sheet", "公式表"),
+  mistakes: () => t("Mistake book", "错题本"),
+  "exam-paper": () => t("Exam paper", "套卷组卷"),
+  "split-view": () => t("Split mode", "分屏模式"),
+  annotate: () => t("Annotate", "划词批注"),
+  suspend: () => t("Suspend", "拉黑屏蔽"),
+  community: () => t("Community", "社区精选"),
+  "import-code": () => t("Import code", "口令导入"),
+  print: () => t("Print / Export", "打印导出"),
+  pin: () => t("Pin item", "置顶固定"),
+  "layout-grid": () => t("Bento edit", "布局编辑"),
+  shortcut: () => t("Shortcuts", "快捷键"),
+  diagnostics: () => t("Diagnostics", "学习诊断"),
+  "question-graph": () => t("Question graph", "题目图谱"),
+  "solution-compare": () => t("Compare", "解析对比"),
+  "ai-history": () => t("AI history", "AI 对话记录"),
+  calendar: () => t("Plan date", "学习日程"),
+  timer: () => t("Question timer", "单题计时"),
+  edit: () => t("Edit", "编辑"),
+  trash: () => t("Delete", "删除"),
+  refresh: () => t("Sync refresh", "刷新同步"),
+  share: () => t("Share list", "分享题单"),
+  upload: () => t("Upload file", "上传附件"),
+  sidebar: () => t("Sidebar nav", "侧栏布局"),
+  download: () => t("Backup / Save", "备份下载"),
+  shuffle: () => t("Shuffle", "乱序刷题"),
+  eye: () => t("Preview", "预览显示"),
+  lock: () => t("Lock state", "状态锁定"),
+  sliders: () => t("Controls", "参数控件"),
+  layers: () => t("Materials", "光学材质"),
+};
 
 export function IconsWallExample() {
   const [variant, setVariant] = createSignal<StudiaIconVariant>("hybrid");
   const [iconSize, setIconSize] = createSignal<string>("24");
   const [activeSet, setActiveSet] = createSignal<ReadonlySet<StudiaIconName>>(
-    new Set<StudiaIconName>(["home", "ai"]),
+    new Set<StudiaIconName>(["home", "ai", "formula", "diagnostics"]),
   );
 
   const toggleIcon = (name: StudiaIconName) => {
@@ -87,7 +170,7 @@ export function IconsWallExample() {
             <SegmentedControlItem value="hybrid">{t("Hybrid", "智能双态")}</SegmentedControlItem>
             <SegmentedControlItem value="duotone">{t("Duotone", "双层线框")}</SegmentedControlItem>
             <SegmentedControlItem value="luminous">
-              {t("Luminous", "弥散叠色")}
+              {t("Luminous", "多彩图标")}
             </SegmentedControlItem>
           </SegmentedControl>
 
@@ -133,7 +216,7 @@ export function IconsWallExample() {
                                 : undefined,
                           }}
                           class={[
-                            "st-focus-ring flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-[var(--st-field-radius)] border px-2 py-2.5 text-center transition-colors active:scale-[0.98]",
+                            "st-focus-ring flex cursor-pointer flex-col items-center justify-center gap-1 rounded-[var(--st-field-radius)] border px-2 py-2.5 text-center transition-colors active:scale-[0.98]",
                             isActive()
                               ? "border-st-border bg-st-surface-subtle"
                               : "border-transparent bg-st-surface-subtle/50 text-st-foreground hover:bg-st-surface-subtle",
@@ -145,7 +228,10 @@ export function IconsWallExample() {
                             variant={variant()}
                             size={Number(iconSize())}
                           />
-                          <span class="max-w-full truncate text-[11px] leading-tight text-st-muted">
+                          <span class="max-w-full truncate text-[11px] font-medium leading-tight text-st-foreground">
+                            {ICON_LABELS[item.name]()}
+                          </span>
+                          <span class="max-w-full truncate font-mono text-[10px] leading-tight text-st-muted">
                             {item.name}
                           </span>
                         </button>
@@ -277,6 +363,27 @@ export function IconsMotionLabExample() {
   const [reviewLoading, setReviewLoading] = createSignal(false);
   const [calcTrigger, setCalcTrigger] = createSignal(0);
   const [probTrigger, setProbTrigger] = createSignal(0);
+  const [formulaTrigger, setFormulaTrigger] = createSignal(0);
+  const [mistakesTrigger, setMistakesTrigger] = createSignal(0);
+  const [examTrigger, setExamTrigger] = createSignal(0);
+  const [splitActive, setSplitActive] = createSignal(false);
+  const [annotateTrigger, setAnnotateTrigger] = createSignal(0);
+  const [suspendActive, setSuspendActive] = createSignal(false);
+  const [communityTrigger, setCommunityTrigger] = createSignal(0);
+  const [importTrigger, setImportTrigger] = createSignal(0);
+  const [pinActive, setPinActive] = createSignal(false);
+  const [diagTrigger, setDiagTrigger] = createSignal(0);
+  const [graphTrigger, setGraphTrigger] = createSignal(0);
+  const [compareTrigger, setCompareTrigger] = createSignal(0);
+  const [refreshTrigger, setRefreshTrigger] = createSignal(0);
+  const [timerTrigger, setTimerTrigger] = createSignal(0);
+  const [trashTrigger, setTrashTrigger] = createSignal(0);
+  const [uploadTrigger, setUploadTrigger] = createSignal(0);
+  const [eyeVisible, setEyeVisible] = createSignal(false);
+  const [locked, setLocked] = createSignal(false);
+  const [downloadTrigger, setDownloadTrigger] = createSignal(0);
+  const [slidersTrigger, setSlidersTrigger] = createSignal(0);
+  const [layersTrigger, setLayersTrigger] = createSignal(0);
 
   let copyTimer: ReturnType<typeof setTimeout> | undefined;
   onCleanup(() => {
@@ -387,7 +494,7 @@ export function IconsMotionLabExample() {
           leadingIcon={<SnapScanIcon trigger={scanTrigger()} size={16} />}
           onClick={() => setScanTrigger((n) => n + 1)}
         >
-          {t("Snap scan", "扫描框题")}
+          {t("Snap scan", "拍题框选")}
         </Button>
 
         <Button
@@ -403,7 +510,7 @@ export function IconsMotionLabExample() {
           leadingIcon={<ReviewIcon trigger={reviewTrigger()} loading={reviewLoading()} size={16} />}
           onClick={() => setReviewTrigger((n) => n + 1)}
         >
-          {t("FSRS Cycle", "复习同步")}
+          {t("FSRS Review", "复习翻卡")}
         </Button>
 
         <Button
@@ -413,7 +520,7 @@ export function IconsMotionLabExample() {
           }
           onClick={() => setCalcTrigger((n) => n + 1)}
         >
-          {t("Calculus", "高数绘制")}
+          {t("Calculus", "高等数学")}
         </Button>
 
         <Button
@@ -423,11 +530,208 @@ export function IconsMotionLabExample() {
           }
           onClick={() => setProbTrigger((n) => n + 1)}
         >
-          {t("Bell curve", "概率曲线")}
+          {t("Probability", "概率统计")}
+        </Button>
+
+        <Button
+          variant="secondary"
+          leadingIcon={
+            <FormulaIcon trigger={formulaTrigger()} size={16} class="text-st-system-indigo" />
+          }
+          onClick={() => setFormulaTrigger((n) => n + 1)}
+        >
+          {t("Formula sheet", "公式表")}
+        </Button>
+
+        <Button
+          variant="secondary"
+          leadingIcon={
+            <MistakesIcon trigger={mistakesTrigger()} size={16} class="text-st-system-red" />
+          }
+          onClick={() => setMistakesTrigger((n) => n + 1)}
+        >
+          {t("Mistake book", "错题本")}
+        </Button>
+
+        <Button
+          variant="secondary"
+          leadingIcon={<ExamPaperIcon trigger={examTrigger()} size={16} />}
+          onClick={() => setExamTrigger((n) => n + 1)}
+        >
+          {t("Exam paper", "套卷组卷")}
+        </Button>
+
+        <Button
+          variant={splitActive() ? "tinted" : "secondary"}
+          leadingIcon={
+            <SplitViewIcon active={splitActive()} size={16} class="text-st-system-teal" />
+          }
+          onClick={() => setSplitActive((v) => !v)}
+        >
+          {splitActive() ? t("Split on", "已分屏") : t("Split mode", "分屏模式")}
+        </Button>
+
+        <Button
+          variant="secondary"
+          leadingIcon={
+            <AnnotateIcon trigger={annotateTrigger()} size={16} class="text-st-system-orange" />
+          }
+          onClick={() => setAnnotateTrigger((n) => n + 1)}
+        >
+          {t("Annotate", "划词批注")}
+        </Button>
+
+        <Button
+          variant={suspendActive() ? "tinted" : "secondary"}
+          leadingIcon={
+            <SuspendIcon active={suspendActive()} size={16} class="text-st-system-red" />
+          }
+          onClick={() => setSuspendActive((v) => !v)}
+        >
+          {suspendActive() ? t("Suspended", "已拉黑") : t("Suspend", "拉黑屏蔽")}
+        </Button>
+
+        <Button
+          variant="secondary"
+          leadingIcon={
+            <CommunityIcon trigger={communityTrigger()} size={16} class="text-st-system-teal" />
+          }
+          onClick={() => setCommunityTrigger((n) => n + 1)}
+        >
+          {t("Community", "社区精选")}
+        </Button>
+
+        <Button
+          variant="secondary"
+          leadingIcon={
+            <ImportCodeIcon trigger={importTrigger()} size={16} class="text-st-system-indigo" />
+          }
+          onClick={() => setImportTrigger((n) => n + 1)}
+        >
+          {t("Import code", "口令导入")}
+        </Button>
+
+        <Button
+          variant={pinActive() ? "tinted" : "secondary"}
+          leadingIcon={<PinIcon active={pinActive()} size={16} class="text-st-system-orange" />}
+          onClick={() => setPinActive((v) => !v)}
+        >
+          {pinActive() ? t("Pinned", "已置顶") : t("Pin", "置顶固定")}
+        </Button>
+
+        <Button
+          variant="secondary"
+          leadingIcon={
+            <DiagnosticsIcon trigger={diagTrigger()} size={16} class="text-st-system-green" />
+          }
+          onClick={() => setDiagTrigger((n) => n + 1)}
+        >
+          {t("Diagnostics", "学习诊断")}
+        </Button>
+
+        <Button
+          variant="secondary"
+          leadingIcon={
+            <QuestionGraphIcon trigger={graphTrigger()} size={16} class="text-st-system-teal" />
+          }
+          onClick={() => setGraphTrigger((n) => n + 1)}
+        >
+          {t("Question graph", "题目图谱")}
+        </Button>
+
+        <Button
+          variant="secondary"
+          leadingIcon={<SolutionCompareIcon trigger={compareTrigger()} size={16} />}
+          onClick={() => setCompareTrigger((n) => n + 1)}
+        >
+          {t("Compare", "解析对比")}
+        </Button>
+
+        <Button
+          variant="secondary"
+          leadingIcon={
+            <RefreshIcon trigger={refreshTrigger()} loading={reviewLoading()} size={16} />
+          }
+          onClick={() => setRefreshTrigger((n) => n + 1)}
+        >
+          {t("Refresh", "刷新同步")}
+        </Button>
+
+        <Button
+          variant="secondary"
+          leadingIcon={
+            <TimerIcon
+              trigger={timerTrigger()}
+              loading={reviewLoading()}
+              size={16}
+              class="text-st-system-orange"
+            />
+          }
+          onClick={() => setTimerTrigger((n) => n + 1)}
+        >
+          {t("Timer", "单题计时")}
+        </Button>
+
+        <Button
+          variant="secondary"
+          leadingIcon={<TrashIcon trigger={trashTrigger()} size={16} class="text-st-system-red" />}
+          onClick={() => setTrashTrigger((n) => n + 1)}
+        >
+          {t("Delete", "删除")}
+        </Button>
+
+        <Button
+          variant="secondary"
+          leadingIcon={<UploadIcon trigger={uploadTrigger()} size={16} />}
+          onClick={() => setUploadTrigger((n) => n + 1)}
+        >
+          {t("Upload", "上传附件")}
+        </Button>
+
+        <Button
+          variant={eyeVisible() ? "tinted" : "secondary"}
+          leadingIcon={<EyeIcon active={eyeVisible()} size={16} class="text-st-system-teal" />}
+          onClick={() => setEyeVisible((v) => !v)}
+        >
+          {eyeVisible() ? t("Visible", "已显示") : t("Preview", "预览")}
+        </Button>
+
+        <Button
+          variant={locked() ? "tinted" : "secondary"}
+          leadingIcon={<LockIcon active={locked()} size={16} class="text-st-system-orange" />}
+          onClick={() => setLocked((v) => !v)}
+        >
+          {locked() ? t("Locked", "已锁定") : t("Lock", "状态锁定")}
+        </Button>
+
+        <Button
+          variant="secondary"
+          leadingIcon={<DownloadIcon trigger={downloadTrigger()} size={16} />}
+          onClick={() => setDownloadTrigger((n) => n + 1)}
+        >
+          {t("Download", "备份下载")}
+        </Button>
+
+        <Button
+          variant="secondary"
+          leadingIcon={<SlidersIcon trigger={slidersTrigger()} size={16} />}
+          onClick={() => setSlidersTrigger((n) => n + 1)}
+        >
+          {t("Controls", "参数控件")}
+        </Button>
+
+        <Button
+          variant="secondary"
+          leadingIcon={
+            <LayersIcon trigger={layersTrigger()} size={16} class="text-st-system-teal" />
+          }
+          onClick={() => setLayersTrigger((n) => n + 1)}
+        >
+          {t("Materials", "光学材质")}
         </Button>
 
         <Switch checked={reviewLoading()} onCheckedChange={setReviewLoading}>
-          <span class="text-xs">{t("Syncing", "复习加载态")}</span>
+          <span class="text-xs">{t("Syncing", "加载态")}</span>
         </Switch>
       </div>
 
