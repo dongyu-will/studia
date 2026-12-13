@@ -12,6 +12,7 @@ export interface ButtonProps extends Omit<Parameters<typeof UiButton>[0], "class
   size?: ButtonSize;
   shape?: ButtonShape;
   loading?: boolean;
+  loadingIndicator?: JSX.Element | null;
   iconOnly?: boolean;
   optics?: boolean;
   unstyled?: boolean;
@@ -26,7 +27,7 @@ function SpinnerIcon() {
   return (
     <svg
       aria-hidden="true"
-      class="size-[1em] animate-spin"
+      class="size-[1em] shrink-0 animate-spin"
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
@@ -64,6 +65,7 @@ export function Button(props: ButtonProps) {
     "size",
     "shape",
     "loading",
+    "loadingIndicator",
     "iconOnly",
     "optics",
     "unstyled",
@@ -92,14 +94,17 @@ export function Button(props: ButtonProps) {
       class={[!props.unstyled && "st-button st-focus-ring", props.class]}
     >
       {(state) => {
-        const showSpinner = props.loading || state.pending;
+        const showSpinner = () =>
+          Boolean((props.loading || state.pending) && props.loadingIndicator !== null);
         return (
           <>
-            <Show when={showSpinner} fallback={props.leadingIcon}>
-              <SpinnerIcon />
+            <Show when={showSpinner()} fallback={props.leadingIcon}>
+              {props.loadingIndicator !== undefined ? props.loadingIndicator : <SpinnerIcon />}
             </Show>
-            {typeof props.children === "function" ? props.children(state) : props.children}
-            <Show when={!showSpinner}>{props.trailingIcon}</Show>
+            <Show when={!props.iconOnly || !showSpinner()}>
+              {typeof props.children === "function" ? props.children(state) : props.children}
+            </Show>
+            <Show when={!showSpinner()}>{props.trailingIcon}</Show>
           </>
         );
       }}

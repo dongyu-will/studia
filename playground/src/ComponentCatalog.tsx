@@ -12,43 +12,10 @@ import {
   Switch,
   useStudia,
 } from "studia-ui";
+import { AiIcon, SearchIcon } from "studia-ui/icons";
 import type { CatalogSelection, ExampleId } from "./CatalogDirectory";
+import { IconsMotionLabExample, IconsWallExample } from "./IconsShowcase";
 import { t } from "./language";
-
-function SparkIcon() {
-  return (
-    <svg
-      aria-hidden="true"
-      class="size-[1em]"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="2"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-    >
-      <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z" />
-    </svg>
-  );
-}
-
-function SearchIcon() {
-  return (
-    <svg
-      aria-hidden="true"
-      class="size-[1em]"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="2"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-    >
-      <circle cx="11" cy="11" r="8" />
-      <path d="m21 21-4.3-4.3" />
-    </svg>
-  );
-}
 
 export function ComponentCatalog(props: { selection: CatalogSelection }) {
   const studia = useStudia();
@@ -144,7 +111,12 @@ export function ComponentCatalog(props: { selection: CatalogSelection }) {
     >
       <Example id="buttons">
         <div class="flex flex-wrap items-center gap-2.5">
-          <Button variant="primary" leadingIcon={<SparkIcon />} onClick={save}>
+          <Button
+            variant="primary"
+            leadingIcon={<AiIcon size={16} />}
+            loadingIndicator={<AiIcon size={16} loading />}
+            onClick={save}
+          >
             {t("Save changes", "保存更改")}
           </Button>
           <Button variant="secondary" onClick={save}>
@@ -154,10 +126,11 @@ export function ComponentCatalog(props: { selection: CatalogSelection }) {
             variant="tinted"
             size="sm"
             iconOnly
+            loadingIndicator={null}
             aria-label={t("Quick save", "快速保存")}
             onClick={save}
           >
-            <SparkIcon />
+            {(state) => <AiIcon size={16} loading={state.pending} />}
           </Button>
           <Button variant="destructive" disabled={!saves()} onClick={() => setSaves(0)}>
             {t("Reset", "重置")}
@@ -212,7 +185,7 @@ export function ComponentCatalog(props: { selection: CatalogSelection }) {
           type="search"
           inputClass="catalog-search"
           aria-label={t("Search topics", "搜索知识点")}
-          leading={<SearchIcon />}
+          leading={<SearchIcon size={16} />}
           clearable
           clearLabel={t("Clear search", "清空搜索")}
           placeholder={t("Search topics", "搜索知识点")}
@@ -260,6 +233,14 @@ export function ComponentCatalog(props: { selection: CatalogSelection }) {
             </StudiaProvider>
           </Show>
         </div>
+      </Example>
+
+      <Example id="icons-wall">
+        <IconsWallExample />
+      </Example>
+
+      <Example id="icons-motion">
+        <IconsMotionLabExample />
       </Example>
     </div>
   );

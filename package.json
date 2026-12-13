@@ -55,6 +55,11 @@
       "types": "./src/provider/index.ts",
       "default": "./src/provider/index.ts"
     },
+    "./icons": {
+      "types": "./src/icons/index.ts",
+      "default": "./src/icons/index.ts"
+    },
+    "./icons.css": "./src/styles/icons.css",
     "./core.css": "./src/styles/core.css",
     "./styles.css": "./src/styles/index.css",
     "./base.css": "./src/styles/base.css",

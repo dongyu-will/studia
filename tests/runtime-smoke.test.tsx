@@ -113,6 +113,33 @@ describe("runtime barrel entrypoint smoke tests", () => {
     expect(html.match(/aria-checked="true"/g)).toHaveLength(1);
   });
 
+  it("replaces iconOnly children with SpinnerIcon while loading, while preserving normal button children", () => {
+    const { Button } = StudiaCore;
+    const iconOnlyHtml = renderToString(() => (
+      <Button iconOnly loading aria-label="Quick save">
+        <span data-testid="icon-child">AI</span>
+      </Button>
+    ));
+    expect(iconOnlyHtml).toContain("animate-spin");
+    expect(iconOnlyHtml).not.toContain('data-testid="icon-child"');
+
+    const regularHtml = renderToString(() => (
+      <Button loading>
+        <span data-testid="label-child">Save</span>
+      </Button>
+    ));
+    expect(regularHtml).toContain("animate-spin");
+    expect(regularHtml).toContain('data-testid="label-child"');
+
+    const preservedIconOnlyHtml = renderToString(() => (
+      <Button iconOnly loading loadingIndicator={null} aria-label="Quick save">
+        <span data-testid="self-spin-icon">AI</span>
+      </Button>
+    ));
+    expect(preservedIconOnlyHtml).not.toContain("animate-spin");
+    expect(preservedIconOnlyHtml).toContain('data-testid="self-spin-icon"');
+  });
+
   it.each([false, true])("keeps mobile navigation when revealed is %s", (revealed) => {
     const { StudiaProvider } = StudiaCore;
     const { ReviewBar } = StudiaStudy;
@@ -166,6 +193,8 @@ describe("runtime barrel entrypoint smoke tests", () => {
       'data-material="glass"',
     );
     expect(StudiaCore).not.toHaveProperty("QuestionCard");
+    expect(StudiaCore).not.toHaveProperty("AiIcon");
+    expect(StudiaCore).not.toHaveProperty("HomeIcon");
   });
 
   it("renders StudiaProvider, every portaled overlay part, and study components with consistent scope attrs", () => {
@@ -345,6 +374,7 @@ describe("portal scope forwarding & packaging invariants", () => {
 
     const viteConfig = readFileSync(resolve(ROOT_DIR, "vite.config.ts"), "utf8");
     expect(viteConfig).toContain("studia-ui/study");
+    expect(viteConfig).toContain("studia-ui/icons");
     expect(viteConfig).toContain("studia-ui/optics");
     expect(viteConfig).toContain("studia-ui/provider");
   });

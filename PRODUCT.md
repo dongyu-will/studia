@@ -22,6 +22,8 @@ Studia 是面向 **SolidJS 2** 的基础组件与学习工具组件库，包名 
 | `studia-ui/highlighted-text` | 仅接入搜索命中标记。传入 `markClass` 时可以完全复用宿主样式 |
 | `studia-ui/optics` | 按需使用折射与弹簧工具 |
 | `studia-ui/study` | 学习工具组件及状态辅助函数 |
+| `studia-ui/icons` | 24 个自适应双态（`duotone` / `luminous`）与微动效图标组件及 `StudiaIcon` 注册表 |
+| `studia-ui/icons.css` | `studia-ui/icons` 所需的双态过渡、加载与微动效样式 |
 | `studia-ui/core.css` | 通用组件所需的变量、Tailwind 映射、基础样式与材质 |
 | `studia-ui/study.css` | 叠加在通用样式上的学习扩展样式 |
 | `studia-ui/styles.css` | 兼容现有项目的完整样式，包含通用和学习两部分 |

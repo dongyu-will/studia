@@ -34,7 +34,9 @@ export function createLoupeTrack(options: CreateLoupeTrackOptions): LoupeTrackHa
   const dragThreshold = options.dragThresholdPx ?? 6;
   const paddingPx = options.paddingPx;
 
-  const [trackEl, setTrackEl] = createSignal<HTMLElement | undefined>(undefined);
+  const [trackEl, setTrackEl] = createSignal<HTMLElement | undefined>(undefined, {
+    ownedWrite: true,
+  });
   const [innerWidth, setInnerWidth] = createSignal(0);
   const [pressed, setPressed] = createSignal(false);
   const [dragging, setDragging] = createSignal(false);

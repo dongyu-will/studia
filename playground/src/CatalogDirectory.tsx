@@ -1,4 +1,4 @@
-import { createEffect, createSignal, For } from "solid-js";
+import { createEffect, createSignal, For, Match, Switch } from "solid-js";
 import {
   Button,
   Sheet,
@@ -14,11 +14,12 @@ import {
   Toggle,
   ToggleGroup,
 } from "studia-ui";
+import { AiIcon, BankIcon, ListIcon, SettingsIcon } from "studia-ui/icons";
 import { language, t } from "./language";
 
 const categories = [
   {
-    icon: "M3 6h3m5 0h6M3 14h6m5 0h3M11 6a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0ZM14 14a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0Z",
+    id: "basic",
     label: () => t("Basic controls", "基础控件"),
     examples: [
       { id: "buttons", label: () => t("Buttons", "按钮") },
@@ -27,9 +28,17 @@ const categories = [
     ],
   },
   {
-    icon: "m10 2 8 4-8 4-8-4 8-4ZM2 10l8 4 8-4M2 14l8 4 8-4",
+    id: "materials",
     label: () => t("Materials", "材质效果"),
     examples: [{ id: "glass", label: () => t("Glass toolbar", "玻璃工具栏") }],
+  },
+  {
+    id: "icons",
+    label: () => t("Icons", "图标系统"),
+    examples: [
+      { id: "icons-wall", label: () => t("24 Core icons", "24 核心图标") },
+      { id: "icons-motion", label: () => t("Motion lab", "动效实验室") },
+    ],
   },
 ] as const;
 
@@ -65,19 +74,17 @@ function DirectoryItems(props: DirectoryProps) {
             <SidebarItem
               active={props.selection.category === category}
               leading={
-                <svg
-                  aria-hidden="true"
-                  width="17"
-                  height="17"
-                  viewBox="0 0 20 20"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.5"
-                  stroke-linejoin="round"
-                  stroke-linecap="round"
-                >
-                  <path d={category.icon} />
-                </svg>
+                <Switch>
+                  <Match when={category.id === "basic"}>
+                    <SettingsIcon active={props.selection.category === category} size={18} />
+                  </Match>
+                  <Match when={category.id === "materials"}>
+                    <BankIcon active={props.selection.category === category} size={18} />
+                  </Match>
+                  <Match when={category.id === "icons"}>
+                    <AiIcon active={props.selection.category === category} size={18} />
+                  </Match>
+                </Switch>
               }
               onClick={() => props.onSelect({ category })}
             >
@@ -178,18 +185,7 @@ export function CategoryPicker(props: DirectoryProps) {
           render={(p) => (
             <Button {...p} variant="secondary" class="w-full min-h-11 justify-start px-2">
               <span class="flex shrink-0 items-center gap-2">
-                <svg
-                  aria-hidden="true"
-                  width="16"
-                  height="16"
-                  viewBox="0 0 16 16"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.5"
-                  stroke-linecap="round"
-                >
-                  <path d="M2 3h1m3 0h8M2 8h1m3 0h8M2 13h1m3 0h8" />
-                </svg>
+                <ListIcon size={16} />
                 <span class="sr-only">{t("Directory", "目录")}</span>
               </span>
               <span class="whitespace-normal text-left text-sm leading-tight">

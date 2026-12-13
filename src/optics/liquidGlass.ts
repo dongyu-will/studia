@@ -81,7 +81,9 @@ export function createLiquidGlassRef(
   readOpts: Accessor<LiquidGlassDirectiveOptions>,
   filterProperty?: `--${string}`,
 ): (el: HTMLElement | undefined) => void {
-  const [hostEl, setHostEl] = createSignal<HTMLElement | undefined>(undefined);
+  const [hostEl, setHostEl] = createSignal<HTMLElement | undefined>(undefined, {
+    ownedWrite: true,
+  });
   const activeHost = createMemo(() => (readOpts().enabled === false ? undefined : hostEl()));
   const [box, setBox] = createSignal<{ el: HTMLElement; w: number; h: number } | null>(null);
 

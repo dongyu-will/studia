@@ -266,6 +266,8 @@ describe("studia-ui public core exports", () => {
       "./highlighted-text",
       "./core.css",
       "./study",
+      "./icons",
+      "./icons.css",
       "./optics",
       "./optics/math",
       "./provider",

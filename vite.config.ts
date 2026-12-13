@@ -21,6 +21,10 @@ export default defineConfig({
         find: "studia-ui/provider",
         replacement: resolve(import.meta.dirname, "src/provider/index.ts"),
       },
+      {
+        find: "studia-ui/icons",
+        replacement: resolve(import.meta.dirname, "src/icons/index.ts"),
+      },
       { find: /^studia-ui$/, replacement: resolve(import.meta.dirname, "src/index.ts") },
     ],
   },

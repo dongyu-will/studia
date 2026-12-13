@@ -35,6 +35,7 @@ import {
   useStudia,
   type TabBarItem,
 } from "studia-ui";
+import { AiIcon, BankIcon, HomeIcon, KnowledgeIcon, ReviewIcon, StarIcon } from "studia-ui/icons";
 import {
   DEFAULT_MASTERY_RATINGS,
   ExplanationContent,
@@ -313,37 +314,6 @@ const FORMULA_CARDS = [
   },
 ];
 
-const MOBILE_TABS: readonly TabBarItem<MobileTabId>[] = [
-  {
-    value: "home",
-    get label() {
-      return t("Home", "首页");
-    },
-    icon: <HomeIcon />,
-  },
-  {
-    value: "review",
-    get label() {
-      return t("Review", "复习");
-    },
-    icon: <ReviewIcon />,
-  },
-  {
-    value: "bank",
-    get label() {
-      return t("Bank", "题库");
-    },
-    icon: <BankIcon />,
-  },
-  {
-    value: "knowledge",
-    get label() {
-      return t("Library", "知识");
-    },
-    icon: <BookIcon />,
-  },
-];
-
 const RATING_WITH_HINTS: readonly ReviewRatingOption<MasteryRating>[] = DEFAULT_MASTERY_RATINGS.map(
   (item) => ({
     ...item,
@@ -369,117 +339,12 @@ const MOBILE_RATINGS: readonly ReviewRatingOption<MasteryRating>[] = DEFAULT_MAS
   }),
 );
 
-function HomeIcon() {
-  return (
-    <svg
-      aria-hidden="true"
-      class="size-4"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="1.8"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-    >
-      <path d="M3 10.5 12 3l9 7.5" />
-      <path d="M5 9.5V20h14V9.5" />
-    </svg>
-  );
-}
-
-function ReviewIcon() {
-  return (
-    <svg
-      aria-hidden="true"
-      class="size-4"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="1.8"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-    >
-      <path d="M12 6v6l4 2" />
-      <circle cx="12" cy="12" r="9" />
-    </svg>
-  );
-}
-
-function BankIcon() {
-  return (
-    <svg
-      aria-hidden="true"
-      class="size-4"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="1.8"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-    >
-      <rect x="4" y="4" width="16" height="16" rx="3" />
-      <path d="M8 9h8M8 13h8M8 17h5" />
-    </svg>
-  );
-}
-
-function BookIcon() {
-  return (
-    <svg
-      aria-hidden="true"
-      class="size-4"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="1.8"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-    >
-      <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
-    </svg>
-  );
-}
-
-function SparkleIcon() {
-  return (
-    <svg
-      aria-hidden="true"
-      class="size-4"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="1.8"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-    >
-      <path d="m12 3 1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9Z" />
-    </svg>
-  );
-}
-
-function BookmarkIcon(props: { filled?: boolean }) {
-  return (
-    <svg
-      aria-hidden="true"
-      class="size-4"
-      viewBox="0 0 24 24"
-      fill={props.filled ? "currentColor" : "none"}
-      stroke="currentColor"
-      stroke-width="1.8"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-    >
-      <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
-    </svg>
-  );
-}
-
 function MoreDotsIcon() {
   return (
-    <svg aria-hidden="true" class="size-4" viewBox="0 0 24 24" fill="currentColor">
-      <circle cx="5" cy="12" r="1.75" />
-      <circle cx="12" cy="12" r="1.75" />
-      <circle cx="19" cy="12" r="1.75" />
+    <svg aria-hidden="true" class="size-4" viewBox="0 0 20 20" fill="currentColor">
+      <circle cx="4.5" cy="10" r="1.45" />
+      <circle cx="10" cy="10" r="1.45" />
+      <circle cx="15.5" cy="10" r="1.45" />
     </svg>
   );
 }
@@ -489,14 +354,14 @@ function BackIcon() {
     <svg
       aria-hidden="true"
       class="size-4"
-      viewBox="0 0 24 24"
+      viewBox="0 0 20 20"
       fill="none"
       stroke="currentColor"
-      stroke-width="2"
+      stroke-width="1.65"
       stroke-linecap="round"
       stroke-linejoin="round"
     >
-      <path d="m15 18-6-6 6-6" />
+      <path d="m12.5 15-5-5 5-5" />
     </svg>
   );
 }
@@ -506,14 +371,14 @@ function ChevronDownMiniIcon() {
     <svg
       aria-hidden="true"
       class="size-3.5"
-      viewBox="0 0 24 24"
+      viewBox="0 0 20 20"
       fill="none"
       stroke="currentColor"
-      stroke-width="2"
+      stroke-width="1.65"
       stroke-linecap="round"
       stroke-linejoin="round"
     >
-      <path d="m6 9 6 6 6-6" />
+      <path d="m5.5 7.75 4.5 4.5 4.5-4.5" />
     </svg>
   );
 }
@@ -541,6 +406,37 @@ export function StudyDemo(props: StudyDemoProps) {
   const [mobileScreen, setMobileScreen] = createSignal<MobileScreen>("practice");
   const [mobileTab, setMobileTab] = createSignal<MobileTabId>("review");
   const [aiTipOpen, setAiTipOpen] = createSignal(false);
+
+  const mobileTabs: readonly TabBarItem<MobileTabId>[] = [
+    {
+      value: "home",
+      get label() {
+        return t("Home", "首页");
+      },
+      icon: <HomeIcon active={mobileTab() === "home"} size={20} />,
+    },
+    {
+      value: "review",
+      get label() {
+        return t("Review", "复习");
+      },
+      icon: <ReviewIcon active={mobileTab() === "review"} size={20} />,
+    },
+    {
+      value: "bank",
+      get label() {
+        return t("Bank", "题库");
+      },
+      icon: <BankIcon active={mobileTab() === "bank"} size={20} />,
+    },
+    {
+      value: "knowledge",
+      get label() {
+        return t("Library", "知识");
+      },
+      icon: <KnowledgeIcon active={mobileTab() === "knowledge"} size={20} />,
+    },
+  ];
 
   const isMobile = createMemo(() => studia.platform() === "mobile");
 
@@ -883,7 +779,7 @@ export function StudyDemo(props: StudyDemoProps) {
                       isBookmarked() ? "st-study-hit-44 text-st-accent-text" : "st-study-hit-44"
                     }
                   >
-                    <BookmarkIcon filled={isBookmarked()} />
+                    <StarIcon active={isBookmarked()} size={18} />
                   </Button>
                   <Show when={!isMobile()}>
                     <QuestionActionsMenu question={q()} />
@@ -1205,7 +1101,7 @@ export function StudyDemo(props: StudyDemoProps) {
                 <div class="pointer-events-none absolute inset-x-3 bottom-3 z-20">
                   <div class="pointer-events-auto">
                     <TabBar
-                      items={MOBILE_TABS}
+                      items={mobileTabs}
                       value={mobileTab()}
                       onValueChange={(next) => {
                         setMobileTab(next);
@@ -1217,7 +1113,7 @@ export function StudyDemo(props: StudyDemoProps) {
                           active={aiTipOpen()}
                           onClick={() => setAiTipOpen((v) => !v)}
                         >
-                          <SparkleIcon />
+                          <AiIcon active={aiTipOpen()} size={20} />
                         </TabBarAction>
                       }
                     />

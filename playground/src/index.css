@@ -2,6 +2,7 @@
 @import "tailwindcss";
 @source '../../src';
 @import "../../src/styles/core.css";
+@import "../../src/styles/icons.css";
 
 html,
 body,
