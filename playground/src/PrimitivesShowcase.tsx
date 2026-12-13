@@ -1,0 +1,473 @@
+import { createSignal, For, Show } from "solid-js";
+import {
+  Badge,
+  Button,
+  clearBrowserSelection,
+  createSelectionAnchor,
+  createSharedTooltip,
+  FilterPopover,
+  GraphCanvas,
+  HeatmapCell,
+  HeatmapGrid,
+  HintTooltip,
+  InlineEditableText,
+  SelectionFloatingToolbar,
+  SharedTooltip,
+  SharedTooltipTrigger,
+  ToolbarButton,
+  TransferBoard,
+  TransferBoardItem,
+  TransferBoardList,
+  TruncatedTextTooltip,
+  type FilterSection,
+  type GraphCanvasApi,
+  type GridCell,
+  type TransferLists,
+} from "studia-ui";
+import { t } from "./language";
+
+export function FilterPopoverExample() {
+  const [status, setStatus] = createSignal("all");
+  const [topic, setTopic] = createSignal("all");
+  const [sort, setSort] = createSignal("recent");
+
+  const sections = (): FilterSection[] => [
+    {
+      id: "status",
+      label: t("Status", "掌握状态"),
+      value: status(),
+      defaultValue: "all",
+      onChange: setStatus,
+      options: [
+        { value: "all", label: t("All", "全部"), count: 24 },
+        { value: "due", label: t("Due", "待复习"), count: 8, triggerLabel: t("Due", "待复习") },
+        { value: "starred", label: t("Starred", "已收藏"), count: 5 },
+      ],
+    },
+    {
+      id: "topic",
+      label: t("Topic", "专题"),
+      value: topic(),
+      defaultValue: "all",
+      onChange: setTopic,
+      options: [
+        { value: "all", label: t("All", "全部"), count: 24 },
+        { value: "calculus", label: t("Calculus", "微积分"), count: 14 },
+        { value: "algebra", label: t("Linear Algebra", "线性代数"), count: 10 },
+      ],
+    },
+    {
+      id: "sort",
+      label: t("Sort by", "排序方式"),
+      kind: "sort",
+      value: sort(),
+      defaultValue: "recent",
+      onChange: setSort,
+      options: [
+        { value: "recent", label: t("Recent", "最近练习") },
+        { value: "mistakes", label: t("Most missed", "错题优先") },
+      ],
+    },
+  ];
+
+  return (
+    <div class="flex flex-col gap-3">
+      <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-st-separator bg-st-background px-3 py-2">
+        <span class="text-xs text-st-muted">
+          {t("Adaptive filter & sort popover", "带计数与快捷重置的筛选气泡")}
+        </span>
+        <FilterPopover
+          size="sm"
+          sections={sections()}
+          triggerLabel={t("Filter", "筛选")}
+          ariaLabel={t("Filters and sorting", "筛选与排序")}
+          resetLabel={t("Reset filters", "重置筛选")}
+          onReset={() => {
+            setStatus("all");
+            setTopic("all");
+            setSort("recent");
+          }}
+        />
+      </div>
+      <div class="flex flex-wrap items-center gap-1.5 text-xs">
+        <Badge variant="outline">
+          {t("Status", "状态")}: {status()}
+        </Badge>
+        <Badge variant="outline">
+          {t("Topic", "专题")}: {topic()}
+        </Badge>
+        <Badge tone="accent">
+          {t("Sort", "排序")}: {sort()}
+        </Badge>
+      </div>
+    </div>
+  );
+}
+
+export function InlineEditableExample() {
+  const [titles, setTitles] = createSignal([
+    { id: "deck-1", name: "Calculus — Limits & Continuity" },
+    { id: "deck-2", name: "Linear Algebra — Eigenvalues" },
+  ]);
+  const [lastCommitted, setLastCommitted] = createSignal<string | null>(null);
+
+  return (
+    <div class="flex flex-col gap-2.5">
+      <span class="text-xs text-st-muted">
+        {t("Double-click or press F2 to rename inline.", "双击或聚焦后按 F2 行内重命名。")}
+      </span>
+      <div class="flex flex-col gap-1.5">
+        <For each={titles()}>
+          {(item) => (
+            <div class="flex items-center justify-between gap-2 rounded-lg border border-st-separator bg-st-background px-3 py-2 text-xs font-medium text-st-foreground">
+              <InlineEditableText
+                id={item.id}
+                value={item.name}
+                ariaLabel={t("Deck title", "题组标题")}
+                editAriaLabel={t(`Edit ${item.name}`, `重命名：${item.name}`)}
+                onCommit={(next) => {
+                  setTitles((prev) =>
+                    prev.map((row) => (row.id === item.id ? { ...row, name: next } : row)),
+                  );
+                  setLastCommitted(next);
+                }}
+              />
+              <span class="shrink-0 text-[11px] text-st-subtle-foreground">
+                {t("Double-click", "双击编辑")}
+              </span>
+            </div>
+          )}
+        </For>
+      </div>
+      <Show when={lastCommitted()}>
+        {(committed) => (
+          <span role="status" class="text-xs text-st-muted">
+            {t("Renamed to", "已更新为")}: {committed()}
+          </span>
+        )}
+      </Show>
+    </div>
+  );
+}
+
+export function TooltipsExample() {
+  const sharedTip = createSharedTooltip();
+
+  return (
+    <div class="flex flex-col gap-3">
+      <div class="flex flex-wrap items-center gap-2">
+        <HintTooltip
+          label={t("Save progress", "保存进度")}
+          shortcut="⌘S"
+          render={(tp) => (
+            <Button {...tp} variant="secondary" size="sm">
+              {t("Hint tooltip", "带快捷键提示")}
+            </Button>
+          )}
+        />
+
+        <SharedTooltip controller={sharedTip} />
+        <SharedTooltipTrigger
+          controller={sharedTip}
+          label={t("Bold selection", "加粗选中内容")}
+          shortcut="⌘B"
+          render={(tp) => (
+            <Button {...tp} variant="ghost" size="sm">
+              B
+            </Button>
+          )}
+        />
+        <SharedTooltipTrigger
+          controller={sharedTip}
+          label={t("Highlight formula", "高亮公式")}
+          shortcuts={["⌘H", "M"]}
+          render={(tp) => (
+            <Button {...tp} variant="ghost" size="sm">
+              H
+            </Button>
+          )}
+        />
+      </div>
+
+      <div class="flex items-center gap-2 rounded-lg border border-st-separator bg-st-background px-3 py-2 text-xs">
+        <span class="shrink-0 text-st-subtle-foreground">
+          {t("Overflow only:", "仅溢出时提示:")}
+        </span>
+        <TruncatedTextTooltip
+          label={t(
+            "Mean Value Theorem & Taylor Expansion Summary Notes",
+            "中值定理与泰勒展开综合推导笔记（长文本溢出提示）",
+          )}
+          class="min-w-0 max-w-44 truncate font-medium text-st-foreground"
+        />
+      </div>
+    </div>
+  );
+}
+
+const HEATMAP_LEVELS = [
+  [0, 1, 2, 0, 3, 2, 1],
+  [1, 2, 3, 2, 1, 0, 2],
+  [2, 3, 1, 3, 2, 1, 0],
+  [0, 1, 2, 3, 3, 2, 1],
+] as const;
+
+export function HeatmapGridExample() {
+  const [active, setActive] = createSignal<GridCell>({ row: 1, col: 2 });
+
+  const levelClass = (level: number) => {
+    if (level === 0) return "bg-st-surface-subtle";
+    if (level === 1) return "bg-st-accent/25";
+    if (level === 2) return "bg-st-accent/55";
+    return "bg-st-accent";
+  };
+
+  return (
+    <div class="flex flex-col gap-3">
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-xs text-st-muted">
+          {t("Arrow keys move focus across cells", "支持方向键与 Home/End 漫游")}
+        </span>
+        <span class="text-xs tabular-nums text-st-subtle-foreground">
+          ({active().row + 1}, {active().col + 1})
+        </span>
+      </div>
+
+      <HeatmapGrid
+        rows={4}
+        cols={7}
+        defaultActive={{ row: 1, col: 2 }}
+        onActiveChange={(cell) => setActive(cell)}
+        aria-label={t("Weekly study heatmap", "每周学习热力网格")}
+        class="inline-flex w-fit flex-col gap-1.5 rounded-xl border border-st-separator bg-st-background p-3"
+      >
+        <For each={HEATMAP_LEVELS}>
+          {(rowItems, r) => (
+            <div role="row" class="grid grid-cols-7 gap-1.5">
+              <For each={rowItems}>
+                {(level, c) => (
+                  <HeatmapCell
+                    id={`hm-${r()}-${c()}`}
+                    row={r()}
+                    col={c()}
+                    aria-label={t(
+                      `Row ${r() + 1} Col ${c() + 1}: ${level} sessions`,
+                      `第 ${r() + 1} 行第 ${c() + 1} 列：${level} 次练习`,
+                    )}
+                    class={[
+                      "st-focus-ring size-6 cursor-pointer rounded-md border border-transparent transition-transform data-[selected]:ring-2 data-[selected]:ring-st-focus",
+                      levelClass(level),
+                    ]}
+                  />
+                )}
+              </For>
+            </div>
+          )}
+        </For>
+      </HeatmapGrid>
+    </div>
+  );
+}
+
+export function TransferBoardExample() {
+  const [lists, setLists] = createSignal<TransferLists>({
+    queue: ["limits", "series"],
+    done: ["integrals"],
+  });
+
+  const labels = (): Record<string, string> => ({
+    limits: t("Limits & Continuity", "极限与连续"),
+    series: t("Power Series", "幂级数展开"),
+    integrals: t("Definite Integrals", "定积分计算"),
+  });
+
+  const columnTitles = (): Record<string, string> => ({
+    queue: t("To review", "待复习"),
+    done: t("Reviewed", "已完成"),
+  });
+
+  return (
+    <div class="flex flex-col gap-2.5">
+      <span class="text-xs text-st-muted">
+        {t(
+          "Drag cards or press Space + Arrow keys to transfer across columns.",
+          "拖拽卡片，或聚焦后按空格键配合方向键跨栏移动。",
+        )}
+      </span>
+      <TransferBoard
+        lists={lists()}
+        order={["queue", "done"]}
+        label={(k) => labels()[k]}
+        listLabel={(l) => columnTitles()[l]}
+        onTransfer={(next) => setLists(next)}
+        class="grid gap-3 sm:grid-cols-2"
+      >
+        <For each={["queue", "done"]}>
+          {(col) => (
+            <TransferBoardList
+              value={col}
+              class="flex min-h-24 flex-col gap-1.5 rounded-xl border border-st-separator bg-st-background p-2.5"
+            >
+              <div class="flex items-center justify-between px-1 text-xs font-semibold text-st-foreground">
+                <span>{columnTitles()[col]}</span>
+                <span class="tabular-nums text-st-subtle-foreground">
+                  {(lists()[col] ?? []).length}
+                </span>
+              </div>
+              <For each={lists()[col] ?? []}>
+                {(itemKey) => (
+                  <TransferBoardItem
+                    value={itemKey}
+                    class="st-focus-ring cursor-grab rounded-lg border border-st-separator bg-st-surface px-2.5 py-2 text-xs font-medium text-st-foreground shadow-xs data-[dragging]:opacity-40 data-[moving]:ring-2 data-[moving]:ring-st-focus"
+                  >
+                    {labels()[itemKey] ?? itemKey}
+                  </TransferBoardItem>
+                )}
+              </For>
+            </TransferBoardList>
+          )}
+        </For>
+      </TransferBoard>
+    </div>
+  );
+}
+
+export function GraphCanvasExample() {
+  const [zoom, setZoom] = createSignal(1);
+  let canvasApi: GraphCanvasApi | undefined;
+
+  return (
+    <div class="flex flex-col gap-2.5">
+      <span class="text-xs text-st-muted">
+        {t(
+          "Drag blank space to pan, scroll/pinch or use controls to zoom.",
+          "拖拽空白处平移，滚轮或控制按钮缩放。",
+        )}
+      </span>
+      <GraphCanvas
+        aria-label={t("Concept dependency canvas", "知识点关系画布")}
+        minZoom={0.6}
+        maxZoom={1.6}
+        onApiReady={(api) => {
+          canvasApi = api;
+        }}
+        onViewportChange={(vp) => setZoom(vp.zoom)}
+        class="st-paper-dot h-48 w-full rounded-xl border border-st-separator bg-st-background"
+        overlay={
+          <div
+            data-viewport-control=""
+            class="absolute right-2.5 bottom-2.5 flex items-center gap-1 rounded-lg border border-st-separator bg-st-surface/90 px-1.5 py-1 shadow-xs"
+          >
+            <Button
+              size="xs"
+              variant="ghost"
+              aria-label={t("Zoom out", "缩小")}
+              onClick={() => canvasApi?.viewport.zoomBy(0.85)}
+            >
+              −
+            </Button>
+            <span class="min-w-10 text-center text-[11px] tabular-nums text-st-muted">
+              {Math.round(zoom() * 100)}%
+            </span>
+            <Button
+              size="xs"
+              variant="ghost"
+              aria-label={t("Zoom in", "放大")}
+              onClick={() => canvasApi?.viewport.zoomBy(1.15)}
+            >
+              +
+            </Button>
+            <Button
+              size="xs"
+              variant="secondary"
+              onClick={() =>
+                canvasApi?.viewport.setViewport({ x: 0, y: 0, zoom: 1 }, { reason: "imperative" })
+              }
+            >
+              {t("Reset", "重置")}
+            </Button>
+          </div>
+        }
+      >
+        <div class="relative h-44 w-80">
+          <div
+            data-graph-node=""
+            class="absolute top-6 left-6 rounded-lg border border-st-separator bg-st-surface px-2.5 py-1.5 text-xs font-medium text-st-foreground shadow-xs"
+          >
+            {t("Limits", "极限")}
+          </div>
+          <div
+            data-graph-node=""
+            class="absolute top-16 left-36 rounded-lg border border-st-accent bg-st-accent-bg px-2.5 py-1.5 text-xs font-medium text-st-accent-text"
+          >
+            {t("Derivatives", "导数")}
+          </div>
+          <div
+            data-graph-node=""
+            class="absolute top-28 left-60 rounded-lg border border-st-separator bg-st-surface px-2.5 py-1.5 text-xs font-medium text-st-foreground shadow-xs"
+          >
+            {t("Integrals", "积分")}
+          </div>
+        </div>
+      </GraphCanvas>
+    </div>
+  );
+}
+
+export function SelectionToolbarExample() {
+  const [savedExcerpt, setSavedExcerpt] = createSignal<string | null>(null);
+  const anchor = createSelectionAnchor({
+    hostSelector: "[data-selection-demo]",
+    resolve: ({ excerpt }) => ({ excerpt }),
+  });
+
+  return (
+    <div class="flex flex-col gap-2.5">
+      <div
+        data-selection-demo=""
+        class="rounded-xl border border-st-separator bg-st-surface px-3.5 py-3 text-xs leading-relaxed text-st-foreground select-text"
+      >
+        {t(
+          "Select any phrase in this sentence to reveal the floating selection toolbar above your range.",
+          "用鼠标或键盘选中这句话中的任意片段，即可在选区上方呼出悬浮工具栏。",
+        )}
+      </div>
+
+      <Show when={savedExcerpt()}>
+        {(text) => (
+          <span role="status" class="text-xs text-st-muted">
+            {t("Captured excerpt", "已捕获选区")}: “{text()}”
+          </span>
+        )}
+      </Show>
+
+      <SelectionFloatingToolbar
+        ariaLabel={t("Selection actions", "选区操作")}
+        selection={anchor.selection()}
+        onToolbarRef={anchor.setToolbarEl}
+      >
+        {(snap) => (
+          <>
+            <ToolbarButton
+              onClick={() => {
+                setSavedExcerpt(snap().excerpt);
+                anchor.clearSelection();
+                clearBrowserSelection();
+              }}
+            >
+              {t("Highlight", "批注高亮")}
+            </ToolbarButton>
+            <ToolbarButton
+              onClick={() => {
+                setSavedExcerpt(snap().excerpt);
+                anchor.clearSelection();
+              }}
+            >
+              {t("Quote", "引用")}
+            </ToolbarButton>
+          </>
+        )}
+      </SelectionFloatingToolbar>
+    </div>
+  );
+}

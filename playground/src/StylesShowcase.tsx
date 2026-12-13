@@ -9,6 +9,7 @@ import {
   DialogDescription,
   DialogTitle,
   DialogTrigger,
+  ExpandableSearch,
   Input,
   InputClear,
   InputGroup,
@@ -37,43 +38,30 @@ export function ExpandableSearchExample() {
     <div class="flex flex-col gap-3">
       <div class="flex items-center justify-between gap-2 rounded-xl border border-st-separator bg-st-background px-3 py-2">
         <span class="text-xs text-st-muted">
-          {expanded()
-            ? t("Click icon to collapse", "点击图标可收起")
+          {expanded() || value().trim().length > 0
+            ? t("Press Escape or clear to collapse", "按 Esc 或清空内容自动收起")
             : t("Compact search trigger", "紧凑图标触发，展开即输入")}
         </span>
-        <InputGroup
-          data-expanded={expanded() ? "true" : "false"}
-          data-trigger-variant="secondary"
-          class={
-            expanded()
-              ? "st-expandable-search h-8 w-44 rounded-lg"
-              : "st-expandable-search h-8 w-8 rounded-lg"
-          }
-        >
-          <button
-            type="button"
-            aria-label={t("Toggle search", "展开或收起搜索")}
-            class="st-plain-button flex size-8 shrink-0 items-center justify-center text-st-muted"
-            onClick={() => setExpanded((prev) => !prev)}
-          >
-            <SearchIcon size={15} />
-          </button>
-          <Show when={expanded()}>
-            <Input
-              aria-label={t("Quick filter", "快速筛选")}
-              placeholder={t("Filter...", "筛选...")}
-              value={value()}
-              onValueChange={(next) => setValue(next)}
-              class="h-7 text-xs"
-            />
-          </Show>
-        </InputGroup>
+        <ExpandableSearch
+          size="sm"
+          value={value()}
+          onValueChange={setValue}
+          open={expanded()}
+          onOpenChange={setExpanded}
+          placeholder={t("Filter...", "筛选...")}
+          ariaLabel={t("Quick filter", "快速筛选")}
+          clearAriaLabel={t("Clear search", "清空搜索")}
+          tooltipLabel={t("Search", "搜索")}
+          shortcut="/"
+        />
       </div>
       <div class="text-xs text-st-muted">
-        {t(
-          "Shares identical border, surface, and focus ring with standard inputs.",
-          "展开后与标准输入框、搜索框共用同一套边框、底色与聚焦反馈。",
-        )}
+        {value()
+          ? `${t("Query", "当前关键词")}: ${value()}`
+          : t(
+              "Shares identical border, surface, and focus ring with standard inputs.",
+              "展开后与标准输入框、搜索框共用同一套边框、底色与聚焦反馈。",
+            )}
       </div>
     </div>
   );

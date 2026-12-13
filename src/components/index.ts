@@ -1004,12 +1004,22 @@ export {
   type ToolbarVariant,
 } from "./Toolbar/Toolbar";
 export {
+  createSharedTooltip,
   createTooltipController,
+  HintTooltip,
+  nonButtonTooltipProps,
+  SharedTooltip,
+  SharedTooltipTrigger,
   Tooltip,
   TooltipArrow,
   TooltipContent,
   TooltipShortcut,
   TooltipTrigger,
+  TruncatedTextTooltip,
+  type HintTooltipProps,
+  type SharedTooltipController,
+  type SharedTooltipPayload,
+  type TooltipAlign,
   type TooltipArrowState,
   type TooltipContentProps,
   type TooltipContentState,
@@ -1018,6 +1028,7 @@ export {
   type TooltipProps,
   type TooltipShortcutProps,
   type TooltipShortcutState,
+  type TooltipSide,
   type TooltipTriggerState,
 } from "./Tooltip/Tooltip";
 export {
@@ -1084,3 +1095,55 @@ export {
   type RichToken,
   type RichTokenKind,
 } from "./RichInput/query";
+export { ExpandableSearch, type ExpandableSearchProps } from "./ExpandableSearch/ExpandableSearch";
+export {
+  FilterPopover,
+  resolveVisibleFilterSections,
+  type FilterOption,
+  type FilterPopoverProps,
+  type FilterSection,
+} from "./FilterPopover/FilterPopover";
+export {
+  InlineEditableText,
+  type InlineEditableTextOptions,
+  type InlineEditableTextProps,
+  type InlineEditableTextState,
+} from "./InlineEditableText/InlineEditableText";
+export {
+  HeatmapCell,
+  HeatmapGrid,
+  type GridCell,
+  type GridFocusReason,
+  type HeatmapGridOptions,
+  type HeatmapGridState,
+} from "./HeatmapGrid/HeatmapGrid";
+export {
+  TransferBoard,
+  TransferBoardItem,
+  TransferBoardList,
+  type TransferBoardOptions,
+  type TransferBoardState,
+  type TransferDetails,
+  type TransferDraft,
+  type TransferLists,
+  type TransferReason,
+} from "./TransferBoard/TransferBoard";
+export {
+  GraphCanvas,
+  type CanvasRect,
+  type GraphCanvasApi,
+  type GraphCanvasOptions,
+  type GraphCanvasState,
+  type Viewport,
+  type ViewportReason,
+} from "./GraphCanvas/GraphCanvas";
+export {
+  clearBrowserSelection,
+  createSelectionAnchor,
+  SelectionFloatingToolbar,
+  toSelectionVirtualAnchor,
+  type ResolvedSelection,
+  type SelectionAnchorOptions,
+  type SelectionFloatingToolbarProps,
+  type SelectionRect,
+} from "./SelectionFloatingToolbar/SelectionFloatingToolbar";

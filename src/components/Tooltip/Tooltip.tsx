@@ -1,3 +1,4 @@
+import type { JSX } from "@solidjs/web";
 import {
   createTooltipController,
   Tooltip as UiTooltip,
@@ -13,10 +14,15 @@ import {
   type TooltipShortcutState,
   type TooltipTriggerState,
 } from "@ui-sdk/solid/tooltip";
-import { omit } from "solid-js";
-import { useStudia } from "../../provider";
+import { createMemo, For, omit, Show } from "solid-js";
+import { useOptionalStudia } from "../../provider/StudiaProvider";
 
 export { UiTooltip as Tooltip, UiTooltipTrigger as TooltipTrigger };
+
+export type TooltipSide = "top" | "bottom" | "left" | "right";
+export type TooltipAlign = "start" | "center" | "end";
+
+const DEFAULT_TOOLTIP_DELAY_MS = 700;
 
 export type TooltipContentProps<Payload = unknown> = Omit<
   Parameters<typeof UiTooltipContent<Payload>>[0],
@@ -26,13 +32,13 @@ export type TooltipContentProps<Payload = unknown> = Omit<
 };
 
 export function TooltipContent<Payload = unknown>(props: TooltipContentProps<Payload>) {
-  const studia = useStudia();
+  const studia = useOptionalStudia();
   const rest = omit(props, "class");
 
   return (
     <UiTooltipContent<Payload>
       {...rest}
-      {...studia.scopeAttrs()}
+      {...studia?.scopeAttrs()}
       class={() =>
         props.class
           ? `st-tooltip-content st-popover ${props.class}`
@@ -56,6 +62,251 @@ export function TooltipShortcut(props: TooltipShortcutProps) {
       {...rest}
       class={() => (props.class ? `st-tooltip-shortcut ${props.class}` : "st-tooltip-shortcut")}
     />
+  );
+}
+
+/**
+ * Strips button-specific trigger attributes when binding a tooltip trigger
+ * to a non-button element (`span`, `h1`, `div`, etc.).
+ */
+export function nonButtonTooltipProps<T extends Record<string, unknown>>(
+  tp: T,
+): Omit<T, "type" | "data-slot"> {
+  return omit(tp, "type", "data-slot") as unknown as Omit<T, "type" | "data-slot">;
+}
+
+function ShortcutList(props: { shortcut?: string; shortcuts?: readonly string[] }) {
+  const list = createMemo(() =>
+    props.shortcuts && props.shortcuts.length > 0
+      ? props.shortcuts
+      : props.shortcut
+        ? [props.shortcut]
+        : [],
+  );
+
+  return (
+    <Show when={list().length > 0}>
+      <span class="inline-flex shrink-0 items-center gap-0.5">
+        <For each={list()}>
+          {(item, idx) => (
+            <>
+              <Show when={idx() > 0}>
+                <span class="px-0.5 text-[10px] opacity-60" aria-hidden="true">
+                  /
+                </span>
+              </Show>
+              <TooltipShortcut shortcut={item} />
+            </>
+          )}
+        </For>
+      </span>
+    </Show>
+  );
+}
+
+export interface HintTooltipProps {
+  label?: string;
+  shortcut?: string;
+  shortcuts?: readonly string[];
+  side?: TooltipSide;
+  align?: TooltipAlign;
+  sideOffset?: number;
+  delay?: number;
+  closeDelay?: number;
+  disabled?: boolean;
+  closeOnPress?: boolean;
+  type?: "label" | "description";
+  onPress?: (event: MouseEvent) => void;
+  contentClass?: string;
+  render: (props: Record<string, unknown>) => JSX.Element;
+}
+
+export function HintTooltip(props: HintTooltipProps) {
+  const isDisabled = () => Boolean(props.disabled) || !props.label?.trim();
+  const primaryShortcut = () =>
+    props.shortcut ?? (props.shortcuts && props.shortcuts[0]) ?? undefined;
+
+  return (
+    <UiTooltip
+      delay={props.delay ?? DEFAULT_TOOLTIP_DELAY_MS}
+      closeDelay={props.closeDelay}
+      shortcut={primaryShortcut()}
+      disabled={isDisabled()}
+      closeOnPress={props.closeOnPress}
+      type={props.type}
+    >
+      <UiTooltipTrigger
+        onClick={props.onPress}
+        render={(triggerProps) => props.render(triggerProps)}
+      />
+      <TooltipContent
+        side={props.side ?? "top"}
+        align={props.align ?? "center"}
+        sideOffset={props.sideOffset ?? 6}
+        class={props.contentClass}
+      >
+        <span>{props.label ?? ""}</span>
+        <ShortcutList shortcut={props.shortcut} shortcuts={props.shortcuts} />
+      </TooltipContent>
+    </UiTooltip>
+  );
+}
+
+export interface SharedTooltipPayload {
+  label: string;
+  shortcut?: string;
+  shortcuts?: readonly string[];
+}
+
+export type SharedTooltipController = ReturnType<
+  typeof createTooltipController<SharedTooltipPayload>
+>;
+
+export function createSharedTooltip(): SharedTooltipController {
+  return createTooltipController<SharedTooltipPayload>();
+}
+
+export function SharedTooltip(props: {
+  controller: SharedTooltipController;
+  side?: TooltipSide;
+  align?: TooltipAlign;
+  sideOffset?: number;
+  delay?: number;
+  closeDelay?: number;
+  closeOnPress?: boolean;
+  type?: "label" | "description";
+  contentClass?: string;
+}) {
+  return (
+    <UiTooltip
+      controller={props.controller}
+      delay={props.delay ?? DEFAULT_TOOLTIP_DELAY_MS}
+      closeDelay={props.closeDelay}
+      closeOnPress={props.closeOnPress}
+      type={props.type}
+    >
+      <TooltipContent<SharedTooltipPayload>
+        side={props.side ?? "top"}
+        align={props.align ?? "center"}
+        sideOffset={props.sideOffset ?? 6}
+        class={props.contentClass}
+      >
+        {(state) => (
+          <>
+            <span>{state.payload?.label ?? ""}</span>
+            <ShortcutList shortcut={state.payload?.shortcut} shortcuts={state.payload?.shortcuts} />
+          </>
+        )}
+      </TooltipContent>
+    </UiTooltip>
+  );
+}
+
+export function SharedTooltipTrigger(props: {
+  controller: SharedTooltipController;
+  label?: string;
+  shortcut?: string;
+  shortcuts?: readonly string[];
+  onPress?: (event: MouseEvent) => void;
+  render: (props: Record<string, unknown>) => JSX.Element;
+}) {
+  const cleanLabel = () => props.label?.trim() ?? "";
+
+  return (
+    <Show
+      when={cleanLabel().length > 0}
+      fallback={props.render(props.onPress ? { onClick: props.onPress } : {})}
+    >
+      <UiTooltipTrigger
+        controller={props.controller}
+        payload={{
+          label: cleanLabel(),
+          shortcut: props.shortcut,
+          shortcuts: props.shortcuts,
+        }}
+        onClick={props.onPress}
+        render={(triggerProps) => props.render(triggerProps)}
+      />
+    </Show>
+  );
+}
+
+export function TruncatedTextTooltip(props: {
+  label: string;
+  side?: TooltipSide;
+  align?: TooltipAlign;
+  sideOffset?: number;
+  delay?: number;
+  as?: "span" | "h1" | "div";
+  class?: JSX.HTMLAttributes<HTMLElement>["class"];
+  contentClass?: string;
+  children?: JSX.Element;
+}) {
+  let textEl: HTMLElement | undefined;
+
+  return (
+    <UiTooltip
+      delay={props.delay ?? DEFAULT_TOOLTIP_DELAY_MS}
+      disabled={!props.label.trim()}
+      type="label"
+      onOpenChange={(open, details) => {
+        if (open && textEl && textEl.scrollWidth <= textEl.clientWidth) {
+          details.cancel();
+        }
+      }}
+    >
+      <UiTooltipTrigger
+        render={(tp) => {
+          const clean = nonButtonTooltipProps(tp);
+          const refHandler = (el: HTMLElement) => {
+            textEl = el;
+            const tpRef = (clean as { ref?: (el: HTMLElement) => void }).ref;
+            if (typeof tpRef === "function") {
+              tpRef(el);
+            }
+          };
+          if (props.as === "h1") {
+            return (
+              <h1
+                {...(clean as JSX.HTMLAttributes<HTMLHeadingElement>)}
+                ref={refHandler}
+                class={props.class}
+              >
+                {props.children ?? props.label}
+              </h1>
+            );
+          }
+          if (props.as === "div") {
+            return (
+              <div
+                {...(clean as JSX.HTMLAttributes<HTMLDivElement>)}
+                ref={refHandler}
+                class={props.class}
+              >
+                {props.children ?? props.label}
+              </div>
+            );
+          }
+          return (
+            <span
+              {...(clean as JSX.HTMLAttributes<HTMLSpanElement>)}
+              ref={refHandler}
+              class={props.class}
+            >
+              {props.children ?? props.label}
+            </span>
+          );
+        }}
+      />
+      <TooltipContent
+        side={props.side ?? "top"}
+        align={props.align ?? "center"}
+        sideOffset={props.sideOffset ?? 6}
+        class={props.contentClass}
+      >
+        {props.label}
+      </TooltipContent>
+    </UiTooltip>
   );
 }
 

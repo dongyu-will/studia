@@ -20,7 +20,7 @@ import {
 import type { JSX } from "@solidjs/web";
 import { omit } from "solid-js";
 import { composeRefs, liquidGlass } from "../../optics";
-import { useStudia } from "../../provider";
+import { useOptionalStudia } from "../../provider/StudiaProvider";
 
 export { UiPopover as Popover, UiPopoverTrigger as PopoverTrigger };
 
@@ -32,17 +32,18 @@ export type PopoverContentProps<Payload = unknown> = Omit<
 };
 
 export function PopoverContent<Payload = unknown>(props: PopoverContentProps<Payload>) {
-  const studia = useStudia();
+  const studia = useOptionalStudia();
+  const platform = () => studia?.platform() ?? "desktop";
   const glassRef = liquidGlass({
     get enabled() {
-      return studia.platform() === "mobile";
+      return platform() === "mobile";
     },
     bezelWidth: 16,
     strength: 0.9,
     blur: 2.0,
     dispersion: 0.06,
     get radius() {
-      return studia.platform() === "mobile" ? 22 : 14;
+      return platform() === "mobile" ? 22 : 14;
     },
   });
   const rest = omit(props, "class", "ref");
@@ -50,7 +51,7 @@ export function PopoverContent<Payload = unknown>(props: PopoverContentProps<Pay
   return (
     <UiPopoverContent<Payload>
       {...rest}
-      {...studia.scopeAttrs()}
+      {...studia?.scopeAttrs()}
       ref={composeRefs(props.ref as ((el: HTMLDivElement) => void) | undefined, glassRef)}
       class={() =>
         props.class

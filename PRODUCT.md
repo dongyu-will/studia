@@ -13,7 +13,7 @@ Studia 是面向 **SolidJS 2** 的基础组件与学习工具组件库，包名 
 
 | 入口 | 用途 |
 | --- | --- |
-| `studia-ui` | 52 个基础组件、Provider 和光学工具。组件清单见 [公开导出](src/components/index.ts) |
+| `studia-ui` | 59 个基础组件、Provider 和光学工具。组件清单见 [公开导出](src/components/index.ts) |
 | `studia-ui/button` | 操作按钮、图标按钮、加载状态和尺寸。自定义表面可用 `unstyled` 保留 SDK 操作语义 |
 | `studia-ui/segmented-control` | 组合式分段选择及等宽可拖动的 `SegmentedOptions`，可显示各选项的 `count` |
 | `studia-ui/sheet` | 自适应侧栏和底部面板，可选两档停靠 |
@@ -21,6 +21,14 @@ Studia 是面向 **SolidJS 2** 的基础组件与学习工具组件库，包名 
 | `studia-ui/provider` | 独立使用主题、平台与作用域配置 |
 | `studia-ui/highlighted-text` | 仅接入搜索命中标记。传入 `markClass` 时可以完全复用宿主样式 |
 | `studia-ui/rich-input` | 原生 `<input>` 语义驱动的结构化检索输入（行内语法高亮 + 光标跟随上下文补全）与零 DOM 解析器 |
+| `studia-ui/tooltip` | 提示组合原语：`HintTooltip`、`SharedTooltip`、`SharedTooltipTrigger` 与 `TruncatedTextTooltip` |
+| `studia-ui/expandable-search` | 可折叠图标触发搜索框 `ExpandableSearch` |
+| `studia-ui/filter-popover` | 多维筛选/排序气泡 `FilterPopover` 与 `resolveVisibleFilterSections` |
+| `studia-ui/inline-editable-text` | 双击 / F2 触发的行内可编辑文本 `InlineEditableText` |
+| `studia-ui/heatmap-grid` | 支持键盘二维漫游的热力网格原语 `HeatmapGrid` / `HeatmapCell` |
+| `studia-ui/transfer-board` | 跨栏拖拽与键盘移动看板原语 `TransferBoard` |
+| `studia-ui/graph-canvas` | 支持平移、缩放与节点忽略的画布原语 `GraphCanvas` |
+| `studia-ui/selection-floating-toolbar` | 文本选区锚定悬浮工具栏 `SelectionFloatingToolbar` 与 `createSelectionAnchor` |
 | `studia-ui/optics` | 按需使用折射与弹簧工具 |
 | `studia-ui/study` | 学习工具组件及状态辅助函数 |
 | `studia-ui/icons` | 54 个按功能设计的双态（`duotone` / `luminous`）与微动效图标组件及 `StudiaIcon` 注册表 |
@@ -52,7 +60,7 @@ Studia 是面向 **SolidJS 2** 的基础组件与学习工具组件库，包名 
 
 当前优先维护大观园 2.0 已接入及提取沉淀的通用控件、表面样式与学习/图标扩展。Playground 不再维护独立刷题工作台，学习流程由宿主验证；`studia-ui/icons` 当前冻结在 54 个功能图标，待大观园 2.0 真实接入反馈后再评估取舍，避免过早扩编。新增示例应对应已验证的宿主需求。
 
-Playground 采用双组 6 分类、23 组可交互示例目录（「核心组件」：基础控件 8、表面与导航 5、弹层与反馈 4、材质效果 2；「扩展模块」：学习组件 2、图标系统 2），默认打开「基础控件」。宽屏桌面从左侧栏选择分类，窄屏与移动端从底部面板选择分类；多示例分类支持顶部工具栏单选筛选与手机端横向滑动（再次点击取消筛选）。平台切换提供「桌面」和「移动」两项（首次打开按当前设备选中），外观支持「跟随系统 / 浅色 / 深色」与 6 套强调色预设；桌面预览的导航与常规控件保持实色，仅悬浮工具栏示例单独开关玻璃效果，移动预览保留独立材质选择。
+Playground 采用双组 6 分类、30 组可交互示例目录（「核心组件」：基础控件 10、表面与导航 8、弹层与反馈 6、材质效果 2；「扩展模块」：学习组件 2、图标系统 2），默认打开「基础控件」。宽屏桌面从左侧栏选择分类，窄屏与移动端从底部面板选择分类；多示例分类支持顶部工具栏单选筛选与手机端横向滑动（再次点击取消筛选）。平台切换提供「桌面」和「移动」两项（首次打开按当前设备选中），外观支持「跟随系统 / 浅色 / 深色」与 6 套强调色预设；桌面预览的导航与常规控件保持实色，仅悬浮工具栏示例单独开关玻璃效果，移动预览保留独立材质选择。
 
 预览页的语言按钮可在简体中文和英文间切换。首次访问时，中文浏览器使用简体中文，其余使用英文。手动选择保存在当前浏览器中。切换语言保留用户输入、示例筛选和控件状态。
 

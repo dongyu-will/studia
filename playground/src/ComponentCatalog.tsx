@@ -42,6 +42,15 @@ import {
   MorphMenuExample,
   ToastsExample,
 } from "./StylesShowcase";
+import {
+  FilterPopoverExample,
+  GraphCanvasExample,
+  HeatmapGridExample,
+  InlineEditableExample,
+  SelectionToolbarExample,
+  TooltipsExample,
+  TransferBoardExample,
+} from "./PrimitivesShowcase";
 import { t } from "./language";
 
 export function ComponentCatalog(props: { selection: CatalogSelection }) {
@@ -367,6 +376,14 @@ export function ComponentCatalog(props: { selection: CatalogSelection }) {
         <ExpandableSearchExample />
       </Example>
 
+      <Example id="filter-popover" pair>
+        <FilterPopoverExample />
+      </Example>
+
+      <Example id="inline-editable" pair>
+        <InlineEditableExample />
+      </Example>
+
       <Example id="composer" pair>
         <ComposerExample />
       </Example>
@@ -400,6 +417,18 @@ export function ComponentCatalog(props: { selection: CatalogSelection }) {
         <DataDisplayExample />
       </Example>
 
+      <Example id="heatmap-grid" pair>
+        <HeatmapGridExample />
+      </Example>
+
+      <Example id="transfer-board" pair>
+        <TransferBoardExample />
+      </Example>
+
+      <Example id="graph-canvas">
+        <GraphCanvasExample />
+      </Example>
+
       {/* Overlays & feedback */}
       <Example id="toasts">
         <ToastsExample />
@@ -415,6 +444,14 @@ export function ComponentCatalog(props: { selection: CatalogSelection }) {
 
       <Example id="command-overlays" pair>
         <CommandOverlaysExample />
+      </Example>
+
+      <Example id="tooltips" pair>
+        <TooltipsExample />
+      </Example>
+
+      <Example id="selection-toolbar" pair>
+        <SelectionToolbarExample />
       </Example>
 
       {/* Materials */}

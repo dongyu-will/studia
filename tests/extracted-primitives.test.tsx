@@ -1,0 +1,349 @@
+import { renderToString } from "@solidjs/web";
+import { describe, expect, it } from "vitest";
+import {
+  clearBrowserSelection,
+  createSharedTooltip,
+  ExpandableSearch,
+  FilterPopover,
+  GraphCanvas,
+  HeatmapCell,
+  HeatmapGrid,
+  HintTooltip,
+  InlineEditableText,
+  nonButtonTooltipProps,
+  Popover,
+  PopoverContent,
+  resolveVisibleFilterSections,
+  SelectionFloatingToolbar,
+  SharedTooltip,
+  SharedTooltipTrigger,
+  StudiaProvider,
+  Tooltip,
+  TooltipContent,
+  toSelectionVirtualAnchor,
+  TransferBoard,
+  TransferBoardItem,
+  TransferBoardList,
+  TruncatedTextTooltip,
+  type FilterSection,
+} from "../src/index";
+
+function renderInProvider(ui: () => ReturnType<typeof StudiaProvider>) {
+  return renderToString(() => <StudiaProvider>{ui()}</StudiaProvider>).replace(/<!--.*?-->/g, "");
+}
+
+describe("extracted primitives pure logic & SSR", () => {
+  it("resolves visible filter and sort sections deterministically", () => {
+    const noop = () => {};
+    const sections: FilterSection[] = [
+      {
+        id: "empty-counts",
+        label: "Empty",
+        value: "all",
+        defaultValue: "all",
+        onChange: noop,
+        options: [
+          { value: "all", label: "All", count: 4 },
+          { value: "none", label: "None", count: 0 },
+        ],
+      },
+      {
+        id: "redundant-single",
+        label: "Redundant",
+        value: "all",
+        defaultValue: "all",
+        onChange: noop,
+        options: [
+          { value: "all", label: "All", count: 5 },
+          { value: "only", label: "Only", count: 5 },
+        ],
+      },
+      {
+        id: "active-even-zero",
+        label: "Status",
+        value: "due",
+        defaultValue: "all",
+        onChange: noop,
+        options: [
+          { value: "all", label: "All", count: 5 },
+          { value: "due", label: "Due", count: 0 },
+        ],
+      },
+      {
+        id: "single-sort",
+        label: "Sort",
+        kind: "sort",
+        value: "recent",
+        defaultValue: "recent",
+        onChange: noop,
+        options: [{ value: "recent", label: "Recent" }],
+      },
+      {
+        id: "multi-sort",
+        label: "Sort",
+        kind: "sort",
+        value: "recent",
+        defaultValue: "recent",
+        onChange: noop,
+        options: [
+          { value: "recent", label: "Recent" },
+          { value: "alpha", label: "A–Z" },
+        ],
+      },
+    ];
+
+    const visible = resolveVisibleFilterSections(sections);
+    expect(visible.map((s) => s.id)).toEqual(["active-even-zero", "multi-sort"]);
+    expect(visible[0]?.options.map((o) => o.value)).toEqual(["all", "due"]);
+  });
+
+  it("builds virtual selection anchors and strips button-only tooltip props", () => {
+    const anchor = toSelectionVirtualAnchor({ x: 12, y: 24, width: 80, height: 18 });
+    expect("getBoundingClientRect" in anchor).toBe(true);
+    if ("getBoundingClientRect" in anchor) {
+      const rect = anchor.getBoundingClientRect() as DOMRect;
+      expect(rect.left).toBe(12);
+      expect(rect.top).toBe(24);
+      expect(rect.right).toBe(92);
+      expect(rect.bottom).toBe(42);
+      expect(rect.width).toBe(80);
+      expect(rect.height).toBe(18);
+    }
+
+    const stripped = nonButtonTooltipProps({
+      type: "button",
+      "data-slot": "tooltip-trigger",
+      "aria-describedby": "tip-1",
+      tabIndex: 0,
+    });
+    expect(stripped).toEqual({ "aria-describedby": "tip-1", tabIndex: 0 });
+    expect(() => clearBrowserSelection()).not.toThrow();
+  });
+
+  it("renders HintTooltip, SharedTooltip, and TruncatedTextTooltip", () => {
+    const html = renderInProvider(() => {
+      const controller = createSharedTooltip();
+      return (
+        <>
+          <HintTooltip
+            label="Save note"
+            shortcut="⌘S"
+            render={(tp) => (
+              <button {...tp} type="button">
+                Save
+              </button>
+            )}
+          />
+          <SharedTooltip controller={controller} />
+          <SharedTooltipTrigger
+            controller={controller}
+            label="Copy link"
+            shortcuts={["⌘C", "Y"]}
+            render={(tp) => (
+              <button {...tp} type="button">
+                Copy
+              </button>
+            )}
+          />
+          <TruncatedTextTooltip label="Long truncated title" as="h1" class="truncate">
+            Long truncated title
+          </TruncatedTextTooltip>
+        </>
+      );
+    });
+
+    expect(html).toContain(">Save</button>");
+    expect(html).toContain(">Copy</button>");
+    expect(html).toContain("<h1");
+    expect(html).toContain("Long truncated title");
+  });
+
+  it("renders ExpandableSearch in collapsed and expanded states", () => {
+    const collapsed = renderInProvider(() => (
+      <ExpandableSearch
+        value=""
+        onValueChange={() => {}}
+        placeholder="Search..."
+        ariaLabel="Search items"
+        size="sm"
+        triggerVariant="ghost"
+      />
+    ));
+    expect(collapsed).toContain("st-expandable-search");
+    expect(collapsed).toContain('data-expanded="false"');
+    expect(collapsed).toContain('data-trigger-variant="ghost"');
+    expect(collapsed).toContain('aria-label="Search items"');
+
+    const expanded = renderInProvider(() => (
+      <ExpandableSearch
+        value="integral"
+        onValueChange={() => {}}
+        placeholder="Search..."
+        ariaLabel="Search items"
+        clearAriaLabel="Reset query"
+        size="base"
+        icon={<span data-testid="custom-search-icon" />}
+      />
+    ));
+    expect(expanded).toContain('data-expanded="true"');
+    expect(expanded).toContain('value="integral"');
+    expect(expanded).toContain('placeholder="Search..."');
+    expect(expanded).toContain('data-testid="custom-search-icon"');
+  });
+
+  it("renders FilterPopover with default, single-active, and multi-active triggers", () => {
+    const noop = () => {};
+    const makeSections = (status: string, kind: string): FilterSection[] => [
+      {
+        id: "status",
+        label: "Status",
+        value: status,
+        defaultValue: "all",
+        onChange: noop,
+        options: [
+          { value: "all", label: "All", count: 10 },
+          { value: "due", label: "Due", count: 4, triggerLabel: "Due only" },
+        ],
+      },
+      {
+        id: "kind",
+        label: "Kind",
+        value: kind,
+        defaultValue: "all",
+        onChange: noop,
+        options: [
+          { value: "all", label: "All", count: 10 },
+          { value: "notes", label: "Notes", count: 6 },
+        ],
+      },
+    ];
+
+    const idleHtml = renderInProvider(() => (
+      <FilterPopover sections={makeSections("all", "all")} triggerLabel="Filter" />
+    ));
+    expect(idleHtml).toContain("st-filter-popover-trigger");
+    expect(idleHtml).toContain(">Filter<");
+
+    const singleHtml = renderInProvider(() => (
+      <FilterPopover sections={makeSections("due", "all")} resetLabel="Clear all" />
+    ));
+    expect(singleHtml).toContain('data-active="true"');
+    expect(singleHtml).toContain(">Due only<");
+    expect(singleHtml).toContain('aria-label="Clear all"');
+
+    const multiHtml = renderInProvider(() => (
+      <FilterPopover sections={makeSections("due", "notes")} triggerLabel="Filters" />
+    ));
+    expect(multiHtml).toContain(">Filters<");
+    expect(multiHtml).toContain(">2<");
+  });
+
+  it("renders InlineEditableText, HeatmapGrid, TransferBoard, GraphCanvas, and SelectionFloatingToolbar", () => {
+    const html = renderInProvider(() => (
+      <div>
+        <InlineEditableText id="row-1" value="Linear Algebra" onCommit={() => {}} />
+        <HeatmapGrid rows={2} cols={2} defaultActive={{ row: 0, col: 1 }} aria-label="Activity">
+          <HeatmapCell id="c-0-0" row={0} col={0}>
+            0
+          </HeatmapCell>
+          <HeatmapCell id="c-0-1" row={0} col={1}>
+            1
+          </HeatmapCell>
+        </HeatmapGrid>
+        <TransferBoard lists={{ todo: ["a"], done: ["b"] }} aria-label="Board">
+          <TransferBoardList value="todo">
+            <TransferBoardItem value="a">Task A</TransferBoardItem>
+          </TransferBoardList>
+          <TransferBoardList value="done">
+            <TransferBoardItem value="b">Task B</TransferBoardItem>
+          </TransferBoardList>
+        </TransferBoard>
+        <GraphCanvas aria-label="Concept graph" overlay={<span>HUD</span>}>
+          <div data-graph-node="">Node 1</div>
+        </GraphCanvas>
+        <SelectionFloatingToolbar
+          ariaLabel="Selection actions"
+          selection={null}
+          onToolbarRef={() => {}}
+        >
+          {() => <button type="button">Hidden</button>}
+        </SelectionFloatingToolbar>
+        <SelectionFloatingToolbar
+          ariaLabel="Selection actions"
+          selection={{ text: "selected", rect: { x: 10, y: 20, width: 40, height: 16 } }}
+          onToolbarRef={() => {}}
+        >
+          {(snap) => <button type="button">{snap().text}</button>}
+        </SelectionFloatingToolbar>
+      </div>
+    ));
+
+    expect(html).toContain("Linear Algebra");
+    expect(html).toContain('role="grid"');
+    expect(html).toContain('role="gridcell"');
+    expect(html).toContain("Task A");
+    expect(html).toContain("Task B");
+    expect(html).toContain("Node 1");
+    expect(html).toContain("HUD");
+    expect(html).not.toContain(">Hidden<");
+    expect(html).toContain("st-floating st-selection-toolbar");
+    expect(html).toContain(">selected<");
+  });
+
+  it("applies focusability, touch-action, disabled heatmap skip, and optional provider attrs", () => {
+    const html = renderInProvider(() => (
+      <div>
+        <InlineEditableText id="row-enabled" value="Enabled" onCommit={() => {}} />
+        <InlineEditableText id="row-disabled" value="Disabled" disabled onCommit={() => {}} />
+        <HeatmapGrid rows={1} cols={2} aria-label="Disabled skip grid">
+          <HeatmapCell id="d-0-0" row={0} col={0} disabled>
+            0
+          </HeatmapCell>
+          <HeatmapCell id="d-0-1" row={0} col={1}>
+            1
+          </HeatmapCell>
+        </HeatmapGrid>
+        <TransferBoard lists={{ todo: ["item-a"] }} aria-label="Touch board">
+          <TransferBoardList value="todo">
+            <TransferBoardItem value="item-a">Item A</TransferBoardItem>
+          </TransferBoardList>
+        </TransferBoard>
+      </div>
+    ));
+
+    expect(html).toMatch(/tabindex="0"[^>]*>Enabled</);
+    expect(html).not.toMatch(/tabindex="0"[^>]*>Disabled</);
+    expect(html).toContain('tabindex="-1" disabled>0<');
+    expect(html).toContain('tabindex="0">1<');
+    expect(html).toContain("touch-action:none");
+
+    const unscopedOverlayHtml = renderToString(() => (
+      <div>
+        <Popover open>
+          <PopoverContent data-testid="unscoped-popover">Popover body</PopoverContent>
+        </Popover>
+        <Tooltip open>
+          <TooltipContent data-testid="unscoped-tooltip">Tooltip body</TooltipContent>
+        </Tooltip>
+      </div>
+    )).replace(/<!--.*?-->/g, "");
+
+    expect(unscopedOverlayHtml).toContain("unscoped-popover");
+    expect(unscopedOverlayHtml).toContain("unscoped-tooltip");
+    expect(unscopedOverlayHtml).not.toContain('data-theme="light"');
+
+    const scopedOverlayHtml = renderInProvider(() => (
+      <div>
+        <Popover open>
+          <PopoverContent data-testid="scoped-popover">Popover body</PopoverContent>
+        </Popover>
+        <Tooltip open>
+          <TooltipContent data-testid="scoped-tooltip">Tooltip body</TooltipContent>
+        </Tooltip>
+      </div>
+    ));
+
+    expect(scopedOverlayHtml).toMatch(/data-testid="scoped-popover"[^>]*data-theme="light"/);
+    expect(scopedOverlayHtml).toMatch(/data-testid="scoped-tooltip"[^>]*data-theme="light"/);
+  });
+});

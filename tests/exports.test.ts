@@ -167,6 +167,26 @@ const EXPECTED_CORE_EXPORTS = [
   "createToggleGroupController",
   "Toolbar",
   "Tooltip",
+  "HintTooltip",
+  "nonButtonTooltipProps",
+  "createSharedTooltip",
+  "SharedTooltip",
+  "SharedTooltipTrigger",
+  "TruncatedTextTooltip",
+  "ExpandableSearch",
+  "FilterPopover",
+  "resolveVisibleFilterSections",
+  "InlineEditableText",
+  "HeatmapGrid",
+  "HeatmapCell",
+  "TransferBoard",
+  "TransferBoardList",
+  "TransferBoardItem",
+  "GraphCanvas",
+  "SelectionFloatingToolbar",
+  "createSelectionAnchor",
+  "toSelectionVirtualAnchor",
+  "clearBrowserSelection",
   "Tree",
   "TreeGroup",
   "TreeItem",
@@ -199,9 +219,14 @@ const COMPONENT_MODULES = [
   "DatePicker/DatePicker.tsx",
   "Dialog/Dialog.tsx",
   "EmptyState/EmptyState.tsx",
+  "ExpandableSearch/ExpandableSearch.tsx",
   "Field/Field.tsx",
   "FileInput/FileInput.tsx",
+  "FilterPopover/FilterPopover.tsx",
+  "GraphCanvas/GraphCanvas.tsx",
+  "HeatmapGrid/HeatmapGrid.tsx",
   "HoverCard/HoverCard.tsx",
+  "InlineEditableText/InlineEditableText.tsx",
   "Input/Input.tsx",
   "Kbd/Kbd.tsx",
   "List/List.tsx",
@@ -218,6 +243,7 @@ const COMPONENT_MODULES = [
   "ScrollArea/ScrollArea.tsx",
   "SegmentedControl/SegmentedControl.tsx",
   "Select/Select.tsx",
+  "SelectionFloatingToolbar/SelectionFloatingToolbar.tsx",
   "Separator/Separator.tsx",
   "Sheet/Sheet.tsx",
   "Sidebar/Sidebar.tsx",
@@ -235,18 +261,19 @@ const COMPONENT_MODULES = [
   "Toggle/Toggle.tsx",
   "Toolbar/Toolbar.tsx",
   "Tooltip/Tooltip.tsx",
+  "TransferBoard/TransferBoard.tsx",
   "Tree/Tree.tsx",
 ] as const;
 
 describe("studia-ui public core exports", () => {
-  it("keeps all 51 component modules and barrel exports wired", () => {
+  it("keeps all 59 component modules and barrel exports wired", () => {
     const rootDir = resolve(import.meta.dirname, "..");
     const indexTs = readFileSync(resolve(rootDir, "src/index.ts"), "utf8");
     const componentsBarrel = readFileSync(resolve(rootDir, "src/components/index.ts"), "utf8");
 
     expect(indexTs).toContain('export * from "./components"');
     expect(indexTs).toContain('export * from "./provider"');
-    expect(COMPONENT_MODULES).toHaveLength(52);
+    expect(COMPONENT_MODULES).toHaveLength(59);
 
     for (const moduleRel of COMPONENT_MODULES) {
       expect(existsSync(resolve(rootDir, "src/components", moduleRel))).toBe(true);
@@ -274,6 +301,14 @@ describe("studia-ui public core exports", () => {
       "./segmented-control",
       "./highlighted-text",
       "./rich-input",
+      "./tooltip",
+      "./expandable-search",
+      "./filter-popover",
+      "./inline-editable-text",
+      "./heatmap-grid",
+      "./transfer-board",
+      "./graph-canvas",
+      "./selection-floating-toolbar",
       "./core.css",
       "./surfaces.css",
       "./ui-sdk.css",

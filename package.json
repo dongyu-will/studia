@@ -43,6 +43,38 @@
       "types": "./src/components/RichInput/index.ts",
       "default": "./src/components/RichInput/index.ts"
     },
+    "./tooltip": {
+      "types": "./src/components/Tooltip/Tooltip.tsx",
+      "default": "./src/components/Tooltip/Tooltip.tsx"
+    },
+    "./expandable-search": {
+      "types": "./src/components/ExpandableSearch/ExpandableSearch.tsx",
+      "default": "./src/components/ExpandableSearch/ExpandableSearch.tsx"
+    },
+    "./filter-popover": {
+      "types": "./src/components/FilterPopover/FilterPopover.tsx",
+      "default": "./src/components/FilterPopover/FilterPopover.tsx"
+    },
+    "./inline-editable-text": {
+      "types": "./src/components/InlineEditableText/InlineEditableText.tsx",
+      "default": "./src/components/InlineEditableText/InlineEditableText.tsx"
+    },
+    "./heatmap-grid": {
+      "types": "./src/components/HeatmapGrid/HeatmapGrid.tsx",
+      "default": "./src/components/HeatmapGrid/HeatmapGrid.tsx"
+    },
+    "./transfer-board": {
+      "types": "./src/components/TransferBoard/TransferBoard.tsx",
+      "default": "./src/components/TransferBoard/TransferBoard.tsx"
+    },
+    "./graph-canvas": {
+      "types": "./src/components/GraphCanvas/GraphCanvas.tsx",
+      "default": "./src/components/GraphCanvas/GraphCanvas.tsx"
+    },
+    "./selection-floating-toolbar": {
+      "types": "./src/components/SelectionFloatingToolbar/SelectionFloatingToolbar.tsx",
+      "default": "./src/components/SelectionFloatingToolbar/SelectionFloatingToolbar.tsx"
+    },
     "./study": {
       "types": "./src/study/index.ts",
       "default": "./src/study/index.ts"

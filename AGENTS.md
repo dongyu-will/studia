@@ -45,7 +45,7 @@ Studia（`studia-ui`）是面向 SolidJS 2 的基础组件与学习工具组件�
 
 ```text
 src/
-  components/       # 52 个通用自适应组件
+  components/       # 59 个通用自适应组件
   study/            # studia-ui/study 学习与刷题域组件及纯状态辅助函数
   icons/            # studia-ui/icons 54 个零依赖双态与微动效图标组件
   styles/           # tokens、主题、表面、材质、UI SDK 皮肤、移动端、图标、学习样式与 Tailwind 映射
