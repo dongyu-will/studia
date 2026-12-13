@@ -66,20 +66,24 @@ export type DialogContentProps<Payload = unknown> = Omit<
   Parameters<typeof UiDialogContent<Payload>>[0],
   "class"
 > & {
+  anchored?: boolean;
   class?: string;
 };
 
 export function DialogContent<Payload = unknown>(props: DialogContentProps<Payload>) {
   const studia = useStudia();
-  const rest = omit(props, "class");
+  const rest = omit(props, "anchored", "class");
 
   return (
     <UiDialogContent<Payload>
       {...rest}
       {...studia.scopeAttrs()}
-      class={() =>
-        props.class ? `st-dialog-content st-popover ${props.class}` : "st-dialog-content st-popover"
-      }
+      class={() => {
+        const base = props.anchored
+          ? "st-dialog-content st-popover st-dialog-anchored"
+          : "st-dialog-content st-popover";
+        return props.class ? `${base} ${props.class}` : base;
+      }}
     />
   );
 }

@@ -212,6 +212,10 @@
     .st-button[data-variant="destructive"]:not([data-disabled], :disabled, [data-pending]):hover {
       background-color: var(--st-destructive-hover);
     }
+
+    .st-button[data-variant="tinted"]:not([data-disabled], :disabled, [data-pending]):hover {
+      background-color: color-mix(in oklab, var(--st-accent) 8%, var(--st-accent-bg));
+    }
   }
 
   :is(.st-button, .st-button-primary, .st-button-secondary, .st-button-ghost):not(

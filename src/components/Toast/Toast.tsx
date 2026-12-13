@@ -165,16 +165,22 @@ export function ToastRegion(props: ToastRegionProps) {
 }
 
 export interface ToastProps extends Omit<Parameters<typeof UiToast>[0], "class"> {
+  variant?: "default" | "inverted";
   class?: string;
 }
 
 export function Toast(props: ToastProps) {
-  const rest = omit(props, "class");
+  const rest = omit(props, "variant", "class");
 
   return (
     <UiToast
       {...rest}
-      class={() => (props.class ? `st-toast st-popover ${props.class}` : "st-toast st-popover")}
+      data-variant={props.variant === "inverted" ? "inverted" : undefined}
+      class={() => {
+        const base =
+          props.variant === "inverted" ? "st-toast st-toast-inverted" : "st-toast st-popover";
+        return props.class ? `${base} ${props.class}` : base;
+      }}
     />
   );
 }

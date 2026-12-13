@@ -3,6 +3,7 @@
 @theme inline {
   --color-st-background: var(--st-background);
   --color-st-sidebar: var(--st-sidebar-background);
+  --color-st-sidebar-hover: var(--st-sidebar-hover);
   --color-st-surface: var(--st-surface);
   --color-st-surface-elevated: var(--st-surface-elevated);
   --color-st-surface-subtle: var(--st-surface-subtle);
@@ -25,9 +26,12 @@
   --color-st-separator: var(--st-separator);
   --color-st-border: var(--st-border);
   --color-st-success: var(--st-success);
+  --color-st-success-border: var(--st-success-border);
   --color-st-warning: var(--st-warning);
+  --color-st-warning-border: var(--st-warning-border);
   --color-st-destructive: var(--st-destructive);
   --color-st-destructive-text: var(--st-destructive-text);
+  --color-st-destructive-border: var(--st-destructive-border);
   --color-st-on-destructive: var(--st-on-destructive);
   --color-st-focus: var(--st-focus);
   --radius-st-control: var(--st-control-radius);

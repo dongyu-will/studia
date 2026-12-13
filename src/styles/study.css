@@ -767,4 +767,240 @@
       font-size: 0.75rem;
     }
   }
+
+  /* Inline reading annotations & numbered badges */
+  .st-annotation-mark {
+    --st-annotation-color: var(--st-accent-text);
+    display: inline;
+    cursor: pointer;
+    border-radius: 0.1875rem;
+    padding: 0 0.06em;
+    background-color: transparent;
+    text-decoration-line: underline;
+    text-decoration-style: dotted;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 0.28em;
+    text-decoration-skip-ink: auto;
+    text-decoration-color: color-mix(in oklab, var(--st-annotation-color) 58%, transparent);
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+    transition:
+      background-color var(--st-motion-hover) var(--st-ease-state),
+      text-decoration-color var(--st-motion-hover) var(--st-ease-state),
+      color var(--st-motion-hover) var(--st-ease-state);
+  }
+
+  .st-annotation-mark:focus-visible {
+    outline: 1.5px solid var(--st-focus);
+    outline-offset: 1px;
+  }
+
+  .st-annotation-mark--block {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+    max-width: 100%;
+    margin-block: 0.25rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.375rem;
+    text-decoration: none;
+    background-color: color-mix(in oklab, var(--st-annotation-color) 8%, transparent);
+  }
+
+  .st-annotation-mark--info,
+  .st-annotation-mark[data-tone="info"] {
+    --st-annotation-color: var(--st-accent-text);
+  }
+
+  .st-annotation-mark--warning,
+  .st-annotation-mark[data-tone="warning"] {
+    --st-annotation-color: var(--st-warning);
+  }
+
+  .st-annotation-mark--success,
+  .st-annotation-mark[data-tone="success"] {
+    --st-annotation-color: var(--st-success);
+  }
+
+  @media (hover: hover) {
+    .st-annotation-mark:hover {
+      background-color: color-mix(in oklab, var(--st-annotation-color) 7%, transparent);
+      text-decoration-color: var(--st-annotation-color);
+    }
+  }
+
+  .st-annotation-mark[data-active="true"] {
+    background-color: color-mix(in oklab, var(--st-annotation-color) 11%, transparent);
+    text-decoration-style: solid;
+    text-decoration-color: color-mix(in oklab, var(--st-annotation-color) 78%, transparent);
+  }
+
+  .st-annotation-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0.8125rem;
+    height: 0.8125rem;
+    padding-inline: 0.15rem;
+    margin-inline-start: 0.15rem;
+    border-radius: 9999px;
+    font-size: 0.5625rem;
+    font-weight: 500;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    vertical-align: 0.18em;
+    text-decoration: none;
+    color: color-mix(in oklab, var(--st-annotation-color) 72%, var(--st-muted));
+    background-color: color-mix(in oklab, var(--st-annotation-color) 10%, transparent);
+    transition:
+      background-color var(--st-motion-hover) var(--st-ease-state),
+      color var(--st-motion-hover) var(--st-ease-state);
+  }
+
+  @media (hover: hover) {
+    .st-annotation-mark:hover .st-annotation-badge {
+      color: var(--st-annotation-color);
+      background-color: color-mix(in oklab, var(--st-annotation-color) 16%, transparent);
+    }
+  }
+
+  .st-annotation-mark[data-active="true"] .st-annotation-badge {
+    color: var(--st-annotation-color);
+    background-color: color-mix(in oklab, var(--st-annotation-color) 22%, transparent);
+    font-weight: 600;
+  }
+
+  @keyframes st-annotation-pulse {
+    0% {
+      box-shadow: 0 0 0 0 color-mix(in oklab, var(--st-accent) 34%, transparent);
+    }
+    70% {
+      box-shadow: 0 0 0 6px transparent;
+    }
+    100% {
+      box-shadow: 0 0 0 0 transparent;
+    }
+  }
+
+  .st-annotation-pulse {
+    animation: st-annotation-pulse 0.85s ease-out;
+  }
+
+  /* Compact mastery rating pill */
+  .st-mastery-pill {
+    display: inline-flex;
+    height: 1.5rem;
+    min-height: 0;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    margin-inline-start: 0;
+    padding-inline: 0.5625rem;
+    border-radius: 0.375rem;
+    border: 1px solid transparent;
+    background-color: transparent;
+    color: var(--st-subtle-foreground);
+    box-shadow: none;
+    font-size: var(--st-font-size-muted);
+    font-weight: 500;
+    line-height: 1;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition:
+      background-color var(--st-motion-hover) var(--st-ease-state),
+      border-color var(--st-motion-hover) var(--st-ease-state),
+      color var(--st-motion-hover) var(--st-ease-state),
+      box-shadow var(--st-motion-hover) var(--st-ease-state),
+      transform 120ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .st-mastery-pill-dot {
+    width: 0.375rem;
+    height: 0.375rem;
+    border-radius: 9999px;
+    flex-shrink: 0;
+    opacity: 0.58;
+    background-color: currentColor;
+    transition:
+      opacity var(--st-motion-hover) var(--st-ease-state),
+      box-shadow var(--st-motion-hover) var(--st-ease-state),
+      transform var(--st-motion-hover) var(--st-ease-state);
+  }
+
+  .st-mastery-pill[data-tone="danger"] .st-mastery-pill-dot {
+    background-color: var(--st-system-red);
+  }
+
+  .st-mastery-pill[data-tone="warning"] .st-mastery-pill-dot {
+    background-color: var(--st-system-orange);
+  }
+
+  .st-mastery-pill[data-tone="success"] .st-mastery-pill-dot {
+    background-color: var(--st-system-green);
+  }
+
+  @media (hover: hover) {
+    .st-mastery-pill:hover:not(:disabled, [data-disabled]) {
+      background-color: color-mix(in oklab, var(--st-surface) 55%, transparent);
+      color: var(--st-foreground);
+    }
+
+    .st-mastery-pill:hover:not(:disabled, [data-disabled]) .st-mastery-pill-dot {
+      opacity: 0.9;
+    }
+  }
+
+  .st-mastery-pill:active:not(:disabled, [data-disabled]) {
+    transform: scale(0.97);
+  }
+
+  .st-mastery-pill[data-active-tone] {
+    border-color: transparent;
+    background-color: var(--st-surface);
+    color: var(--st-foreground);
+    font-weight: 600;
+    box-shadow: var(--st-segmented-indicator-shadow);
+  }
+
+  .st-mastery-pill[data-active-tone] .st-mastery-pill-dot {
+    opacity: 1;
+  }
+
+  .st-mastery-pill[data-active-tone="danger"] .st-mastery-pill-dot {
+    background-color: var(--st-system-red);
+    box-shadow: 0 0 0 2px color-mix(in oklab, var(--st-system-red) 22%, transparent);
+  }
+
+  .st-mastery-pill[data-active-tone="warning"] .st-mastery-pill-dot {
+    background-color: var(--st-system-orange);
+    box-shadow: 0 0 0 2px color-mix(in oklab, var(--st-system-orange) 22%, transparent);
+  }
+
+  .st-mastery-pill[data-active-tone="success"] .st-mastery-pill-dot {
+    background-color: var(--st-system-green);
+    box-shadow: 0 0 0 2px color-mix(in oklab, var(--st-system-green) 22%, transparent);
+  }
+
+  [data-platform="mobile"] .st-mastery-pill {
+    min-width: var(--st-touch-min, 44px);
+    min-height: var(--st-touch-min, 44px);
+    height: auto;
+    padding-inline: 0.75rem;
+  }
+
+  @media (pointer: coarse) {
+    .st-mastery-pill {
+      min-width: var(--st-touch-min, 44px);
+      min-height: var(--st-touch-min, 44px);
+      height: auto;
+      padding-inline: 0.75rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .st-annotation-pulse {
+      animation: none;
+    }
+  }
 }
