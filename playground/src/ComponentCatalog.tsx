@@ -1,5 +1,5 @@
 import type { JSX } from "@solidjs/web";
-import { createSignal, For, Show } from "solid-js";
+import { createSignal, For, lazy, Loading, Show } from "solid-js";
 import {
   Badge,
   Button,
@@ -9,6 +9,7 @@ import {
   SegmentedControl,
   SegmentedControlItem,
   SegmentedOptions,
+  Skeleton,
   StudiaProvider,
   Switch,
   useStudia,
@@ -28,43 +29,50 @@ import {
   type ExampleId,
   type FlatCatalogExample,
 } from "./CatalogDirectory";
-import {
-  CardLayoutCustomizerExample,
-  HomeActionCardsExample,
-  OverviewCardsExample,
-} from "./DashboardCardsShowcase";
 import { ExampleStage } from "./ExampleStage";
-import { IconsMotionLabExample, IconsWallExample } from "./IconsShowcase";
-import {
-  CommandOverlaysExample,
-  DataDisplayExample,
-  FormControlsExample,
-  PickersExample,
-  TabsDisclosureExample,
-} from "./ComponentsShowcase";
-import {
-  FilterPopoverExample,
-  GraphCanvasExample,
-  HeatmapGridExample,
-  InlineEditableExample,
-  SelectionToolbarExample,
-  TooltipsExample,
-  TransferBoardExample,
-} from "./PrimitivesShowcase";
-import {
-  AnchoredDialogExample,
-  AnnotationsExample,
-  CanvasPaperExample,
-  CardsNavExample,
-  ComposerExample,
-  ExpandableSearchExample,
-  HeaderFrostExample,
-  MasteryPillsExample,
-  MobileGlassSearchExample,
-  MorphMenuExample,
-  ToastsExample,
-} from "./StylesShowcase";
 import { t } from "./language";
+
+const loadDashboardCards = () => import("./DashboardCardsShowcase");
+const CardLayoutCustomizerExample = lazy(loadDashboardCards, {
+  export: "CardLayoutCustomizerExample",
+});
+const HomeActionCardsExample = lazy(loadDashboardCards, { export: "HomeActionCardsExample" });
+const OverviewCardsExample = lazy(loadDashboardCards, { export: "OverviewCardsExample" });
+
+const loadIconsShowcase = () => import("./IconsShowcase");
+const IconsMotionLabExample = lazy(loadIconsShowcase, { export: "IconsMotionLabExample" });
+const IconsWallExample = lazy(loadIconsShowcase, { export: "IconsWallExample" });
+
+const loadComponentsShowcase = () => import("./ComponentsShowcase");
+const CommandOverlaysExample = lazy(loadComponentsShowcase, { export: "CommandOverlaysExample" });
+const DataDisplayExample = lazy(loadComponentsShowcase, { export: "DataDisplayExample" });
+const FormControlsExample = lazy(loadComponentsShowcase, { export: "FormControlsExample" });
+const PickersExample = lazy(loadComponentsShowcase, { export: "PickersExample" });
+const TabsDisclosureExample = lazy(loadComponentsShowcase, { export: "TabsDisclosureExample" });
+
+const loadPrimitivesShowcase = () => import("./PrimitivesShowcase");
+const FilterPopoverExample = lazy(loadPrimitivesShowcase, { export: "FilterPopoverExample" });
+const GraphCanvasExample = lazy(loadPrimitivesShowcase, { export: "GraphCanvasExample" });
+const HeatmapGridExample = lazy(loadPrimitivesShowcase, { export: "HeatmapGridExample" });
+const InlineEditableExample = lazy(loadPrimitivesShowcase, { export: "InlineEditableExample" });
+const SelectionToolbarExample = lazy(loadPrimitivesShowcase, {
+  export: "SelectionToolbarExample",
+});
+const TooltipsExample = lazy(loadPrimitivesShowcase, { export: "TooltipsExample" });
+const TransferBoardExample = lazy(loadPrimitivesShowcase, { export: "TransferBoardExample" });
+
+const loadStylesShowcase = () => import("./StylesShowcase");
+const AnchoredDialogExample = lazy(loadStylesShowcase, { export: "AnchoredDialogExample" });
+const AnnotationsExample = lazy(loadStylesShowcase, { export: "AnnotationsExample" });
+const CanvasPaperExample = lazy(loadStylesShowcase, { export: "CanvasPaperExample" });
+const CardsNavExample = lazy(loadStylesShowcase, { export: "CardsNavExample" });
+const ComposerExample = lazy(loadStylesShowcase, { export: "ComposerExample" });
+const ExpandableSearchExample = lazy(loadStylesShowcase, { export: "ExpandableSearchExample" });
+const HeaderFrostExample = lazy(loadStylesShowcase, { export: "HeaderFrostExample" });
+const MasteryPillsExample = lazy(loadStylesShowcase, { export: "MasteryPillsExample" });
+const MobileGlassSearchExample = lazy(loadStylesShowcase, { export: "MobileGlassSearchExample" });
+const MorphMenuExample = lazy(loadStylesShowcase, { export: "MorphMenuExample" });
+const ToastsExample = lazy(loadStylesShowcase, { export: "ToastsExample" });
 
 export function ComponentCatalog(props: {
   selection: CatalogSelection;
@@ -278,7 +286,11 @@ export function ComponentCatalog(props: {
             headingLevel="h1"
             showMaterialControls={activeComponent()?.category.id === "materials"}
           >
-            <div class="flex min-w-0 flex-col gap-4">{card.children}</div>
+            <div class="flex min-w-0 flex-col gap-4">
+              <Loading fallback={<Skeleton class="h-44 w-full rounded-xl" />}>
+                {card.children}
+              </Loading>
+            </div>
           </ExampleStage>
         )}
       </Show>

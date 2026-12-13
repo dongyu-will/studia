@@ -1,9 +1,10 @@
-import { createEffect, createSignal, For, Match, onCleanup, Switch } from "solid-js";
+import { createEffect, createSignal, For, lazy, Loading, Match, onCleanup, Switch } from "solid-js";
 import {
   Button,
   Kbd,
   SegmentedControl,
   SegmentedControlItem,
+  Skeleton,
   StudiaProvider,
   type AppearanceMode,
 } from "studia-ui";
@@ -24,10 +25,21 @@ import {
 } from "./CatalogDirectory";
 import { MonitorIcon, MoonIcon, SunIcon } from "./ChromeIcons";
 import { CommandPalette } from "./CommandPalette";
-import { ComponentCatalog } from "./ComponentCatalog";
-import { DocsShowcase } from "./DocsShowcase";
 import { language, t, toggleLanguage } from "./language";
-import { OverviewShowcase } from "./OverviewShowcase";
+
+const ComponentCatalog = lazy(() => import("./ComponentCatalog"), { export: "ComponentCatalog" });
+const DocsShowcase = lazy(() => import("./DocsShowcase"), { export: "DocsShowcase" });
+const OverviewShowcase = lazy(() => import("./OverviewShowcase"), { export: "OverviewShowcase" });
+
+function RouteLoadingFallback() {
+  return (
+    <div class="flex flex-col gap-4 py-2" aria-busy="true" aria-label={t("Loading view", "加载中")}>
+      <Skeleton class="h-8 w-56 rounded-lg" />
+      <Skeleton class="h-4 w-80 max-w-full rounded-md" />
+      <Skeleton class="mt-2 h-56 w-full rounded-2xl" />
+    </div>
+  );
+}
 
 function LanguageSwitch() {
   return (
@@ -296,14 +308,16 @@ export function App() {
                 : "mx-auto w-full max-w-4xl"
             }
           >
-            <Switch fallback={<ComponentCatalog selection={selection()} onSelect={navigate} />}>
-              <Match when={selection().kind === "overview"}>
-                <OverviewShowcase onSelect={navigate} />
-              </Match>
-              <Match when={selection().kind === "docs"}>
-                <DocsShowcase onSelect={navigate} />
-              </Match>
-            </Switch>
+            <Loading fallback={<RouteLoadingFallback />}>
+              <Switch fallback={<ComponentCatalog selection={selection()} onSelect={navigate} />}>
+                <Match when={selection().kind === "overview"}>
+                  <OverviewShowcase onSelect={navigate} />
+                </Match>
+                <Match when={selection().kind === "docs"}>
+                  <DocsShowcase onSelect={navigate} />
+                </Match>
+              </Switch>
+            </Loading>
           </div>
         </main>
       </div>
