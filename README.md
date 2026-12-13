@@ -21,9 +21,10 @@ In your stylesheet, adjust the source path relative to the CSS file.
 @import "studia-ui/ui-sdk.css";
 @import "studia-ui/mobile.css";
 @import "studia-ui/study.css";
+@import "studia-ui/cards.css";
 ```
 
-Import host tokens after `core.css` to override `--st-*` defaults. `core.css` already includes `surfaces.css` (interactive surfaces, frosted sticky header `.st-header-frost`, scrollbars, recessed composers `.st-composer`, inverted floating toast `.st-toast-inverted`, and anchored dialogs `<DialogContent anchored>`). Add `studia-ui/ui-sdk.css` (paired with `@ui-sdk/core/web.css`) when styling bare `@ui-sdk/solid` primitives directly with `--st-*` tokens, `studia-ui/mobile.css` for mobile liquid glass surfaces (`.st-mobile-glass`), sliding loupes (`.st-loupe`), and trigger-to-menu morphing (`.st-trigger-menu`), and `studia-ui/study.css` for study cards and inline reading annotations. SDK triggers can reuse `st-button-primary`, `st-button-secondary` or `st-button-ghost` without changing their layout. For a full-width bottom sheet, put `st-sheet-inset` on `SheetContent`, then use `st-sheet-heading` and `st-sheet-body` for the fixed header and scrollable content. The body includes bottom safe-area padding.
+Import host tokens after `core.css` to override `--st-*` defaults. `core.css` already includes `surfaces.css` (interactive surfaces, frosted sticky header `.st-header-frost`, scrollbars, recessed composers `.st-composer`, inverted floating toast `.st-toast-inverted`, and anchored dialogs `<DialogContent anchored>`). Add `studia-ui/ui-sdk.css` (paired with `@ui-sdk/core/web.css`) when styling bare `@ui-sdk/solid` primitives directly with `--st-*` tokens, `studia-ui/mobile.css` for mobile liquid glass surfaces (`.st-mobile-glass`), sliding loupes (`.st-loupe`), and trigger-to-menu morphing (`.st-trigger-menu`), `studia-ui/study.css` for study cards and inline reading annotations, and `studia-ui/cards.css` for dashboard data cards and the card layout customizer. SDK triggers can reuse `st-button-primary`, `st-button-secondary` or `st-button-ghost` without changing their layout. For a full-width bottom sheet, put `st-sheet-inset` on `SheetContent`, then use `st-sheet-heading` and `st-sheet-body` for the fixed header and scrollable content. The body includes bottom safe-area padding.
 
 ```tsx
 import { createSignal } from "solid-js";
@@ -57,6 +58,30 @@ export function SearchExample() {
 | `studia-ui/sheet` | `<Sheet expandable>` adds 50% and 85% stops on bottom sheets. Keep long content in an inner `min-h-0 flex-1 overflow-y-auto` region below the handle. Explicit `snapPoints` take precedence. Desktop inspectors still open from the side. |
 | `studia-ui/optics` | Use `liquidGlass` inside a provider. Hosts with their own theme can use `createLiquidGlassRef(() => ({ enabled: true, theme: "light" }), "--glass-filter")` and apply the variable to a background pseudo-element. |
 | `studia-ui/optics/math` | Access the optics and spring calculations without importing JSX components. |
+
+## Dashboard cards
+
+Import `studia-ui/cards.css` after `studia-ui/core.css` (not bundled in `studia-ui/styles.css`). The `studia-ui/cards` entry provides overview and home-screen card templates (`ProgressBreakdownCard`, `MetricCard`, `ActionListCard`, `QuickSearchCard`, `CalloutCard`) plus the 4-slot layout editor (`CardLayoutCustomizer`, `CardLayoutCustomizerDialog`).
+
+```tsx
+import { MetricCard, ProgressBreakdownCard } from "studia-ui/cards";
+
+export function OverviewCardsExample() {
+  return (
+    <>
+      <ProgressBreakdownCard
+        title="Overall Mastery"
+        value="72%"
+        items={[
+          { id: "algebra", label: "Linear Algebra", value: 18, max: 25, tone: "accent" },
+          { id: "calculus", label: "Calculus", value: 18, max: 25, tone: "success" },
+        ]}
+      />
+      <MetricCard title="Current Streak" value="14" unit="days" />
+    </>
+  );
+}
+```
 
 ## Study tools
 

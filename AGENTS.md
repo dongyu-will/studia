@@ -46,13 +46,14 @@ Studia（`studia-ui`）是面向 SolidJS 2 的基础组件与学习工具组件�
 ```text
 src/
   components/       # 59 个通用自适应组件
+  cards/            # studia-ui/cards 5 个首屏与看板数据卡片模板 + 4 槽位卡片布局编辑器
   study/            # studia-ui/study 学习与刷题域组件及纯状态辅助函数
   icons/            # studia-ui/icons 54 个零依赖双态与微动效图标组件
-  styles/           # tokens、主题、表面、材质、UI SDK 皮肤、移动端、图标、学习样式与 Tailwind 映射
+  styles/           # tokens、主题、表面、材质、UI SDK 皮肤、移动端、图标、数据卡片、学习样式与 Tailwind 映射
   provider/         # 最小的平台/主题配置及上下文
   optics/           # 渐进式 SVG 折射与阻尼弹簧原语
   index.ts          # 核心公开导出
-playground/         # 分类化双端交互预览（核心组件 + 学习与图标扩展）
+playground/         # 分类化双端交互预览（核心组件 + 数据卡片 / 学习 / 图标扩展）
 tests/              # 关键交互、状态逻辑与回归测试
 scripts/            # 静态门禁脚本（check-tokens.mjs、check-icons.mjs）
 AGENTS.md
@@ -83,7 +84,7 @@ PRODUCT.md
 ## 8. Studia 仓库现有约定
 
 本仓库（**Studia**，`studia-ui`，MIT 协议）为面向 SolidJS 2 的开源基础组件与学习工具组件库，采用单包仓库结构（`src/`、`playground/`、`tests/`、`scripts/`）：
-- **公开 API 形态**：统一自适应组件 API（`<StudiaProvider>`、`useStudia`、`<Button>`、`<Switch>` 等）与独立领域/资产子入口 `studia-ui/study`、`studia-ui/icons`，不拆分为两套独立的桌面 / 移动公开组件库。
+- **公开 API 形态**：统一自适应组件 API（`<StudiaProvider>`、`useStudia`、`<Button>`、`<Switch>` 等）与独立领域/资产子入口 `studia-ui/cards`、`studia-ui/study`、`studia-ui/icons`，不拆分为两套独立的桌面 / 移动公开组件库。
 - **领域解耦（Domain-Agnostic Study Layer）**：`studia-ui/study` 仅封装学习交互与视觉语义，必须采用插槽（`JSX.Element`）和数据驱动 Props；严禁在库内硬编码特定考纲分类、FSRS/SM-2 排程计算、后端 Schema 或固定的 Markdown / LaTeX / 图标库依赖。
 - **内容实色红线（Content Surface Redline）**：阅读正文、题干、选项与解析表面保持实色高对比，不对正文卡片使用毛玻璃或模糊；玻璃材质与 `optics` 按需作用于浮动导航、操作栏、弹层和控件指示器。
 - **Solid 2.0 具体约束**：Never destructure `props`. Read reactive props inside JSX, `createMemo`, or 2-argument `createEffect(compute, apply)`. Use `<Show>` instead of early returns. Prefer `@ui-sdk/solid/*` primitives over bare interactive HTML elements.
