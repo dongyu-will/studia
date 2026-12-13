@@ -1,96 +1,40 @@
-import { createEffect, createSignal, For, Show } from "solid-js";
+import { createEffect, createSignal, For, Match, onCleanup, Switch } from "solid-js";
 import {
   Button,
-  liquidGlass,
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-  readViewportMetrics,
-  resolvePlatform,
-  StudiaProvider,
+  Kbd,
   SegmentedControl,
   SegmentedControlItem,
-  useStudia,
-  type AccentMode,
+  StudiaProvider,
   type AppearanceMode,
-  type MaterialMode,
 } from "studia-ui";
-import { language, toggleLanguage, t } from "./language";
+import { SearchIcon } from "studia-ui/icons";
 import {
   CatalogDirectory,
   CategoryPicker,
-  ExampleFilter,
-  initialSelection,
-  selectionSummary,
+  firstExampleOfSection,
+  GITHUB_REPO_URL,
+  GitHubMarkSvg,
+  isPlainLeftClick,
+  parseHashToSelection,
+  readInitialSelection,
+  scrollToDocSection,
+  sectionLabel,
+  selectionToHash,
+  type CatalogSelection,
 } from "./CatalogDirectory";
+import { MonitorIcon, MoonIcon, SunIcon } from "./ChromeIcons";
+import { CommandPalette } from "./CommandPalette";
 import { ComponentCatalog } from "./ComponentCatalog";
-
-const ACCENT_PRESETS: ReadonlyArray<{
-  value: AccentMode;
-  label: string;
-  swatchClass: string;
-}> = [
-  {
-    value: "blue",
-    get label() {
-      return t("Blue", "蓝色");
-    },
-    swatchClass: "bg-[#007aff]",
-  },
-  {
-    value: "amber",
-    get label() {
-      return t("Amber", "琥珀色");
-    },
-    swatchClass: "bg-[#d69800]",
-  },
-  {
-    value: "orange",
-    get label() {
-      return t("Orange", "橙色");
-    },
-    swatchClass: "bg-[#ff9500]",
-  },
-  {
-    value: "red",
-    get label() {
-      return t("Red", "红色");
-    },
-    swatchClass: "bg-[#ff3b30]",
-  },
-  {
-    value: "green",
-    get label() {
-      return t("Green", "绿色");
-    },
-    swatchClass: "bg-[#34c759]",
-  },
-  {
-    value: "graphite",
-    get label() {
-      return t("Graphite", "石墨色");
-    },
-    swatchClass: "bg-[#636366]",
-  },
-];
-
-interface PlaygroundNavProps {
-  appearance: AppearanceMode;
-  mobileMaterial: MaterialMode | undefined;
-  accent: AccentMode;
-  opticsEnabled: boolean;
-  onAppearanceChange: (mode: AppearanceMode) => void;
-  onMaterialChange: (mode: MaterialMode) => void;
-  onAccentChange: (accent: AccentMode) => void;
-  onToggleOptics: () => void;
-}
+import { DocsShowcase } from "./DocsShowcase";
+import { language, t, toggleLanguage } from "./language";
+import { OverviewShowcase } from "./OverviewShowcase";
 
 function LanguageSwitch() {
   return (
     <Button
       size="sm"
       variant="secondary"
-      class="shrink-0 min-w-11 max-[58rem]:min-h-11 max-[58rem]:px-2"
+      class="shrink-0 min-w-11 max-[58rem]:px-2"
       lang={t("zh-CN", "en")}
       aria-label={t("切换到中文", "Switch to English")}
       onClick={toggleLanguage}
@@ -100,184 +44,121 @@ function LanguageSwitch() {
   );
 }
 
-function MaterialOptions() {
-  return (
-    <>
-      <SegmentedControlItem value="solid">{t("Solid", "实色")}</SegmentedControlItem>
-      <SegmentedControlItem value="glass">{t("Glass", "玻璃")}</SegmentedControlItem>
-    </>
-  );
+interface AppHeaderProps {
+  selection: CatalogSelection;
+  onSelect: (selection: CatalogSelection) => void;
+  appearance: AppearanceMode;
+  onAppearanceChange: (mode: AppearanceMode) => void;
+  onOpenSearch: () => void;
 }
 
-function PlaygroundNav(props: PlaygroundNavProps) {
-  const studia = useStudia();
-  const [nav, setNav] = createSignal<HTMLElement>();
-  createEffect(nav, (element) => {
-    if (!element) return;
-    const observer = new ResizeObserver(() => {
-      element.parentElement?.style.setProperty(
-        "--st-playground-nav-height",
-        element.offsetHeight + "px",
-      );
-    });
-    observer.observe(element);
-    return () => observer.disconnect();
-  });
-  const canAdjustOptics = () => studia.material() === "glass" && studia.opticsSupported();
-  const navGlassRef = liquidGlass({
-    get radius() {
-      return studia.platform() === "mobile" ? 22 : 16;
+function AppHeader(props: AppHeaderProps) {
+  const navItems: readonly {
+    readonly id: string;
+    readonly label: () => string;
+    readonly isActive: () => boolean;
+    readonly target: () => CatalogSelection;
+  }[] = [
+    {
+      id: "overview",
+      label: () => t("Intro", "项目介绍"),
+      isActive: () => props.selection.kind === "overview",
+      target: () => ({ kind: "overview" }),
     },
-    bezelWidth: 16,
-    strength: 1.0,
-    blur: 1.6,
-    dispersion: 0.06,
-  });
+    {
+      id: "docs",
+      label: () => t("Docs", "文档"),
+      isActive: () => props.selection.kind === "docs",
+      target: () => ({ kind: "docs" }),
+    },
+    {
+      id: "core",
+      label: () => sectionLabel("core"),
+      isActive: () =>
+        props.selection.kind === "component" && props.selection.category.group === "core",
+      target: () => firstExampleOfSection("core"),
+    },
+    {
+      id: "extensions",
+      label: () => sectionLabel("extensions"),
+      isActive: () =>
+        props.selection.kind === "component" && props.selection.category.group === "extensions",
+      target: () => firstExampleOfSection("extensions"),
+    },
+    {
+      id: "icons",
+      label: () => sectionLabel("icons"),
+      isActive: () =>
+        props.selection.kind === "component" && props.selection.category.group === "icons",
+      target: () => firstExampleOfSection("icons"),
+    },
+  ];
 
   return (
-    <nav
-      ref={(element) => {
-        navGlassRef(element);
-        setNav(element);
-      }}
-      class="st-glass sticky top-2 z-20 rounded-[var(--st-panel-radius)] px-3 py-2 sm:top-3 sm:px-4 sm:py-2.5"
-    >
-      {/* Compact header */}
-      <div class="flex flex-wrap items-center justify-between gap-1 min-[58rem]:hidden">
-        <h1 class="text-base font-semibold tracking-tight text-st-foreground">Studia</h1>
-        <div class="flex items-center gap-1">
-          <LanguageSwitch />
-          <Popover>
-            <PopoverTrigger
-              class="st-button st-focus-ring min-h-11 min-w-11 shrink-0 px-2"
-              data-variant="secondary"
-              data-size="sm"
-            >
-              {t("Style", "样式")}
-            </PopoverTrigger>
-            <PopoverContent class="w-[min(20rem,calc(100vw-2rem))]">
-              <div class="flex flex-col gap-3 p-1 text-xs">
-                <Show when={props.mobileMaterial !== undefined}>
-                  <div class="flex flex-col gap-1.5">
-                    <span class="font-medium text-st-muted">{t("Material", "材质")}</span>
-                    <SegmentedControl
-                      aria-label={t("Mobile material", "移动端材质")}
-                      fullWidth
-                      value={props.mobileMaterial}
-                      onValueChange={(next) => {
-                        if (next) props.onMaterialChange(next);
-                      }}
-                    >
-                      <MaterialOptions />
-                    </SegmentedControl>
-                  </div>
-                </Show>
-
-                <div class="flex flex-col gap-1.5">
-                  <span class="font-medium text-st-muted">{t("Appearance", "外观")}</span>
-                  <SegmentedControl
-                    aria-label={t("Mobile appearance mode", "移动端外观")}
-                    fullWidth
-                    value={props.appearance}
-                    onValueChange={(next) => {
-                      if (next) props.onAppearanceChange(next);
-                    }}
-                  >
-                    <SegmentedControlItem value="system">
-                      {t("System", "跟随系统")}
-                    </SegmentedControlItem>
-                    <SegmentedControlItem value="light">{t("Light", "浅色")}</SegmentedControlItem>
-                    <SegmentedControlItem value="dark">{t("Dark", "深色")}</SegmentedControlItem>
-                  </SegmentedControl>
-                </div>
-
-                <div class="flex items-center justify-between gap-2">
-                  <div
-                    role="group"
-                    aria-label={t("Mobile accent preset", "移动端强调色")}
-                    class="flex items-center gap-1 rounded-full bg-st-field-fill px-2 py-1"
-                  >
-                    <For each={ACCENT_PRESETS}>
-                      {(preset) => (
-                        <Button
-                          unstyled
-                          type="button"
-                          title={preset.label}
-                          aria-label={preset.label}
-                          aria-pressed={props.accent === preset.value ? "true" : "false"}
-                          onClick={() => props.onAccentChange(preset.value)}
-                          class={[
-                            "st-focus-ring size-4 cursor-pointer rounded-full transition-transform",
-                            preset.swatchClass,
-                            props.accent === preset.value
-                              ? "scale-110 ring-2 ring-st-foreground ring-offset-1 ring-offset-st-surface"
-                              : "opacity-80 hover:opacity-100",
-                          ]}
-                        />
-                      )}
-                    </For>
-                  </div>
-
-                  <Show when={canAdjustOptics()}>
-                    <Button
-                      size="sm"
-                      variant={props.opticsEnabled ? "primary" : "secondary"}
-                      aria-pressed={props.opticsEnabled ? "true" : "false"}
-                      onClick={() => props.onToggleOptics()}
-                    >
-                      {t("Optics:", "光学效果")}{" "}
-                      {props.opticsEnabled ? t("On", "开") : t("Off", "关")}
-                    </Button>
-                  </Show>
-                </div>
-              </div>
-            </PopoverContent>
-          </Popover>
-        </div>
-      </div>
-
-      {/* Full control bar */}
-      <div class="hidden flex-wrap items-center justify-between gap-3 min-[58rem]:flex">
-        <h1 class="text-base font-semibold tracking-tight text-st-foreground">Studia</h1>
-        <div class="flex flex-wrap items-center gap-2 text-xs">
-          <Show when={props.mobileMaterial !== undefined}>
-            <SegmentedControl
-              aria-label={t("Material", "材质")}
-              value={props.mobileMaterial}
-              onValueChange={(next) => {
-                if (next) props.onMaterialChange(next);
-              }}
-            >
-              <MaterialOptions />
-            </SegmentedControl>
-          </Show>
-
-          <div
-            role="group"
-            aria-label={t("Accent color preset", "强调色")}
-            class="flex items-center gap-1 rounded-full bg-st-field-fill px-2 py-1"
+    <header class="pg-app-header sticky top-0 z-30 border-b border-st-separator">
+      <div class="mx-auto flex h-14 max-w-[90rem] items-center justify-between gap-2 px-3 sm:px-6">
+        <div class="flex min-w-0 items-center gap-1.5 sm:gap-2.5">
+          <CategoryPicker selection={props.selection} onSelect={props.onSelect} />
+          <a
+            href={selectionToHash({ kind: "overview" })}
+            onClick={(event) => {
+              if (!isPlainLeftClick(event)) return;
+              event.preventDefault();
+              props.onSelect({ kind: "overview" });
+            }}
+            class="st-focus-ring inline-flex shrink-0 items-center gap-2 rounded-lg px-1.5 py-1 text-base font-semibold tracking-tight text-st-foreground no-underline"
           >
-            <For each={ACCENT_PRESETS}>
-              {(preset) => (
-                <Button
-                  unstyled
-                  type="button"
-                  title={preset.label}
-                  aria-label={preset.label}
-                  aria-pressed={props.accent === preset.value ? "true" : "false"}
-                  onClick={() => props.onAccentChange(preset.value)}
+            <span>Studia</span>
+            <span class="hidden sm:inline-flex rounded-full bg-st-surface-subtle px-1.5 py-0.5 font-mono text-[11px] font-medium text-st-subtle-foreground">
+              v0.1
+            </span>
+          </a>
+
+          <nav
+            aria-label={t("Primary navigation", "主导航")}
+            class="hidden lg:flex items-center gap-0.5 ml-2"
+          >
+            <For each={navItems}>
+              {(item) => (
+                <a
+                  href={selectionToHash(item.target())}
+                  aria-current={item.isActive() ? "page" : undefined}
+                  onClick={(event) => {
+                    if (!isPlainLeftClick(event)) return;
+                    event.preventDefault();
+                    props.onSelect(item.target());
+                  }}
                   class={[
-                    "st-focus-ring size-4 cursor-pointer rounded-full transition-transform",
-                    preset.swatchClass,
-                    props.accent === preset.value
-                      ? "scale-110 ring-2 ring-st-foreground ring-offset-1 ring-offset-st-surface"
-                      : "opacity-80 hover:opacity-100",
+                    "st-focus-ring whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs no-underline transition-colors",
+                    item.isActive()
+                      ? "bg-st-surface-subtle font-medium text-st-foreground"
+                      : "text-st-muted hover:text-st-foreground",
                   ]}
-                />
+                >
+                  {item.label()}
+                </a>
               )}
             </For>
-          </div>
+          </nav>
+        </div>
 
+        <div class="flex shrink-0 items-center gap-1.5 sm:gap-2">
+          {/* Global Cmd+K search trigger */}
+          <Button
+            variant="secondary"
+            size="sm"
+            aria-label={t("Search components and docs", "搜索组件与文档")}
+            onClick={() => props.onOpenSearch()}
+            class="gap-2 px-2.5 text-st-muted"
+          >
+            <SearchIcon size={14} />
+            <span class="hidden lg:inline text-xs">{t("Search…", "搜索…")}</span>
+            <Kbd size="sm" class="hidden lg:inline-flex">
+              ⌘K
+            </Kbd>
+          </Button>
+
+          {/* Unified compact appearance + language bar */}
           <SegmentedControl
             aria-label={t("Appearance mode", "外观模式")}
             value={props.appearance}
@@ -285,102 +166,149 @@ function PlaygroundNav(props: PlaygroundNavProps) {
               if (next) props.onAppearanceChange(next);
             }}
           >
-            <SegmentedControlItem value="system">{t("System", "跟随系统")}</SegmentedControlItem>
-            <SegmentedControlItem value="light">{t("Light", "浅色")}</SegmentedControlItem>
-            <SegmentedControlItem value="dark">{t("Dark", "深色")}</SegmentedControlItem>
+            <SegmentedControlItem
+              value="system"
+              aria-label={t("System", "跟随系统")}
+              title={t("System", "跟随系统")}
+              class="px-2"
+            >
+              <MonitorIcon class="size-3.5" />
+            </SegmentedControlItem>
+            <SegmentedControlItem
+              value="light"
+              aria-label={t("Light", "浅色")}
+              title={t("Light", "浅色")}
+              class="px-2"
+            >
+              <SunIcon class="size-3.5" />
+            </SegmentedControlItem>
+            <SegmentedControlItem
+              value="dark"
+              aria-label={t("Dark", "深色")}
+              title={t("Dark", "深色")}
+              class="px-2"
+            >
+              <MoonIcon class="size-3.5" />
+            </SegmentedControlItem>
           </SegmentedControl>
 
-          <Show when={canAdjustOptics()}>
-            <Button
-              size="sm"
-              variant={props.opticsEnabled ? "primary" : "secondary"}
-              aria-pressed={props.opticsEnabled ? "true" : "false"}
-              onClick={() => props.onToggleOptics()}
-            >
-              {t("Optics:", "光学效果")} {props.opticsEnabled ? t("On", "开") : t("Off", "关")}
-            </Button>
-          </Show>
           <LanguageSwitch />
+
+          <a
+            href={GITHUB_REPO_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            title="GitHub"
+            aria-label={t("Open Studia on GitHub", "在 GitHub 上打开 Studia")}
+            class="st-button st-focus-ring shrink-0 text-st-muted hover:text-st-foreground"
+            data-variant="ghost"
+            data-size="sm"
+            data-icon-only="true"
+          >
+            <GitHubMarkSvg class="size-4" />
+          </a>
         </div>
       </div>
-    </nav>
+    </header>
   );
 }
 
 export function App() {
-  createEffect(language, (lang) => {
-    document.documentElement.lang = lang;
-    document.title = lang === "en" ? "Studia — Shared controls" : "Studia — 通用控件";
-  });
-
-  const [selection, setSelection] = createSignal(initialSelection);
-  const [viewMode, setViewMode] = createSignal(resolvePlatform("auto", readViewportMetrics()));
+  const initialSelection = readInitialSelection();
+  const [selection, setSelection] = createSignal<CatalogSelection>(initialSelection);
   const [appearance, setAppearance] = createSignal<AppearanceMode>("system");
-  const [mobileMaterial, setMobileMaterial] = createSignal<MaterialMode>("solid");
-  const material = () => (viewMode() === "mobile" ? mobileMaterial() : "solid");
-  const [accent, setAccent] = createSignal<AccentMode>("blue");
-  const [opticsEnabled, setOpticsEnabled] = createSignal(true);
+  const [cmdkOpen, setCmdkOpen] = createSignal(false);
+
+  const navigate = (next: CatalogSelection) => {
+    setSelection(next);
+    const targetHash = selectionToHash(next);
+    if (typeof window !== "undefined") {
+      if (window.location.hash !== targetHash) {
+        window.location.hash = targetHash;
+      }
+      if (next.kind === "docs" && next.activeSectionId) {
+        scrollToDocSection(next.activeSectionId);
+      } else {
+        window.scrollTo({ top: 0 });
+      }
+    }
+  };
+
+  if (typeof window !== "undefined") {
+    const handleHashChange = () => {
+      const parsed = parseHashToSelection(window.location.hash);
+      setSelection(parsed);
+      if (parsed.kind === "docs" && parsed.activeSectionId) {
+        scrollToDocSection(parsed.activeSectionId);
+      } else {
+        window.scrollTo({ top: 0 });
+      }
+    };
+    window.addEventListener("hashchange", handleHashChange);
+    onCleanup(() => window.removeEventListener("hashchange", handleHashChange));
+
+    if (initialSelection.kind === "docs" && initialSelection.activeSectionId) {
+      scrollToDocSection(initialSelection.activeSectionId);
+    }
+  }
+
+  createEffect(
+    () => [language(), selection()] as const,
+    ([lang, sel]) => {
+      document.documentElement.lang = lang;
+      if (sel.kind === "overview") {
+        document.title = lang === "en" ? "Studia — Shared controls" : "Studia — 通用控件";
+        return;
+      }
+      if (sel.kind === "docs") {
+        document.title = lang === "en" ? "Docs · Studia" : "使用文档 · Studia";
+        return;
+      }
+      document.title = `${sel.example.label()} · Studia`;
+    },
+  );
 
   return (
     <StudiaProvider
+      platform="desktop"
       appearance={appearance()}
-      material={material()}
-      accent={accent()}
-      optics={opticsEnabled()}
+      material="solid"
+      accent="blue"
+      optics
       class="relative min-h-screen overflow-x-clip bg-st-background text-st-foreground"
     >
-      <div class="playground-shell mx-auto flex max-w-6xl flex-col gap-3 px-2 py-2 sm:gap-4 sm:px-6 sm:py-4">
-        <PlaygroundNav
-          appearance={appearance()}
-          mobileMaterial={viewMode() === "mobile" ? mobileMaterial() : undefined}
-          accent={accent()}
-          opticsEnabled={opticsEnabled()}
-          onAppearanceChange={setAppearance}
-          onMaterialChange={setMobileMaterial}
-          onAccentChange={setAccent}
-          onToggleOptics={() => setOpticsEnabled((v) => !v)}
-        />
+      <AppHeader
+        selection={selection()}
+        onSelect={navigate}
+        appearance={appearance()}
+        onAppearanceChange={setAppearance}
+        onOpenSearch={() => setCmdkOpen(true)}
+      />
 
-        <CatalogDirectory selection={selection()} onSelect={setSelection} />
-        <div class="playground-preview flex min-w-0 flex-col gap-3 sm:gap-4">
-          <header class="st-surface flex flex-wrap items-center justify-between gap-x-3 gap-y-2 px-3 py-2 sm:px-4 sm:py-2.5">
-            <h2
-              class={
-                selection().category.examples.length === 1
-                  ? "catalog-title text-sm font-semibold"
-                  : "sr-only"
-              }
-              aria-live="polite"
-            >
-              {selectionSummary(selection())}
-            </h2>
-            <CategoryPicker selection={selection()} onSelect={setSelection} />
-            <Show when={selection().category.examples.length > 1}>
-              <ExampleFilter selection={selection()} onSelect={setSelection} />
-            </Show>
-            <SegmentedControl
-              aria-label={t("Platform mode", "平台模式")}
-              class="preview-platform shrink-0"
-              value={viewMode()}
-              onValueChange={(next) => {
-                if (next) setViewMode(next);
-              }}
-            >
-              <SegmentedControlItem value="desktop">{t("Desktop", "桌面")}</SegmentedControlItem>
-              <SegmentedControlItem value="mobile">{t("Mobile", "移动")}</SegmentedControlItem>
-            </SegmentedControl>
-          </header>
-          <StudiaProvider
-            platform={viewMode()}
-            appearance={appearance()}
-            material={material()}
-            accent={accent()}
-            optics={opticsEnabled()}
+      <div class="mx-auto flex min-h-[calc(100dvh-3.5rem)] w-full max-w-[90rem]">
+        <CatalogDirectory selection={selection()} onSelect={navigate} />
+
+        <main class="min-w-0 flex-1 px-4 py-6 sm:px-8 sm:py-8 lg:px-10">
+          <div
+            class={
+              selection().kind === "overview"
+                ? "mx-auto w-full max-w-5xl"
+                : "mx-auto w-full max-w-4xl"
+            }
           >
-            <ComponentCatalog selection={selection()} />
-          </StudiaProvider>
-        </div>
+            <Switch fallback={<ComponentCatalog selection={selection()} onSelect={navigate} />}>
+              <Match when={selection().kind === "overview"}>
+                <OverviewShowcase onSelect={navigate} />
+              </Match>
+              <Match when={selection().kind === "docs"}>
+                <DocsShowcase onSelect={navigate} />
+              </Match>
+            </Switch>
+          </div>
+        </main>
       </div>
+
+      <CommandPalette open={cmdkOpen()} onOpenChange={setCmdkOpen} onSelect={navigate} />
     </StudiaProvider>
   );
 }

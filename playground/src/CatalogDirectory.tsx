@@ -1,6 +1,8 @@
-import { createEffect, createSignal, For, Match, Switch } from "solid-js";
+import { createEffect, createSignal, createUniqueId, For, Show } from "solid-js";
 import {
   Button,
+  SegmentedControl,
+  SegmentedControlItem,
   Sheet,
   SheetBackdrop,
   SheetClose,
@@ -11,121 +13,798 @@ import {
   SidebarContent,
   SidebarGroup,
   SidebarItem,
-  Toggle,
-  ToggleGroup,
 } from "studia-ui";
-import {
-  BellIcon,
-  FormulaIcon,
-  LayersIcon,
-  LayoutGridIcon,
-  ListIcon,
-  SidebarIcon,
-  SlidersIcon,
-} from "studia-ui/icons";
-import { language, t } from "./language";
+import { ListIcon } from "studia-ui/icons";
+import { ChevronRightIcon } from "./ChromeIcons";
+import { t } from "./language";
+
+export const GITHUB_REPO_URL = "https://github.com/dongyu-will/studia";
+
+export function GitHubMarkSvg(props: { class?: string }) {
+  return (
+    <svg
+      aria-hidden="true"
+      class={props.class ?? "size-4 shrink-0"}
+      viewBox="0 0 16 16"
+      fill="currentColor"
+    >
+      <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8" />
+    </svg>
+  );
+}
+
+export type DocSectionId = "install" | "styles" | "provider" | "entrypoints" | "design";
+
+export interface DocSectionMeta {
+  readonly id: DocSectionId;
+  readonly label: () => string;
+  readonly keywords: readonly string[];
+}
+
+export const DOC_SECTIONS: readonly DocSectionMeta[] = [
+  {
+    id: "install",
+    label: () => t("Installation & Vite", "1. 安装与 Vite 配置"),
+    keywords: ["install", "vite", "pnpm", "optimizeDeps", "安装", "配置"],
+  },
+  {
+    id: "styles",
+    label: () => t("Stylesheet layers", "2. 样式分层与按需导入"),
+    keywords: ["css", "tailwind", "core.css", "cards.css", "study.css", "样式"],
+  },
+  {
+    id: "provider",
+    label: () => t("Platform & theming", "3. 双端适配与主题作用域"),
+    keywords: ["StudiaProvider", "theme", "platform", "accent", "optics", "主题", "作用域"],
+  },
+  {
+    id: "entrypoints",
+    label: () => t("Package entrypoints", "4. 公开子入口一览"),
+    keywords: ["exports", "entrypoints", "cards", "study", "icons", "子入口", "导出"],
+  },
+  {
+    id: "design",
+    label: () => t("Design & open source", "5. 设计原则与开源资料"),
+    keywords: ["design", "license", "mit", "github", "DESIGN.md", "PRODUCT.md", "开源", "设计原则"],
+  },
+];
+
+export type ExamplePlatformMode = "both" | "desktop" | "mobile";
 
 const categories = [
   {
-    id: "basic",
+    id: "inputs",
     group: "core",
-    label: () => t("Basic controls", "基础控件"),
+    label: () => t("Inputs & controls", "输入与控件"),
+    description: () =>
+      t(
+        "Adaptive buttons, segmented controls, search inputs, rich query editors, and form primitives.",
+        "自适应按钮、分段选择、表单输入、行内编辑、选择器和结构化搜索控件。",
+      ),
+    importPath: "studia-ui",
+    cssPath: "studia-ui/core.css",
     examples: [
-      { id: "buttons", label: () => t("Buttons", "按钮") },
-      { id: "segments", label: () => t("Segmented controls", "分段选择") },
-      { id: "highlight", label: () => t("Search & highlights", "搜索与高亮") },
-      { id: "rich-input", label: () => t("Rich input", "结构化搜索框") },
-      { id: "expandable-search", label: () => t("Expandable search", "折叠搜索") },
-      { id: "filter-popover", label: () => t("Filter popover", "筛选气泡") },
-      { id: "inline-editable", label: () => t("Inline editable", "行内编辑") },
-      { id: "composer", label: () => t("Composer", "组合输入框") },
-      { id: "form-controls", label: () => t("Form controls", "表单控件") },
-      { id: "pickers", label: () => t("Pickers & upload", "选择器与上传") },
+      {
+        id: "buttons",
+        label: () => t("Buttons", "按钮"),
+        subtitle: () =>
+          t(
+            "Primary, secondary, tinted, and destructive actions with async pending feedback.",
+            "主次操作、图标按钮与异步加载反馈，支持桌面与移动端触控尺寸切换。",
+          ),
+        platform: "both",
+        keywords: ["button", "按钮", "loading", "tinted", "primary"],
+      },
+      {
+        id: "segments",
+        label: () => t("Segmented controls", "分段选择"),
+        subtitle: () =>
+          t(
+            "Sliding indicator track with optional counts and mobile drag-loupe support.",
+            "支持徽标计数与移动滑动放大镜的指示器轨道。",
+          ),
+        platform: "both",
+        keywords: ["SegmentedControl", "SegmentedOptions", "segmented", "分段", "loupe", "switch"],
+      },
+      {
+        id: "form-controls",
+        label: () => t("Form controls", "表单控件"),
+        subtitle: () =>
+          t(
+            "Field wrapper, checkboxes, radio groups, switches, and continuous sliders.",
+            "表单字段校验包裹、复选、单选、开关与滑动条。",
+          ),
+        platform: "both",
+        keywords: [
+          "Input",
+          "Field",
+          "Checkbox",
+          "RadioGroup",
+          "Switch",
+          "Slider",
+          "form",
+          "checkbox",
+          "radio",
+          "switch",
+          "slider",
+          "表单",
+        ],
+      },
+      {
+        id: "pickers",
+        label: () => t("Pickers & upload", "选择器与上传"),
+        subtitle: () =>
+          t(
+            "Adaptive Select & Combobox that stay popovers on desktop and become sheets on mobile.",
+            "桌面端弹出列表、移动端自动切换抽屉的 Select 与 Combobox。",
+          ),
+        platform: "both",
+        keywords: [
+          "Select",
+          "Combobox",
+          "DatePicker",
+          "FileUpload",
+          "select",
+          "combobox",
+          "datepicker",
+          "upload",
+          "选择",
+          "上传",
+        ],
+      },
+      {
+        id: "composer",
+        label: () => t("Composer", "组合输入框"),
+        subtitle: () =>
+          t(
+            "Recessed multi-line input surface paired with inline send/attachment chrome.",
+            "内陷背景的多行文本输入器与操作栏组合。",
+          ),
+        platform: "desktop",
+        keywords: ["Textarea", "composer", "textarea", "组合输入框"],
+      },
+      {
+        id: "inline-editable",
+        label: () => t("Inline editable", "行内编辑"),
+        subtitle: () =>
+          t(
+            "Click or Enter to edit text in place with validation and Escape cancel.",
+            "单击就地转为输入框，回车确认、Esc 取消。",
+          ),
+        platform: "desktop",
+        keywords: ["InlineEditableText", "inline", "editable", "行内编辑"],
+      },
+      {
+        id: "expandable-search",
+        label: () => t("Expandable search", "折叠搜索"),
+        subtitle: () =>
+          t(
+            "Compact icon trigger that expands smoothly into a query input on demand.",
+            "默认收起为图标按钮，点击或聚焦后就地展开输入框。",
+          ),
+        platform: "desktop",
+        keywords: ["ExpandableSearch", "expandable", "search", "折叠搜索"],
+      },
+      {
+        id: "rich-input",
+        label: () => t("Rich input", "结构化搜索框"),
+        subtitle: () =>
+          t(
+            "Inline filter token parsing with field autocomplete and negated chips.",
+            "支持学科/年份/状态等过滤令牌自动补全与取反检索。",
+          ),
+        platform: "both",
+        keywords: ["RichInput", "parseRichQuery", "rich-input", "filter", "结构化搜索", "token"],
+      },
     ],
   },
   {
-    id: "surfaces",
+    id: "navigation",
     group: "core",
-    label: () => t("Surfaces & nav", "表面与导航"),
+    label: () => t("Navigation", "导航与结构"),
+    description: () =>
+      t(
+        "Sidebars, toolbars, mobile TabBars, tabs, accordions, breadcrumbs, trees, and pagination.",
+        "侧栏与工具栏、移动底栏 TabBar、选项卡、目录树、面包屑与分页器。",
+      ),
+    importPath: "studia-ui",
+    cssPath: "studia-ui/core.css",
     examples: [
-      { id: "cards-nav", label: () => t("Cards & navigation", "卡片与导航") },
-      { id: "header-frost", label: () => t("Header frost", "页头磨砂") },
-      { id: "paper", label: () => t("Canvas paper", "草稿底纹") },
-      { id: "tabs-disclosure", label: () => t("Tabs, tree & pages", "标签、树与分页") },
-      { id: "data-display", label: () => t("Feedback & data", "进度、徽标与时间线") },
-      { id: "heatmap-grid", label: () => t("Heatmap grid", "热力网格") },
-      { id: "transfer-board", label: () => t("Transfer board", "跨栏看板") },
-      { id: "graph-canvas", label: () => t("Graph canvas", "关系画布") },
+      {
+        id: "cards-nav",
+        label: () => t("Cards & navigation", "卡片与导航"),
+        subtitle: () =>
+          t(
+            "Sidebar adapts alongside desktop toolbars and transforms into mobile TabBars.",
+            "桌面侧栏与工具栏，移动端可预览浮动 TabBar 形态。",
+          ),
+        platform: "both",
+        keywords: [
+          "Sidebar",
+          "TabBar",
+          "Toolbar",
+          "sidebar",
+          "tabbar",
+          "toolbar",
+          "navigation",
+          "导航",
+        ],
+      },
+      {
+        id: "tabs-disclosure",
+        label: () => t("Tabs, tree & pages", "标签、树与分页"),
+        subtitle: () =>
+          t(
+            "Tabs, Accordion, Breadcrumb, Tree view, and responsive Pagination.",
+            "选项卡、手风琴、面包屑、可展开目录树与分页器。",
+          ),
+        platform: "both",
+        keywords: [
+          "Tabs",
+          "Accordion",
+          "Tree",
+          "Breadcrumb",
+          "Pagination",
+          "tabs",
+          "accordion",
+          "tree",
+          "pagination",
+          "标签",
+          "树",
+          "分页",
+        ],
+      },
+    ],
+  },
+  {
+    id: "data",
+    group: "core",
+    label: () => t("Data & canvas", "数据与画布"),
+    description: () =>
+      t(
+        "Progress meters, badges, timelines, search highlighting, heatmap grids, transfer boards, and graph canvases.",
+        "进度与状态展示、分词匹配高亮、热力网格、跨栏看板与节点关系画布。",
+      ),
+    importPath: "studia-ui",
+    cssPath: "studia-ui/core.css",
+    examples: [
+      {
+        id: "data-display",
+        label: () => t("Feedback & data", "进度、徽标与时间线"),
+        subtitle: () =>
+          t(
+            "Progress rings/bars, Meters, Badges, StatusDots, Avatars, and Timelines.",
+            "进度条、度量计、徽标、状态点、头像与时间线。",
+          ),
+        platform: "desktop",
+        keywords: [
+          "Progress",
+          "Meter",
+          "Badge",
+          "StatusDot",
+          "Avatar",
+          "Timeline",
+          "progress",
+          "meter",
+          "badge",
+          "timeline",
+          "进度",
+          "时间线",
+        ],
+      },
+      {
+        id: "highlight",
+        label: () => t("Search & highlights", "搜索与高亮"),
+        subtitle: () =>
+          t(
+            "Live whitespace-tokenized substring, prefix, and fuzzy match highlighting.",
+            "实时分词匹配高亮，支持包含、前缀与模糊三种策略。",
+          ),
+        platform: "desktop",
+        keywords: ["HighlightedText", "highlight", "search", "高亮", "搜索"],
+      },
+      {
+        id: "heatmap-grid",
+        label: () => t("Heatmap grid", "热力网格"),
+        subtitle: () =>
+          t(
+            "Activity calendar matrix with semantic intensity buckets and shared tooltips.",
+            "连续活动热力矩阵，支持键盘漫游与悬浮提示。",
+          ),
+        platform: "desktop",
+        keywords: ["HeatmapGrid", "HeatmapCell", "heatmap", "热力图", "calendar"],
+      },
+      {
+        id: "transfer-board",
+        label: () => t("Transfer board", "跨栏看板"),
+        subtitle: () =>
+          t(
+            "Pointer + keyboard accessible drag-and-drop list transfer primitive.",
+            "支持指针拖拽与键盘移动的多栏穿梭面板原语。",
+          ),
+        platform: "desktop",
+        keywords: [
+          "TransferBoard",
+          "TransferBoardList",
+          "TransferBoardItem",
+          "transfer",
+          "drag",
+          "kanban",
+          "跨栏",
+          "拖拽",
+        ],
+      },
+      {
+        id: "graph-canvas",
+        label: () => t("Graph canvas", "关系画布"),
+        subtitle: () =>
+          t(
+            "Pan & zoom SVG node-link canvas with semantic node highlighting.",
+            "支持缩放、平移与语义选中的轻量节点关系图画布。",
+          ),
+        platform: "desktop",
+        keywords: ["GraphCanvas", "graph", "canvas", "关系图"],
+      },
     ],
   },
   {
     id: "overlays",
     group: "core",
     label: () => t("Overlays & feedback", "弹层与反馈"),
+    description: () =>
+      t(
+        "Portaled dialogs, bottom sheets, menus, command palettes, filter popovers, tooltips, and toasts inheriting scope tokens.",
+        "自动继承作用域主题与双端形态的弹窗、抽屉、菜单、筛选气泡、提示与划词悬浮栏。",
+      ),
+    importPath: "studia-ui",
+    cssPath: "studia-ui/core.css",
     examples: [
-      { id: "toasts", label: () => t("Toasts", "提示条") },
-      { id: "dialogs", label: () => t("Anchored dialog", "锚定弹窗") },
-      { id: "morph-menu", label: () => t("Morph menu", "变形菜单") },
-      { id: "command-overlays", label: () => t("Command & popovers", "命令面板与轻弹层") },
-      { id: "tooltips", label: () => t("Hint & shared tooltips", "提示与截断文本") },
-      { id: "selection-toolbar", label: () => t("Selection toolbar", "划词悬浮栏") },
+      {
+        id: "toasts",
+        label: () => t("Toasts", "提示条"),
+        subtitle: () =>
+          t(
+            "Stacked notifications adapting placement cleanly between desktop corners and mobile safe areas.",
+            "随桌面边角或移动端安全区自动调整位置的反馈消息。",
+          ),
+        platform: "both",
+        keywords: ["ToastProvider", "Toast", "toast", "notification", "提示条"],
+      },
+      {
+        id: "dialogs",
+        label: () => t("Anchored dialog", "锚定弹窗"),
+        subtitle: () =>
+          t(
+            "Dialog modals, AlertDialogs, and expandable Sheets with mobile bottom presentation.",
+            "居中或顶部锚定弹窗、确认框与移动端底部抽屉。",
+          ),
+        platform: "both",
+        keywords: ["Dialog", "Sheet", "AlertDialog", "dialog", "sheet", "modal", "弹窗", "抽屉"],
+      },
+      {
+        id: "morph-menu",
+        label: () => t("Morph menu", "变形菜单"),
+        subtitle: () =>
+          t(
+            "Contextual menus with radio/checkbox items, submenus, and glass container support.",
+            "支持单选、多选与嵌套子菜单的上下文下拉菜单。",
+          ),
+        platform: "both",
+        keywords: ["Menu", "MenuTrigger", "MenuContent", "menu", "dropdown", "菜单"],
+      },
+      {
+        id: "command-overlays",
+        label: () => t("Command & popovers", "命令面板与轻弹层"),
+        subtitle: () =>
+          t(
+            "Filterable Command list, Popover cards, and right-click / long-press ContextMenu.",
+            "支持实时过滤的命令面板、信息气泡卡与右键菜单。",
+          ),
+        platform: "both",
+        keywords: [
+          "Command",
+          "Popover",
+          "ContextMenu",
+          "command",
+          "popover",
+          "contextmenu",
+          "命令",
+          "弹层",
+        ],
+      },
+      {
+        id: "filter-popover",
+        label: () => t("Filter popover", "筛选气泡"),
+        subtitle: () =>
+          t(
+            "Multi-section filter & sort menu with active badge counter and reset.",
+            "多分组筛选与排序弹出卡，自带激活计数与重置。",
+          ),
+        platform: "desktop",
+        keywords: ["FilterPopover", "filter", "popover", "筛选", "排序"],
+      },
+      {
+        id: "tooltips",
+        label: () => t("Hint & shared tooltips", "提示与截断文本"),
+        subtitle: () =>
+          t(
+            "Zero-lag shared tooltip provider and automatic overflow TruncatedTextTooltip.",
+            "共享延迟气泡提示与文本截断自动悬浮全文。",
+          ),
+        platform: "desktop",
+        keywords: [
+          "HintTooltip",
+          "TruncatedTextTooltip",
+          "Tooltip",
+          "tooltip",
+          "truncated",
+          "提示",
+          "截断",
+        ],
+      },
+      {
+        id: "selection-toolbar",
+        label: () => t("Selection toolbar", "划词悬浮栏"),
+        subtitle: () =>
+          t(
+            "Floating action bar anchored dynamically to live DOM text selections.",
+            "根据选中文本选区动态定位的浮动快捷操作条。",
+          ),
+        platform: "desktop",
+        keywords: ["SelectionFloatingToolbar", "selection", "toolbar", "划词"],
+      },
     ],
   },
   {
     id: "materials",
     group: "core",
-    label: () => t("Materials", "材质效果"),
+    label: () => t("Surfaces & materials", "表面与材质"),
+    description: () =>
+      t(
+        "Header frost, ruled/grid paper surfaces, and progressive liquid glass with spring refraction.",
+        "粘性磨砂页头、草稿纸底纹以及实体/液态玻璃表面，支持渐进式 SVG 折射效果。",
+      ),
+    importPath: "studia-ui",
+    cssPath: "studia-ui/mobile.css",
     examples: [
-      { id: "glass", label: () => t("Glass toolbar", "玻璃工具栏") },
-      { id: "mobile-glass", label: () => t("Mobile glass search", "移动液态玻璃") },
+      {
+        id: "header-frost",
+        label: () => t("Header frost", "页头磨砂"),
+        subtitle: () =>
+          t(
+            "Sticky translucent header (.st-header-frost) that lets scrolling content blur beneath.",
+            "粘性半透明顶栏，滚动内容从下方平稳滑过。",
+          ),
+        platform: "desktop",
+        keywords: ["header", "frost", "页头", "磨砂"],
+      },
+      {
+        id: "paper",
+        label: () => t("Canvas paper", "草稿底纹"),
+        subtitle: () =>
+          t(
+            "Subtle ruled and grid paper backgrounds for scratchpads and notes.",
+            "用于演草板与笔记区域的轻网格纸张底纹。",
+          ),
+        platform: "desktop",
+        keywords: ["paper", "grid", "草稿", "底纹"],
+      },
+      {
+        id: "glass",
+        label: () => t("Glass toolbar", "玻璃工具栏"),
+        subtitle: () =>
+          t(
+            "Floating toolbar toggling between dense desktop frost and rounded mobile liquid glass.",
+            "在桌面紧凑磨砂与移动端饱满液态玻璃之间切换预览。",
+          ),
+        platform: "both",
+        keywords: ["glass", "optics", "toolbar", "玻璃", "光学"],
+      },
+      {
+        id: "mobile-glass",
+        label: () => t("Mobile glass search", "移动液态玻璃"),
+        subtitle: () =>
+          t(
+            "Dedicated mobile glass search chrome anchored inside a 390px phone viewport.",
+            "专为移动端设计的液态玻璃搜索框，固定在 390px 手机画框内展示。",
+          ),
+        platform: "mobile",
+        keywords: ["mobile", "glass", "search", "移动液态玻璃"],
+      },
+    ],
+  },
+  {
+    id: "cards",
+    group: "extensions",
+    label: () => t("Data cards", "数据卡片"),
+    description: () =>
+      t(
+        "Domain-agnostic first-screen KPI cards, action rows, quick search, and a 4-slot layout editor.",
+        "从大观首屏抽离的通用统计卡、行动列表、速搜入口与 4 槽位题卡排版器。",
+      ),
+    importPath: "studia-ui/cards",
+    cssPath: "studia-ui/cards.css",
+    examples: [
+      {
+        id: "overview-cards",
+        label: () => t("Progress & metric cards", "统计与指标卡"),
+        subtitle: () =>
+          t(
+            "Segmented mastery breakdown and numeric countdown cards with tabular digits.",
+            "分段占比统计卡与多细节倒计时指标卡，内含数字等宽对齐。",
+          ),
+        platform: "both",
+        keywords: [
+          "ProgressBreakdownCard",
+          "MetricCard",
+          "metric",
+          "breakdown",
+          "progress",
+          "统计",
+          "指标",
+        ],
+      },
+      {
+        id: "home-action-cards",
+        label: () => t("Action, search & callout", "行动、速搜与占位卡"),
+        subtitle: () =>
+          t(
+            "Grouped shortcut rows, multi-group chip search launcher, and empty/login callouts.",
+            "分组待办卡、多排速搜芯片卡与登录/空状态占位引导卡。",
+          ),
+        platform: "both",
+        keywords: [
+          "ActionListCard",
+          "QuickSearchCard",
+          "CalloutCard",
+          "action",
+          "quicksearch",
+          "callout",
+          "行动",
+          "速搜",
+          "占位卡",
+        ],
+      },
+      {
+        id: "card-layout-customizer",
+        label: () => t("Card layout customizer", "自定义卡片布局"),
+        subtitle: () =>
+          t(
+            "Live preview question card synced with inline & dialog 4-slot drag-and-drop customizer.",
+            "1:1 对齐真实题卡视觉与 13 项字段体系，支持行内与弹窗同步编排。",
+          ),
+        platform: "both",
+        keywords: [
+          "CardLayoutCustomizer",
+          "CardLayoutCustomizerDialog",
+          "customizer",
+          "layout",
+          "question",
+          "自定义",
+          "题卡",
+        ],
+      },
     ],
   },
   {
     id: "study",
     group: "extensions",
     label: () => t("Study", "学习组件"),
+    description: () =>
+      t(
+        "Slot-driven reading highlights, notes, question containers, option lists, and review bars.",
+        "插槽驱动的高亮批注、题干选项容器与复习评分操作栏。",
+      ),
+    importPath: "studia-ui/study",
+    cssPath: "studia-ui/study.css",
     examples: [
-      { id: "annotations", label: () => t("Inline annotations", "内联批注") },
-      { id: "mastery", label: () => t("Mastery pills", "掌握度胶囊") },
+      {
+        id: "annotations",
+        label: () => t("Inline annotations", "内联批注"),
+        subtitle: () =>
+          t(
+            "High-contrast inline highlight marks and attached reading notes on solid paper.",
+            "实色纸面上的语义高亮标注与行内笔记浮层。",
+          ),
+        platform: "desktop",
+        keywords: [
+          "AnnotationHighlight",
+          "AnnotationNote",
+          "annotation",
+          "highlight",
+          "note",
+          "批注",
+        ],
+      },
+      {
+        id: "mastery",
+        label: () => t("Mastery pills", "掌握度胶囊"),
+        subtitle: () =>
+          t(
+            "Revealed question card, interactive option list, and adaptive mobile/desktop ReviewBar.",
+            "完整题目卡片、选项核对与双端自适应底部复习栏。",
+          ),
+        platform: "both",
+        keywords: [
+          "QuestionCard",
+          "OptionList",
+          "ReviewBar",
+          "question",
+          "review",
+          "mastery",
+          "option",
+          "复习",
+          "掌握度",
+        ],
+      },
     ],
   },
   {
     id: "icons",
-    group: "extensions",
+    group: "icons",
     label: () => t("Icons", "图标系统"),
+    description: () =>
+      t(
+        "Zero-dependency 24×24 feature icons supporting duotone, luminous gradients, and micro-motion.",
+        "零依赖 24×24 整数网格功能图标，支持双态实色、炫彩线性渐变与纯 CSS 微动效。",
+      ),
+    importPath: "studia-ui/icons",
+    cssPath: "studia-ui/icons.css",
     examples: [
-      { id: "icons-wall", label: () => t("54 Feature icons", "54 功能图标") },
-      { id: "icons-motion", label: () => t("Motion lab", "动效实验室") },
+      {
+        id: "icons-wall",
+        label: () => t("54 Feature icons", "54 功能图标"),
+        subtitle: () =>
+          t(
+            "Browse all 54 domain icons across duotone, luminous, and active hybrid variants.",
+            "按分类浏览 54 枚功能图标的双态与炫彩切换效果。",
+          ),
+        platform: "desktop",
+        keywords: ["StudiaIcon", "STUDIA_ICONS", "icons", "duotone", "luminous", "图标"],
+      },
+      {
+        id: "icons-motion",
+        label: () => t("Motion lab", "动效实验室"),
+        subtitle: () =>
+          t(
+            "Test active transitions, one-shot triggers, and ambient loading loops.",
+            "测试激活过渡、单次触发与循环加载微动效。",
+          ),
+        platform: "desktop",
+        keywords: [
+          "AiIcon",
+          "ReviewIcon",
+          "StudyHistoryIcon",
+          "motion",
+          "animation",
+          "icons",
+          "动效",
+        ],
+      },
     ],
   },
 ] as const;
 
 type RawCategory = (typeof categories)[number];
-type Example = RawCategory["examples"][number];
-export type ExampleId = Example["id"];
+export type CatalogExample = RawCategory["examples"][number];
+export type ExampleId = CatalogExample["id"];
 
 export interface CatalogCategory {
   readonly id: RawCategory["id"];
   readonly group: RawCategory["group"];
   readonly label: () => string;
-  readonly examples: readonly Example[];
+  readonly description: () => string;
+  readonly importPath: string;
+  readonly cssPath?: string;
+  readonly examples: readonly CatalogExample[];
 }
 
-export interface CatalogSelection {
-  category: CatalogCategory;
-  example?: Example;
+export const CATALOG_CATEGORIES: readonly CatalogCategory[] = categories;
+
+export interface FlatCatalogExample {
+  readonly category: CatalogCategory;
+  readonly example: CatalogExample;
 }
 
-export const initialSelection: CatalogSelection = { category: categories[0] };
+export const ALL_EXAMPLES: readonly FlatCatalogExample[] = CATALOG_CATEGORIES.flatMap((category) =>
+  category.examples.map((example) => ({ category, example })),
+);
 
-export function selectionSummary(selection: CatalogSelection) {
-  if (selection.category.examples.length === 1) {
-    return selection.category.examples[0]?.label() ?? selection.category.label();
+export type ComponentSection = CatalogCategory["group"];
+
+export function sectionLabel(section: ComponentSection): string {
+  if (section === "core") return t("Core", "基础组件");
+  if (section === "extensions") return t("Extensions", "扩展组件");
+  return t("Icons", "图标");
+}
+
+export function categoriesForSection(section: ComponentSection): readonly CatalogCategory[] {
+  return CATALOG_CATEGORIES.filter((category) => category.group === section);
+}
+
+export function examplesForSection(section: ComponentSection): readonly FlatCatalogExample[] {
+  return ALL_EXAMPLES.filter((entry) => entry.category.group === section);
+}
+
+export type CatalogSelection =
+  | { readonly kind: "overview" }
+  | { readonly kind: "docs"; readonly activeSectionId?: DocSectionId }
+  | {
+      readonly kind: "component";
+      readonly category: CatalogCategory;
+      readonly example: CatalogExample;
+    };
+
+export function findExampleById(id: string): FlatCatalogExample | undefined {
+  return ALL_EXAMPLES.find((entry) => entry.example.id === id);
+}
+
+export function firstExampleOfCategory(category: CatalogCategory): CatalogSelection {
+  const first = category.examples[0];
+  return first ? { kind: "component", category, example: first } : { kind: "overview" };
+}
+
+export function firstExampleOfSection(section: ComponentSection): CatalogSelection {
+  const firstCategory = categoriesForSection(section)[0];
+  return firstCategory ? firstExampleOfCategory(firstCategory) : { kind: "overview" };
+}
+
+export function firstComponentSelection(): CatalogSelection {
+  return firstExampleOfSection("core");
+}
+
+export function selectionToHash(selection: CatalogSelection): string {
+  if (selection.kind === "overview") return "#/";
+  if (selection.kind === "docs") {
+    return selection.activeSectionId ? `#/docs/${selection.activeSectionId}` : "#/docs";
   }
-  const category = selection.category.label();
-  if (selection.example) return `${category} / ${selection.example.label()}`;
-  const count = selection.category.examples.length;
-  return t(`${category} · ${count} examples`, `${category} · ${count} 组示例`);
+  return `#/components/${selection.example.id}`;
+}
+
+export function parseHashToSelection(hash: string): CatalogSelection {
+  const normalized = hash.replace(/^#/, "").replace(/^\/+|\/+$/g, "");
+  if (!normalized) return { kind: "overview" };
+
+  if (normalized === "core" || normalized === "extensions" || normalized === "icons") {
+    return firstExampleOfSection(normalized);
+  }
+
+  const segments = normalized.split("/");
+  if (segments[0] === "docs") {
+    const section = segments[1] ? DOC_SECTIONS.find((item) => item.id === segments[1]) : undefined;
+    return section ? { kind: "docs", activeSectionId: section.id } : { kind: "docs" };
+  }
+
+  if (segments[0] === "components" && segments[1]) {
+    const matched = findExampleById(segments[1]);
+    if (matched) {
+      return {
+        kind: "component",
+        category: matched.category,
+        example: matched.example,
+      };
+    }
+  }
+
+  return { kind: "overview" };
+}
+
+export function readInitialSelection(): CatalogSelection {
+  if (typeof window === "undefined") return { kind: "overview" };
+  return parseHashToSelection(window.location.hash);
+}
+
+export function isPlainLeftClick(event: MouseEvent): boolean {
+  return !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && event.button === 0;
+}
+
+export function scrollToDocSection(id: DocSectionId) {
+  requestAnimationFrame(() => {
+    document.getElementById(`doc-${id}`)?.scrollIntoView({
+      behavior: "smooth",
+      block: "start",
+    });
+  });
 }
 
 interface DirectoryProps {
@@ -133,183 +812,308 @@ interface DirectoryProps {
   onSelect: (selection: CatalogSelection) => void;
 }
 
-function CategoryGlyph(props: { id: RawCategory["id"]; active: boolean }) {
-  return (
-    <Switch>
-      <Match when={props.id === "basic"}>
-        <SlidersIcon active={props.active} size={18} />
-      </Match>
-      <Match when={props.id === "surfaces"}>
-        <SidebarIcon active={props.active} size={18} />
-      </Match>
-      <Match when={props.id === "overlays"}>
-        <BellIcon active={props.active} size={18} />
-      </Match>
-      <Match when={props.id === "materials"}>
-        <LayersIcon active={props.active} size={18} />
-      </Match>
-      <Match when={props.id === "study"}>
-        <FormulaIcon active={props.active} size={18} />
-      </Match>
-      <Match when={props.id === "icons"}>
-        <LayoutGridIcon active={props.active} size={18} />
-      </Match>
-    </Switch>
-  );
-}
+type DirectorySection = "docs" | ComponentSection;
 
-function DirectoryItems(props: DirectoryProps) {
-  const coreCategories = categories.filter((c) => c.group === "core");
-  const extensionCategories = categories.filter((c) => c.group === "extensions");
+function DirectoryItems(props: {
+  selection: CatalogSelection;
+  section: DirectorySection;
+  onSelect: (selection: CatalogSelection) => void;
+}) {
+  const [expandedGroups, setExpandedGroups] = createSignal<ReadonlySet<string>>(new Set());
+
+  createEffect(
+    () => (props.selection.kind === "component" ? props.selection.category.id : undefined),
+    (activeId) => {
+      setExpandedGroups(activeId ? new Set<string>([activeId]) : new Set<string>());
+    },
+  );
+
+  const toggleGroup = (categoryId: string) => {
+    setExpandedGroups((prev) => {
+      const next = new Set(prev);
+      if (next.has(categoryId)) {
+        next.delete(categoryId);
+      } else {
+        next.add(categoryId);
+      }
+      return next;
+    });
+  };
+
+  const sectionCategories = () =>
+    props.section === "docs" ? [] : categoriesForSection(props.section);
+
+  const isCollapsible = () => sectionCategories().length > 1;
+
+  const isExampleActive = (id: ExampleId) =>
+    props.selection.kind === "component" && props.selection.example.id === id;
+
+  const isDocActive = (id: DocSectionId) =>
+    props.selection.kind === "docs" && props.selection.activeSectionId === id;
+
+  const handleLinkClick = (event: MouseEvent, target: CatalogSelection) => {
+    if (!isPlainLeftClick(event)) return;
+    event.preventDefault();
+    props.onSelect(target);
+  };
+
+  const renderComponentItems = (category: CatalogCategory) => (
+    <For each={category.examples}>
+      {(example) => {
+        const target: CatalogSelection = { kind: "component", category, example };
+        return (
+          <SidebarItem
+            href={selectionToHash(target)}
+            active={isExampleActive(example.id)}
+            onClick={(event) => handleLinkClick(event, target)}
+          >
+            {example.label()}
+          </SidebarItem>
+        );
+      }}
+    </For>
+  );
 
   return (
     <nav
-      class="catalog-items flex flex-col gap-3"
-      aria-label={t("Component directory", "组件目录")}
+      class="catalog-items flex flex-col gap-4"
+      aria-label={t("Section directory", "当前分区目录")}
     >
-      <SidebarGroup label={t("Core", "核心组件")}>
-        <For each={coreCategories}>
-          {(category) => (
-            <SidebarItem
-              active={props.selection.category === category}
-              leading={
-                <CategoryGlyph id={category.id} active={props.selection.category === category} />
-              }
-              onClick={() => props.onSelect({ category })}
-            >
-              {category.label()}
-            </SidebarItem>
-          )}
-        </For>
-      </SidebarGroup>
-      <SidebarGroup label={t("Extensions", "扩展模块")}>
-        <For each={extensionCategories}>
-          {(category) => (
-            <SidebarItem
-              active={props.selection.category === category}
-              leading={
-                <CategoryGlyph id={category.id} active={props.selection.category === category} />
-              }
-              onClick={() => props.onSelect({ category })}
-            >
-              {category.label()}
-            </SidebarItem>
-          )}
-        </For>
-      </SidebarGroup>
+      <Show
+        when={props.section !== "docs"}
+        fallback={
+          <SidebarGroup label={t("Documentation", "使用文档")}>
+            <For each={DOC_SECTIONS}>
+              {(docSection) => {
+                const target: CatalogSelection = { kind: "docs", activeSectionId: docSection.id };
+                return (
+                  <SidebarItem
+                    href={selectionToHash(target)}
+                    active={isDocActive(docSection.id)}
+                    onClick={(event) => handleLinkClick(event, target)}
+                  >
+                    {docSection.label()}
+                  </SidebarItem>
+                );
+              }}
+            </For>
+          </SidebarGroup>
+        }
+      >
+        <Show
+          when={isCollapsible()}
+          fallback={
+            <For each={sectionCategories()}>
+              {(category) => (
+                <SidebarGroup label={category.label()}>
+                  {renderComponentItems(category)}
+                </SidebarGroup>
+              )}
+            </For>
+          }
+        >
+          <div class="flex flex-col gap-1">
+            <For each={sectionCategories()}>
+              {(category) => {
+                const panelId = `studia-dir-panel-${createUniqueId()}`;
+                const isExpanded = () => expandedGroups().has(category.id);
+                const containsActive = () =>
+                  props.selection.kind === "component" &&
+                  props.selection.category.id === category.id;
+
+                return (
+                  <div class="st-sidebar-group">
+                    <button
+                      type="button"
+                      aria-expanded={isExpanded() ? "true" : "false"}
+                      aria-controls={panelId}
+                      onClick={() => toggleGroup(category.id)}
+                      class={[
+                        "st-plain-button st-focus-ring flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs font-semibold transition-colors",
+                        containsActive()
+                          ? "text-st-foreground"
+                          : "text-st-subtle-foreground hover:text-st-foreground",
+                      ]}
+                    >
+                      <span class="flex min-w-0 items-center gap-1.5">
+                        <ChevronRightIcon
+                          class={[
+                            "size-3.5 shrink-0 transition-transform duration-150",
+                            isExpanded()
+                              ? "rotate-90 text-st-foreground"
+                              : "text-st-subtle-foreground",
+                          ]}
+                        />
+                        <span class="truncate">{category.label()}</span>
+                      </span>
+                      <span class="shrink-0 text-[11px] font-medium text-st-subtle-foreground tabular-nums">
+                        {category.examples.length}
+                      </span>
+                    </button>
+                    <Show when={isExpanded()}>
+                      <div id={panelId} class="mt-0.5 flex flex-col gap-0.5 pl-2">
+                        {renderComponentItems(category)}
+                      </div>
+                    </Show>
+                  </div>
+                );
+              }}
+            </For>
+          </div>
+        </Show>
+      </Show>
     </nav>
   );
 }
 
-export function ExampleFilter(props: DirectoryProps) {
-  const [row, setRow] = createSignal<HTMLElement>();
-  createEffect(
-    () => ({ element: row(), selection: props.selection, language: language() }),
-    ({ element, selection }, previous) => {
-      if (!element) return;
-      if (!selection.example) {
-        if (selection.category !== previous?.selection.category) element.scrollLeft = 0;
-        return;
-      }
+export function CatalogDirectory(props: DirectoryProps) {
+  let sidebarEl: HTMLElement | undefined;
 
-      const active = element.querySelector<HTMLElement>(`[data-example="${selection.example.id}"]`);
-      if (!active) return;
-      const observer = new ResizeObserver(() => {
-        if (element.scrollWidth > element.clientWidth) {
-          element.scrollLeft = active.offsetLeft - (element.clientWidth - active.offsetWidth) / 2;
-        }
+  const activeSection = (): DirectorySection | undefined => {
+    if (props.selection.kind === "docs") return "docs";
+    if (props.selection.kind === "component") return props.selection.category.group;
+    return undefined;
+  };
+
+  createEffect(
+    () => props.selection,
+    () => {
+      const frame = requestAnimationFrame(() => {
+        sidebarEl
+          ?.querySelector<HTMLElement>('[data-active="true"]')
+          ?.scrollIntoView({ block: "nearest" });
       });
-      observer.observe(element);
-      return () => observer.disconnect();
+      return () => cancelAnimationFrame(frame);
     },
   );
-  return (
-    <ToggleGroup
-      ref={(element) => setRow(element)}
-      aria-label={t("Filter examples", "筛选示例")}
-      class="catalog-filter relative min-w-0 gap-1.5"
-      size="sm"
-      deselectable
-      value={props.selection.example ? [props.selection.example.id] : []}
-      onValueChange={(next) => {
-        const category = props.selection.category;
-        const example = category.examples.find((item) => item.id === next[0]);
-        props.onSelect({ category, example });
-        window.scrollTo(0, 0);
-      }}
-    >
-      <For each={props.selection.category.examples}>
-        {(example) => (
-          <Toggle
-            value={example.id}
-            data-example={example.id}
-            class="shrink-0 rounded-full max-sm:min-h-11"
-          >
-            {example.label()}
-          </Toggle>
-        )}
-      </For>
-    </ToggleGroup>
-  );
-}
 
-export function CatalogDirectory(props: DirectoryProps) {
   return (
-    <Sidebar width="100%" floating class="catalog-sidebar sticky z-10">
-      <SidebarContent class="py-2">
-        <DirectoryItems
-          selection={props.selection}
-          onSelect={(next) => {
-            props.onSelect(next);
-            window.scrollTo(0, 0);
-          }}
-        />
-      </SidebarContent>
-    </Sidebar>
+    <Show when={activeSection()}>
+      {(section) => (
+        <Sidebar
+          ref={sidebarEl}
+          width="14.5rem"
+          class="catalog-sidebar hidden lg:flex shrink-0 sticky top-14 z-10 h-[calc(100dvh-3.5rem)] overflow-y-auto border-r border-st-separator bg-st-background"
+        >
+          <SidebarContent class="px-3 py-4">
+            <DirectoryItems
+              selection={props.selection}
+              section={section()}
+              onSelect={props.onSelect}
+            />
+          </SidebarContent>
+        </Sidebar>
+      )}
+    </Show>
   );
 }
 
 export function CategoryPicker(props: DirectoryProps) {
   const [open, setOpen] = createSignal(false);
+  const [sheetSection, setSheetSection] = createSignal<DirectorySection>("core");
+  let pendingDocSection: DocSectionId | undefined;
   let scrollAfterClose = false;
+
+  const triggerLabel = () => {
+    if (props.selection.kind === "overview") return t("Intro", "介绍");
+    if (props.selection.kind === "docs") return t("Docs", "文档");
+    return props.selection.example.label();
+  };
+
+  const sheetTabs: readonly { readonly id: DirectorySection; readonly label: () => string }[] = [
+    { id: "docs", label: () => t("Docs", "文档") },
+    { id: "core", label: () => sectionLabel("core") },
+    { id: "extensions", label: () => sectionLabel("extensions") },
+    { id: "icons", label: () => sectionLabel("icons") },
+  ];
+
   return (
-    <div class="catalog-compact min-w-0 flex-1">
+    <div class="lg:hidden min-w-0">
       <Sheet
         side="bottom"
         open={open()}
-        onOpenChange={(next) => setOpen(next)}
+        onOpenChange={(next) => {
+          if (next) {
+            if (props.selection.kind === "docs") {
+              setSheetSection("docs");
+            } else if (props.selection.kind === "component") {
+              setSheetSection(props.selection.category.group);
+            } else {
+              setSheetSection("core");
+            }
+          }
+          setOpen(next);
+        }}
         onOpenChangeComplete={(isOpen) => {
+          if (!isOpen && pendingDocSection) {
+            const target = pendingDocSection;
+            pendingDocSection = undefined;
+            scrollAfterClose = false;
+            scrollToDocSection(target);
+            return;
+          }
           if (!isOpen && scrollAfterClose) {
             scrollAfterClose = false;
-            window.scrollTo(0, 0);
+            window.scrollTo({ top: 0, behavior: "smooth" });
           }
         }}
       >
         <SheetTrigger
           render={(p) => (
-            <Button {...p} variant="secondary" class="w-full min-h-11 justify-start px-2">
-              <span class="flex shrink-0 items-center gap-2">
-                <ListIcon size={16} />
-                <span class="sr-only">{t("Directory", "目录")}</span>
-              </span>
-              <span class="whitespace-normal text-left text-sm leading-tight">
-                {props.selection.category.label()}
-              </span>
+            <Button {...p} variant="secondary" size="sm" class="max-w-36 gap-1.5 px-2.5">
+              <ListIcon size={15} />
+              <span class="truncate text-xs font-medium">{triggerLabel()}</span>
             </Button>
           )}
         />
         <SheetBackdrop />
         <SheetContent>
           <div class="st-sheet-header">
-            <SheetTitle>{t("Component directory", "组件目录")}</SheetTitle>
+            <SheetTitle>{t("Directory", "导航目录")}</SheetTitle>
             <SheetClose icon aria-label={t("Close directory", "关闭目录")} />
           </div>
-          <div class="min-h-0 overflow-y-auto">
+
+          <div class="flex flex-col gap-2 border-b border-st-separator px-4 pb-3">
+            <SidebarItem
+              href={selectionToHash({ kind: "overview" })}
+              active={props.selection.kind === "overview"}
+              onClick={(event) => {
+                if (!isPlainLeftClick(event)) return;
+                event.preventDefault();
+                props.onSelect({ kind: "overview" });
+                scrollAfterClose = true;
+                setOpen(false);
+              }}
+            >
+              {t("Intro & Overview", "项目介绍")}
+            </SidebarItem>
+
+            <SegmentedControl<DirectorySection>
+              fullWidth
+              aria-label={t("Primary sections", "一级分区")}
+              value={sheetSection()}
+              onValueChange={(next) => {
+                if (next) setSheetSection(next);
+              }}
+            >
+              <For each={sheetTabs}>
+                {(tab) => (
+                  <SegmentedControlItem value={tab.id} class="px-2 text-xs">
+                    {tab.label()}
+                  </SegmentedControlItem>
+                )}
+              </For>
+            </SegmentedControl>
+          </div>
+
+          <div class="min-h-0 overflow-y-auto pt-3 pb-4">
             <DirectoryItems
               selection={props.selection}
+              section={sheetSection()}
               onSelect={(next) => {
                 props.onSelect(next);
-                scrollAfterClose = true;
+                pendingDocSection = next.kind === "docs" ? next.activeSectionId : undefined;
+                scrollAfterClose = !pendingDocSection;
                 setOpen(false);
               }}
             />

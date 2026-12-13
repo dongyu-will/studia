@@ -1,0 +1,387 @@
+import { createSignal, For } from "solid-js";
+import {
+  Badge,
+  Button,
+  CopyButton,
+  Input,
+  SegmentedControl,
+  SegmentedControlItem,
+  StatusDot,
+  Switch,
+  useStudia,
+} from "studia-ui";
+import { MetricCard, ProgressBreakdownCard } from "studia-ui/cards";
+import { AiIcon, CalendarIcon, StudyHistoryIcon, TargetIcon } from "studia-ui/icons";
+import {
+  CATALOG_CATEGORIES,
+  firstComponentSelection,
+  firstExampleOfCategory,
+  GITHUB_REPO_URL,
+  type CatalogCategory,
+  type CatalogSelection,
+} from "./CatalogDirectory";
+import { ExampleStage } from "./ExampleStage";
+import { t } from "./language";
+
+export interface OverviewShowcaseProps {
+  onSelect: (selection: CatalogSelection) => void;
+}
+
+function OverviewBentoContent() {
+  const studia = useStudia();
+  const [mastered, setMastered] = createSignal(64);
+  const [fuzzy, setFuzzy] = createSignal(22);
+  const unfamiliar = 14;
+  const total = () => mastered() + fuzzy() + unfamiliar;
+  const overallPercent = () => Math.round((mastered() / total()) * 100);
+
+  const [scope, setScope] = createSignal<"all" | "due" | "mistakes">("due");
+  const [quickFilter, setQuickFilter] = createSignal("");
+  const [autoReveal, setAutoReveal] = createSignal(true);
+  const isMobile = () => studia.platform() === "mobile";
+
+  return (
+    <div class={["grid gap-4", isMobile() ? "grid-cols-1" : "grid-cols-1 lg:grid-cols-12"]}>
+      <div class={[isMobile() ? "" : "lg:col-span-7", "flex min-w-0 flex-col gap-4"]}>
+        <ProgressBreakdownCard
+          title={t("Overall Mastery", "总题库掌握度")}
+          icon={<TargetIcon variant="luminous" size={16} />}
+          value={`${overallPercent()}%`}
+          subtitle={t(
+            `${mastered()} mastered of ${total()}`,
+            `${mastered()} / ${total()} 题已掌握`,
+          )}
+          distributionAriaLabel={t("Mastery breakdown", "掌握度分布")}
+          segments={[
+            { id: "mastered", label: t("Mastered", "掌握"), value: mastered(), tone: "success" },
+            { id: "fuzzy", label: t("Fuzzy", "模糊"), value: fuzzy(), tone: "warning" },
+            {
+              id: "unfamiliar",
+              label: t("Again", "不会"),
+              value: unfamiliar,
+              tone: "destructive",
+            },
+          ]}
+          items={[
+            {
+              id: "calc",
+              label: t("Calculus", "高等数学"),
+              value: mastered(),
+              max: 80,
+              tone: "accent",
+            },
+            {
+              id: "la",
+              label: t("Linear Algebra", "线性代数"),
+              value: 26,
+              max: 35,
+              tone: "success",
+            },
+          ]}
+          footer={
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+              <div class="flex items-center gap-1.5">
+                <Button
+                  size="xs"
+                  variant="secondary"
+                  onClick={() => {
+                    setMastered((v) => Math.min(v + 5, 86));
+                    setFuzzy((v) => Math.max(0, v - 5));
+                  }}
+                >
+                  {t("+5 Mastered", "+5 掌握")}
+                </Button>
+                <Button
+                  size="xs"
+                  variant="ghost"
+                  onClick={() => {
+                    setMastered(64);
+                    setFuzzy(22);
+                  }}
+                >
+                  {t("Reset", "重置")}
+                </Button>
+              </div>
+              <span class="text-xs text-st-subtle-foreground tabular-nums">
+                {t("Live reactive store", "实时响应式同步")}
+              </span>
+            </div>
+          }
+        />
+
+        <div class="st-surface flex flex-col gap-3 rounded-2xl p-4 sm:p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <StatusDot tone="accent" label={t("Adaptive Controls", "自适应基础控件")} />
+            </div>
+            <SegmentedControl<"all" | "due" | "mistakes">
+              aria-label={t("Queue scope", "刷题范围")}
+              value={scope()}
+              onValueChange={(next) => {
+                if (next) setScope(next);
+              }}
+            >
+              <SegmentedControlItem value="all">{t("All", "全部")}</SegmentedControlItem>
+              <SegmentedControlItem value="due">{t("Due", "待复习")}</SegmentedControlItem>
+              <SegmentedControlItem value="mistakes">{t("Mistakes", "错题")}</SegmentedControlItem>
+            </SegmentedControl>
+          </div>
+
+          <Input
+            type="search"
+            aria-label={t("Quick filter", "快速筛选")}
+            placeholder={t("Filter topics or tags…", "输入知识点或题号快速定位…")}
+            value={quickFilter()}
+            onValueChange={(next) => setQuickFilter(next)}
+          />
+
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+            <Switch checked={autoReveal()} onCheckedChange={(v) => setAutoReveal(v)}>
+              <span class="text-xs text-st-muted">
+                {t("Auto-expand notes after submit", "交卷后自动展开笔记")}
+              </span>
+            </Switch>
+            <Button size="sm" variant="primary" leadingIcon={<AiIcon size={15} />}>
+              {t("Start Session", "开始练习")}
+            </Button>
+          </div>
+        </div>
+      </div>
+
+      <div class={[isMobile() ? "" : "lg:col-span-5", "flex min-w-0 flex-col gap-4"]}>
+        <MetricCard
+          title={t("Target Exam", "距离目标考试")}
+          icon={<CalendarIcon variant="luminous" size={16} />}
+          value={124}
+          unit={t("days", "天")}
+          badge={<Badge tone="accent">{t("Sprint", "冲刺阶段")}</Badge>}
+          caption={t("Solid opaque reading & metric surface", "实体高对比数据与阅读表面")}
+          details={[
+            { label: t("This week", "本周完成"), value: t("48 Qs", "48 题") },
+            { label: t("Streak", "连续打卡"), value: t("14 d", "14 天") },
+          ]}
+        />
+
+        <div class="st-surface flex flex-col gap-3 rounded-2xl p-4 sm:p-5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="flex items-center gap-2 text-xs font-medium text-st-muted">
+              <StudyHistoryIcon variant="duotone" size={16} />
+              {t("Active Surface & Platform", "当前渲染域与材质")}
+            </span>
+            <Badge variant="outline" size="sm">
+              {studia.platform()} · {studia.material()}
+            </Badge>
+          </div>
+
+          <div
+            class={[
+              "flex items-center justify-between gap-2 rounded-full border border-st-separator px-3 py-2",
+              studia.material() === "glass" ? "st-glass" : "bg-st-surface-subtle/75",
+            ]}
+          >
+            <Button variant="ghost" size="xs">
+              {t("Prev", "上一题")}
+            </Button>
+            <span class="text-xs font-medium text-st-foreground tabular-nums">1 / 12</span>
+            <Button variant="primary" size="xs">
+              {t("Reveal", "看答案")}
+            </Button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function OverviewShowcase(props: OverviewShowcaseProps) {
+  const openCategory = (cat: CatalogCategory) => {
+    props.onSelect(firstExampleOfCategory(cat));
+  };
+
+  const openDocs = () => {
+    props.onSelect({ kind: "docs" });
+  };
+
+  const pillars = () => [
+    {
+      title: t("One API across desktop & mobile", "一套公开 API 覆盖桌面与移动"),
+      desc: t(
+        "Popovers, Selects, and Sheets adapt spacing and touch targets automatically via data-platform.",
+        "通过 data-platform 自动缩放触控尺寸并切换 Select / Sheet 呈现，无需维护两套组件名。",
+      ),
+    },
+    {
+      title: t("Solid reading + opt-in glass", "实色高对比阅读 + 按需液态玻璃"),
+      desc: t(
+        "Cards and study stems stay opaque solid; glass and SVG optics activate cleanly on floating bars.",
+        "题目、表单与数据卡坚持实色高对比，玻璃折射仅作用于浮动导航、操作条与指示器。",
+      ),
+    },
+    {
+      title: t("Modular domain extensions", "解耦的领域扩展子入口"),
+      desc: t(
+        "Adopt core controls standalone or add studia-ui/cards, studia-ui/study, and zero-dep studia-ui/icons.",
+        "59 个核心原语之外，按需挂载数据卡、学习组件或 54 枚零依赖双态图标。",
+      ),
+    },
+    {
+      title: t("Fine-grained Solid 2 + WAI-ARIA", "SolidJS 2 细粒度响应与无障碍"),
+      desc: t(
+        "Built on @ui-sdk/solid primitives with full keyboard navigation, focus restore, and CSS variables.",
+        "基于 @ui-sdk/solid 构建，保留完整键盘焦点的同时透传纯正 --st-* 语义 Token。",
+      ),
+    },
+  ];
+
+  return (
+    <div class="flex flex-col gap-10">
+      {/* Open-Source Landing Hero */}
+      <header class="flex flex-col gap-4 border-b border-st-separator pb-8">
+        <div class="flex flex-wrap items-center gap-2 text-xs text-st-muted">
+          <Badge tone="accent" size="sm">
+            Open Source · MIT
+          </Badge>
+          <Badge variant="outline" size="sm">
+            v0.1.0
+          </Badge>
+          <span class="font-mono text-st-subtle-foreground">
+            SolidJS 2 · @ui-sdk/solid · Tailwind 4
+          </span>
+        </div>
+
+        <h1 class="text-2xl font-semibold tracking-[-0.025em] text-st-foreground sm:text-[30px]">
+          {t(
+            "Adaptive UI & Study Tools for SolidJS 2",
+            "面向 SolidJS 2 的开源双端组件与学习工具库",
+          )}
+        </h1>
+
+        <p class="max-w-2xl text-sm leading-relaxed text-st-muted sm:text-[15px]">
+          {t(
+            "59 adaptive core primitives paired with domain-agnostic dashboard cards, study tools, 54 feature icons, and progressive optical glass — shipped as strict TSX + Tailwind CSS 4 tokens.",
+            "提供 59 个桌面/移动自适应基础原语，以及可按需引入的首屏数据卡片、刷题组件、54 枚零依赖功能图标与渐进式 SVG 光学玻璃效果。",
+          )}
+        </p>
+
+        <div class="flex flex-wrap items-center gap-2.5 pt-1">
+          <Button variant="primary" size="md" onClick={openDocs}>
+            {t("Get Started", "快速上手文档")}
+          </Button>
+          <Button
+            variant="secondary"
+            size="md"
+            onClick={() => props.onSelect(firstComponentSelection())}
+          >
+            {t("Browse Components", "浏览组件示例")}
+          </Button>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-st-separator bg-st-surface px-3.5 py-2 text-xs">
+          <code class="min-w-0 truncate font-mono text-st-foreground">
+            pnpm add github:dongyu-will/studia
+          </code>
+          <CopyButton
+            value="pnpm add github:dongyu-will/studia"
+            variant="ghost"
+            size="xs"
+            label={t("Copy", "复制")}
+            copiedLabel={t("Copied", "已复制")}
+            copyAriaLabel={t("Copy install command", "复制安装命令")}
+          />
+        </div>
+      </header>
+
+      {/* 4 Core Pillars */}
+      <section class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <For each={pillars()}>
+          {(pillar) => (
+            <div class="st-surface flex flex-col gap-1 rounded-2xl p-4">
+              <h2 class="text-sm font-semibold text-st-foreground">{pillar.title}</h2>
+              <p class="text-xs leading-relaxed text-st-muted">{pillar.desc}</p>
+            </div>
+          )}
+        </For>
+      </section>
+
+      <ExampleStage
+        id="overview"
+        title={t("Live System Overview", "全局主题与双端实时预览")}
+        subtitle={t(
+          "Switch light/dark appearance or toggle Desktop / Mobile below to preview system-wide coordination.",
+          "切换右上角深浅外观，或就近切换下方「桌面 / 移动」预览整套组件系统的联动表现。",
+        )}
+        platform="both"
+      >
+        <OverviewBentoContent />
+      </ExampleStage>
+
+      <section class="flex flex-col gap-4">
+        <h2 class="text-base font-semibold tracking-[-0.015em] text-st-foreground sm:text-[17px]">
+          {t("Browse by module", "按模块浏览")}
+        </h2>
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <For each={CATALOG_CATEGORIES}>
+            {(category) => (
+              <button
+                type="button"
+                onClick={() => openCategory(category)}
+                class="st-surface st-focus-ring group flex flex-col items-start gap-1.5 rounded-2xl p-4 text-left transition-colors hover:border-st-focus"
+              >
+                <div class="flex w-full items-center justify-between gap-2">
+                  <span class="text-sm font-semibold text-st-foreground group-hover:text-st-accent-text">
+                    {category.label()}
+                  </span>
+                  <span class="rounded-full bg-st-surface-subtle px-2 py-0.5 text-[11px] font-medium text-st-subtle-foreground tabular-nums">
+                    {t(`${category.examples.length} examples`, `${category.examples.length} 组`)}
+                  </span>
+                </div>
+                <p class="text-xs leading-relaxed text-st-muted">{category.description()}</p>
+                <span class="mt-1 font-mono text-[11px] text-st-subtle-foreground">
+                  {category.importPath}
+                </span>
+              </button>
+            )}
+          </For>
+        </div>
+      </section>
+
+      {/* Open-Source Footer */}
+      <footer class="flex flex-wrap items-center justify-between gap-3 border-t border-st-separator pt-6 text-xs text-st-subtle-foreground">
+        <span>Studia UI · MIT License · SolidJS 2</span>
+        <div class="flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            onClick={openDocs}
+            class="st-plain-button st-focus-ring rounded text-st-muted hover:text-st-foreground"
+          >
+            {t("Docs", "文档")}
+          </button>
+          <a
+            href={GITHUB_REPO_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-st-muted hover:text-st-foreground"
+          >
+            GitHub
+          </a>
+          <a
+            href={`${GITHUB_REPO_URL}/blob/main/DESIGN.md`}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-st-muted hover:text-st-foreground"
+          >
+            DESIGN.md
+          </a>
+          <a
+            href={`${GITHUB_REPO_URL}/issues`}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-st-muted hover:text-st-foreground"
+          >
+            Issues
+          </a>
+        </div>
+      </footer>
+    </div>
+  );
+}

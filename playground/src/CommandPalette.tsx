@@ -1,0 +1,134 @@
+import { For, onCleanup } from "solid-js";
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandGroupLabel,
+  CommandInput,
+  CommandItem,
+  CommandItemText,
+  CommandList,
+  Dialog,
+  DialogBackdrop,
+  DialogContent,
+  DialogTitle,
+} from "studia-ui";
+import {
+  CATALOG_CATEGORIES,
+  DOC_SECTIONS,
+  type CatalogSelection,
+  type DocSectionId,
+} from "./CatalogDirectory";
+import { t } from "./language";
+
+export interface CommandPaletteProps {
+  open: boolean;
+  onOpenChange: (next: boolean) => void;
+  onSelect: (selection: CatalogSelection) => void;
+}
+
+export function CommandPalette(props: CommandPaletteProps) {
+  if (typeof window !== "undefined") {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        props.onOpenChange(!props.open);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    onCleanup(() => window.removeEventListener("keydown", handleKeyDown));
+  }
+
+  function handleAction(value: string) {
+    if (value === "__overview__") {
+      props.onSelect({ kind: "overview" });
+      props.onOpenChange(false);
+      return;
+    }
+
+    if (value.startsWith("doc:")) {
+      const sectionId = value.slice(4) as DocSectionId;
+      props.onSelect({ kind: "docs", activeSectionId: sectionId });
+      props.onOpenChange(false);
+      return;
+    }
+
+    for (const category of CATALOG_CATEGORIES) {
+      const matched = category.examples.find((item) => item.id === value);
+      if (matched) {
+        props.onSelect({
+          kind: "component",
+          category,
+          example: matched,
+        });
+        props.onOpenChange(false);
+        return;
+      }
+    }
+  }
+
+  return (
+    <Dialog open={props.open} onOpenChange={(next) => props.onOpenChange(next)}>
+      <DialogBackdrop />
+      <DialogContent class="w-[min(34rem,calc(100vw-2rem))] overflow-hidden p-0">
+        <DialogTitle class="sr-only">
+          {t("Search Studia components", "搜索 Studia 组件与示例")}
+        </DialogTitle>
+        <Command bordered={false} onAction={handleAction}>
+          <CommandInput
+            autofocus
+            aria-label={t("Search components", "搜索组件")}
+            placeholder={t(
+              "Search components, cards, icons (e.g. CardLayoutCustomizer, Meter)…",
+              "搜索组件、数据卡片或图标（如 CardLayoutCustomizer、按钮、题卡）…",
+            )}
+          />
+          <CommandEmpty>{t("No matching components.", "没有匹配的组件或示例")}</CommandEmpty>
+          <CommandList class="max-h-80">
+            <CommandGroup>
+              <CommandGroupLabel>{t("Start", "起始页")}</CommandGroupLabel>
+              <CommandItem
+                value="__overview__"
+                keywords={["intro", "overview", "介绍", "总览", "home"]}
+              >
+                <CommandItemText>
+                  {t("Intro & Overview · System Gallery", "项目介绍 · 系统主题与组件画廊")}
+                </CommandItemText>
+              </CommandItem>
+            </CommandGroup>
+            <CommandGroup>
+              <CommandGroupLabel>{t("Documentation", "使用文档")}</CommandGroupLabel>
+              <For each={DOC_SECTIONS}>
+                {(section) => (
+                  <CommandItem value={`doc:${section.id}`} keywords={[...section.keywords]}>
+                    <CommandItemText>{section.label()}</CommandItemText>
+                    <span class="ms-auto text-[11px] font-mono text-st-subtle-foreground">
+                      docs
+                    </span>
+                  </CommandItem>
+                )}
+              </For>
+            </CommandGroup>
+            <For each={CATALOG_CATEGORIES}>
+              {(category) => (
+                <CommandGroup>
+                  <CommandGroupLabel>{category.label()}</CommandGroupLabel>
+                  <For each={category.examples}>
+                    {(example) => (
+                      <CommandItem value={example.id} keywords={[...example.keywords]}>
+                        <CommandItemText>{example.label()}</CommandItemText>
+                        <span class="ms-auto text-[11px] font-mono text-st-subtle-foreground">
+                          {category.importPath}
+                        </span>
+                      </CommandItem>
+                    )}
+                  </For>
+                </CommandGroup>
+              )}
+            </For>
+          </CommandList>
+        </Command>
+      </DialogContent>
+    </Dialog>
+  );
+}
