@@ -1122,6 +1122,7 @@ export {
   TransferBoardItem,
   TransferBoardList,
   type TransferBoardOptions,
+  type TransferBoardOrientation,
   type TransferBoardState,
   type TransferDetails,
   type TransferDraft,
