@@ -9,6 +9,11 @@ function readStyle(name: string): string {
   return readFileSync(join(STYLES_DIR, name), "utf8");
 }
 
+function readStyleBundle(name: string): string {
+  const source = readStyle(name);
+  return source.replace(/@import\s+"\.\/([^"]+)";/g, (_match, rel: string) => readStyle(rel));
+}
+
 function collectCssFiles(dir: string, out: string[] = []): string[] {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const full = join(dir, entry.name);
@@ -178,7 +183,16 @@ describe("extracted stylesheet architecture & token integrity", () => {
   });
 
   it("preserves CSS correctness invariants from review", () => {
-    const materialsCss = readStyle("materials.css");
+    const materialsEntry = readStyle("materials.css");
+    const componentCssFiles = collectCssFiles(join(STYLES_DIR, "components")).map((file) =>
+      file.slice(STYLES_DIR.length + 1),
+    );
+    expect(componentCssFiles.length).toBeGreaterThan(0);
+    for (const rel of componentCssFiles) {
+      expect(materialsEntry).toContain(`@import "./${rel}";`);
+    }
+
+    const materialsCss = readStyleBundle("materials.css");
     const surfacesCss = readStyle("surfaces.css");
     const uiSdkCss = readStyle("ui-sdk.css");
 

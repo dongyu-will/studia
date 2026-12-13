@@ -11,61 +11,43 @@ import {
   DialogTitle,
 } from "../components/Dialog/Dialog";
 import { Toggle, ToggleGroup } from "../components/Toggle/Toggle";
+import { TransferBoard, type TransferLists } from "../components/TransferBoard/TransferBoard";
+import { CardHiddenTray, CardSelectedControls, CardSlotZone } from "./CardLayoutPanels";
 import {
-  TransferBoard,
-  TransferBoardItem,
-  TransferBoardList,
-  type TransferLists,
-} from "../components/TransferBoard/TransferBoard";
-import { HintTooltip, nonButtonTooltipProps } from "../components/Tooltip/Tooltip";
+  CARD_SLOT_IDS,
+  cardSlotLayoutsEqual,
+  cloneCardSlotLayout,
+  DEFAULT_SLOT_LABELS,
+  findCardFieldSlot,
+  getHiddenCardFields,
+  moveCardField,
+  resolveActiveCardPreset,
+  sanitizeCardSlotLayout,
+  toggleCardField,
+  TRANSFER_LIST_ORDER,
+  type CardLayoutField,
+  type CardLayoutLabels,
+  type CardLayoutPreset,
+  type CardSlotId,
+  type CardSlotLayout,
+} from "./cardLayoutState";
 
-export type CardSlotId = "topLeft" | "topRight" | "bottomLeft" | "bottomRight";
-
-export const CARD_SLOT_IDS: readonly CardSlotId[] = [
-  "topLeft",
-  "topRight",
-  "bottomLeft",
-  "bottomRight",
-];
-
-export type CardSlotLayout<TField extends string = string> = Record<CardSlotId, TField[]>;
-
-export interface CardLayoutField<TField extends string = string> {
-  id: TField;
-  label: string;
-  shortLabel?: string;
-  defaultSlot: CardSlotId;
-  description?: string;
-}
-
-export interface CardLayoutPreset<TField extends string = string> {
-  id: string;
-  label: string;
-  description?: string;
-  layout: CardSlotLayout<TField>;
-}
-
-export interface CardLayoutLabels {
-  title?: string;
-  description?: string;
-  reset?: string;
-  closeLabel?: string;
-  presetsAriaLabel?: string;
-  slots?: Partial<Record<CardSlotId, string>>;
-  bodyPlaceholder?: string;
-  emptySlotPlaceholder?: string;
-  bottomEmptyHint?: string;
-  pinnedOverflowTooltip?: string;
-  hiddenTrayTitle?: string;
-  hiddenEmptyHint?: string;
-  hiddenCountLabel?: (count: number) => string;
-  selectedPrefix?: (label: string) => string;
-  moveLeftLabel?: string;
-  moveRightLabel?: string;
-  hideLabel?: string;
-  hideFieldAriaLabel?: (label: string) => string;
-  showFieldAriaLabel?: (label: string) => string;
-}
+export {
+  CARD_SLOT_IDS,
+  cardSlotLayoutsEqual,
+  cloneCardSlotLayout,
+  findCardFieldSlot,
+  getHiddenCardFields,
+  moveCardField,
+  resolveActiveCardPreset,
+  sanitizeCardSlotLayout,
+  toggleCardField,
+  type CardLayoutField,
+  type CardLayoutLabels,
+  type CardLayoutPreset,
+  type CardSlotId,
+  type CardSlotLayout,
+};
 
 export interface CardLayoutCustomizerProps<TField extends string = string> {
   layout: CardSlotLayout<TField>;
@@ -88,245 +70,6 @@ export interface CardLayoutCustomizerDialogProps<TField extends string = string>
   onOpenChange: (next: boolean) => void;
   contentClass?: string;
   boardClass?: string;
-}
-
-const DEFAULT_SLOT_LABELS: Record<CardSlotId, string> = {
-  topLeft: "Top Left",
-  topRight: "Top Right",
-  bottomLeft: "Bottom Left",
-  bottomRight: "Bottom Right",
-};
-
-const TRANSFER_LIST_ORDER: string[] = [
-  "topLeft",
-  "topRight",
-  "bottomLeft",
-  "bottomRight",
-  "hidden",
-];
-
-/**
- * Creates a shallow-cloned copy of a 4-slot card layout configuration.
- */
-export function cloneCardSlotLayout<TField extends string>(
-  layout: CardSlotLayout<TField>,
-): CardSlotLayout<TField> {
-  return {
-    topLeft: [...layout.topLeft],
-    topRight: [...layout.topRight],
-    bottomLeft: [...layout.bottomLeft],
-    bottomRight: [...layout.bottomRight],
-  };
-}
-
-/**
- * Finds which slot currently holds `fieldId`, or returns `null` when hidden.
- */
-export function findCardFieldSlot<TField extends string>(
-  layout: CardSlotLayout<TField>,
-  fieldId: TField,
-): CardSlotId | null {
-  for (const slot of CARD_SLOT_IDS) {
-    if (layout[slot].includes(fieldId)) return slot;
-  }
-  return null;
-}
-
-/**
- * Lists all fields not currently assigned to any of the 4 visible card slots.
- */
-export function getHiddenCardFields<TField extends string>(
-  layout: CardSlotLayout<TField>,
-  fields: readonly CardLayoutField<TField>[],
-): CardLayoutField<TField>[] {
-  const visible = new Set<TField>();
-  for (const slot of CARD_SLOT_IDS) {
-    for (const id of layout[slot]) {
-      visible.add(id);
-    }
-  }
-  return fields.filter((field) => !visible.has(field.id));
-}
-
-/**
- * Checks whether two 4-slot layouts contain identical ordered field IDs.
- */
-export function cardSlotLayoutsEqual<TField extends string>(
-  a: CardSlotLayout<TField>,
-  b: CardSlotLayout<TField>,
-): boolean {
-  return CARD_SLOT_IDS.every(
-    (slot) => a[slot].length === b[slot].length && a[slot].every((id, idx) => id === b[slot][idx]),
-  );
-}
-
-/**
- * Returns the ID of the matching preset, or `"custom"` when none matches.
- */
-export function resolveActiveCardPreset<TField extends string>(
-  layout: CardSlotLayout<TField>,
-  presets: readonly CardLayoutPreset<TField>[],
-): string {
-  for (const preset of presets) {
-    if (cardSlotLayoutsEqual(layout, preset.layout)) {
-      return preset.id;
-    }
-  }
-  return "custom";
-}
-
-/**
- * Immutably moves `fieldId` into `target` slot (at destination `targetIndex`) or hides it.
- */
-export function moveCardField<TField extends string>(
-  layout: CardSlotLayout<TField>,
-  fieldId: TField,
-  target: CardSlotId | "hidden",
-  targetIndex?: number,
-): CardSlotLayout<TField> {
-  const next = cloneCardSlotLayout(layout);
-  for (const slot of CARD_SLOT_IDS) {
-    const idx = next[slot].indexOf(fieldId);
-    if (idx !== -1) {
-      next[slot].splice(idx, 1);
-    }
-  }
-  if (target !== "hidden") {
-    const list = next[target];
-    const insertAt =
-      targetIndex === undefined || !Number.isFinite(targetIndex)
-        ? list.length
-        : Math.max(0, Math.min(Math.floor(targetIndex), list.length));
-    list.splice(insertAt, 0, fieldId);
-  }
-  return next;
-}
-
-/**
- * Toggles visibility of `fieldId`, restoring hidden fields to `rememberedSlot` or `defaultSlot`.
- */
-export function toggleCardField<TField extends string>(
-  layout: CardSlotLayout<TField>,
-  fieldId: TField,
-  fields: readonly CardLayoutField<TField>[],
-  rememberedSlot?: CardSlotId,
-): CardSlotLayout<TField> {
-  if (findCardFieldSlot(layout, fieldId)) {
-    return moveCardField(layout, fieldId, "hidden");
-  }
-  const meta = fields.find((field) => field.id === fieldId);
-  const targetSlot = rememberedSlot ?? meta?.defaultSlot ?? "topLeft";
-  return moveCardField(layout, fieldId, targetSlot);
-}
-
-/**
- * Validates and deduplicates persisted unknown layout data against known field IDs.
- */
-export function sanitizeCardSlotLayout<TField extends string>(
-  raw: unknown,
-  validIds: ReadonlySet<TField>,
-  fallback: CardSlotLayout<TField>,
-): CardSlotLayout<TField> {
-  if (!raw || typeof raw !== "object") {
-    return cloneCardSlotLayout(fallback);
-  }
-  const record = raw as Partial<Record<CardSlotId, unknown>>;
-  const seen = new Set<TField>();
-  const next: CardSlotLayout<TField> = {
-    topLeft: [],
-    topRight: [],
-    bottomLeft: [],
-    bottomRight: [],
-  };
-
-  let recognizedAnySlot = false;
-  for (const slot of CARD_SLOT_IDS) {
-    const list = record[slot];
-    if (!Array.isArray(list)) continue;
-    recognizedAnySlot = true;
-    for (const item of list) {
-      if (typeof item !== "string") continue;
-      const id = item as TField;
-      if (!validIds.has(id) || seen.has(id)) continue;
-      seen.add(id);
-      next[slot].push(id);
-    }
-  }
-
-  return recognizedAnySlot ? next : cloneCardSlotLayout(fallback);
-}
-
-function GripDotsSvg() {
-  return (
-    <svg aria-hidden="true" class="size-3 shrink-0 text-st-subtle-foreground" viewBox="0 0 12 12">
-      <circle cx="4" cy="2.5" r="1" fill="currentColor" />
-      <circle cx="8" cy="2.5" r="1" fill="currentColor" />
-      <circle cx="4" cy="6" r="1" fill="currentColor" />
-      <circle cx="8" cy="6" r="1" fill="currentColor" />
-      <circle cx="4" cy="9.5" r="1" fill="currentColor" />
-      <circle cx="8" cy="9.5" r="1" fill="currentColor" />
-    </svg>
-  );
-}
-
-function CloseSmallSvg() {
-  return (
-    <svg
-      aria-hidden="true"
-      class="size-3 shrink-0"
-      viewBox="0 0 12 12"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="1.8"
-      stroke-linecap="round"
-    >
-      <path d="M3 3l6 6M9 3L3 9" />
-    </svg>
-  );
-}
-
-function DotsVerticalSvg() {
-  return (
-    <svg aria-hidden="true" class="size-3.5 shrink-0" viewBox="0 0 12 12" fill="currentColor">
-      <circle cx="6" cy="2.5" r="1.1" />
-      <circle cx="6" cy="6" r="1.1" />
-      <circle cx="6" cy="9.5" r="1.1" />
-    </svg>
-  );
-}
-
-function ChevronLeftSvg() {
-  return (
-    <svg
-      aria-hidden="true"
-      class="size-3.5 shrink-0"
-      viewBox="0 0 14 14"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="1.8"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-    >
-      <path d="M8.5 3.5L5 7l3.5 3.5" />
-    </svg>
-  );
-}
-
-function ChevronRightSvg() {
-  return (
-    <svg
-      aria-hidden="true"
-      class="size-3.5 shrink-0"
-      viewBox="0 0 14 14"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="1.8"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-    >
-      <path d="M5.5 3.5L9 7l-3.5 3.5" />
-    </svg>
-  );
 }
 
 export function CardLayoutCustomizer<TField extends string = string>(
@@ -464,119 +207,13 @@ export function CardLayoutCustomizer<TField extends string = string>(
     props.onLayoutChange(sanitized);
   }
 
-  function renderSlotZone(slot: CardSlotId, slotItems: () => TField[], alignRight?: boolean) {
-    const showPinned = () => slot === "topRight" && Boolean(props.pinnedTopRight);
-    return (
-      <TransferBoardList
-        value={slot}
-        data-card-slot={slot}
-        data-selectable={selectedFieldId() ? "true" : undefined}
-        onClick={(e: MouseEvent) => {
-          const target = e.target as HTMLElement | null;
-          if (
-            target?.closest(
-              "[data-card-pinned], [data-field-chip], button, a, input, select, textarea",
-            )
-          ) {
-            return;
-          }
-          const id = selectedFieldId();
-          if (id) commitMove(id, slot, props.layout[slot].length);
-        }}
-        class={alignRight ? "st-card-slot-zone shrink-0" : "st-card-slot-zone min-w-0 flex-1"}
-      >
-        <div
-          class={[
-            "flex items-center gap-1 text-[11px] font-medium text-st-subtle-foreground",
-            alignRight ? "justify-end" : "justify-between",
-          ]}
-        >
-          <span>{slotLabel(slot)}</span>
-        </div>
+  function handleSelectField(fieldId: TField) {
+    setSelectedFieldId((prev) => (prev === fieldId ? null : fieldId));
+  }
 
-        <div
-          class={[
-            "st-no-scrollbar flex min-h-7 flex-nowrap items-center gap-1.5 overflow-x-auto",
-            alignRight ? "justify-end" : "justify-start",
-          ]}
-        >
-          <Show
-            when={slotItems().length > 0 || showPinned()}
-            fallback={
-              <span class="text-[11px] text-st-subtle-foreground">
-                {props.labels?.emptySlotPlaceholder ?? "Drop here"}
-              </span>
-            }
-          >
-            <For each={slotItems()}>
-              {(fieldId) => {
-                const isSelected = () => selectedFieldId() === fieldId;
-                const fullName = () => fieldFullLabel(fieldId);
-                return (
-                  <TransferBoardItem
-                    value={fieldId}
-                    data-field-chip={fieldId}
-                    data-selected={isSelected() ? "true" : undefined}
-                    onClick={(e: MouseEvent) => {
-                      e.stopPropagation();
-                      setSelectedFieldId((prev) => (prev === fieldId ? null : fieldId));
-                    }}
-                    class="st-card-field-chip"
-                  >
-                    <GripDotsSvg />
-                    <span class="whitespace-nowrap">{fieldShortLabel(fieldId)}</span>
-                    <Button
-                      unstyled
-                      type="button"
-                      data-transfer-ignore=""
-                      data-hide-field=""
-                      aria-label={
-                        props.labels?.hideFieldAriaLabel?.(fullName()) ?? `Hide ${fullName()}`
-                      }
-                      onClick={(e: MouseEvent) => {
-                        e.stopPropagation();
-                        commitToggle(fieldId);
-                      }}
-                      class="st-plain-button st-card-field-hide"
-                    >
-                      <CloseSmallSvg />
-                    </Button>
-                  </TransferBoardItem>
-                );
-              }}
-            </For>
-
-            <Show when={showPinned()}>
-              <span
-                data-card-pinned=""
-                class="contents"
-                onClick={(e: MouseEvent) => e.stopPropagation()}
-              >
-                <Show
-                  when={props.pinnedTopRight === true}
-                  fallback={props.pinnedTopRight as JSX.Element}
-                >
-                  <HintTooltip
-                    label={
-                      props.labels?.pinnedOverflowTooltip ??
-                      "Pinned to top right; hidden actions stay available here"
-                    }
-                    render={(tp) => (
-                      <span
-                        {...nonButtonTooltipProps(tp)}
-                        class="inline-flex h-6.5 items-center rounded-md bg-st-surface-subtle px-1.5 text-st-subtle-foreground select-none"
-                      >
-                        <DotsVerticalSvg />
-                      </span>
-                    )}
-                  />
-                </Show>
-              </span>
-            </Show>
-          </Show>
-        </div>
-      </TransferBoardList>
-    );
+  function handleDropSelectedIntoSlot(slot: CardSlotId) {
+    const id = selectedFieldId();
+    if (id) commitMove(id, slot, props.layout[slot].length);
   }
 
   return (
@@ -656,8 +293,33 @@ export function CardLayoutCustomizer<TField extends string = string>(
             <>
               <div class="st-surface rounded-xl p-3">
                 <div class="st-no-scrollbar flex flex-nowrap items-stretch gap-2 overflow-x-auto">
-                  {renderSlotZone("topLeft", () => slotItems("topLeft"))}
-                  {renderSlotZone("topRight", () => slotItems("topRight"), true)}
+                  <CardSlotZone
+                    slot="topLeft"
+                    label={slotLabel("topLeft")}
+                    items={slotItems("topLeft")}
+                    selectedFieldId={selectedFieldId()}
+                    pinnedTopRight={props.pinnedTopRight}
+                    labels={props.labels}
+                    fieldShortLabel={fieldShortLabel}
+                    fieldFullLabel={fieldFullLabel}
+                    onSelectField={handleSelectField}
+                    onDropSelectedIntoSlot={handleDropSelectedIntoSlot}
+                    onToggleField={commitToggle}
+                  />
+                  <CardSlotZone
+                    slot="topRight"
+                    label={slotLabel("topRight")}
+                    items={slotItems("topRight")}
+                    alignRight
+                    selectedFieldId={selectedFieldId()}
+                    pinnedTopRight={props.pinnedTopRight}
+                    labels={props.labels}
+                    fieldShortLabel={fieldShortLabel}
+                    fieldFullLabel={fieldFullLabel}
+                    onSelectField={handleSelectField}
+                    onDropSelectedIntoSlot={handleDropSelectedIntoSlot}
+                    onToggleField={commitToggle}
+                  />
                 </div>
 
                 <Show
@@ -678,8 +340,31 @@ export function CardLayoutCustomizer<TField extends string = string>(
                 </Show>
 
                 <div class="st-no-scrollbar flex flex-nowrap items-stretch gap-2 overflow-x-auto">
-                  {renderSlotZone("bottomLeft", () => slotItems("bottomLeft"))}
-                  {renderSlotZone("bottomRight", () => slotItems("bottomRight"), true)}
+                  <CardSlotZone
+                    slot="bottomLeft"
+                    label={slotLabel("bottomLeft")}
+                    items={slotItems("bottomLeft")}
+                    selectedFieldId={selectedFieldId()}
+                    labels={props.labels}
+                    fieldShortLabel={fieldShortLabel}
+                    fieldFullLabel={fieldFullLabel}
+                    onSelectField={handleSelectField}
+                    onDropSelectedIntoSlot={handleDropSelectedIntoSlot}
+                    onToggleField={commitToggle}
+                  />
+                  <CardSlotZone
+                    slot="bottomRight"
+                    label={slotLabel("bottomRight")}
+                    items={slotItems("bottomRight")}
+                    alignRight
+                    selectedFieldId={selectedFieldId()}
+                    labels={props.labels}
+                    fieldShortLabel={fieldShortLabel}
+                    fieldFullLabel={fieldFullLabel}
+                    onSelectField={handleSelectField}
+                    onDropSelectedIntoSlot={handleDropSelectedIntoSlot}
+                    onToggleField={commitToggle}
+                  />
                 </div>
 
                 <Show when={isBottomEmpty()}>
@@ -691,143 +376,27 @@ export function CardLayoutCustomizer<TField extends string = string>(
               </div>
 
               <Show when={selectedSlotInfo()}>
-                {(info) => {
-                  const rtl = () => (rootEl ? isRTL(rootEl) : false);
-                  const leftDelta = () => (rtl() ? 1 : -1);
-                  const atLeftEdge = () =>
-                    rtl() ? info().index >= info().total - 1 : info().index === 0;
-                  const atRightEdge = () =>
-                    rtl() ? info().index === 0 : info().index >= info().total - 1;
-                  return (
-                    <div
-                      data-card-selected-controls=""
-                      class="flex flex-wrap items-center justify-between gap-2 rounded-[10px] bg-st-surface-subtle/80 px-2.5 py-2"
-                    >
-                      <div class="flex items-center gap-1.5">
-                        <span class="text-xs font-medium text-st-foreground">
-                          {props.labels?.selectedPrefix?.(fieldShortLabel(info().id)) ??
-                            `Selected: ${fieldShortLabel(info().id)}`}
-                        </span>
-                        <div class="inline-flex items-center gap-0.5 rounded-md bg-st-surface p-0.5">
-                          <Button
-                            unstyled
-                            type="button"
-                            aria-label={props.labels?.moveLeftLabel ?? "Move left"}
-                            disabled={atLeftEdge()}
-                            onClick={() =>
-                              commitMove(info().id, info().slot, info().index + leftDelta())
-                            }
-                            class="st-plain-button st-card-move-btn"
-                          >
-                            <ChevronLeftSvg />
-                          </Button>
-                          <Button
-                            unstyled
-                            type="button"
-                            aria-label={props.labels?.moveRightLabel ?? "Move right"}
-                            disabled={atRightEdge()}
-                            onClick={() =>
-                              commitMove(info().id, info().slot, info().index - leftDelta())
-                            }
-                            class="st-plain-button st-card-move-btn"
-                          >
-                            <ChevronRightSvg />
-                          </Button>
-                        </div>
-                      </div>
-
-                      <div class="flex flex-wrap items-center gap-1">
-                        <For each={CARD_SLOT_IDS}>
-                          {(slotKey) => {
-                            const isHere = () => info().slot === slotKey;
-                            return (
-                              <Button
-                                unstyled
-                                type="button"
-                                disabled={isHere()}
-                                onClick={() =>
-                                  commitMove(info().id, slotKey, props.layout[slotKey].length)
-                                }
-                                class={[
-                                  "st-plain-button st-card-slot-shortcut",
-                                  { "is-active": isHere() },
-                                ]}
-                              >
-                                {slotLabel(slotKey)}
-                              </Button>
-                            );
-                          }}
-                        </For>
-                        <Button
-                          unstyled
-                          type="button"
-                          onClick={() => commitToggle(info().id)}
-                          class="st-plain-button st-card-slot-shortcut is-danger"
-                        >
-                          {props.labels?.hideLabel ?? "Hide"}
-                        </Button>
-                      </div>
-                    </div>
-                  );
-                }}
+                {(info) => (
+                  <CardSelectedControls
+                    info={info()}
+                    rtl={rootEl ? isRTL(rootEl) : false}
+                    layout={props.layout}
+                    labels={props.labels}
+                    slotLabel={slotLabel}
+                    fieldShortLabel={fieldShortLabel}
+                    onMove={commitMove}
+                    onToggle={commitToggle}
+                  />
+                )}
               </Show>
 
-              <TransferBoardList value="hidden" data-card-slot="hidden" class="st-card-hidden-tray">
-                <div class="flex items-center justify-between text-[11px] text-st-subtle-foreground">
-                  <span class="font-medium">
-                    {props.labels?.hiddenTrayTitle ?? "Hidden fields"}
-                  </span>
-                  <span class="tabular-nums">
-                    {props.labels?.hiddenCountLabel?.(liveHidden().length) ??
-                      `${liveHidden().length}`}
-                  </span>
-                </div>
-
-                <Show
-                  when={liveHidden().length > 0}
-                  fallback={
-                    <p class="mt-1.5 text-[11px] text-st-subtle-foreground">
-                      {props.labels?.hiddenEmptyHint ??
-                        "All fields are visible. Click × on any field above to hide it."}
-                    </p>
-                  }
-                >
-                  <div class="mt-2 flex flex-wrap gap-1.5">
-                    <For each={liveHidden()}>
-                      {(fieldId) => {
-                        const fullName = () => fieldFullLabel(fieldId);
-                        return (
-                          <TransferBoardItem
-                            value={fieldId}
-                            data-hidden-field={fieldId}
-                            onClick={() => commitToggle(fieldId)}
-                            class="st-card-hidden-chip"
-                          >
-                            <Button
-                              unstyled
-                              type="button"
-                              data-transfer-ignore=""
-                              data-restore-field={fieldId}
-                              aria-label={
-                                props.labels?.showFieldAriaLabel?.(fullName()) ??
-                                `Show ${fullName()}`
-                              }
-                              onClick={(e: MouseEvent) => {
-                                e.stopPropagation();
-                                commitToggle(fieldId);
-                              }}
-                              class="st-plain-button st-card-hidden-restore"
-                            >
-                              <span aria-hidden="true">+</span>
-                            </Button>
-                            <span>{fieldShortLabel(fieldId)}</span>
-                          </TransferBoardItem>
-                        );
-                      }}
-                    </For>
-                  </div>
-                </Show>
-              </TransferBoardList>
+              <CardHiddenTray
+                hiddenFields={liveHidden()}
+                labels={props.labels}
+                fieldShortLabel={fieldShortLabel}
+                fieldFullLabel={fieldFullLabel}
+                onToggleField={commitToggle}
+              />
             </>
           );
         }}
