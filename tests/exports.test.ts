@@ -123,6 +123,14 @@ const EXPECTED_CORE_EXPORTS = [
   "Skeleton",
   "Slider",
   "HighlightedText",
+  "RichInput",
+  "parseRichQuery",
+  "getActiveRichContext",
+  "applyRichFieldSuggestion",
+  "applyRichValueSuggestion",
+  "filterRichFields",
+  "filterRichOptions",
+  "formatRichValue",
   "StatusDot",
   "Switch",
   "TabBar",
@@ -216,6 +224,7 @@ const COMPONENT_MODULES = [
   "Skeleton/Skeleton.tsx",
   "Slider/Slider.tsx",
   "HighlightedText/HighlightedText.tsx",
+  "RichInput/RichInput.tsx",
   "StatusDot/StatusDot.tsx",
   "Switch/Switch.tsx",
   "TabBar/TabBar.tsx",
@@ -237,7 +246,7 @@ describe("studia-ui public core exports", () => {
 
     expect(indexTs).toContain('export * from "./components"');
     expect(indexTs).toContain('export * from "./provider"');
-    expect(COMPONENT_MODULES).toHaveLength(51);
+    expect(COMPONENT_MODULES).toHaveLength(52);
 
     for (const moduleRel of COMPONENT_MODULES) {
       expect(existsSync(resolve(rootDir, "src/components", moduleRel))).toBe(true);
@@ -264,7 +273,11 @@ describe("studia-ui public core exports", () => {
       "./sheet",
       "./segmented-control",
       "./highlighted-text",
+      "./rich-input",
       "./core.css",
+      "./surfaces.css",
+      "./ui-sdk.css",
+      "./mobile.css",
       "./study",
       "./icons",
       "./icons.css",

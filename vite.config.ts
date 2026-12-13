@@ -25,6 +25,10 @@ export default defineConfig({
         find: "studia-ui/icons",
         replacement: resolve(import.meta.dirname, "src/icons/index.ts"),
       },
+      {
+        find: "studia-ui/rich-input",
+        replacement: resolve(import.meta.dirname, "src/components/RichInput/index.ts"),
+      },
       { find: /^studia-ui$/, replacement: resolve(import.meta.dirname, "src/index.ts") },
     ],
   },

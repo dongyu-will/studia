@@ -1066,3 +1066,21 @@ export {
 } from "./Tree/Tree";
 
 export { HighlightedText, type HighlightedTextProps } from "./HighlightedText/HighlightedText";
+export { RichInput, type RichInputProps } from "./RichInput/RichInput";
+export {
+  applyRichFieldSuggestion,
+  applyRichValueSuggestion,
+  filterRichFields,
+  filterRichOptions,
+  formatRichValue,
+  getActiveRichContext,
+  parseRichQuery,
+  type ActiveRichContext,
+  type ParsedRichQuery,
+  type RichFilterEntry,
+  type RichInputField,
+  type RichInputOption,
+  type RichSuggestionResult,
+  type RichToken,
+  type RichTokenKind,
+} from "./RichInput/query";

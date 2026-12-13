@@ -70,7 +70,11 @@ describe("runtime barrel entrypoint smoke tests", () => {
   });
 
   it("keeps class lists and selection semantics for custom host styles", () => {
-    const { Button, SegmentedOptions } = StudiaCore;
+    const { Button, Dialog, DialogContent, SegmentedOptions, Toast, ToastRegion, createToaster } =
+      StudiaCore;
+    const toaster = createToaster();
+    const _invertedToastTypeCheck: Parameters<typeof Toast>[0] = { variant: "inverted" };
+    void _invertedToastTypeCheck;
     const html = renderToString(() => (
       <>
         <Button
@@ -86,6 +90,18 @@ describe("runtime barrel entrypoint smoke tests", () => {
         <Button unstyled class="host-row" data-testid="row">
           Open
         </Button>
+        <Dialog open>
+          <DialogContent anchored data-testid="anchored-dialog">
+            Dialog
+          </DialogContent>
+        </Dialog>
+        <ToastRegion
+          toaster={toaster}
+          class="st-toast-region-floating"
+          data-testid="floating-toast-region"
+        >
+          {() => <Toast variant="inverted">Saved</Toast>}
+        </ToastRegion>
         <SegmentedOptions
           aria-label="Density"
           value="small"
@@ -97,6 +113,10 @@ describe("runtime barrel entrypoint smoke tests", () => {
         />
       </>
     ));
+    const dialogTag = findOpeningTagByTestId(html, "anchored-dialog");
+    expect(dialogTag).toContain("st-dialog-anchored");
+    const toastRegionTag = findOpeningTagByTestId(html, "floating-toast-region");
+    expect(toastRegionTag).toContain("st-toast-region-floating");
     const tag = findOpeningTagByTestId(html, "action");
     expect(tag).toContain('data-variant="tinted"');
     expect(tag).toContain('data-icon-only="true"');
