@@ -1,6 +1,6 @@
 ---
 name: studia-icons
-description: 在 Studia 组件库（studia-ui/icons）中设计、重绘、对齐或审查功能图标时使用：严格遵循 24×24 整数网格、统一偶数 stroke-width: 2、duotone（双态实色）与 luminous（炫彩线性渐变）几何同步、纯 CSS 语义微动效，以及 scripts/check-icons.mjs 静态门禁。
+description: "在 Studia 组件库（studia-ui/icons）中设计、重绘、对齐或审查功能图标时使用：严格遵循 24×24 整数网格、统一偶数 stroke-width: 2、duotone（双态实色）与 luminous（炫彩线性渐变）几何同步、纯 CSS 语义微动效，以及 scripts/check-icons.mjs 静态门禁。"
 ---
 
 # Studia 功能图标编写规范（`studia-ui/icons`）
