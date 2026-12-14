@@ -58,6 +58,7 @@ describe("runtime barrel entrypoint smoke tests", () => {
     expect(typeof StudiaStudy.ReviewBar).toBe("function");
     expect(typeof StudiaStudy.resolveOptionStatus).toBe("function");
 
+    expect(Array.isArray(StudiaCards.CARD_GRID_SIZES)).toBe(true);
     expect(typeof StudiaCards.ProgressBreakdownCard).toBe("function");
     expect(typeof StudiaCards.MetricCard).toBe("function");
     expect(typeof StudiaCards.ActionListCard).toBe("function");

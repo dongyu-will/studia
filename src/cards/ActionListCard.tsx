@@ -2,6 +2,7 @@ import type { JSX } from "@solidjs/web";
 import { createMemo, For, omit, Show } from "solid-js";
 import { Button, type ButtonVariant } from "../components/Button/Button";
 import { Meter, MeterIndicator, MeterTrack, type MeterTone } from "../components/Meter/Meter";
+import type { CardLayout } from "./cardGridSize";
 import { computeItemPercent } from "./ProgressBreakdownCard";
 
 export interface ActionListProgress {
@@ -29,7 +30,7 @@ export interface ActionListItem {
   onClick?: () => void;
 }
 
-export type ActionListLayout = "auto" | "compact" | "default" | "wide";
+export type ActionListLayout = CardLayout;
 
 export interface ActionListCardProps extends Omit<JSX.HTMLAttributes<HTMLElement>, "title"> {
   title?: JSX.Element;
@@ -130,7 +131,7 @@ export function ActionListCard(props: ActionListCardProps) {
     return computeItemPercent(p.value, p.max);
   });
 
-  const renderHeader = () => (
+  const renderHeader = (compact = false) => (
     <Show when={hasHeader()}>
       <div class="flex shrink-0 items-center justify-between gap-2">
         <Show when={props.title !== undefined} fallback={<span />}>
@@ -143,27 +144,29 @@ export function ActionListCard(props: ActionListCardProps) {
             <span class="truncate">{props.title}</span>
           </span>
         </Show>
-        <div class="flex shrink-0 items-center gap-2">
-          <Show when={props.meta !== undefined}>
-            <span class="text-xs font-normal text-st-subtle-foreground tabular-nums">
-              {props.meta}
-            </span>
-          </Show>
-          <Show when={props.headerAction !== undefined}>{props.headerAction}</Show>
-        </div>
+        <Show when={!compact}>
+          <div class="flex shrink-0 items-center gap-2">
+            <Show when={props.meta !== undefined}>
+              <span class="text-xs font-normal text-st-subtle-foreground tabular-nums">
+                {props.meta}
+              </span>
+            </Show>
+            <Show when={props.headerAction !== undefined}>{props.headerAction}</Show>
+          </div>
+        </Show>
       </div>
     </Show>
   );
 
-  const renderCta = () => (
+  const renderCta = (options?: { size?: "sm" | "md"; fullWidth?: boolean }) => (
     <Show when={hasCta()}>
       <Button
         variant={props.actionVariant ?? "primary"}
-        size="md"
+        size={options?.size ?? "md"}
         disabled={props.actionDisabled}
         aria-label={props.actionAriaLabel}
         onClick={() => props.onAction?.()}
-        class="st-action-list-cta"
+        class={["st-action-list-cta", options?.fullWidth ? "w-full" : ""]}
       >
         {props.actionLabel}
       </Button>
@@ -239,6 +242,11 @@ export function ActionListCard(props: ActionListCardProps) {
     </Show>
   );
 
+  const is1x1 = () => layoutMode() === "1x1";
+  const is1x2 = () => layoutMode() === "1x2";
+  const is2x1 = () => layoutMode() === "2x1";
+  const is2x2 = () => layoutMode() === "2x2";
+
   const gridClass = () => {
     const cols = props.columns ?? "auto";
     if (cols === 2) {
@@ -247,8 +255,11 @@ export function ActionListCard(props: ActionListCardProps) {
     if (cols === 1) {
       return "flex flex-col gap-1.5";
     }
-    if (layoutMode() === "wide") {
-      return "grid grid-cols-2 gap-1.5";
+    if (is2x1()) {
+      return "flex flex-col gap-1.5";
+    }
+    if (is2x2()) {
+      return "grid grid-cols-1 gap-1.5 @[440px]/st-card:grid-cols-2";
     }
     return "grid grid-cols-1 gap-1.5 @[520px]/st-card:grid-cols-2";
   };
@@ -266,137 +277,207 @@ export function ActionListCard(props: ActionListCardProps) {
       ]}
     >
       <Show
-        when={layoutMode() !== "compact"}
+        when={!is1x1()}
         fallback={
-          <div class="flex min-h-0 flex-1 flex-wrap items-center justify-between gap-3">
-            <div class="flex min-w-0 flex-1 flex-col gap-1.5">
-              <Show when={hasHeader()}>{renderHeader()}</Show>
-              <Show when={props.heading !== undefined}>
-                <div class="flex min-w-0 items-center gap-2">
-                  <Show when={props.headingIcon !== undefined}>
-                    <span class="flex shrink-0 items-center" aria-hidden="true">
-                      {props.headingIcon}
-                    </span>
+          <div class="flex min-h-0 flex-1 flex-col justify-between gap-2">
+            {renderHeader(true)}
+            <div class="flex min-h-0 flex-1 flex-col justify-center gap-1.5">
+              <Show
+                when={props.metric !== undefined}
+                fallback={
+                  <Show
+                    when={
+                      props.heading !== undefined ||
+                      props.progress !== undefined ||
+                      hasCta() ||
+                      visibleItems().length === 0
+                    }
+                    fallback={
+                      <div class="flex min-w-0 flex-col gap-1">{renderItem(visibleItems()[0])}</div>
+                    }
+                  >
+                    <>
+                      <Show when={props.heading !== undefined}>
+                        <div class="flex min-w-0 items-center gap-1.5">
+                          <Show when={props.headingIcon !== undefined}>
+                            <span class="flex shrink-0 items-center" aria-hidden="true">
+                              {props.headingIcon}
+                            </span>
+                          </Show>
+                          <span class="truncate text-sm font-semibold text-st-foreground">
+                            {props.heading}
+                          </span>
+                        </div>
+                      </Show>
+                      <Show when={props.progress !== undefined}>
+                        <Meter
+                          value={progressPercent()}
+                          min={0}
+                          max={100}
+                          size="sm"
+                          tone={props.progress?.tone ?? "accent"}
+                          aria-label={props.progress?.ariaLabel ?? "Progress"}
+                        >
+                          <MeterTrack>
+                            <MeterIndicator />
+                          </MeterTrack>
+                        </Meter>
+                      </Show>
+                    </>
                   </Show>
-                  <span class="truncate text-[15px] font-semibold text-st-foreground">
-                    {props.heading}
-                  </span>
-                </div>
-              </Show>
-              <Show when={props.progress !== undefined}>
-                <Meter
-                  value={progressPercent()}
-                  min={0}
-                  max={100}
-                  size="sm"
-                  tone={props.progress?.tone ?? "accent"}
-                  aria-label={props.progress?.ariaLabel ?? "Progress"}
-                >
-                  <MeterTrack>
-                    <MeterIndicator />
-                  </MeterTrack>
-                </Meter>
-              </Show>
-              <Show when={props.metric !== undefined}>
+                }
+              >
                 <div class="flex items-baseline gap-1.5">
                   <span class="text-[32px] leading-none font-semibold tracking-[-0.03em] text-st-foreground tabular-nums">
                     {props.metric?.value}
                   </span>
                   <Show when={props.metric?.label !== undefined}>
-                    <span class="text-xs font-medium text-st-muted">{props.metric?.label}</span>
+                    <span class="truncate text-xs font-medium text-st-muted">
+                      {props.metric?.label}
+                    </span>
                   </Show>
                 </div>
               </Show>
             </div>
-
-            <Show when={visibleItems().length > 0}>
-              <div class="min-w-0 basis-full @[520px]/st-card:basis-0 @[520px]/st-card:flex-1">
-                {renderItem(visibleItems()[0])}
-              </div>
-            </Show>
-
-            <Show when={hasCta()}>{renderCta()}</Show>
+            <Show when={hasCta()}>{renderCta({ size: "sm", fullWidth: true })}</Show>
           </div>
         }
       >
-        <div class="flex min-h-0 flex-1 flex-col gap-2.5">
-          {renderHeader()}
-
-          <Show when={hasHeroSubject()}>
-            <div class="flex shrink-0 flex-col gap-1.5">
-              <Show when={props.heading !== undefined}>
-                <div class="flex min-w-0 items-center gap-2">
-                  <Show when={props.headingIcon !== undefined}>
-                    <span class="flex shrink-0 items-center" aria-hidden="true">
-                      {props.headingIcon}
+        <Show
+          when={!is1x2()}
+          fallback={
+            <div class="flex min-h-0 flex-1 flex-wrap items-center justify-between gap-3 @[440px]/st-card:flex-nowrap">
+              <div class="flex min-w-0 flex-1 flex-col gap-1.5">
+                {renderHeader()}
+                <Show when={props.heading !== undefined}>
+                  <div class="flex min-w-0 items-center gap-2">
+                    <Show when={props.headingIcon !== undefined}>
+                      <span class="flex shrink-0 items-center" aria-hidden="true">
+                        {props.headingIcon}
+                      </span>
+                    </Show>
+                    <span class="truncate text-[15px] font-semibold text-st-foreground">
+                      {props.heading}
                     </span>
-                  </Show>
-                  <h3 class="truncate text-base font-semibold tracking-[-0.015em] text-st-foreground">
-                    {props.heading}
-                  </h3>
+                  </div>
+                </Show>
+                <Show when={props.progress !== undefined}>
+                  <Meter
+                    value={progressPercent()}
+                    min={0}
+                    max={100}
+                    size="sm"
+                    tone={props.progress?.tone ?? "accent"}
+                    aria-label={props.progress?.ariaLabel ?? "Progress"}
+                  >
+                    <MeterTrack>
+                      <MeterIndicator />
+                    </MeterTrack>
+                  </Meter>
+                </Show>
+                <Show when={props.metric !== undefined}>
+                  <div class="flex items-baseline gap-1.5">
+                    <span class="text-[32px] leading-none font-semibold tracking-[-0.03em] text-st-foreground tabular-nums">
+                      {props.metric?.value}
+                    </span>
+                    <Show when={props.metric?.label !== undefined}>
+                      <span class="truncate text-xs font-medium text-st-muted">
+                        {props.metric?.label}
+                      </span>
+                    </Show>
+                  </div>
+                </Show>
+              </div>
+
+              <Show when={visibleItems().length > 0}>
+                <div class="min-w-0 basis-full @[440px]/st-card:basis-0 @[440px]/st-card:flex-1">
+                  {renderItem(visibleItems()[0])}
                 </div>
               </Show>
-              <Show when={props.subtitle !== undefined}>
-                <p class="truncate text-xs text-st-muted">{props.subtitle}</p>
-              </Show>
-              <Show when={props.progress !== undefined}>
-                <Meter
-                  value={progressPercent()}
-                  min={0}
-                  max={100}
-                  size="sm"
-                  tone={props.progress?.tone ?? "accent"}
-                  aria-label={props.progress?.ariaLabel ?? "Progress"}
-                >
-                  <MeterTrack>
-                    <MeterIndicator />
-                  </MeterTrack>
-                </Meter>
-              </Show>
-            </div>
-          </Show>
 
-          <Show when={props.metric !== undefined}>
-            <div class="flex shrink-0 items-baseline gap-1.5">
-              <span class="text-[36px] leading-[1.05] font-semibold tracking-[-0.03em] text-st-foreground tabular-nums">
-                {props.metric?.value}
-              </span>
-              <Show when={props.metric?.label !== undefined}>
-                <span class="text-sm font-medium text-st-muted">{props.metric?.label}</span>
-              </Show>
+              <Show when={hasCta()}>{renderCta()}</Show>
             </div>
-          </Show>
+          }
+        >
+          <div class="flex min-h-0 flex-1 flex-col gap-2.5">
+            {renderHeader()}
 
-          <Show when={hasItemsProp()}>
-            <Show
-              when={visibleItems().length > 0}
-              fallback={
-                <Show
-                  when={props.empty !== undefined}
-                  fallback={
-                    <Show when={props.emptyText !== undefined}>
-                      <div class="flex min-h-16 flex-1 items-center justify-center rounded-[10px] bg-st-surface-subtle/60 px-4 py-3 text-center text-xs text-st-subtle-foreground">
-                        {props.emptyText}
-                      </div>
+            <Show when={hasHeroSubject()}>
+              <div class="flex shrink-0 flex-col gap-1.5">
+                <Show when={props.heading !== undefined}>
+                  <div class="flex min-w-0 items-center gap-2">
+                    <Show when={props.headingIcon !== undefined}>
+                      <span class="flex shrink-0 items-center" aria-hidden="true">
+                        {props.headingIcon}
+                      </span>
                     </Show>
-                  }
-                >
-                  {props.empty}
+                    <h3 class="truncate text-base font-semibold tracking-[-0.015em] text-st-foreground">
+                      {props.heading}
+                    </h3>
+                  </div>
                 </Show>
-              }
-            >
-              <div class={["min-h-0 flex-1 overflow-y-auto", gridClass()]}>
-                <For each={visibleItems()}>{(item) => renderItem(item)}</For>
+                <Show when={props.subtitle !== undefined}>
+                  <p class="truncate text-xs text-st-muted">{props.subtitle}</p>
+                </Show>
+                <Show when={props.progress !== undefined}>
+                  <Meter
+                    value={progressPercent()}
+                    min={0}
+                    max={100}
+                    size="sm"
+                    tone={props.progress?.tone ?? "accent"}
+                    aria-label={props.progress?.ariaLabel ?? "Progress"}
+                  >
+                    <MeterTrack>
+                      <MeterIndicator />
+                    </MeterTrack>
+                  </Meter>
+                </Show>
               </div>
             </Show>
-          </Show>
-        </div>
 
-        <Show when={props.footer !== undefined || hasCta()}>
-          <div class="flex shrink-0 items-center justify-end gap-2">
-            {props.footer}
-            {renderCta()}
+            <Show when={props.metric !== undefined}>
+              <div class="flex shrink-0 items-baseline gap-1.5">
+                <span class="text-[36px] leading-[1.05] font-semibold tracking-[-0.03em] text-st-foreground tabular-nums">
+                  {props.metric?.value}
+                </span>
+                <Show when={props.metric?.label !== undefined}>
+                  <span class="text-sm font-medium text-st-muted">{props.metric?.label}</span>
+                </Show>
+              </div>
+            </Show>
+
+            <Show when={hasItemsProp()}>
+              <Show
+                when={visibleItems().length > 0}
+                fallback={
+                  <Show
+                    when={props.empty !== undefined}
+                    fallback={
+                      <Show when={props.emptyText !== undefined}>
+                        <div class="flex min-h-16 flex-1 items-center justify-center rounded-[10px] bg-st-surface-subtle/60 px-4 py-3 text-center text-xs text-st-subtle-foreground">
+                          {props.emptyText}
+                        </div>
+                      </Show>
+                    }
+                  >
+                    {props.empty}
+                  </Show>
+                }
+              >
+                <div class={["min-h-0 flex-1 overflow-y-auto", gridClass()]}>
+                  <For each={visibleItems()}>{(item) => renderItem(item)}</For>
+                </div>
+              </Show>
+            </Show>
           </div>
+
+          <Show when={props.footer !== undefined || hasCta()}>
+            <div class="flex shrink-0 items-center justify-end gap-2">
+              {props.footer}
+              {renderCta()}
+            </div>
+          </Show>
         </Show>
       </Show>
     </section>

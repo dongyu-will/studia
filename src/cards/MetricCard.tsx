@@ -1,8 +1,9 @@
 import type { JSX } from "@solidjs/web";
 import { For, omit, Show } from "solid-js";
+import type { CardLayout } from "./cardGridSize";
 
 export type MetricTone = "default" | "accent" | "success" | "warning" | "destructive";
-export type MetricLayout = "auto" | "micro" | "compact" | "default" | "wide";
+export type MetricLayout = CardLayout;
 
 export interface MetricDetail {
   label: string;
@@ -101,7 +102,7 @@ export function MetricCard(props: MetricCardProps) {
   const tone = () => props.tone ?? "default";
   const hasDetails = () => (props.details?.length ?? 0) > 0;
 
-  const renderHeader = () => (
+  const renderHeader = (options?: { showBadge?: boolean; hideBadgeBelowSm?: boolean }) => (
     <div class="flex items-center justify-between gap-2">
       <span class="flex min-w-0 items-center gap-1.5 text-sm font-semibold text-st-foreground">
         <Show when={props.icon !== undefined}>
@@ -114,8 +115,13 @@ export function MetricCard(props: MetricCardProps) {
         </Show>
         <span class="truncate">{props.title}</span>
       </span>
-      <Show when={props.badge !== undefined}>
-        <span class="shrink-0 rounded-full bg-st-surface-subtle px-2.5 py-0.5 text-xs font-medium text-st-muted">
+      <Show when={props.badge !== undefined && options?.showBadge !== false}>
+        <span
+          class={[
+            "shrink-0 rounded-full bg-st-surface-subtle px-2.5 py-0.5 text-xs font-medium text-st-muted",
+            options?.hideBadgeBelowSm ? "hidden @[200px]/st-card:inline-flex" : "",
+          ]}
+        >
           {props.badge}
         </span>
       </Show>
@@ -138,6 +144,11 @@ export function MetricCard(props: MetricCardProps) {
     </div>
   );
 
+  const is1x1 = () => layoutMode() === "1x1";
+  const is1x2 = () => layoutMode() === "1x2";
+  const is2x1 = () => layoutMode() === "2x1";
+  const is2x2 = () => layoutMode() === "2x2";
+
   return (
     <section
       {...rest}
@@ -152,19 +163,21 @@ export function MetricCard(props: MetricCardProps) {
       ]}
     >
       <Show
-        when={layoutMode() !== "micro"}
+        when={!is1x1()}
         fallback={
-          <div class="flex min-h-0 flex-1 flex-col items-center justify-center gap-1 text-center">
-            <span class="text-xs font-medium text-st-muted">{props.title}</span>
-            {renderValueBlock("text-[28px]")}
-            <Show when={props.caption !== undefined}>
-              <span class="text-xs text-st-subtle-foreground">{props.caption}</span>
-            </Show>
+          <div class="flex min-h-0 flex-1 flex-col justify-between gap-1.5">
+            {renderHeader({ showBadge: false })}
+            <div class="flex min-h-0 flex-1 flex-col justify-center gap-1">
+              {renderValueBlock("text-[32px]")}
+              <Show when={props.caption !== undefined}>
+                <span class="truncate text-xs text-st-subtle-foreground">{props.caption}</span>
+              </Show>
+            </div>
           </div>
         }
       >
         <Show
-          when={layoutMode() !== "compact"}
+          when={!is1x2()}
           fallback={
             <div class="flex min-h-0 flex-1 items-center justify-between gap-3">
               <div class="flex min-w-0 flex-col justify-between gap-1.5">
@@ -180,11 +193,15 @@ export function MetricCard(props: MetricCardProps) {
             </div>
           }
         >
-          {renderHeader()}
+          {renderHeader({ hideBadgeBelowSm: is2x1() })}
 
           <div class="flex min-h-0 flex-1 flex-col justify-center gap-1.5">
             {renderValueBlock(
-              layoutMode() === "wide" ? "text-[52px]" : "text-[40px] @[300px]/st-card:text-[52px]",
+              is2x1()
+                ? "text-[40px]"
+                : is2x2()
+                  ? "text-[44px] @[400px]/st-card:text-[52px]"
+                  : "text-[40px] @[300px]/st-card:text-[52px]",
             )}
             <Show when={props.caption !== undefined}>
               <span class="text-xs font-medium text-st-subtle-foreground">{props.caption}</span>
@@ -195,16 +212,18 @@ export function MetricCard(props: MetricCardProps) {
             <div
               class={[
                 "grid shrink-0 gap-2",
-                layoutMode() === "wide"
-                  ? "grid-cols-2"
-                  : "grid-cols-1 @[300px]/st-card:grid-cols-2",
+                is2x1()
+                  ? "grid-cols-1"
+                  : is2x2()
+                    ? "grid-cols-2"
+                    : "grid-cols-1 @[300px]/st-card:grid-cols-2",
               ]}
             >
               <For each={props.details ?? []}>
                 {(detail) => (
                   <div class="st-metric-tile">
-                    <span class="text-xs text-st-subtle-foreground">{detail.label}</span>
-                    <span class="text-sm font-semibold text-st-foreground tabular-nums">
+                    <span class="truncate text-xs text-st-subtle-foreground">{detail.label}</span>
+                    <span class="truncate text-sm font-semibold text-st-foreground tabular-nums">
                       {detail.value}
                     </span>
                   </div>

@@ -2,6 +2,7 @@ import { renderToString } from "@solidjs/web";
 import { describe, expect, it } from "vitest";
 import {
   ActionListCard,
+  CARD_GRID_SIZES,
   CalloutCard,
   CardLayoutCustomizer,
   CardLayoutCustomizerDialog,
@@ -18,6 +19,7 @@ import {
   sanitizeCardSlotLayout,
   sliceActionListItems,
   toggleCardField,
+  type CardGridSize,
   type CardLayoutField,
   type CardLayoutPreset,
   type CardSlotLayout,
@@ -100,116 +102,151 @@ describe("first-screen data card pure helpers", () => {
       value: "calc",
       label: "Calculus",
     });
+    expect(CARD_GRID_SIZES).toEqual(["1x1", "1x2", "2x1", "2x2"]);
   });
 });
 
 describe("first-screen data card SSR across desktop & mobile", () => {
   it.each(["desktop", "mobile"] as const)(
-    "renders ProgressBreakdownCard layouts and plain surface on %s",
+    "renders ProgressBreakdownCard bento grid sizes and plain surface on %s",
     (platform) => {
-      const wideHtml = renderInProvider(platform, () => (
-        <ProgressBreakdownCard
-          layout="wide"
-          title="Mastery"
-          summary="64/100"
-          value="64%"
-          subtitle="Overall rate"
-          distributionAriaLabel="Distribution 64 22 14"
-          segments={[
-            { id: "m", label: "Mastered", value: 64, tone: "success" },
-            { id: "f", label: "Fuzzy", value: 22, tone: "warning" },
-            { id: "u", label: "Unfamiliar", value: 14, tone: "destructive" },
-          ]}
-          items={[
-            { id: "calc", label: "Calculus", value: 40, max: 50, onClick: () => {} },
-            { id: "la", label: "Linear Algebra", value: 24, max: 50 },
-          ]}
-        />
-      ));
-      expect(wideHtml).toContain('data-slot="progress-breakdown-card"');
-      expect(wideHtml).toContain("st-breakdown-track");
-      expect(wideHtml).toContain('data-surface="card"');
-      expect(wideHtml).toContain('data-layout="wide"');
-      expect(wideHtml).toContain('role="img"');
-      expect(wideHtml).toContain('aria-label="Distribution 64 22 14"');
-      expect(wideHtml).toContain("st-home-row");
-      expect(wideHtml).toContain("Calculus");
-      expect(wideHtml).toContain("80%");
+      for (const size of ["auto", ...CARD_GRID_SIZES] as const) {
+        const html = renderInProvider(platform, () => (
+          <ProgressBreakdownCard
+            layout={size}
+            surface={size === "1x1" ? "plain" : "card"}
+            title="Mastery"
+            summary="64/100"
+            value="64%"
+            subtitle="Overall rate"
+            distributionAriaLabel="Distribution 64 22 14"
+            segments={[
+              { id: "m", label: "Mastered", value: 64, tone: "success" },
+              { id: "f", label: "Fuzzy", value: 22, tone: "warning" },
+              { id: "u", label: "Unfamiliar", value: 14, tone: "destructive" },
+            ]}
+            items={[
+              { id: "calc", label: "Calculus", value: 40, max: 50, onClick: () => {} },
+              { id: "la", label: "Linear Algebra", value: 24, max: 50 },
+            ]}
+          />
+        ));
+        expect(html).toContain('data-slot="progress-breakdown-card"');
+        expect(html).toContain(`data-layout="${size}"`);
+        expect(html).toContain("st-breakdown-track");
+        expect(html).toContain('role="img"');
+        expect(html).toContain('aria-label="Distribution 64 22 14"');
 
-      const plainCompactHtml = renderInProvider(platform, () => (
-        <ProgressBreakdownCard
-          layout="compact"
-          surface="plain"
-          title="Mastery"
-          value="50%"
-          segments={[{ id: "m", label: "Mastered", value: 5 }]}
-        />
-      ));
-      expect(plainCompactHtml).toContain('data-surface="plain"');
-      expect(plainCompactHtml).toContain('data-layout="compact"');
-      expect(plainCompactHtml).not.toContain("st-surface ");
+        if (size === "1x1") {
+          expect(html).toContain('data-surface="plain"');
+          expect(html).not.toContain("st-surface ");
+          expect(html).not.toContain("st-home-row");
+        } else if (size === "1x2") {
+          expect(html).toContain('data-surface="card"');
+          expect(html).toContain("64/100");
+          expect(html).not.toContain("st-home-row");
+        } else {
+          expect(html).toContain("st-home-row");
+          expect(html).toContain("Calculus");
+          expect(html).toContain("80%");
+        }
+        if (size === "2x2") {
+          expect(html).toContain("st-metric-tile");
+        }
+      }
     },
   );
 
-  it.each(["desktop", "mobile"] as const)("renders MetricCard variants on %s", (platform) => {
-    const html = renderInProvider(platform, () => (
-      <MetricCard
-        layout="wide"
-        tone="destructive"
-        title="Exam countdown"
-        value={42}
-        unit="days"
-        badge="6 weeks"
-        caption="On track"
-        details={[
-          { label: "Target date", value: "2026-12-20" },
-          { label: "Pace", value: "18/day" },
-        ]}
-      />
-    ));
-    expect(html).toContain('data-slot="metric-card"');
-    expect(html).toContain('data-tone="destructive"');
-    expect(html).toContain("Exam countdown");
-    expect(html).toContain("42");
-    expect(html).toContain("days");
-    expect(html).toContain("2026-12-20");
+  it.each(["desktop", "mobile"] as const)(
+    "renders MetricCard bento grid sizes on %s",
+    (platform) => {
+      for (const size of ["auto", ...CARD_GRID_SIZES] as const) {
+        const html = renderInProvider(platform, () => (
+          <MetricCard
+            layout={size}
+            surface={size === "1x1" ? "plain" : "card"}
+            tone="destructive"
+            title="Exam countdown"
+            value={42}
+            unit="days"
+            badge="6 weeks"
+            caption="On track"
+            details={[
+              { label: "Target date", value: "2026-12-20" },
+              { label: "Pace", value: "18/day" },
+            ]}
+          />
+        ));
+        expect(html).toContain('data-slot="metric-card"');
+        expect(html).toContain(`data-layout="${size}"`);
+        expect(html).toContain('data-tone="destructive"');
+        expect(html).toContain("Exam countdown");
+        expect(html).toContain("42");
+        expect(html).toContain("days");
 
-    const microHtml = renderInProvider(platform, () => (
-      <MetricCard layout="micro" surface="plain" title="Remaining" value={7} unit="d" />
-    ));
-    expect(microHtml).toContain('data-layout="micro"');
-    expect(microHtml).toContain('data-surface="plain"');
-    expect(microHtml).toContain("Remaining");
-  });
+        if (size === "1x1" || size === "1x2") {
+          expect(html).not.toContain("2026-12-20");
+        } else {
+          expect(html).toContain("2026-12-20");
+        }
+        if (size === "1x1") {
+          expect(html).toContain('data-surface="plain"');
+        }
+      }
+    },
+  );
 
   it.each(["desktop", "mobile"] as const)(
-    "renders ActionListCard rows, links, and empty state on %s",
+    "renders ActionListCard bento grid sizes, links, and empty state on %s",
     (platform) => {
-      const html = renderInProvider(platform, () => (
+      for (const size of ["auto", ...CARD_GRID_SIZES] as const) {
+        const html = renderInProvider(platform, () => (
+          <ActionListCard
+            layout={size}
+            title="Continue learning"
+            meta="12/40"
+            heading="Core Deck"
+            progress={{ value: 12, max: 40, ariaLabel: "Core Deck progress" }}
+            maxItems={3}
+            items={[
+              { id: "1", title: "Item One", subtitle: "Chapter 1", onClick: () => {} },
+              { id: "2", title: "Item Two", href: "#item-2", meta: "2d", progress: 75 },
+              { id: "3", title: "Item Three", subtitle: "Static row" },
+              { id: "4", title: "Item Four" },
+            ]}
+            actionLabel="Resume"
+            onAction={() => {}}
+          />
+        ));
+        expect(html).toContain('data-slot="action-list-card"');
+        expect(html).toContain(`data-layout="${size}"`);
+        expect(html).toContain("Core Deck");
+        expect(html).toContain("st-action-list-cta");
+
+        if (size === "1x1") {
+          expect(html).not.toContain("Item One");
+        } else if (size === "1x2") {
+          expect(html).toContain("Item One");
+          expect(html).not.toContain("hidden min-w-0");
+          expect(html).toContain("basis-full");
+          expect(html).not.toContain("Item Three");
+        } else {
+          expect(html).toContain("Item One");
+          expect(html).toContain('href="#item-2"');
+          expect(html).toContain('data-static="true"');
+          expect(html).toContain("Item Three");
+          expect(html).not.toContain("Item Four");
+        }
+      }
+
+      const itemOnlyCompactHtml = renderInProvider(platform, () => (
         <ActionListCard
-          title="Continue learning"
-          meta="12/40"
-          heading="Core Deck"
-          progress={{ value: 12, max: 40, ariaLabel: "Core Deck progress" }}
-          maxItems={3}
-          items={[
-            { id: "1", title: "Item One", subtitle: "Chapter 1", onClick: () => {} },
-            { id: "2", title: "Item Two", href: "#item-2", meta: "2d", progress: 75 },
-            { id: "3", title: "Item Three", subtitle: "Static row" },
-            { id: "4", title: "Item Four" },
-          ]}
-          actionLabel="Resume"
-          onAction={() => {}}
+          layout="1x1"
+          title="Quick Picks"
+          items={[{ id: "1", title: "Item One", onClick: () => {} }]}
         />
       ));
-      expect(html).toContain('data-slot="action-list-card"');
-      expect(html).toContain("Core Deck");
-      expect(html).toContain("Item One");
-      expect(html).toContain('href="#item-2"');
-      expect(html).toContain('data-static="true"');
-      expect(html).toContain("Item Three");
-      expect(html).not.toContain("Item Four");
-      expect(html).toContain("st-action-list-cta");
+      expect(itemOnlyCompactHtml).toContain("Item One");
 
       const emptyHtml = renderInProvider(platform, () => (
         <ActionListCard title="Due today" items={[]} emptyText="All caught up" />
@@ -219,38 +256,58 @@ describe("first-screen data card SSR across desktop & mobile", () => {
   );
 
   it.each(["desktop", "mobile"] as const)(
-    "renders QuickSearchCard with groups and compact chips on %s",
+    "renders QuickSearchCard bento grid sizes and groups on %s",
     (platform) => {
-      const html = renderInProvider(platform, () => (
-        <QuickSearchCard
-          title="Quick search"
-          value="integral"
-          placeholder="Search topics..."
-          submitLabel="Find"
-          groups={[
-            { id: "hot", label: "Popular", items: ["Limits", { value: "eigen", label: "Eigen" }] },
-          ]}
-        />
-      ));
-      expect(html).toContain('data-slot="quick-search-card"');
-      expect(html).toContain("Quick search");
-      expect(html).toContain('value="integral"');
-      expect(html).toContain("Popular");
-      expect(html).toContain("Limits");
-      expect(html).toContain("Eigen");
-      expect(html).toContain("Find");
+      for (const size of ["auto", ...CARD_GRID_SIZES] as const) {
+        const html = renderInProvider(platform, () => (
+          <QuickSearchCard
+            layout={size}
+            title="Quick search"
+            value="integral"
+            placeholder="Search topics..."
+            submitLabel="Find"
+            groups={[
+              {
+                id: "hot",
+                label: "Popular",
+                items: ["Limits", { value: "eigen", label: "Eigen" }],
+              },
+            ]}
+          />
+        ));
+        expect(html).toContain('data-slot="quick-search-card"');
+        expect(html).toContain(`data-layout="${size}"`);
+        expect(html).toContain("Quick search");
+        expect(html).toContain('value="integral"');
+        expect(html).toContain("Limits");
+        expect(html).toContain("Eigen");
 
-      const compactHtml = renderInProvider(platform, () => (
-        <QuickSearchCard
-          layout="compact"
-          defaultValue="series"
-          suggestions={["Taylor", "Fourier"]}
-          submitLabel={null}
-        />
-      ));
-      expect(compactHtml).toContain('data-layout="compact"');
-      expect(compactHtml).toContain("Taylor");
-      expect(compactHtml).toContain("Fourier");
+        if (size === "1x1") {
+          expect(html).not.toContain(">Find<");
+          expect(html).not.toContain("Popular");
+        } else if (size === "1x2") {
+          expect(html).toContain("Find");
+          expect(html).not.toContain("Popular");
+        } else {
+          expect(html).toContain("Popular");
+          expect(html).toContain("Find");
+        }
+      }
+
+      const flatSizes: readonly CardGridSize[] = ["1x1", "2x1"];
+      for (const size of flatSizes) {
+        const flatHtml = renderInProvider(platform, () => (
+          <QuickSearchCard
+            layout={size}
+            defaultValue="series"
+            suggestions={["Taylor", "Fourier"]}
+            submitLabel={null}
+          />
+        ));
+        expect(flatHtml).toContain(`data-layout="${size}"`);
+        expect(flatHtml).toContain("Taylor");
+        expect(flatHtml).toContain("Fourier");
+      }
     },
   );
 
@@ -406,11 +463,11 @@ describe("card layout customizer pure helpers & SSR", () => {
     },
   );
 
-  it("honors explicit columns={1} on wide ActionListCard and forwards native aria attributes on CalloutCard", () => {
+  it("honors explicit columns={1} on 2x2 ActionListCard and forwards native aria attributes on CalloutCard", () => {
     const html = renderInProvider("desktop", () => (
       <ActionListCard
-        title="Single Column Wide"
-        layout="wide"
+        title="Single Column 2x2"
+        layout="2x2"
         columns={1}
         items={[
           { id: "a", title: "First" },
@@ -420,6 +477,18 @@ describe("card layout customizer pure helpers & SSR", () => {
     ));
     expect(html).toContain("flex flex-col gap-1.5");
     expect(html).not.toContain("grid-cols-2");
+
+    const default2x2Html = renderInProvider("desktop", () => (
+      <ActionListCard
+        title="Auto Grid 2x2"
+        layout="2x2"
+        items={[
+          { id: "a", title: "First" },
+          { id: "b", title: "Second" },
+        ]}
+      />
+    ));
+    expect(default2x2Html).toContain("grid-cols-2");
 
     const linkCalloutHtml = renderInProvider("desktop", () => (
       <CalloutCard

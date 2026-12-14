@@ -2,6 +2,7 @@ import type { JSX } from "@solidjs/web";
 import { createMemo, createSignal, For, omit, Show } from "solid-js";
 import { Button } from "../components/Button/Button";
 import { Input } from "../components/Input/Input";
+import type { CardLayout } from "./cardGridSize";
 
 export interface QuickSearchChip {
   value: string;
@@ -14,7 +15,7 @@ export interface QuickSearchGroup {
   items: readonly (string | QuickSearchChip)[];
 }
 
-export type QuickSearchLayout = "auto" | "compact" | "default";
+export type QuickSearchLayout = CardLayout;
 
 export interface QuickSearchCardProps extends Omit<
   JSX.HTMLAttributes<HTMLElement>,
@@ -120,7 +121,12 @@ export function QuickSearchCard(props: QuickSearchCardProps) {
 
   const surfaceMode = () => props.surface ?? "card";
   const layoutMode = () => props.layout ?? "auto";
-  const isCompact = () => layoutMode() === "compact";
+  const is1x1 = () => layoutMode() === "1x1";
+  const is1x2 = () => layoutMode() === "1x2";
+  const is2x1 = () => layoutMode() === "2x1";
+  const is2x2 = () => layoutMode() === "2x2";
+  const isSingleRowChips = () => is1x1() || is1x2();
+  const isCompactControls = () => is1x1() || is1x2() || is2x1();
 
   const flatChips = createMemo(() => (props.suggestions ?? []).map(normalizeQuickSearchChip));
   const normalizedGroups = createMemo(() =>
@@ -160,23 +166,29 @@ export function QuickSearchCard(props: QuickSearchCardProps) {
       data-layout={layoutMode()}
       class={[
         "@container/st-card st-home-card justify-between",
-        isCompact() ? "gap-2" : "gap-3",
+        isSingleRowChips() ? "gap-2" : "gap-3",
         surfaceMode() === "card" ? "st-surface" : "",
         props.class,
       ]}
     >
       <Show when={props.title !== undefined}>
-        <div class="flex items-center gap-1.5 text-sm font-semibold text-st-foreground">
+        <div class="flex shrink-0 items-center gap-1.5 text-sm font-semibold text-st-foreground">
           {renderIcon()}
           <span class="truncate">{props.title}</span>
         </div>
       </Show>
 
-      <form onSubmit={handleSubmit} class="flex flex-wrap items-center gap-2">
-        <div class="min-w-[9rem] flex-1">
+      <form
+        onSubmit={handleSubmit}
+        class={[
+          "flex shrink-0 gap-2",
+          is2x1() ? "flex-col items-stretch" : "flex-nowrap items-center",
+        ]}
+      >
+        <div class="min-w-0 flex-1">
           <Input
             type="search"
-            size={isCompact() ? "md" : "lg"}
+            size={isCompactControls() ? "md" : "lg"}
             aria-label={
               props.ariaLabel ?? (typeof props.title === "string" ? props.title : "Quick search")
             }
@@ -188,12 +200,12 @@ export function QuickSearchCard(props: QuickSearchCardProps) {
             onValueChange={(next) => updateValue(next)}
           />
         </div>
-        <Show when={props.submitLabel !== null}>
+        <Show when={!is1x1() && props.submitLabel !== null}>
           <Button
             type="submit"
             variant="primary"
-            size={isCompact() ? "md" : "lg"}
-            class="shrink-0 whitespace-nowrap"
+            size={isCompactControls() ? "md" : "lg"}
+            class={["shrink-0 whitespace-nowrap", is2x1() ? "w-full" : ""]}
           >
             {props.submitLabel ?? "Search"}
           </Button>
@@ -202,16 +214,21 @@ export function QuickSearchCard(props: QuickSearchCardProps) {
 
       <Show when={normalizedGroups().length > 0}>
         <Show
-          when={!isCompact()}
+          when={!isSingleRowChips()}
           fallback={
-            <div class="st-no-scrollbar flex items-center gap-1.5 overflow-x-auto">
+            <div class="st-no-scrollbar flex shrink-0 items-center gap-1.5 overflow-x-auto">
               <For each={normalizedGroups().flatMap((g) => g.items)}>
                 {(chip) => renderChip(chip)}
               </For>
             </div>
           }
         >
-          <div class="flex flex-col gap-2">
+          <div
+            class={[
+              "flex flex-col gap-2",
+              is2x1() || is2x2() ? "min-h-0 flex-1 overflow-y-auto pr-0.5" : "",
+            ]}
+          >
             <For each={normalizedGroups()}>
               {(group) => (
                 <div class="flex flex-wrap items-center gap-1.5">
@@ -229,9 +246,12 @@ export function QuickSearchCard(props: QuickSearchCardProps) {
       <Show when={normalizedGroups().length === 0 && flatChips().length > 0}>
         <div
           class={
-            isCompact()
-              ? "st-no-scrollbar flex items-center gap-1.5 overflow-x-auto"
-              : "flex flex-wrap items-center gap-1.5"
+            isSingleRowChips()
+              ? "st-no-scrollbar flex shrink-0 items-center gap-1.5 overflow-x-auto"
+              : [
+                  "flex flex-wrap content-start items-center gap-1.5",
+                  is2x1() || is2x2() ? "min-h-0 flex-1 overflow-y-auto pr-0.5" : "",
+                ].join(" ")
           }
         >
           <For each={flatChips()}>{(chip) => renderChip(chip)}</For>

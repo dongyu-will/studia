@@ -167,7 +167,7 @@
     white-space: nowrap;
   }
 
-  [data-platform="mobile"] .st-action-list-cta {
+  [data-platform="mobile"] .st-home-card:not([data-layout="1x2"]) .st-action-list-cta {
     width: 100%;
   }
 
