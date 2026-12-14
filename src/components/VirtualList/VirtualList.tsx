@@ -1,0 +1,345 @@
+import { createVirtualizer, type VirtualItem } from "@ui-sdk/core";
+import type { JSX } from "@solidjs/web";
+import { createEffect, createMemo, createSignal, For, onSettled } from "solid-js";
+
+export type VirtualListAlign = NonNullable<
+  Parameters<ReturnType<typeof createVirtualizer>["scrollToIndex"]>[1]
+>["align"];
+
+export interface VirtualListController {
+  scrollToIndex: (index: number, align?: VirtualListAlign) => void;
+  scrollToKey: (key: string, align?: VirtualListAlign) => void;
+  refresh: () => void;
+  getElement: () => HTMLDivElement | undefined;
+}
+
+export interface VirtualListScrollState {
+  scrolled: boolean;
+  scrollbarWidth: number;
+  element: HTMLDivElement | undefined;
+}
+
+export interface VirtualListProps<T> {
+  items: readonly T[];
+  getKey: (item: T, index: number) => string;
+  renderItem: (item: T, index: () => number) => JSX.Element;
+  resetKey?: string | number;
+  estimate?: (index: number) => number;
+  overscan?: number;
+  scrollMargin?: number;
+  bottomPadding?: number;
+  keepKeys?: () => readonly string[];
+  class?: string;
+  style?: JSX.CSSProperties;
+  innerClass?: string;
+  innerStyle?: JSX.CSSProperties;
+  itemClass?: string;
+  ariaLabel?: string;
+  scrollTopThreshold?: number;
+  visibleAnchorThreshold?: number;
+  visibleAnchorOffset?: number;
+  onScrollerEl?: (el: HTMLDivElement | undefined) => void;
+  onVisibleItemChange?: (item: T, index: number, scrollTop: number) => void;
+  onScrollStateChange?: (state: VirtualListScrollState) => void;
+  onControllerReady?: (controller: VirtualListController) => void;
+}
+
+export function areVirtualKeysEqual(prev: readonly string[], next: readonly string[]): boolean {
+  return prev.length === next.length && prev.every((key, i) => key === next[i]);
+}
+
+function VirtualListRow<T>(props: {
+  getItem: () => T | undefined;
+  meta: () => VirtualItem | undefined;
+  virtualizer: ReturnType<typeof createVirtualizer>;
+  itemClass?: string;
+  renderItem: (item: T, index: () => number) => JSX.Element;
+}) {
+  const [rowEl, setRowEl] = createSignal<HTMLDivElement | undefined>(undefined, {
+    ownedWrite: true,
+  });
+  const rowItem = createMemo(() => props.getItem());
+  const rowIdx = createMemo(() => props.meta()?.index ?? -1);
+  const rowStart = createMemo(() => props.meta()?.start ?? 0);
+
+  createEffect(
+    () => ({ idx: rowIdx(), el: rowEl() }),
+    ({ idx, el }) => {
+      if (!el || idx < 0) return;
+      return props.virtualizer.measure(idx, el);
+    },
+  );
+
+  return (
+    <div
+      ref={setRowEl}
+      data-virtual-index={props.meta()?.index}
+      style={{
+        position: "absolute",
+        top: "0",
+        left: "0",
+        right: "0",
+        transform: `translateY(${rowStart()}px)`,
+      }}
+      class={props.itemClass}
+    >
+      {rowItem() !== undefined ? props.renderItem(rowItem()!, () => Math.max(0, rowIdx())) : null}
+    </div>
+  );
+}
+
+export function VirtualList<T>(props: VirtualListProps<T>) {
+  const [scrollerEl, setScrollerEl] = createSignal<HTMLDivElement | undefined>(undefined, {
+    ownedWrite: true,
+  });
+  const [virtualTick, setVirtualTick] = createSignal(0);
+
+  let plainItems: readonly T[] = [];
+  let plainItemKeys: string[] = [];
+  let plainKeepKeys: readonly string[] = [];
+  let plainScrollMargin = 16;
+  let plainScrollerEl: HTMLDivElement | undefined;
+  let lastReportedKey = "";
+  let rafId = 0;
+  let microtaskScheduled = false;
+  let refreshingInMemo = false;
+
+  const virtualizer = createVirtualizer({
+    count: () => plainItems.length,
+    estimate: (index) => props.estimate?.(index) ?? 260,
+    get scrollMargin() {
+      return plainScrollMargin;
+    },
+    key: (idx) => plainItemKeys[idx] ?? String(idx),
+    overscan: props.overscan ?? 4,
+    keep: () => {
+      if (plainKeepKeys.length === 0) return [];
+      const indices: number[] = [];
+      for (const keepKey of plainKeepKeys) {
+        const idx = plainItemKeys.indexOf(keepKey);
+        if (idx >= 0) indices.push(idx);
+      }
+      return indices;
+    },
+  });
+
+  const emitScrollState = (el: HTMLDivElement | undefined) => {
+    if (!props.onScrollStateChange) return;
+    const threshold = props.scrollTopThreshold ?? 4;
+    const scrolled = Boolean(el && el.scrollTop > threshold);
+    const scrollbarWidth = el ? Math.max(0, el.offsetWidth - el.clientWidth) : 0;
+    props.onScrollStateChange({ scrolled, scrollbarWidth, element: el });
+  };
+
+  const scheduleTick = () => {
+    if (refreshingInMemo) return;
+    if (typeof requestAnimationFrame === "undefined") {
+      if (microtaskScheduled) return;
+      microtaskScheduled = true;
+      queueMicrotask(() => {
+        microtaskScheduled = false;
+        setVirtualTick((t) => t + 1);
+        emitScrollState(plainScrollerEl);
+      });
+      return;
+    }
+    if (rafId) return;
+    rafId = requestAnimationFrame(() => {
+      rafId = 0;
+      setVirtualTick((t) => t + 1);
+      emitScrollState(plainScrollerEl);
+    });
+  };
+
+  props.onControllerReady?.({
+    scrollToIndex: (index, align) => {
+      virtualizer.scrollToIndex(index, align ? { align } : undefined);
+    },
+    scrollToKey: (key, align) => {
+      const idx = plainItemKeys.indexOf(key);
+      if (idx >= 0) {
+        virtualizer.scrollToIndex(idx, align ? { align } : undefined);
+      }
+    },
+    refresh: () => {
+      virtualizer.refresh();
+      scheduleTick();
+    },
+    getElement: () => plainScrollerEl,
+  });
+
+  const vSnapshot = createMemo(() => {
+    const list = props.items;
+    void props.resetKey;
+    const margin = props.scrollMargin ?? 16;
+    void scrollerEl();
+    const keep = props.keepKeys ? props.keepKeys() : [];
+    void virtualTick();
+
+    plainItems = list;
+    plainItemKeys = list.map((item, idx) => props.getKey(item, idx));
+    plainScrollMargin = margin;
+    plainKeepKeys = keep;
+
+    refreshingInMemo = true;
+    try {
+      virtualizer.refresh();
+    } finally {
+      refreshingInMemo = false;
+    }
+
+    return {
+      items: virtualizer.items(),
+      size: virtualizer.size(),
+      list,
+      keys: plainItemKeys,
+    };
+  });
+
+  createEffect(
+    () => scrollerEl(),
+    (el) => {
+      plainScrollerEl = el;
+      props.onScrollerEl?.(el);
+      if (!el) {
+        emitScrollState(undefined);
+        return;
+      }
+      const disconnect = virtualizer.connect(el);
+      const unsub = virtualizer.subscribe(scheduleTick);
+      const handleScroll = () => {
+        emitScrollState(el);
+        const visibleThreshold = props.visibleAnchorThreshold ?? 80;
+        if (
+          !props.onVisibleItemChange ||
+          el.scrollTop <= visibleThreshold ||
+          plainItems.length === 0
+        ) {
+          return;
+        }
+        const anchorY = el.scrollTop + plainScrollMargin + (props.visibleAnchorOffset ?? 24);
+        const itemsNow = virtualizer.items();
+        const firstVisible = itemsNow.find((it) => it.start + it.size > anchorY) ?? itemsNow[0];
+        if (!firstVisible) return;
+        const item = plainItems[firstVisible.index];
+        if (!item) return;
+        const itemKey = plainItemKeys[firstVisible.index] ?? String(firstVisible.index);
+        const reportKey = `${props.resetKey ?? ""}::${itemKey}`;
+        if (reportKey === lastReportedKey) return;
+        lastReportedKey = reportKey;
+        props.onVisibleItemChange(item, firstVisible.index, el.scrollTop);
+      };
+      el.addEventListener("scroll", handleScroll, { passive: true });
+      const ro =
+        typeof ResizeObserver !== "undefined"
+          ? new ResizeObserver(() => emitScrollState(el))
+          : null;
+      ro?.observe(el);
+      scheduleTick();
+      emitScrollState(el);
+      return () => {
+        el.removeEventListener("scroll", handleScroll);
+        ro?.disconnect();
+        unsub();
+        disconnect();
+        emitScrollState(undefined);
+      };
+    },
+  );
+
+  createEffect(
+    () => ({ key: props.resetKey, el: scrollerEl() }),
+    (next, prev) => {
+      if (prev && prev.key !== next.key && next.el) {
+        next.el.scrollTop = 0;
+        lastReportedKey = "";
+        scheduleTick();
+      }
+      emitScrollState(next.el);
+    },
+  );
+
+  createEffect(
+    () => vSnapshot().size,
+    () => {
+      if (typeof requestAnimationFrame === "undefined") {
+        emitScrollState(plainScrollerEl);
+        return;
+      }
+      const id = requestAnimationFrame(() => emitScrollState(plainScrollerEl));
+      return () => cancelAnimationFrame(id);
+    },
+  );
+
+  onSettled(() => () => {
+    if (rafId && typeof cancelAnimationFrame !== "undefined") {
+      cancelAnimationFrame(rafId);
+      rafId = 0;
+    }
+    emitScrollState(undefined);
+  });
+
+  const vItemByKey = createMemo(() => {
+    const map = new Map<string, VirtualItem>();
+    for (const item of vSnapshot().items) {
+      map.set(item.key, item);
+    }
+    return map;
+  });
+
+  const itemByKey = createMemo(() => {
+    const map = new Map<string, T>();
+    const list = props.items;
+    for (let i = 0; i < list.length; i += 1) {
+      map.set(props.getKey(list[i], i), list[i]);
+    }
+    return map;
+  });
+
+  const renderedKeys = createMemo(
+    () => {
+      const { items, list, keys } = vSnapshot();
+      const result: string[] = [];
+      for (const item of items) {
+        const value = list[item.index];
+        const key = keys[item.index];
+        if (value !== undefined && key !== undefined) {
+          result.push(key);
+        }
+      }
+      return result;
+    },
+    { equals: areVirtualKeysEqual },
+  );
+
+  return (
+    <div
+      ref={setScrollerEl}
+      data-virtual-list=""
+      aria-label={props.ariaLabel}
+      style={props.style}
+      class={props.class ?? "st-scrollbar-thin relative min-h-0 flex-1 overflow-y-auto"}
+    >
+      <div class={props.innerClass} style={props.innerStyle}>
+        <div
+          style={{
+            position: "relative",
+            height: `${vSnapshot().size + (props.bottomPadding ?? 20)}px`,
+          }}
+        >
+          <For each={renderedKeys()}>
+            {(key) => (
+              <VirtualListRow
+                getItem={() => itemByKey().get(key)}
+                meta={() => vItemByKey().get(key)}
+                virtualizer={virtualizer}
+                itemClass={props.itemClass}
+                renderItem={props.renderItem}
+              />
+            )}
+          </For>
+        </div>
+      </div>
+    </div>
+  );
+}

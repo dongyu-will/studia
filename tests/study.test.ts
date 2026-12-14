@@ -1,4 +1,10 @@
 import { describe, expect, it } from "vitest";
+import {
+  formatBarcodeDate,
+  formatElapsedClock,
+  intervalTickCount,
+  parseDateKeyDays,
+} from "../src/study";
 import { resolveAdaptiveOptionColumns } from "../src/study/optionLayout";
 import {
   DEFAULT_MASTERY_RATINGS,
@@ -107,5 +113,30 @@ describe("resolveAdaptiveOptionColumns", () => {
     expect(resolveAdaptiveOptionColumns(419, 420)).toBe(1);
     expect(resolveAdaptiveOptionColumns(420, 420)).toBe(2);
     expect(resolveAdaptiveOptionColumns(640, 420)).toBe(2);
+  });
+});
+
+describe("InlineTimerControl & AttemptBarcode pure helpers", () => {
+  it("formats elapsed clocks cleanly", () => {
+    expect(formatElapsedClock(0)).toBe("00:00");
+    expect(formatElapsedClock(65)).toBe("01:05");
+    expect(formatElapsedClock(3605)).toBe("60:05");
+    expect(formatElapsedClock(-10)).toBe("00:00");
+    expect(formatElapsedClock(Number.NaN)).toBe("00:00");
+  });
+
+  it("parses date keys and clamps barcode interval ticks", () => {
+    expect(formatBarcodeDate("2026-12-14")).toBe("12-14");
+    expect(formatBarcodeDate("12-14")).toBe("12-14");
+    const day1 = parseDateKeyDays("2026-12-10");
+    const day2 = parseDateKeyDays("2026-12-14");
+    expect(day1).not.toBeNull();
+    expect(day2! - day1!).toBe(4);
+    expect(parseDateKeyDays("invalid")).toBeNull();
+
+    expect(intervalTickCount(null, 5)).toBe(0);
+    expect(intervalTickCount(0, 5)).toBe(0);
+    expect(intervalTickCount(3, 5)).toBe(3);
+    expect(intervalTickCount(12, 5)).toBe(5);
   });
 });
