@@ -56,3 +56,34 @@ export {
   type CardSlotId,
   type CardSlotLayout,
 } from "./CardLayoutCustomizer";
+export {
+  bentoRectsOverlap,
+  canAddBentoWidget,
+  canPlaceBentoRect,
+  clampBentoGridItem,
+  clampBentoNumber,
+  clampBentoResizeToFreeSpace,
+  computeBentoGridRowCount,
+  findFirstAvailableBentoSlot,
+  nudgeBentoItem,
+  reorderBentoItem,
+  resolveBentoGridPlacement,
+  resolveBentoWidgetConfig,
+  type BentoGridConfig,
+  type BentoGridItem,
+  type BentoGridPlacementMode,
+  type BentoWidgetSpec,
+} from "./bentoGridMath";
+export {
+  createBentoGridEditor,
+  type BentoGhostRect,
+  type BentoGridEditorController,
+  type BentoPointerInteraction,
+  type CreateBentoGridEditorOptions,
+} from "./createBentoGridEditor";
+export {
+  BentoWidgetDock,
+  type BentoWidgetCategory,
+  type BentoWidgetDockLabels,
+  type BentoWidgetDockProps,
+} from "./BentoWidgetDock";

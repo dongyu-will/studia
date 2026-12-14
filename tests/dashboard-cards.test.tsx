@@ -2,23 +2,38 @@ import { renderToString } from "@solidjs/web";
 import { describe, expect, it } from "vitest";
 import {
   ActionListCard,
+  BentoWidgetDock,
+  canAddBentoWidget,
+  canPlaceBentoRect,
   CARD_GRID_SIZES,
   CalloutCard,
   CardLayoutCustomizer,
   CardLayoutCustomizerDialog,
+  clampBentoGridItem,
+  clampBentoResizeToFreeSpace,
+  computeBentoGridRowCount,
   computeCountdownDays,
   computeItemPercent,
   computeProgressSegments,
+  createBentoGridEditor,
+  findFirstAvailableBentoSlot,
   getHiddenCardFields,
   MetricCard,
   moveCardField,
   normalizeQuickSearchChip,
+  nudgeBentoItem,
   ProgressBreakdownCard,
   QuickSearchCard,
+  reorderBentoItem,
   resolveActiveCardPreset,
+  resolveBentoGridPlacement,
   sanitizeCardSlotLayout,
   sliceActionListItems,
   toggleCardField,
+  type BentoGridConfig,
+  type BentoGridItem,
+  type BentoWidgetCategory,
+  type BentoWidgetSpec,
   type CardGridSize,
   type CardLayoutField,
   type CardLayoutPreset,
@@ -624,5 +639,156 @@ describe("card layout customizer pure helpers & SSR", () => {
     const unmatchedCustomBtn = /<button[^>]*data-preset-id="custom"[^>]*>/.exec(unmatchedHtml);
     expect(unmatchedCustomBtn).not.toBeNull();
     expect(unmatchedCustomBtn![0]).toContain('aria-pressed="false"');
+  });
+});
+
+describe("Bento grid math, editor controller, and BentoWidgetDock SSR", () => {
+  type WidgetId = "stats" | "timer" | "notes";
+  const widgets: Record<WidgetId, BentoWidgetSpec<WidgetId>> = {
+    stats: {
+      id: "stats",
+      label: "Stats",
+      category: "overview",
+      description: "Mastery breakdown",
+      defaultW: 2,
+      defaultH: 2,
+      minW: 1,
+      minH: 1,
+      maxW: 4,
+      maxH: 3,
+      defaultConfig: { showPercent: true },
+    },
+    timer: {
+      id: "timer",
+      label: "Focus Timer",
+      category: "tools",
+      description: "Pomodoro block",
+      defaultW: 1,
+      defaultH: 1,
+      minW: 1,
+      minH: 1,
+      maxW: 2,
+      maxH: 2,
+    },
+    notes: {
+      id: "notes",
+      label: "Sticky Note",
+      category: "tools",
+      description: "Pinned memo",
+      allowMultiple: true,
+      defaultW: 2,
+      defaultH: 1,
+      minW: 1,
+      minH: 1,
+      maxW: 3,
+      maxH: 2,
+    },
+  };
+  const config: BentoGridConfig<WidgetId> = {
+    cols: 4,
+    maxRows: 8,
+    minEditRows: 4,
+    widgets,
+  };
+
+  it("validates bounds, clamps resize, swaps on single collision, adds to first slot, reorders, and nudges", () => {
+    const base: BentoGridItem<WidgetId>[] = [
+      { instanceId: "stats", widgetId: "stats", col: 0, row: 0, colSpan: 2, rowSpan: 2 },
+      { instanceId: "timer", widgetId: "timer", col: 2, row: 0, colSpan: 1, rowSpan: 1 },
+    ];
+
+    expect(
+      clampBentoGridItem(
+        { instanceId: "x", widgetId: "stats", col: 9, row: 9, colSpan: 2, rowSpan: 2 },
+        config,
+      ),
+    ).toMatchObject({
+      col: 2,
+      row: 6,
+      config: { showPercent: true },
+    });
+
+    expect(
+      canPlaceBentoRect(
+        base,
+        { instanceId: "n", widgetId: "notes", col: 3, row: 0, colSpan: 1, rowSpan: 1 },
+        config,
+      ),
+    ).toBe(true);
+    expect(
+      canPlaceBentoRect(
+        base,
+        { instanceId: "n", widgetId: "notes", col: 0, row: 0, colSpan: 1, rowSpan: 1 },
+        config,
+      ),
+    ).toBe(false);
+
+    expect(clampBentoResizeToFreeSpace(base, base[1], 2, 2, config)).toEqual({
+      colSpan: 2,
+      rowSpan: 2,
+    });
+
+    expect(
+      resolveBentoGridPlacement(base, { ...base[0], colSpan: 3 }, config, "resize"),
+    ).toBeNull();
+
+    const swapped = resolveBentoGridPlacement(base, { ...base[1], col: 0, row: 0 }, config, "move");
+    expect(swapped).not.toBeNull();
+    const movedStats = swapped!.find((i) => i.instanceId === "stats")!;
+    const movedTimer = swapped!.find((i) => i.instanceId === "timer")!;
+    expect(movedTimer).toMatchObject({ col: 0, row: 0 });
+    expect(movedStats).toMatchObject({ col: 2, row: 0 });
+
+    expect(computeBentoGridRowCount(base, false, config)).toBe(2);
+    expect(computeBentoGridRowCount(base, true, config)).toBe(4);
+
+    expect(canAddBentoWidget(base, "stats", widgets)).toBe(false);
+    expect(canAddBentoWidget(base, "notes", widgets)).toBe(true);
+    const slot = findFirstAvailableBentoSlot(base, "notes", "notes-1", config);
+    expect(slot).toEqual({
+      instanceId: "notes-1",
+      widgetId: "notes",
+      col: 2,
+      row: 1,
+      colSpan: 2,
+      rowSpan: 1,
+    });
+
+    const reordered = reorderBentoItem(base, "timer", -1, config);
+    expect(reordered).not.toBeNull();
+
+    const nudged = nudgeBentoItem(base, "timer", 1, 0, config);
+    expect(nudged!.find((i) => i.instanceId === "timer")?.col).toBe(3);
+  });
+
+  it("renders BentoWidgetDock with custom labels & default SVG icons", () => {
+    const categories: readonly BentoWidgetCategory<"overview" | "tools">[] = [
+      { id: "overview", label: "Overview" },
+      { id: "tools", label: "Tools" },
+    ];
+    let current: BentoGridItem<WidgetId>[] = [
+      { instanceId: "stats", widgetId: "stats", col: 0, row: 0, colSpan: 2, rowSpan: 2 },
+    ];
+    const html = renderInProvider("desktop", () => {
+      const editor = createBentoGridEditor<WidgetId>({
+        items: () => current,
+        onCommit: (next) => {
+          current = next;
+        },
+        widgets,
+      });
+      return (
+        <BentoWidgetDock
+          editor={editor}
+          widgets={[widgets.stats, widgets.timer, widgets.notes]}
+          categories={categories}
+          labels={{ triggerLabel: "Widgets", allowMultipleBadge: "Multi" }}
+        />
+      );
+    });
+
+    expect(html).toContain("data-bento-widget-dock");
+    expect(html).toContain("Widgets (2)");
+    expect(html).toContain("<svg");
   });
 });
