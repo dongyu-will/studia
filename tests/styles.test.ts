@@ -238,6 +238,7 @@ describe("extracted stylesheet architecture & token integrity", () => {
     );
     expect(mobileCss).toContain('[data-slot="menu-radio-item"]');
     expect(studyCss).toContain('[data-platform="mobile"] .st-mastery-pill');
+    expect(readStyle("icons.css")).not.toMatch(/var\(\s*--st-[a-z0-9-]+\s*\)/);
 
     expect(materialsCss).toContain(".st-combobox-select-all");
     expect(materialsCss).toContain(".st-combobox-create");

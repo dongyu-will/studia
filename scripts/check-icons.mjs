@@ -500,6 +500,12 @@ for (const soMatch of iconsCss.matchAll(/(?:^|[\s{;])stroke-opacity:\s*([^;}\n]+
     );
   }
 }
+for (const bareVarMatch of iconsCss.matchAll(/var\(\s*(--st-[a-z0-9-]+)\s*\)/g)) {
+  const lineNo = iconsCss.slice(0, bareVarMatch.index).split("\n").length;
+  violations.push(
+    `src/styles/icons.css:${lineNo}: standalone icons.css must provide a fallback for var(${bareVarMatch[1]}, ...)`,
+  );
+}
 
 // 3. Audit all icon modules
 const iconFiles = readdirSync(ICONS_DIR)
