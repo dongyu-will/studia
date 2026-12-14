@@ -33,6 +33,7 @@ import { t } from "./language";
 
 const loadDashboardCards = () => import("./DashboardCardsShowcase");
 const ActionListCardExample = lazy(loadDashboardCards, { export: "ActionListCardExample" });
+const BentoGridEditorExample = lazy(loadDashboardCards, { export: "BentoGridEditorExample" });
 const CalloutCardExample = lazy(loadDashboardCards, { export: "CalloutCardExample" });
 const CardLayoutCustomizerExample = lazy(loadDashboardCards, {
   export: "CardLayoutCustomizerExample",
@@ -47,6 +48,13 @@ const loadStudyShowcase = () => import("./StudyShowcase");
 const OptionListExample = lazy(loadStudyShowcase, { export: "OptionListExample" });
 const QuestionCardExample = lazy(loadStudyShowcase, { export: "QuestionCardExample" });
 const ReviewBarExample = lazy(loadStudyShowcase, { export: "ReviewBarExample" });
+const StudyTimerBarcodeExample = lazy(loadStudyShowcase, { export: "StudyTimerBarcodeExample" });
+
+const loadExtractedShowcase = () => import("./ExtractedExtensionsShowcase");
+const MediaViewerExample = lazy(loadExtractedShowcase, { export: "MediaViewerExample" });
+const MobileSuiteExample = lazy(loadExtractedShowcase, { export: "MobileSuiteExample" });
+const ShellPrimitivesExample = lazy(loadExtractedShowcase, { export: "ShellPrimitivesExample" });
+const VirtualListExample = lazy(loadExtractedShowcase, { export: "VirtualListExample" });
 
 const loadIconsShowcase = () => import("./IconsShowcase");
 const IconsMotionLabExample = lazy(loadIconsShowcase, { export: "IconsMotionLabExample" });
@@ -571,6 +579,10 @@ export function ComponentCatalog(props: {
           <CardLayoutCustomizerExample />
         </Example>
 
+        <Example id="bento-grid-editor">
+          <BentoGridEditorExample />
+        </Example>
+
         {/* Study components */}
         <Example id="question-card">
           <QuestionCardExample />
@@ -582,6 +594,27 @@ export function ComponentCatalog(props: {
 
         <Example id="review-bar">
           <ReviewBarExample />
+        </Example>
+
+        <Example id="timer-barcode">
+          <StudyTimerBarcodeExample />
+        </Example>
+
+        {/* Shell, media, virtual list & mobile */}
+        <Example id="shell-primitives">
+          <ShellPrimitivesExample />
+        </Example>
+
+        <Example id="media-viewer">
+          <MediaViewerExample />
+        </Example>
+
+        <Example id="virtual-list">
+          <VirtualListExample />
+        </Example>
+
+        <Example id="mobile-suite">
+          <MobileSuiteExample />
         </Example>
 
         {/* Study styles */}

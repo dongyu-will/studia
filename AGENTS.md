@@ -45,9 +45,11 @@ Studia（`studia-ui`）是面向 SolidJS 2 的基础组件与学习工具组件�
 
 ```text
 src/
-  components/       # 27 个精选通用原语、光学双端标杆件与扩展底座
-  cards/            # studia-ui/cards 5 个首屏与看板数据卡片模板 + 4 槽位卡片布局编辑器
-  study/            # studia-ui/study 学习与刷题域组件及纯状态辅助函数
+  components/       # 27 个精选通用原语及 Shell / DocumentCropper / VirtualList 独立子入口
+  cards/            # studia-ui/cards 5 个数据卡片模板 + 4 槽位编排器 + Bento 网格编排器
+  study/            # studia-ui/study 题卡、选项、复习栏、计时器、条形码与状态辅助函数
+  media/            # studia-ui/media 图片灯箱、缩略图条带与文档图像列表
+  mobile/           # studia-ui/mobile 移动端液态玻璃、列表、搜索胶囊、筛选条与子页面
   icons/            # studia-ui/icons 103 个零依赖双态与微动效图标组件
   styles/           # tokens、主题、表面、材质、UI SDK 皮肤、移动端、图标、数据卡片、学习样式与 Tailwind 映射
   provider/         # 最小的平台/主题配置及上下文
@@ -84,7 +86,7 @@ PRODUCT.md
 ## 8. Studia 仓库现有约定
 
 本仓库（**Studia**，`studia-ui`，MIT 协议）为面向 SolidJS 2 的开源基础组件与学习工具组件库，采用单包仓库结构（`src/`、`playground/`、`tests/`、`scripts/`）：
-- **公开 API 形态**：统一自适应组件 API（`<StudiaProvider>`、`useStudia`、`<Button>`、`<Switch>` 等 27 个精选核心原语）与独立领域/资产子入口 `studia-ui/cards`、`studia-ui/study`、`studia-ui/icons`，通用无头控件直接采用 `@ui-sdk/solid` + `studia-ui/ui-sdk.css`，不拆分为两套独立的桌面 / 移动公开组件库。
+- **公开 API 形态**：统一自适应组件 API（`<StudiaProvider>`、`useStudia`、`<Button>`、`<Switch>` 等 27 个精选核心原语）与独立领域/模块子入口 `studia-ui/cards`、`studia-ui/study`、`studia-ui/icons`、`studia-ui/mobile`、`studia-ui/shell`、`studia-ui/media`、`studia-ui/document-cropper`、`studia-ui/virtual-list`，通用无头控件直接采用 `@ui-sdk/solid` + `studia-ui/ui-sdk.css`，不拆分为两套独立的桌面 / 移动公开组件库。
 - **领域解耦（Domain-Agnostic Study Layer）**：`studia-ui/study` 仅封装学习交互与视觉语义，必须采用插槽（`JSX.Element`）和数据驱动 Props；严禁在库内硬编码特定考纲分类、FSRS/SM-2 排程计算、后端 Schema 或固定的 Markdown / LaTeX / 图标库依赖。
 - **内容实色红线（Content Surface Redline）**：阅读正文、题干、选项与解析表面保持实色高对比，不对正文卡片使用毛玻璃或模糊；玻璃材质与 `optics` 按需作用于浮动导航、操作栏、弹层和控件指示器。
 - **Solid 2.0 具体约束**：Never destructure `props`. Read reactive props inside JSX, `createMemo`, or 2-argument `createEffect(compute, apply)`. Use `<Show>` instead of early returns. Prefer `@ui-sdk/solid/*` primitives over bare interactive HTML elements.

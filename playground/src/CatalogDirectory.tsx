@@ -559,6 +559,25 @@ const categories = [
           "编排",
         ],
       },
+      {
+        id: "bento-grid-editor",
+        label: () => t("Bento grid editor", "Bento 网格编排"),
+        subtitle: () =>
+          t(
+            "4-column Bento grid controller and floating widget dock without card displacement.",
+            "4 列 Bento 网格布局控制器与浮层组件库，支持零挤压碰撞换位。",
+          ),
+        platform: "desktop",
+        keywords: [
+          "createBentoGridEditor",
+          "BentoWidgetDock",
+          "bento",
+          "grid",
+          "widgets",
+          "网格",
+          "组件库",
+        ],
+      },
     ],
   },
   {
@@ -631,6 +650,105 @@ const categories = [
           "复习",
           "评分",
         ],
+      },
+      {
+        id: "timer-barcode",
+        label: () => t("Timer & attempt barcode", "计时与条形码"),
+        subtitle: () =>
+          t(
+            "Inline stopwatch control and spaced-interval attempt history barcode strip.",
+            "行内学习计时器与跨日间隔作答条形码原语。",
+          ),
+        platform: "both",
+        keywords: [
+          "InlineTimerControl",
+          "AttemptBarcode",
+          "timer",
+          "barcode",
+          "history",
+          "计时",
+          "条形码",
+        ],
+      },
+    ],
+  },
+  {
+    id: "app-shell-media",
+    group: "extensions",
+    label: () => t("Shell, media & virtual list", "壳层、媒体与虚拟列表"),
+    description: () =>
+      t(
+        "Application chrome primitives, fullscreen image lightbox, and dynamic-height virtualized list.",
+        "页面壳层原语、媒体灯箱预览及基于 @ui-sdk/core 的动态行高虚拟滚动容器。",
+      ),
+    importPath: "studia-ui/shell",
+    cssPath: "studia-ui/core.css",
+    examples: [
+      {
+        id: "shell-primitives",
+        label: () => t("Shell primitives", "页面壳层原语"),
+        subtitle: () =>
+          t(
+            "PageHeader, SurfaceCard, StatusDot, and EmptyState shared across list & detail views.",
+            "跨桌面与移动页面共享的页头、内容表面卡、状态点与空状态模板。",
+          ),
+        platform: "both",
+        keywords: [
+          "PageHeader",
+          "SurfaceCard",
+          "StatusDot",
+          "EmptyState",
+          "shell",
+          "页头",
+          "空状态",
+        ],
+      },
+      {
+        id: "media-viewer",
+        label: () => t("Media lightbox & strip", "图片灯箱与缩略图"),
+        subtitle: () =>
+          t(
+            "Thumbnail strip with optional clean paper backdrop and interactive pan/zoom lightbox.",
+            "支持白底纸面标识的缩略图带与可缩放平移全屏灯箱。",
+          ),
+        platform: "both",
+        keywords: ["ImageLightbox", "ImageThumbnailStrip", "DocumentImageList", "media", "灯箱"],
+      },
+      {
+        id: "virtual-list",
+        label: () => t("Virtual list", "动态虚拟列表"),
+        subtitle: () =>
+          t(
+            "Auto-measured dynamic height list powered by @ui-sdk/core createVirtualizer.",
+            "自动测量可变行高并暴露锚点/滚动控制器的高性能虚拟列表容器。",
+          ),
+        platform: "both",
+        keywords: ["VirtualList", "VirtualListController", "virtual", "scroll", "虚拟列表"],
+      },
+    ],
+  },
+  {
+    id: "mobile-suite",
+    group: "extensions",
+    label: () => t("Mobile kit", "移动端套件"),
+    description: () =>
+      t(
+        "Mobile inset lists, filter chip bars, pill search, and slide-over subpage containers.",
+        "专为移动视口设计的插槽式列表、筛选胶囊、搜索条与滑入子页面套件。",
+      ),
+    importPath: "studia-ui/mobile",
+    cssPath: "studia-ui/mobile.css",
+    examples: [
+      {
+        id: "mobile-suite",
+        label: () => t("Mobile subpage & list", "移动列表与子页面"),
+        subtitle: () =>
+          t(
+            "MobileSearchPill, FilterChipBar, MobileList, and MobileSubpage in a phone frame.",
+            "在手机视口中组合搜索胶囊、筛选条、分组列表与滑入子页面。",
+          ),
+        platform: "mobile",
+        keywords: ["MobileList", "MobileSubpage", "FilterChipBar", "MobileSearchPill", "mobile"],
       },
     ],
   },

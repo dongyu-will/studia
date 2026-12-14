@@ -1,0 +1,288 @@
+import { createMemo, createSignal, For, Show } from "solid-js";
+import { Button } from "studia-ui";
+import { EmptyState, PageHeader, StatusDot, SurfaceCard } from "studia-ui/shell";
+import { ImageLightbox, ImageThumbnailStrip, type MediaImageItem } from "studia-ui/media";
+import {
+  FilterChipBar,
+  MobileListGroup,
+  MobileListRow,
+  MobileSearchPill,
+  MobileSectionHeader,
+  MobileSubpage,
+} from "studia-ui/mobile";
+import { VirtualList, type VirtualListController } from "studia-ui/virtual-list";
+import { t } from "./language";
+
+const SAMPLE_CARD_A =
+  "data:image/svg+xml;utf8," +
+  encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="420" height="280" viewBox="0 0 420 280"><rect width="420" height="280" rx="20" fill="rgb(245,247,252)"/><path d="M40 210 Q140 60 240 160 T380 80" fill="none" stroke="rgb(0,122,255)" stroke-width="6" stroke-linecap="round"/><circle cx="240" cy="160" r="8" fill="rgb(255,59,48)"/></svg>`,
+  );
+
+const SAMPLE_CARD_B =
+  "data:image/svg+xml;utf8," +
+  encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="420" height="280" viewBox="0 0 420 280"><rect width="420" height="280" rx="20" fill="rgb(242,250,245)"/><rect x="60" y="64" width="120" height="152" rx="12" fill="rgb(52,199,89)" opacity="0.22"/><rect x="220" y="96" width="140" height="120" rx="12" fill="rgb(0,122,255)" opacity="0.22"/></svg>`,
+  );
+
+export function ShellPrimitivesExample() {
+  const [compactEmpty, setCompactEmpty] = createSignal(false);
+
+  return (
+    <div class="flex flex-col gap-3">
+      <div class="overflow-hidden rounded-2xl border border-st-separator bg-st-background">
+        <PageHeader
+          title={t("Shell Primitives", "页面壳层与状态原语")}
+          chapter={t("Workspace", "工作区")}
+          subtitle={t("Shared desktop & mobile chrome", "双端共享页头")}
+          actions={
+            <Button variant="secondary" size="xs" onClick={() => setCompactEmpty((v) => !v)}>
+              {compactEmpty()
+                ? t("Default EmptyState", "标准空状态")
+                : t("Compact EmptyState", "紧凑空状态")}
+            </Button>
+          }
+        />
+      </div>
+
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <SurfaceCard padded="md" class="flex flex-col gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <StatusDot tone="success" label={t("Sync healthy", "实时同步正常")} />
+            <StatusDot tone="accent" label={t("In progress", "进行中")} />
+          </div>
+          <div class="flex flex-wrap items-center gap-3 text-xs text-st-muted">
+            <span class="inline-flex items-center gap-1.5">
+              <StatusDot tone="warning" label={t("Warning", "提醒")} dotOnly />
+              {t("Warning", "提醒")}
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <StatusDot tone="danger" label={t("Error", "异常")} dotOnly />
+              {t("Error", "异常")}
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <StatusDot tone="neutral" label={t("Neutral", "默认")} dotOnly />
+              {t("Neutral", "默认")}
+            </span>
+          </div>
+        </SurfaceCard>
+
+        <EmptyState
+          compact={compactEmpty()}
+          badge={t("Queue clear", "队列已清空")}
+          badgeTone="success"
+          title={t("No pending items", "当前暂无待办")}
+          description={t("Everything in this queue is resolved.", "该队列内的项目已全部处理完成。")}
+          actions={
+            <Button variant="tinted" size="xs">
+              {t("Refresh", "刷新")}
+            </Button>
+          }
+        />
+      </div>
+    </div>
+  );
+}
+
+export function MediaViewerExample() {
+  const [lightboxOpen, setLightboxOpen] = createSignal(false);
+  const [activeIndex, setActiveIndex] = createSignal(0);
+
+  const images = createMemo<MediaImageItem[]>(() => [
+    {
+      id: "doc-curve",
+      url: SAMPLE_CARD_A,
+      name: t("Scanned derivative curve", "扫描导数图像"),
+      documentTone: "clean-white",
+    },
+    {
+      id: "diag-regions",
+      url: SAMPLE_CARD_B,
+      name: t("Region decomposition diagram", "区间分解示意图"),
+    },
+  ]);
+
+  return (
+    <div class="flex flex-col gap-3">
+      <div class="flex items-center justify-between gap-2 text-xs text-st-muted">
+        <span>
+          {t(
+            "ImageThumbnailStrip + ImageLightbox — click any thumbnail to inspect",
+            "ImageThumbnailStrip + ImageLightbox — 点击缩略图打开全屏灯箱",
+          )}
+        </span>
+      </div>
+
+      <ImageThumbnailStrip
+        images={images()}
+        onSelect={(idx) => {
+          setActiveIndex(idx);
+          setLightboxOpen(true);
+        }}
+      />
+
+      <ImageLightbox
+        open={lightboxOpen()}
+        onOpenChange={setLightboxOpen}
+        images={images()}
+        index={activeIndex()}
+        onIndexChange={setActiveIndex}
+      />
+    </div>
+  );
+}
+
+export function VirtualListExample() {
+  let controller: VirtualListController | undefined;
+  const [lastVisible, setLastVisible] = createSignal("#1");
+
+  const items = Array.from({ length: 200 }, (_, i) => ({
+    id: `row-${i + 1}`,
+    index: i + 1,
+    title: `Row #${i + 1} · Adaptive height measurement`,
+  }));
+
+  return (
+    <div class="flex flex-col gap-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="text-xs text-st-muted">
+          {t("200 dynamic rows · Active anchor:", "200 条动态行高虚拟滚动 · 当前锚点：")}{" "}
+          <strong class="text-st-foreground tabular-nums">{lastVisible()}</strong>
+        </span>
+        <div class="flex items-center gap-1.5">
+          <Button
+            variant="secondary"
+            size="xs"
+            onClick={() => controller?.scrollToIndex(119, "center")}
+          >
+            {t("Jump to #120", "跳至 #120")}
+          </Button>
+          <Button variant="ghost" size="xs" onClick={() => controller?.scrollToIndex(0, "start")}>
+            {t("Top", "回顶部")}
+          </Button>
+        </div>
+      </div>
+
+      <VirtualList
+        items={items}
+        getKey={(item) => item.id}
+        estimate={() => 54}
+        class="st-scrollbar-thin relative h-56 overflow-y-auto rounded-xl border border-st-separator bg-st-surface-subtle/40"
+        innerClass="p-2.5"
+        itemClass="pb-2"
+        visibleAnchorThreshold={10}
+        onVisibleItemChange={(item) => setLastVisible(`#${item.index}`)}
+        onControllerReady={(ctrl) => {
+          controller = ctrl;
+        }}
+        renderItem={(item) => (
+          <div class="st-surface flex items-center justify-between rounded-lg px-3 py-2 text-xs">
+            <span class="font-medium text-st-foreground">{item.title}</span>
+            <span class="tabular-nums text-st-subtle-foreground">id: {item.id}</span>
+          </div>
+        )}
+      />
+    </div>
+  );
+}
+
+export function MobileSuiteExample() {
+  const [query, setQuery] = createSignal("");
+  const [filter, setFilter] = createSignal<"all" | "pending" | "done">("all");
+  const [activeSubpage, setActiveSubpage] = createSignal<string | null>(null);
+
+  const rows = [
+    { id: "1", title: t("Mean Value Theorem", "微分中值定理"), state: "pending" as const },
+    {
+      id: "2",
+      title: t("Eigenvalues & Diagonalization", "特征值与相似对角化"),
+      state: "done" as const,
+    },
+    { id: "3", title: t("Bayes Rule Practice", "贝叶斯公式专项"), state: "pending" as const },
+  ];
+
+  const filtered = createMemo(() =>
+    rows.filter((r) => {
+      if (filter() !== "all" && r.state !== filter()) return false;
+      const q = query().trim().toLowerCase();
+      return !q || r.title.toLowerCase().includes(q);
+    }),
+  );
+
+  return (
+    <Show
+      when={activeSubpage() === null}
+      fallback={
+        <div class="h-80 overflow-hidden rounded-2xl border border-st-separator">
+          <MobileSubpage
+            title={activeSubpage() ?? ""}
+            backLabel={t("Back", "返回")}
+            onBack={() => setActiveSubpage(null)}
+          >
+            <div class="p-4 text-xs leading-relaxed text-st-muted">
+              {t(
+                "Slide-over subpage body with shared safe-area header and focus return.",
+                "边缘滑入子页面内容区，内置安全区顶栏与焦点回归。",
+              )}
+            </div>
+          </MobileSubpage>
+        </div>
+      }
+    >
+      <div class="flex flex-col gap-3">
+        <MobileSearchPill
+          value={query()}
+          onValueChange={setQuery}
+          placeholder={t("Search mobile list…", "搜索移动列表…")}
+          ariaLabel={t("Search mobile list", "搜索移动列表")}
+        />
+
+        <FilterChipBar
+          ariaLabel={t("Filter rows", "筛选条目")}
+          deselectable={false}
+          items={[
+            {
+              id: "all",
+              label: t("All", "全部"),
+              active: filter() === "all",
+              onClick: () => setFilter("all"),
+            },
+            {
+              id: "pending",
+              label: t("Pending", "待练"),
+              active: filter() === "pending",
+              tone: "warning",
+              onClick: () => setFilter("pending"),
+            },
+            {
+              id: "done",
+              label: t("Done", "已完成"),
+              active: filter() === "done",
+              tone: "accent",
+              onClick: () => setFilter("done"),
+            },
+          ]}
+        />
+
+        <MobileSectionHeader title={t("Topics", "专题列表")} meta={filtered().length} />
+
+        <MobileListGroup>
+          <For each={filtered()}>
+            {(row) => (
+              <MobileListRow
+                title={row.title}
+                trailing={
+                  <span class="text-xs text-st-subtle-foreground">
+                    {row.state === "done" ? t("Done", "完成") : t("Active", "进行中")}
+                  </span>
+                }
+                chevron
+                onClick={() => setActiveSubpage(row.title)}
+              />
+            )}
+          </For>
+        </MobileListGroup>
+      </div>
+    </Show>
+  );
+}

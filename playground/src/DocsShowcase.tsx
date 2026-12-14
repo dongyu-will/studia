@@ -183,24 +183,68 @@ export function DocsShowcase(props: DocsShowcaseProps) {
       entry: "studia-ui/cards",
       categoryId: "cards",
       summary: t(
-        "6 domain-agnostic dashboard & card customizer templates extracted for reuse.",
-        "6 个首屏数据卡片模板与 4 槽位自定义题卡编辑器（需配合 studia-ui/cards.css）。",
+        "5 dashboard card templates, 4-slot CardLayoutCustomizer, plus Bento grid math & BentoWidgetDock.",
+        "5 个首屏数据卡片、4 槽位题卡编排器及 Bento 网格编排器与组件库（需配合 studia-ui/cards.css）。",
       ),
     },
     {
       entry: "studia-ui/study",
       categoryId: "study",
       summary: t(
-        "Slot-driven QuestionCard, OptionList, ReviewBar, and pure study state helpers.",
-        "插槽驱动的题目卡、选项列表与复习评分栏（不绑定考纲与排程算法）。",
+        "Slot-driven QuestionCard, OptionList, ReviewBar, InlineTimerControl, AttemptBarcode, and state helpers.",
+        "插槽驱动的题卡、选项列表、复习评分栏、计时器、作答条形码与纯状态工具函数。",
+      ),
+    },
+    {
+      entry: "studia-ui/shell",
+      categoryId: "app-shell-media",
+      exampleId: "shell-primitives",
+      summary: t(
+        "PageHeader, SurfaceCard, StatusDot, EmptyState, and ErrorBoundaryFallback shell primitives.",
+        "页头、内容表面卡、状态点、空状态与错误边界降级壳层原语。",
+      ),
+    },
+    {
+      entry: "studia-ui/media",
+      categoryId: "app-shell-media",
+      exampleId: "media-viewer",
+      summary: t(
+        "ImageLightbox (zoom/pan/keyboard), ImageThumbnailStrip, and DocumentImageList.",
+        "支持缩放平移的全屏灯箱、缩略图条带与文档白底图列表。",
+      ),
+    },
+    {
+      entry: "studia-ui/document-cropper",
+      categoryId: "app-shell-media",
+      summary: t(
+        "4-point perspective & black-and-white document image cropper dialog + Web Worker processor (studia-ui/document-cropper/processor).",
+        "四点透视与文档黑白扫描增强裁切弹窗及纯图像处理器（./processor）。",
+      ),
+    },
+    {
+      entry: "studia-ui/virtual-list",
+      categoryId: "app-shell-media",
+      exampleId: "virtual-list",
+      summary: t(
+        "Dynamic-height VirtualList & VirtualListController powered by @ui-sdk/core createVirtualizer.",
+        "基于 @ui-sdk/core createVirtualizer 的动态行高虚拟滚动容器与控制器。",
+      ),
+    },
+    {
+      entry: "studia-ui/mobile",
+      categoryId: "mobile-suite",
+      exampleId: "mobile-suite",
+      summary: t(
+        "MobileGlass, MobileList, MobileSubpage, MobileSearchPill, MobileTriggerMenu, and FilterChipBar.",
+        "移动端液态玻璃、分组列表、滑入子页、搜索胶囊、变形菜单与筛选条。",
       ),
     },
     {
       entry: "studia-ui/icons",
       categoryId: "icons",
       summary: t(
-        "54 zero-dependency 24×24 SVG icons with duotone, luminous, and CSS micro-motion modes.",
-        "54 枚零依赖 24×24 功能图标，支持双态实色、炫彩线性渐变与微动效。",
+        "103 zero-dependency 24×24 SVG icons with duotone, luminous, and CSS micro-motion modes.",
+        "103 枚零依赖 24×24 功能图标，支持双态实色、炫彩线性渐变与微动效。",
       ),
     },
     {

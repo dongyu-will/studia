@@ -4,15 +4,23 @@ import { Button, SegmentedControl, SegmentedControlItem, Toggle, ToggleGroup } f
 import { PgBadge } from "./PlaygroundPrimitives";
 import {
   ActionListCard,
+  BentoWidgetDock,
   CARD_GRID_SIZES,
   CalloutCard,
   CardLayoutCustomizer,
   CardLayoutCustomizerDialog,
   computeCountdownDays,
+  createBentoGridEditor,
   MetricCard,
+  nudgeBentoItem,
   ProgressBreakdownCard,
   QuickSearchCard,
+  reorderBentoItem,
   type ActionListLayout,
+  type BentoGridConfig,
+  type BentoGridItem,
+  type BentoWidgetCategory,
+  type BentoWidgetSpec,
   type CalloutTone,
   type CardGridSize,
   type CardLayout,
@@ -1027,6 +1035,247 @@ export function CardLayoutCustomizerExample() {
         pinnedTopRight
         labels={labels()}
       />
+    </div>
+  );
+}
+
+type DemoWidgetId = "progress" | "countdown" | "focus" | "note";
+type DemoWidgetCategory = "overview" | "tools";
+
+const DEMO_WIDGETS: Record<DemoWidgetId, BentoWidgetSpec<DemoWidgetId>> = {
+  progress: {
+    id: "progress",
+    label: "Mastery",
+    category: "overview",
+    description: "Weekly progress breakdown",
+    defaultW: 2,
+    defaultH: 2,
+    minW: 2,
+    minH: 1,
+    maxW: 4,
+    maxH: 2,
+  },
+  countdown: {
+    id: "countdown",
+    label: "Countdown",
+    category: "overview",
+    description: "Target date milestone",
+    defaultW: 1,
+    defaultH: 1,
+    minW: 1,
+    minH: 1,
+    maxW: 2,
+    maxH: 2,
+  },
+  focus: {
+    id: "focus",
+    label: "Focus Block",
+    category: "tools",
+    description: "Timed session target",
+    defaultW: 1,
+    defaultH: 1,
+    minW: 1,
+    minH: 1,
+    maxW: 2,
+    maxH: 2,
+  },
+  note: {
+    id: "note",
+    label: "Quick Memo",
+    category: "tools",
+    description: "Repeatable reminder card",
+    allowMultiple: true,
+    defaultW: 2,
+    defaultH: 1,
+    minW: 1,
+    minH: 1,
+    maxW: 4,
+    maxH: 2,
+  },
+};
+
+const DEMO_WIDGET_LIST: readonly BentoWidgetSpec<DemoWidgetId>[] = [
+  DEMO_WIDGETS.progress,
+  DEMO_WIDGETS.countdown,
+  DEMO_WIDGETS.focus,
+  DEMO_WIDGETS.note,
+];
+
+const DEMO_GRID_CONFIG: BentoGridConfig<DemoWidgetId> = {
+  cols: 4,
+  maxRows: 6,
+  minEditRows: 3,
+  widgets: DEMO_WIDGETS,
+};
+
+const INITIAL_BENTO_ITEMS: readonly BentoGridItem<DemoWidgetId>[] = [
+  { instanceId: "progress", widgetId: "progress", col: 0, row: 0, colSpan: 2, rowSpan: 2 },
+  { instanceId: "countdown", widgetId: "countdown", col: 2, row: 0, colSpan: 1, rowSpan: 1 },
+];
+
+export function BentoGridEditorExample() {
+  const [items, setItems] = createSignal<BentoGridItem<DemoWidgetId>[]>([...INITIAL_BENTO_ITEMS]);
+
+  const editor = createBentoGridEditor<DemoWidgetId>({
+    items,
+    onCommit: (next) => setItems(next),
+    widgets: DEMO_WIDGETS,
+    cols: 4,
+    maxRows: 6,
+    minEditRows: 3,
+    minCanvasWidth: 320,
+  });
+
+  const categories = createMemo<readonly BentoWidgetCategory<DemoWidgetCategory>[]>(() => [
+    { id: "overview", label: t("Overview", "概览") },
+    { id: "tools", label: t("Tools", "工具") },
+  ]);
+
+  function moveSelected(dir: -1 | 1) {
+    const id = editor.selectedInstanceId();
+    if (!id) return;
+    const next = reorderBentoItem(items(), id, dir, DEMO_GRID_CONFIG);
+    if (next) setItems(next);
+  }
+
+  function nudgeSelected(dCol: number, dRow: number) {
+    const id = editor.selectedInstanceId();
+    if (!id) return;
+    const next = nudgeBentoItem(items(), id, dCol, dRow, DEMO_GRID_CONFIG);
+    if (next) setItems(next);
+  }
+
+  function removeItem(instanceId: string) {
+    setItems((prev) => prev.filter((item) => item.instanceId !== instanceId));
+    if (editor.selectedInstanceId() === instanceId) {
+      editor.setSelectedInstanceId(null);
+    }
+  }
+
+  return (
+    <div class="flex flex-col gap-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="text-xs font-medium text-st-muted">
+          {t(
+            "createBentoGridEditor + BentoWidgetDock — collision-free 4-column Bento arrangement",
+            "createBentoGridEditor + BentoWidgetDock — 4 列画布与无挤压碰撞编排",
+          )}
+        </span>
+
+        <div class="flex flex-wrap items-center gap-1.5">
+          <Show when={editor.editMode()}>
+            <BentoWidgetDock
+              editor={editor}
+              widgets={DEMO_WIDGET_LIST}
+              categories={categories()}
+              labels={{
+                triggerLabel: t("Widgets", "组件库"),
+                triggerAriaLabel: t("Open widget dock", "打开组件库"),
+                addButton: t("+ Add", "+ 添加"),
+                addedButton: t("Added", "已添加"),
+                allowMultipleBadge: t("Multi", "可多放"),
+                noSpaceNotice: t("Canvas full — remove or shrink a card", "画布暂无空位"),
+              }}
+            />
+          </Show>
+          <Button
+            variant={editor.editMode() ? "primary" : "secondary"}
+            size="xs"
+            onClick={editor.toggleEditMode}
+          >
+            {editor.editMode() ? t("Done", "完成") : t("Customize Grid", "编辑画布")}
+          </Button>
+          <Button
+            variant="ghost"
+            size="xs"
+            onClick={() => {
+              setItems([...INITIAL_BENTO_ITEMS]);
+              editor.setSelectedInstanceId(null);
+            }}
+          >
+            {t("Reset", "重置")}
+          </Button>
+        </div>
+      </div>
+
+      <Show when={editor.editMode() && editor.selectedInstanceId()}>
+        <div class="flex flex-wrap items-center gap-1.5 rounded-xl border border-st-separator bg-st-surface-subtle/70 px-3 py-1.5 text-xs">
+          <span class="text-st-muted">
+            {t("Selected:", "已选卡片：")} <strong>{editor.selectedInstanceId()}</strong>
+          </span>
+          <Button variant="ghost" size="xs" onClick={() => nudgeSelected(-1, 0)}>
+            ←
+          </Button>
+          <Button variant="ghost" size="xs" onClick={() => nudgeSelected(1, 0)}>
+            →
+          </Button>
+          <Button variant="ghost" size="xs" onClick={() => moveSelected(-1)}>
+            {t("Earlier", "前移")}
+          </Button>
+          <Button variant="ghost" size="xs" onClick={() => moveSelected(1)}>
+            {t("Later", "后移")}
+          </Button>
+        </div>
+      </Show>
+
+      <div
+        ref={editor.setGridCanvasEl}
+        class="relative grid grid-cols-4 gap-3 rounded-2xl border border-dashed border-st-separator bg-st-surface-subtle/35 p-3"
+        style={{
+          "grid-template-rows": `repeat(${editor.canvasRows()}, minmax(68px, auto))`,
+        }}
+      >
+        <For each={editor.orderedDisplayedItems()}>
+          {(item) => {
+            const spec = () => DEMO_WIDGETS[item.widgetId];
+            const isSelected = () => editor.selectedInstanceId() === item.instanceId;
+            return (
+              <div
+                tabindex={editor.editMode() ? 0 : undefined}
+                data-selected={isSelected() ? "true" : undefined}
+                onClick={() => {
+                  if (editor.editMode()) editor.setSelectedInstanceId(item.instanceId);
+                }}
+                onPointerDown={(e) => {
+                  if (editor.editMode()) editor.startCardMove(e, item);
+                }}
+                style={{
+                  "grid-column": `${item.col + 1} / span ${item.colSpan}`,
+                  "grid-row": `${item.row + 1} / span ${item.rowSpan}`,
+                }}
+                class={[
+                  "st-surface flex flex-col justify-between rounded-xl p-3 transition-colors",
+                  editor.editMode() ? "cursor-grab select-none active:cursor-grabbing" : "",
+                  isSelected() ? "ring-2 ring-st-accent" : "",
+                ]}
+              >
+                <div class="flex items-start justify-between gap-2">
+                  <span class="text-xs font-semibold text-st-foreground">{spec().label}</span>
+                  <Show when={editor.editMode()}>
+                    <button
+                      type="button"
+                      onPointerDown={(e) => e.stopPropagation()}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        removeItem(item.instanceId);
+                      }}
+                      class="rounded-md px-1.5 py-0.5 text-[11px] text-st-destructive-text hover:bg-st-surface-hover"
+                    >
+                      ×
+                    </button>
+                  </Show>
+                </div>
+                <div class="flex items-center justify-between text-[11px] text-st-subtle-foreground tabular-nums">
+                  <span>{spec().description}</span>
+                  <span>
+                    ({item.col},{item.row}) · {item.colSpan}×{item.rowSpan}
+                  </span>
+                </div>
+              </div>
+            );
+          }}
+        </For>
+      </div>
     </div>
   );
 }
