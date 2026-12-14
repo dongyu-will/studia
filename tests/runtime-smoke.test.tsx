@@ -55,7 +55,6 @@ describe("runtime barrel entrypoint smoke tests", () => {
     expect(typeof StudiaStudy.QuestionCard).toBe("function");
     expect(typeof StudiaStudy.OptionList).toBe("function");
     expect(typeof StudiaStudy.OptionItem).toBe("function");
-    expect(typeof StudiaStudy.ExplanationPanel).toBe("function");
     expect(typeof StudiaStudy.ReviewBar).toBe("function");
     expect(typeof StudiaStudy.resolveOptionStatus).toBe("function");
 

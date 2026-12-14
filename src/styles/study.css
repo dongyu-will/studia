@@ -24,6 +24,24 @@
     border-radius: var(--st-panel-radius);
   }
 
+  .st-question-card[data-compact="true"] {
+    gap: var(--st-space-sm);
+    padding: 0.75rem 1rem;
+  }
+
+  .st-question-card[data-compact="true"] .st-question-card-stem {
+    font-size: 0.875rem;
+    line-height: 1.55;
+  }
+
+  .st-question-card[data-compact="true"] .st-question-card-body {
+    gap: var(--st-space-sm);
+  }
+
+  .st-question-card[data-compact="true"] .st-question-card-footer {
+    padding-top: var(--st-space-sm);
+  }
+
   .st-question-card-header {
     display: flex;
     align-items: flex-start;
@@ -248,122 +266,6 @@
     color: var(--st-destructive-text);
   }
 
-  /* ExplanationPanel */
-  .st-explanation-panel {
-    display: flex;
-    flex-direction: column;
-    border-radius: 12px;
-    background-color: var(--st-surface-subtle);
-    overflow: hidden;
-  }
-
-  .st-explanation-trigger {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--st-space-md);
-    width: 100%;
-    min-height: 2.75rem;
-    padding: 0.625rem 0.875rem;
-    border: 0;
-    background: transparent;
-    color: var(--st-foreground);
-    font-family: inherit;
-    font-size: var(--st-font-size-control);
-    font-weight: 500;
-    text-align: start;
-    cursor: pointer;
-    touch-action: manipulation;
-    transition: background-color var(--st-motion-state) var(--st-ease-state);
-  }
-
-  @media (hover: hover) {
-    .st-explanation-trigger:not([data-disabled]):hover {
-      background-color: var(--st-surface-subtle-hover);
-    }
-  }
-
-  .st-explanation-trigger-lead {
-    display: inline-flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--st-space-sm);
-    min-width: 0;
-  }
-
-  .st-explanation-title {
-    font-size: var(--st-font-size-body);
-    font-weight: 600;
-    color: var(--st-foreground);
-  }
-
-  .st-explanation-trigger-trail {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--st-space-xs);
-    flex-shrink: 0;
-    color: var(--st-muted);
-  }
-
-  .st-explanation-summary {
-    font-size: var(--st-font-size-muted);
-    font-weight: 500;
-    color: var(--st-muted);
-  }
-
-  .st-explanation-chevron {
-    transition: transform var(--st-motion-disclosure) var(--st-ease-disclosure);
-  }
-
-  .st-explanation-trigger[data-open] .st-explanation-chevron {
-    transform: rotate(180deg);
-  }
-
-  .st-explanation-content {
-    height: var(--collapsible-panel-height);
-    overflow: hidden;
-    transition: height var(--st-motion-disclosure) var(--st-ease-disclosure);
-  }
-
-  .st-explanation-content:is([data-starting-style], [data-ending-style]) {
-    height: 0;
-  }
-
-  .st-explanation-content-inner {
-    display: flex;
-    flex-direction: column;
-    gap: var(--st-space-md);
-    padding: 0 0.875rem 0.875rem;
-    border-top: 1px solid var(--st-separator);
-    padding-top: var(--st-space-md);
-  }
-
-  .st-explanation-section {
-    display: flex;
-    flex-direction: column;
-    gap: var(--st-space-xs);
-  }
-
-  .st-explanation-section-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--st-space-sm);
-  }
-
-  .st-explanation-section-label {
-    font-size: var(--st-font-size-muted);
-    font-weight: 600;
-    color: var(--st-muted);
-  }
-
-  .st-explanation-section-body {
-    font-size: var(--st-font-size-body);
-    font-weight: 400;
-    line-height: 1.6;
-    color: var(--st-foreground);
-  }
-
   /* Keyboard keycaps (desktop-only) */
   .st-study-kbd {
     display: var(--st-kbd-display, inline-flex);
@@ -387,19 +289,6 @@
     border-color: transparent;
     background-color: var(--st-surface-subtle);
     color: var(--st-on-accent);
-  }
-
-  /* 44x44 transparent touch hit target helper for visually compact mobile pills */
-  .st-study-hit-44 {
-    position: relative;
-  }
-
-  [data-platform="mobile"] .st-study-hit-44::after {
-    content: "";
-    position: absolute;
-    inset: -8px;
-    min-width: 44px;
-    min-height: 44px;
   }
 
   /* ReviewBar */

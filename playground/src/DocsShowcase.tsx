@@ -142,8 +142,8 @@ export function DocsShowcase(props: DocsShowcaseProps) {
     {
       path: "studia-ui/styles.css",
       desc: t(
-        "Combined core + mobile + study entry when opting into everything except dashboard cards/icons.",
-        "合并入口（包含 core + mobile + study + ui-sdk，数据卡与图标仍建议按需单独引入）。",
+        "Combined core.css + study.css entry (mobile.css, ui-sdk.css, cards.css, and icons.css remain opt-in).",
+        "合并入口（仅包含 core.css + study.css；mobile.css、ui-sdk.css、cards.css 与 icons.css 均按需单独引入）。",
       ),
     },
   ];
@@ -169,8 +169,8 @@ export function DocsShowcase(props: DocsShowcaseProps) {
       entry: "studia-ui/study",
       categoryId: "study",
       summary: t(
-        "Slot-driven QuestionCard, OptionList, ExplanationPanel, ReviewBar, and pure study state helpers.",
-        "插槽驱动的题目卡、选项列表、解析面板与复习评分栏（不绑定考纲与排程算法）。",
+        "Slot-driven QuestionCard, OptionList, ReviewBar, and pure study state helpers.",
+        "插槽驱动的题目卡、选项列表与复习评分栏（不绑定考纲与排程算法）。",
       ),
     },
     {

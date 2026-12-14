@@ -106,7 +106,7 @@ Studia 的视觉语言以清晰的文字层级、稳定的布局和可预期的�
 ## Shapes & Motion
 
 - **同心圆角（Concentric Geometry）**：遵循 $R_{\text{inner}} = \max(0,\ R_{\text{outer}} - \text{inset})$。Desktop 常规控件 `8px`、卡片与弹层 `16px`；Mobile 常规主按钮与悬浮操作条采用全胶囊 `9999px`，选项行 `14px`，大面板与 Sheet `22px`。
-- **克制动效**：Desktop 按钮悬停仅做颜色过渡（包裹在 `@media (hover: hover)` 内），不做 hover 放大或发光阴影；按压快速收紧（`90ms / scale 0.985`）；`ExplanationPanel` 展开/收起使用 `@ui-sdk/solid/collapsible` 的 `--collapsible-panel-height` 平滑过渡；全面尊重 `prefers-reduced-motion`。
+- **克制动效**：Desktop 按钮悬停仅做颜色过渡（包裹在 `@media (hover: hover)` 内），不做 hover 放大或发光阴影；按压快速收紧（`90ms / scale 0.985`）；全面尊重 `prefers-reduced-motion`。
 
 ## 基础组件
 
@@ -120,7 +120,6 @@ Studia 的视觉语言以清晰的文字层级、稳定的布局和可预期的�
 | --- | --- | --- |
 | `QuestionCard` | 实色纸感容器（`Header / Meta / Actions / Stem / Body / Footer`），去框化内嵌插槽，支持单选/多选/无选项回忆卡 | Desktop 舒适阅读宽与精细内边距；Mobile 饱满卡片圆角与更舒展垂直节奏 |
 | `OptionList` & `OptionItem` | 圆形标号 + 内容 + 可选右侧状态/快捷键；`default / selected / correct / incorrect / missed` 五态，对/错/漏选自动切换对勾/叉号/轮廓对勾图标 | Desktop 紧凑行高 + 快捷键帽；Mobile 至少 `52px` 高全宽大触控热区、隐藏键盘提示 |
-| `ExplanationPanel` | 基于 `@ui-sdk/solid/collapsible` 组合触发条、旋转箭头、高度动画内容区与 `ExplanationSection` 分节，保持实色高对比 | 两端共享结构与焦点/ARIA；笔记编辑与只读展示由宿主按平台注入 |
 | `ReviewBar` | 两段式刷题动作栏：未揭示时展示翻题与主揭示 CTA；揭示后切为数据驱动的评分档位（支持 3 档掌握或 FSRS 4 档等任意配置） | Desktop 横向内联栏（含左右翻题按钮与快捷键帽）；Mobile 在同一行保留两侧翻题按钮（48px），中间从查看解析切换为等宽评分组。评分间用细线分隔，`floating` 默认开启，遵循当前材质与 `optics` 设置 |
 
 ## 功能图标（`studia-ui/icons`）

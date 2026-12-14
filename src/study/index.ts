@@ -1,20 +1,3 @@
-export {
-  createExplanationController,
-  ExplanationContent,
-  ExplanationPanel,
-  ExplanationSection,
-  ExplanationTrigger,
-  type ExplanationChangeOptions,
-  type ExplanationContentProps,
-  type ExplanationContentState,
-  type ExplanationController,
-  type ExplanationOpenChangeReason,
-  type ExplanationPanelProps,
-  type ExplanationPanelState,
-  type ExplanationSectionProps,
-  type ExplanationTriggerProps,
-  type ExplanationTriggerState,
-} from "./ExplanationPanel";
 export { OptionItem, OptionList, type OptionItemProps, type OptionListProps } from "./OptionList";
 export {
   QuestionCard,

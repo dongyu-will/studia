@@ -85,7 +85,7 @@ export function OverviewCardsExample() {
 
 ## Study tools
 
-Import `studia-ui/study.css` after `studia-ui/core.css`, or use `studia-ui/styles.css` for both. The `studia-ui/study` entry provides question cards, choices, explanations and review actions. Your app supplies content and scheduling.
+Import `studia-ui/study.css` after `studia-ui/core.css`, or use `studia-ui/styles.css` for both. The `studia-ui/study` entry provides question cards, choices and review actions. Your app supplies content and scheduling.
 
 ```tsx
 import { createSignal } from "solid-js";
@@ -97,9 +97,6 @@ import {
   QuestionCardBody,
   OptionList,
   OptionItem,
-  ExplanationPanel,
-  ExplanationTrigger,
-  ExplanationContent,
   ReviewBar,
   DEFAULT_MASTERY_RATINGS,
 } from "studia-ui/study";
@@ -123,10 +120,6 @@ export function StudyExample() {
             <OptionItem value="a" label="A" shortcut="1">0</OptionItem>
             <OptionItem value="b" label="B" shortcut="2">1</OptionItem>
           </OptionList>
-          <ExplanationPanel open={revealed()} onOpenChange={setRevealed}>
-            <ExplanationTrigger title="Solution" />
-            <ExplanationContent>Integration by parts gives [x·eˣ - eˣ]₀¹ = 1.</ExplanationContent>
-          </ExplanationPanel>
         </QuestionCardBody>
       </QuestionCard>
       <ReviewBar
