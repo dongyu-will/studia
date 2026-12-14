@@ -2,6 +2,7 @@ import { IconBase } from "./IconBase";
 import {
   DownloadLuminous,
   EyeLuminous,
+  EyeOffLuminous,
   LayersLuminous,
   LockLuminous,
   ShuffleLuminous,
@@ -63,6 +64,27 @@ export function EyeIcon(props: StudiaIconProps) {
         <circle class="st-ic-tint" cx="12" cy="12" r="3.36" />
         <circle class="st-ic-cut" cx="12" cy="12" r="1.38" />
       </g>
+    </IconBase>
+  );
+}
+
+/** Hidden / masked visibility eye-off icon paired with EyeIcon, featuring muted iris and diagonal slash. */
+export function EyeOffIcon(props: StudiaIconProps) {
+  return (
+    <IconBase name="eye-off" durationMs={420} luminous={EyeOffLuminous} {...props}>
+      <g class="st-ic-eye-group">
+        <path
+          class="st-ic-body"
+          d="M2.64 12C4.8 7.44 8.16 5.28 12 5.28C15.84 5.28 19.2 7.44 21.36 12C19.2 16.56 15.84 18.72 12 18.72C8.16 18.72 4.8 16.56 2.64 12Z"
+        />
+        <circle class="st-ic-stroke-muted" cx="12" cy="12" r="3.12" />
+      </g>
+      <path
+        class="st-ic-stroke st-ic-eye-slash"
+        pathLength="1"
+        d="M4 4L20 20"
+        stroke-linecap="round"
+      />
     </IconBase>
   );
 }

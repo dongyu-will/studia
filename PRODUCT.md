@@ -33,7 +33,7 @@ Studia 是面向 **SolidJS 2** 的基础组件与学习工具组件库，包名 
 | `studia-ui/cards` | 首屏与看板扩展模块（`ProgressBreakdownCard`、`MetricCard`、`ActionListCard`、`QuickSearchCard`、`CalloutCard` 及 4 槽位自定义布局器 `CardLayoutCustomizer` / `CardLayoutCustomizerDialog`） |
 | `studia-ui/cards.css` | `studia-ui/cards` 所需的卡片、行按钮、分布条、占位卡与布局编辑器扩展样式 |
 | `studia-ui/study` | 学习工具组件及状态辅助函数 |
-| `studia-ui/icons` | 54 个按功能设计的双态（`duotone` / `luminous`）与微动效图标组件及 `StudiaIcon` 注册表 |
+| `studia-ui/icons` | 103 个双态（`duotone` / `luminous`）与微动效图标组件及 `StudiaIcon` 注册表 |
 | `studia-ui/icons.css` | `studia-ui/icons` 所需的双态过渡、加载与微动效样式 |
 | `studia-ui/core.css` | 通用组件所需的变量、Tailwind 映射、基础样式、打磨表面（`surfaces.css`）与材质 |
 | `studia-ui/surfaces.css` | 独立导出交互表面、导航项、磨砂页头、滚动条、输入容器、倒色 Toast、锚定弹窗与底纹样式（已包含在 `core.css` 中） |
@@ -60,7 +60,7 @@ Studia 是面向 **SolidJS 2** 的基础组件与学习工具组件库，包名 
 
 ## 示例与验收
 
-当前优先维护大观园 2.0 已接入及提取沉淀的通用控件、表面样式与学习/图标扩展。Playground 不再维护独立刷题工作台，学习流程由宿主验证；`studia-ui/icons` 当前冻结在 54 个功能图标，待大观园 2.0 真实接入反馈后再评估取舍，避免过早扩编。新增示例应对应已验证的宿主需求。
+当前优先维护大观园 2.0 已接入及提取沉淀的通用控件、表面样式与学习/图标扩展。Playground 不再维护独立刷题工作台，学习流程由宿主验证；`studia-ui/icons` 当前按大观园 2.0 全量迁移需求扩展至 103 个图标，覆盖功能、状态、画板、内容与基础导航符号，避免无依据扩编。新增示例应对应已验证的宿主需求。
 
 Playground 采用 5 段顶栏导航（「项目介绍」`#/`、「文档」`#/docs`、「核心组件」`#/core`、「扩展组件」`#/extensions`、「图标系统」`#/icons`），支持单组件 Hash 路由（`#/components/<id>`）与全局 `⌘K` 命令搜索，默认打开「项目介绍」。组件目录按 3 个分区、10 个分类、共 35 组可交互示例组织（「核心组件」22：输入与控件 7、导航与结构 1、数据与画布 4、弹层与反馈 6、表面与材质 4；「扩展组件」11：看板数据卡 5、布局编排 1、学习组件 3、学习样式 2；「图标系统」2）。宽屏桌面由左侧边栏切换目录，窄屏与移动端通过底部面板（Sheet）切换；顶栏提供外观模式（跟随系统 / 浅色 / 深色）与中英文切换。支持双端的示例在舞台工具栏内置「桌面 / 移动」切换（首次按当前设备选中）；材质类示例在移动端额外提供「实色 / 玻璃」及光学开关，桌面悬浮工具栏示例单独开关玻璃效果。
 

@@ -1,0 +1,488 @@
+import { nextIconUid } from "./uid";
+
+/** Azure-indigo person silhouette. */
+export function UserLuminous() {
+  const uid = nextIconUid();
+  const grad = `${uid}-user`;
+
+  return (
+    <>
+      <defs>
+        <linearGradient id={grad} x1="4" y1="4" x2="20" y2="20" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#38BDF8" />
+          <stop offset="100%" stop-color="#2563EB" />
+        </linearGradient>
+      </defs>
+
+      <circle
+        cx="12"
+        cy="8"
+        r="4"
+        fill={`url(#${grad})`}
+        stroke={`url(#${grad})`}
+        stroke-width="2"
+      />
+      <path
+        class="st-ic-user-shoulders"
+        d="M4 20C4 16.7 7.6 14 12 14C16.4 14 20 16.7 20 20"
+        fill={`url(#${grad})`}
+        fill-opacity="0.22"
+        stroke={`url(#${grad})`}
+        stroke-width="2"
+        stroke-linecap="round"
+      />
+    </>
+  );
+}
+
+/** Circular indigo-azure badge with pure white inner profile glyph. */
+export function UserCircleLuminous() {
+  const uid = nextIconUid();
+  const grad = `${uid}-usercirc`;
+
+  return (
+    <>
+      <defs>
+        <linearGradient id={grad} x1="3" y1="3" x2="21" y2="21" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#0EA5E9" />
+          <stop offset="100%" stop-color="#4F46E5" />
+        </linearGradient>
+      </defs>
+
+      <circle
+        cx="12"
+        cy="12"
+        r="9"
+        fill={`url(#${grad})`}
+        stroke={`url(#${grad})`}
+        stroke-width="2"
+      />
+      <circle cx="12" cy="9.5" r="2.5" fill="#FFFFFF" />
+      <path
+        d="M7.2 18.2C8.3 15.9 10 14.8 12 14.8C14 14.8 15.7 15.9 16.8 18.2"
+        fill="none"
+        stroke="#FFFFFF"
+        stroke-width="2"
+        stroke-linecap="round"
+      />
+    </>
+  );
+}
+
+/** Crimson exit arrow emerging from slate-indigo doorway frame. */
+export function SignOutLuminous() {
+  const uid = nextIconUid();
+  const gradDoor = `${uid}-so-door`;
+  const gradArrow = `${uid}-so-arr`;
+
+  return (
+    <>
+      <defs>
+        <linearGradient id={gradDoor} x1="4" y1="4" x2="11" y2="20" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#64748B" />
+          <stop offset="100%" stop-color="#475569" />
+        </linearGradient>
+        <linearGradient
+          id={gradArrow}
+          x1="10"
+          y1="8"
+          x2="20"
+          y2="16"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop offset="0%" stop-color="#FB7185" />
+          <stop offset="100%" stop-color="#E11D48" />
+        </linearGradient>
+      </defs>
+
+      <path
+        d="M11 4H6C4.9 4 4 4.9 4 6V18C4 19.1 4.9 20 6 20H11"
+        fill="none"
+        stroke={`url(#${gradDoor})`}
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+      <g class="st-ic-signout-arrow">
+        <path
+          d="M10 12H20M16 8L20 12L16 16"
+          fill="none"
+          stroke={`url(#${gradArrow})`}
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </g>
+    </>
+  );
+}
+
+/** Azure-cobalt speech bubble with pure white interior text lines. */
+export function ChatLuminous() {
+  const uid = nextIconUid();
+  const grad = `${uid}-chat`;
+
+  return (
+    <>
+      <defs>
+        <linearGradient id={grad} x1="4" y1="4" x2="21" y2="20" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#38BDF8" />
+          <stop offset="100%" stop-color="#2563EB" />
+        </linearGradient>
+      </defs>
+
+      <path
+        d="M6 4H18C19.7 4 21 5.3 21 7V14C21 15.7 19.7 17 18 17H9L4 20.5V7C4 5.3 5.3 4 6 4Z"
+        fill={`url(#${grad})`}
+        stroke={`url(#${grad})`}
+        stroke-width="2"
+        stroke-linejoin="round"
+      />
+      <path
+        class="st-ic-chat-lines"
+        d="M8 9H16M8 13H13"
+        fill="none"
+        stroke="#FFFFFF"
+        stroke-width="2"
+        stroke-linecap="round"
+      />
+    </>
+  );
+}
+
+/** Emerald-teal image frame with glowing amber sun dot and white landscape contour. */
+export function ImageLuminous() {
+  const uid = nextIconUid();
+  const grad = `${uid}-img`;
+
+  return (
+    <>
+      <defs>
+        <linearGradient id={grad} x1="3" y1="4" x2="21" y2="20" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#2DD4BF" />
+          <stop offset="100%" stop-color="#0284C7" />
+        </linearGradient>
+      </defs>
+
+      <rect
+        x="3"
+        y="4"
+        width="18"
+        height="16"
+        rx="3"
+        fill={`url(#${grad})`}
+        stroke={`url(#${grad})`}
+        stroke-width="2"
+      />
+      <circle cx="8.5" cy="9" r="1.5" fill="#FDE047" />
+      <path
+        class="st-ic-image-hills"
+        d="M5 18L10 13L13 16L16.5 11.5L20 17"
+        fill="none"
+        stroke="#FFFFFF"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+    </>
+  );
+}
+
+/** Indigo-cobalt document sheet with crisp folded corner and white text rules. */
+export function FileTextLuminous() {
+  const uid = nextIconUid();
+  const grad = `${uid}-file`;
+
+  return (
+    <>
+      <defs>
+        <linearGradient id={grad} x1="5" y1="3" x2="19" y2="21" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#818CF8" />
+          <stop offset="100%" stop-color="#4338CA" />
+        </linearGradient>
+      </defs>
+
+      <path
+        d="M7 3H14L19 8V19C19 20.1 18.1 21 17 21H7C5.9 21 5 20.1 5 19V5C5 3.9 5.9 3 7 3Z"
+        fill={`url(#${grad})`}
+        stroke={`url(#${grad})`}
+        stroke-width="2"
+        stroke-linejoin="round"
+      />
+      <path d="M14 3V8H19" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" />
+      <path
+        d="M9 12H15M9 16H13"
+        fill="none"
+        stroke="#FFFFFF"
+        stroke-width="2"
+        stroke-linecap="round"
+      />
+    </>
+  );
+}
+
+/** Warm amber-gold folder with crisp white crease line. */
+export function FolderLuminous() {
+  const uid = nextIconUid();
+  const grad = `${uid}-folder`;
+
+  return (
+    <>
+      <defs>
+        <linearGradient id={grad} x1="3" y1="4" x2="21" y2="20" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#FBBF24" />
+          <stop offset="100%" stop-color="#EA580C" />
+        </linearGradient>
+      </defs>
+
+      <path
+        d="M3 6C3 4.9 3.9 4 5 4H9L11 6H19C20.1 6 21 6.9 21 8V18C21 19.1 20.1 20 19 20H5C3.9 20 3 19.1 3 18V6Z"
+        fill={`url(#${grad})`}
+        stroke={`url(#${grad})`}
+        stroke-width="2"
+        stroke-linejoin="round"
+      />
+      <path d="M3 10H21" fill="none" stroke="#FFFFFF" stroke-width="2" />
+    </>
+  );
+}
+
+/** Indigo-cyan three-row bulleted table of contents. */
+export function TocLuminous() {
+  const uid = nextIconUid();
+  const gradDots = `${uid}-toc-d`;
+  const gradLines = `${uid}-toc-l`;
+
+  return (
+    <>
+      <defs>
+        <linearGradient id={gradDots} x1="4" y1="5" x2="6" y2="19" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#38BDF8" />
+          <stop offset="100%" stop-color="#6366F1" />
+        </linearGradient>
+        <linearGradient id={gradLines} x1="9" y1="6" x2="20" y2="18" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#6366F1" />
+          <stop offset="100%" stop-color="#2563EB" />
+        </linearGradient>
+      </defs>
+
+      <circle cx="5" cy="6" r="1.2" fill={`url(#${gradDots})`} />
+      <circle cx="5" cy="12" r="1.2" fill={`url(#${gradDots})`} />
+      <circle cx="5" cy="18" r="1.2" fill={`url(#${gradDots})`} />
+      <path
+        d="M9 6H20M9 12H20M9 18H20"
+        fill="none"
+        stroke={`url(#${gradLines})`}
+        stroke-width="2"
+        stroke-linecap="round"
+      />
+    </>
+  );
+}
+
+/** Violet-magenta neural brain silhouette with crisp white sulci folds. */
+export function BrainLuminous() {
+  const uid = nextIconUid();
+  const grad = `${uid}-brain`;
+
+  return (
+    <>
+      <defs>
+        <linearGradient id={grad} x1="4" y1="4" x2="20" y2="20" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#A855F7" />
+          <stop offset="100%" stop-color="#4F46E5" />
+        </linearGradient>
+      </defs>
+
+      <path
+        d="M12 5C9.5 3.5 6 4.8 6 8C4.3 8.5 3.5 10.2 4 12C3.5 14 4.8 16 6.8 16.5C7 18.8 9.2 20.2 12 19.5C14.8 20.2 17 18.8 17.2 16.5C19.2 16 20.5 14 20 12C20.5 10.2 19.7 8.5 18 8C18 4.8 14.5 3.5 12 5Z"
+        fill={`url(#${grad})`}
+        stroke={`url(#${grad})`}
+        stroke-width="2"
+        stroke-linejoin="round"
+      />
+      <path d="M12 5V19" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" />
+      <path
+        d="M8 9.5C8 11 9.5 11.5 10 11.5M16 9.5C16 11 14.5 11.5 14 11.5M8 14.5C9 14.5 10 14 10 13M16 14.5C15 14.5 14 14 14 13"
+        fill="none"
+        stroke="#FFFFFF"
+        stroke-width="2"
+        stroke-linecap="round"
+      />
+    </>
+  );
+}
+
+/** Radiant golden-amber primary sparkle with violet accent glint. */
+export function SparkleLuminous() {
+  const uid = nextIconUid();
+  const gradMain = `${uid}-spk-main`;
+  const gradMini = `${uid}-spk-mini`;
+
+  return (
+    <>
+      <defs>
+        <linearGradient id={gradMain} x1="3" y1="3" x2="17" y2="21" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#FBBF24" />
+          <stop offset="100%" stop-color="#F97316" />
+        </linearGradient>
+        <linearGradient id={gradMini} x1="17" y1="3" x2="21" y2="7" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#F472B6" />
+          <stop offset="100%" stop-color="#A855F7" />
+        </linearGradient>
+      </defs>
+
+      <path
+        class="st-ic-sparkle-main"
+        d="M10 3L12.2 9.8L17 12L12.2 14.2L10 21L7.8 14.2L3 12L7.8 9.8L10 3Z"
+        fill={`url(#${gradMain})`}
+        stroke={`url(#${gradMain})`}
+        stroke-width="2"
+        stroke-linejoin="round"
+      />
+      <path
+        class="st-ic-sparkle-mini"
+        d="M19 3V7M17 5H21"
+        fill="none"
+        stroke={`url(#${gradMini})`}
+        stroke-width="2"
+        stroke-linecap="round"
+      />
+    </>
+  );
+}
+
+/** Coral-crimson waving pennant on indigo-slate mast. */
+export function FlagLuminous() {
+  const uid = nextIconUid();
+  const gradFlag = `${uid}-flg-body`;
+  const gradPole = `${uid}-flg-pole`;
+
+  return (
+    <>
+      <defs>
+        <linearGradient id={gradFlag} x1="5" y1="4" x2="19" y2="14" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#FB7185" />
+          <stop offset="100%" stop-color="#E11D48" />
+        </linearGradient>
+        <linearGradient id={gradPole} x1="5" y1="3" x2="5" y2="21" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#64748B" />
+          <stop offset="100%" stop-color="#334155" />
+        </linearGradient>
+      </defs>
+
+      <path
+        class="st-ic-flag-wave"
+        d="M5 4H19L16 9L19 14H5V4Z"
+        fill={`url(#${gradFlag})`}
+        stroke={`url(#${gradFlag})`}
+        stroke-width="2"
+        stroke-linejoin="round"
+      />
+      <path
+        d="M5 3V21"
+        fill="none"
+        stroke={`url(#${gradPole})`}
+        stroke-width="2"
+        stroke-linecap="round"
+      />
+    </>
+  );
+}
+
+/** Brushed cyan-azure diamond gem with crisp white facet creases. */
+export function DiamondLuminous() {
+  const uid = nextIconUid();
+  const grad = `${uid}-diam`;
+
+  return (
+    <>
+      <defs>
+        <linearGradient id={grad} x1="3" y1="4" x2="21" y2="20" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#38BDF8" />
+          <stop offset="100%" stop-color="#2563EB" />
+        </linearGradient>
+      </defs>
+
+      <path
+        d="M6 4H18L21 9L12 20L3 9L6 4Z"
+        fill={`url(#${grad})`}
+        stroke={`url(#${grad})`}
+        stroke-width="2"
+        stroke-linejoin="round"
+      />
+      <path
+        d="M3 9H21M9 4L8 9L12 20L16 9L15 4"
+        fill="none"
+        stroke="#FFFFFF"
+        stroke-width="2"
+        stroke-linejoin="round"
+      />
+    </>
+  );
+}
+
+/** Saturated indigo-violet isometric cube with white structural seams. */
+export function CubeLuminous() {
+  const uid = nextIconUid();
+  const grad = `${uid}-cube`;
+
+  return (
+    <>
+      <defs>
+        <linearGradient id={grad} x1="4" y1="3" x2="20" y2="21" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#818CF8" />
+          <stop offset="100%" stop-color="#4338CA" />
+        </linearGradient>
+      </defs>
+
+      <path
+        d="M12 3L20 7.5V16.5L12 21L4 16.5V7.5L12 3Z"
+        fill={`url(#${grad})`}
+        stroke={`url(#${grad})`}
+        stroke-width="2"
+        stroke-linejoin="round"
+      />
+      <path
+        d="M4 7.5L12 12L20 7.5M12 12V21"
+        fill="none"
+        stroke="#FFFFFF"
+        stroke-width="2"
+        stroke-linejoin="round"
+      />
+    </>
+  );
+}
+
+/** Radiant golden-amber three-peak crown above solid pedestal line. */
+export function CrownLuminous() {
+  const uid = nextIconUid();
+  const grad = `${uid}-crown`;
+
+  return (
+    <>
+      <defs>
+        <linearGradient id={grad} x1="3" y1="5" x2="21" y2="19" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#FBBF24" />
+          <stop offset="100%" stop-color="#EA580C" />
+        </linearGradient>
+      </defs>
+
+      <path
+        class="st-ic-crown-body"
+        d="M3 16L5 7L9.5 11L12 5L14.5 11L19 7L21 16H3Z"
+        fill={`url(#${grad})`}
+        stroke={`url(#${grad})`}
+        stroke-width="2"
+        stroke-linejoin="round"
+      />
+      <path
+        d="M4 19H20"
+        fill="none"
+        stroke={`url(#${grad})`}
+        stroke-width="2"
+        stroke-linecap="round"
+      />
+    </>
+  );
+}

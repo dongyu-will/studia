@@ -28,13 +28,22 @@ import {
   TargetIcon,
 } from "./study";
 import type { StudiaIconMeta, StudiaIconName, StudiaIconProps } from "./types";
-import { DownloadIcon, EyeIcon, LayersIcon, LockIcon, ShuffleIcon, SlidersIcon } from "./utility";
+import {
+  DownloadIcon,
+  EyeIcon,
+  EyeOffIcon,
+  LayersIcon,
+  LockIcon,
+  ShuffleIcon,
+  SlidersIcon,
+} from "./utility";
 import {
   AnnotateIcon,
   ExamPaperIcon,
   FormulaIcon,
   MistakesIcon,
   SplitViewIcon,
+  StackViewIcon,
   SuspendIcon,
 } from "./workflow";
 import {
@@ -45,6 +54,55 @@ import {
   PrintIcon,
   ShortcutIcon,
 } from "./workspace";
+import {
+  CheckCircleIcon,
+  CheckDoubleIcon,
+  InfoIcon,
+  PauseIcon,
+  PlayCircleIcon,
+  PlayIcon,
+  RotateCcwIcon,
+  RotateCwIcon,
+  StopIcon,
+  WarningCircleIcon,
+  WarningIcon,
+} from "./status";
+import { CropIcon, EraserIcon, HandIcon, LassoIcon, PenIcon } from "./canvas";
+import {
+  BrainIcon,
+  ChatIcon,
+  CrownIcon,
+  CubeIcon,
+  DiamondIcon,
+  FileTextIcon,
+  FlagIcon,
+  FolderIcon,
+  ImageIcon,
+  SignOutIcon,
+  SparkleIcon,
+  TocIcon,
+  UserCircleIcon,
+  UserIcon,
+} from "./content";
+import {
+  ArrowDownIcon,
+  ArrowLeftIcon,
+  ArrowUpIcon,
+  CheckIcon,
+  ChevronDownIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  CloseIcon,
+  CollapseIcon,
+  ExpandIcon,
+  ExternalLinkIcon,
+  GripVerticalIcon,
+  LinkIcon,
+  MinusIcon,
+  MoreVerticalIcon,
+  PlusIcon,
+  UndoIcon,
+} from "./ui";
 
 export const STUDIA_ICONS: readonly StudiaIconMeta[] = [
   // Core & Knowledge
@@ -96,6 +154,7 @@ export const STUDIA_ICONS: readonly StudiaIconMeta[] = [
   { name: "mistakes", category: "workflow", tone: "red", component: MistakesIcon },
   { name: "exam-paper", category: "workflow", tone: "accent", component: ExamPaperIcon },
   { name: "split-view", category: "workflow", tone: "teal", component: SplitViewIcon },
+  { name: "stack-view", category: "workflow", tone: "teal", component: StackViewIcon },
   { name: "annotate", category: "workflow", tone: "orange", component: AnnotateIcon },
   { name: "suspend", category: "workflow", tone: "red", component: SuspendIcon },
 
@@ -144,9 +203,65 @@ export const STUDIA_ICONS: readonly StudiaIconMeta[] = [
   { name: "download", category: "utility", tone: "accent", component: DownloadIcon },
   { name: "shuffle", category: "utility", tone: "indigo", component: ShuffleIcon },
   { name: "eye", category: "utility", tone: "teal", component: EyeIcon },
+  { name: "eye-off", category: "utility", tone: "teal", component: EyeOffIcon },
   { name: "lock", category: "utility", tone: "orange", component: LockIcon },
   { name: "sliders", category: "utility", tone: "accent", component: SlidersIcon },
   { name: "layers", category: "utility", tone: "teal", component: LayersIcon },
+
+  // Status & Media Playback
+  { name: "info", category: "status", tone: "accent", component: InfoIcon },
+  { name: "warning", category: "status", tone: "orange", component: WarningIcon },
+  { name: "warning-circle", category: "status", tone: "red", component: WarningCircleIcon },
+  { name: "check-circle", category: "status", tone: "green", component: CheckCircleIcon },
+  { name: "play", category: "status", tone: "accent", component: PlayIcon },
+  { name: "pause", category: "status", tone: "accent", component: PauseIcon },
+  { name: "stop", category: "status", tone: "red", component: StopIcon },
+  { name: "play-circle", category: "status", tone: "accent", component: PlayCircleIcon },
+  { name: "rotate-ccw", category: "status", tone: "accent", component: RotateCcwIcon },
+  { name: "rotate-cw", category: "status", tone: "accent", component: RotateCwIcon },
+  { name: "check-double", category: "status", tone: "green", component: CheckDoubleIcon },
+
+  // Scratchpad & Canvas Tools
+  { name: "pen", category: "canvas", tone: "accent", component: PenIcon },
+  { name: "hand", category: "canvas", tone: "teal", component: HandIcon },
+  { name: "eraser", category: "canvas", tone: "orange", component: EraserIcon },
+  { name: "lasso", category: "canvas", tone: "indigo", component: LassoIcon },
+  { name: "crop", category: "canvas", tone: "accent", component: CropIcon },
+
+  // Account, Content & List Badges
+  { name: "user", category: "content", tone: "accent", component: UserIcon },
+  { name: "user-circle", category: "content", tone: "accent", component: UserCircleIcon },
+  { name: "sign-out", category: "content", tone: "red", component: SignOutIcon },
+  { name: "chat", category: "content", tone: "accent", component: ChatIcon },
+  { name: "image", category: "content", tone: "teal", component: ImageIcon },
+  { name: "file-text", category: "content", tone: "indigo", component: FileTextIcon },
+  { name: "folder", category: "content", tone: "orange", component: FolderIcon },
+  { name: "toc", category: "content", tone: "indigo", component: TocIcon },
+  { name: "brain", category: "content", tone: "indigo", component: BrainIcon },
+  { name: "sparkle", category: "content", tone: "orange", component: SparkleIcon },
+  { name: "flag", category: "content", tone: "red", component: FlagIcon },
+  { name: "diamond", category: "content", tone: "accent", component: DiamondIcon },
+  { name: "cube", category: "content", tone: "indigo", component: CubeIcon },
+  { name: "crown", category: "content", tone: "orange", component: CrownIcon },
+
+  // UI Navigation & Chrome Symbols
+  { name: "chevron-left", category: "ui", tone: "accent", component: ChevronLeftIcon },
+  { name: "chevron-right", category: "ui", tone: "accent", component: ChevronRightIcon },
+  { name: "chevron-down", category: "ui", tone: "accent", component: ChevronDownIcon },
+  { name: "arrow-left", category: "ui", tone: "accent", component: ArrowLeftIcon },
+  { name: "arrow-up", category: "ui", tone: "accent", component: ArrowUpIcon },
+  { name: "arrow-down", category: "ui", tone: "accent", component: ArrowDownIcon },
+  { name: "external-link", category: "ui", tone: "accent", component: ExternalLinkIcon },
+  { name: "expand", category: "ui", tone: "teal", component: ExpandIcon },
+  { name: "collapse", category: "ui", tone: "teal", component: CollapseIcon },
+  { name: "undo", category: "ui", tone: "accent", component: UndoIcon },
+  { name: "close", category: "ui", tone: "red", component: CloseIcon },
+  { name: "plus", category: "ui", tone: "accent", component: PlusIcon },
+  { name: "minus", category: "ui", tone: "accent", component: MinusIcon },
+  { name: "check", category: "ui", tone: "green", component: CheckIcon },
+  { name: "more-vertical", category: "ui", tone: "accent", component: MoreVerticalIcon },
+  { name: "grip-vertical", category: "ui", tone: "accent", component: GripVerticalIcon },
+  { name: "link", category: "ui", tone: "teal", component: LinkIcon },
 ];
 
 const ICON_MAP: Record<StudiaIconName, StudiaIconMeta["component"]> = Object.fromEntries(

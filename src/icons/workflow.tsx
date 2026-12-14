@@ -5,21 +5,27 @@ import {
   FormulaLuminous,
   MistakesLuminous,
   SplitViewLuminous,
+  StackViewLuminous,
   SuspendLuminous,
 } from "./luminousWorkflow";
 import type { StudiaIconProps } from "./types";
 
-/** Formula sheet icon featuring a clean square card and crisp summation symbol (Σ). */
+/** Formula icon featuring an open square-root radical (√x) with soft radicand tint. */
 export function FormulaIcon(props: StudiaIconProps) {
   return (
     <IconBase name="formula" durationMs={440} luminous={FormulaLuminous} {...props}>
-      <rect class="st-ic-body" x="3" y="3" width="18" height="18" rx="3.6" />
+      <rect class="st-ic-formula-bg" x="12" y="8" width="9" height="11" rx="2" />
       <path
-        class="st-ic-cut-stroke st-ic-formula-sym"
+        class="st-ic-stroke st-ic-formula-sym"
         pathLength="1"
-        d="M16.08 7H8.16L12.6 12L8.16 17H16.08"
+        d="M3 13H5L8 19L11 5H21"
         stroke-linecap="round"
         stroke-linejoin="round"
+      />
+      <path
+        class="st-ic-detail st-ic-formula-var"
+        d="M14 11L20 17M20 11L14 17"
+        stroke-linecap="round"
       />
     </IconBase>
   );
@@ -76,19 +82,41 @@ export function SplitViewIcon(props: StudiaIconProps) {
   );
 }
 
-/** Academic inline annotation nib above three razor-sharp dotted underline dashes. */
+/** Stacked top/bottom layout workspace paired with SplitViewIcon for vertical pane switching. */
+export function StackViewIcon(props: StudiaIconProps) {
+  return (
+    <IconBase name="stack-view" durationMs={420} luminous={StackViewLuminous} {...props}>
+      <rect class="st-ic-body" x="3" y="4" width="18" height="16" rx="3.12" />
+      <path
+        class="st-ic-cut st-ic-stack-bottom"
+        d="M3 12H21V16.88C21 18.61 19.61 20 17.88 20H6.12C4.39 20 3 18.61 3 16.88V12Z"
+      />
+      <path class="st-ic-detail" d="M3.08 12H20.92" />
+      <path class="st-ic-cut-stroke" d="M7 8H13" stroke-linecap="round" />
+    </IconBase>
+  );
+}
+
+/** Knowledge-page inline annotation callout anchored above a highlighted text span. */
 export function AnnotateIcon(props: StudiaIconProps) {
   return (
     <IconBase name="annotate" durationMs={440} luminous={AnnotateLuminous} {...props}>
+      <rect class="st-ic-annotate-hl" x="3" y="19" width="11" height="4" rx="1.5" />
       <path
-        class="st-ic-body st-ic-annotate-pen"
-        d="M14.64 3.48C15.48 2.64 16.86 2.64 17.7 3.48L19.2 4.98C20.04 5.82 20.04 7.2 19.2 8.04L11.28 15.96L5.76 16.92L6.72 11.4L14.64 3.48Z"
-      />
-      <path
-        class="st-ic-stroke st-ic-annotate-line"
-        d="M3.36 20H6.48M10.32 20H13.68M17.52 20H20.64"
+        class="st-ic-stroke st-ic-annotate-anchor"
+        pathLength="1"
+        d="M5 21H12"
         stroke-linecap="round"
       />
+      <path class="st-ic-stroke-muted" d="M16 21H20" stroke-linecap="round" />
+      <g class="st-ic-annotate-bubble">
+        <path
+          class="st-ic-body"
+          d="M6 3H18C19.1 3 20 3.9 20 5V13C20 14.1 19.1 15 18 15H8L4 18V5C4 3.9 4.9 3 6 3Z"
+        />
+        <path class="st-ic-cut-stroke st-ic-annotate-l1" d="M8 7H16" stroke-linecap="round" />
+        <path class="st-ic-cut-stroke st-ic-annotate-l2" d="M8 11H13" stroke-linecap="round" />
+      </g>
     </IconBase>
   );
 }

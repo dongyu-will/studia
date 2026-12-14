@@ -691,11 +691,11 @@ const categories = [
     examples: [
       {
         id: "icons-wall",
-        label: () => t("54 Feature icons", "54 功能图标"),
+        label: () => t("103 Feature icons", "103 功能图标"),
         subtitle: () =>
           t(
-            "Browse all 54 domain icons across duotone, luminous, and active hybrid variants.",
-            "按分类浏览 54 枚功能图标的双态与炫彩切换效果。",
+            "Browse all 103 icons across duotone, luminous, and active hybrid variants.",
+            "按分类浏览 103 枚图标的双态与炫彩切换效果。",
           ),
         platform: "desktop",
         keywords: ["StudiaIcon", "STUDIA_ICONS", "icons", "duotone", "luminous", "图标"],

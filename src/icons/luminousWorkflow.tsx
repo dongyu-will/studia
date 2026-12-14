@@ -1,29 +1,49 @@
 import { nextIconUid } from "./uid";
 
-/** Crisp indigo-cobalt formula reference card with pure white summation symbol. */
+/** Crisp indigo-violet radical (√) with vibrant azure variable (x) over a soft radicand wash. */
 export function FormulaLuminous() {
   const uid = nextIconUid();
-  const gradCard = `${uid}-fm-card`;
+  const gradRadical = `${uid}-fm-rad`;
+  const gradVar = `${uid}-fm-var`;
 
   return (
     <>
       <defs>
-        <linearGradient id={gradCard} x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+        <linearGradient
+          id={gradRadical}
+          x1="2"
+          y1="4"
+          x2="22"
+          y2="20"
+          gradientUnits="userSpaceOnUse"
+        >
           <stop offset="0%" stop-color="#6366F1" />
           <stop offset="100%" stop-color="#4338CA" />
         </linearGradient>
+        <linearGradient id={gradVar} x1="14" y1="11" x2="20" y2="17" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#0EA5E9" />
+          <stop offset="100%" stop-color="#2563EB" />
+        </linearGradient>
       </defs>
 
-      <rect x="2" y="2" width="20" height="20" rx="4.6" fill={`url(#${gradCard})`} />
+      <rect x="12" y="8" width="9" height="11" rx="2" fill="#6366F1" fill-opacity="0.12" />
       <path
         class="st-ic-formula-sym"
         pathLength="1"
-        d="M16.08 7H8.16L12.6 12L8.16 17H16.08"
+        d="M3 13H5L8 19L11 5H21"
         fill="none"
-        stroke="#FFFFFF"
+        stroke={`url(#${gradRadical})`}
         stroke-width="2"
         stroke-linecap="round"
         stroke-linejoin="round"
+      />
+      <path
+        class="st-ic-formula-var"
+        d="M14 11L20 17M20 11L14 17"
+        fill="none"
+        stroke={`url(#${gradVar})`}
+        stroke-width="2"
+        stroke-linecap="round"
       />
     </>
   );
@@ -159,60 +179,136 @@ export function SplitViewLuminous() {
   );
 }
 
-/** Crisp amber-orange highlighter nib above three distinct azure academic underline dashes. */
+/** Crisp top/bottom stacked workspace: deep cobalt top pane + vibrant teal bottom pane. */
+export function StackViewLuminous() {
+  const uid = nextIconUid();
+  const clipFrame = `${uid}-st-clip`;
+  const gradTop = `${uid}-st-top`;
+  const gradBottom = `${uid}-st-bottom`;
+
+  return (
+    <>
+      <defs>
+        <clipPath id={clipFrame}>
+          <rect x="2" y="3" width="20" height="18" rx="4.12" />
+        </clipPath>
+        <linearGradient id={gradTop} x1="2" y1="3" x2="22" y2="12" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#3B82F6" />
+          <stop offset="100%" stop-color="#1D4ED8" />
+        </linearGradient>
+        <linearGradient
+          id={gradBottom}
+          x1="2"
+          y1="12"
+          x2="22"
+          y2="21"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop offset="0%" stop-color="#2DD4BF" />
+          <stop offset="100%" stop-color="#0284C7" />
+        </linearGradient>
+      </defs>
+
+      <rect x="2" y="3" width="20" height="18" rx="4.12" fill={`url(#${gradTop})`} />
+      <g clip-path={`url(#${clipFrame})`}>
+        <rect
+          class="st-ic-stack-bottom"
+          x="2"
+          y="12"
+          width="20"
+          height="9"
+          fill={`url(#${gradBottom})`}
+        />
+        <path d="M2 12H22" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="butt" />
+      </g>
+      <path d="M7 8H13" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" />
+    </>
+  );
+}
+
+/** Warm amber-orange annotation callout bubble anchored over a highlighted reading passage. */
 export function AnnotateLuminous() {
   const uid = nextIconUid();
-  const gradPen = `${uid}-an-pen`;
-  const gradLine = `${uid}-an-line`;
+  const gradBubble = `${uid}-an-bubble`;
+  const gradAnchor = `${uid}-an-anchor`;
+  const gradRest = `${uid}-an-rest`;
 
-  const penD =
-    "M14.64 3.48C15.48 2.64 16.86 2.64 17.7 3.48L19.2 4.98C20.04 5.82 20.04 7.2 19.2 8.04L11.28 15.96L5.76 16.92L6.72 11.4L14.64 3.48Z";
+  const bubbleD = "M6 3H18C19.1 3 20 3.9 20 5V13C20 14.1 19.1 15 18 15H8L4 18V5C4 3.9 4.9 3 6 3Z";
 
   return (
     <>
       <defs>
         <linearGradient
-          id={gradPen}
-          x1="5.76"
-          y1="16.92"
-          x2="19.8"
-          y2="2.88"
+          id={gradBubble}
+          x1="4"
+          y1="3"
+          x2="20"
+          y2="17"
           gradientUnits="userSpaceOnUse"
         >
           <stop offset="0%" stop-color="#F59E0B" />
           <stop offset="100%" stop-color="#EA580C" />
         </linearGradient>
         <linearGradient
-          id={gradLine}
-          x1="3.36"
-          y1="20.16"
-          x2="20.64"
-          y2="20.16"
+          id={gradAnchor}
+          x1="5"
+          y1="21"
+          x2="12"
+          y2="21"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop offset="0%" stop-color="#F59E0B" />
+          <stop offset="100%" stop-color="#EA580C" />
+        </linearGradient>
+        <linearGradient
+          id={gradRest}
+          x1="16"
+          y1="21"
+          x2="20"
+          y2="21"
           gradientUnits="userSpaceOnUse"
         >
           <stop offset="0%" stop-color="#38BDF8" />
-          <stop offset="100%" stop-color="#4F46E5" />
+          <stop offset="100%" stop-color="#2563EB" />
         </linearGradient>
       </defs>
 
+      <rect x="3" y="19" width="11" height="4" rx="1.5" fill="#F59E0B" fill-opacity="0.22" />
       <path
-        class="st-ic-annotate-line"
-        d="M3.36 20H6.48M10.32 20H13.68M17.52 20H20.64"
+        class="st-ic-annotate-anchor"
+        pathLength="1"
+        d="M5 21H12"
         fill="none"
-        stroke={`url(#${gradLine})`}
+        stroke={`url(#${gradAnchor})`}
         stroke-width="2"
         stroke-linecap="round"
       />
-      <g class="st-ic-annotate-pen">
+      <path
+        d="M16 21H20"
+        fill="none"
+        stroke={`url(#${gradRest})`}
+        stroke-width="2"
+        stroke-linecap="round"
+      />
+      <g class="st-ic-annotate-bubble">
         <path
-          d={penD}
-          fill={`url(#${gradPen})`}
-          stroke={`url(#${gradPen})`}
+          d={bubbleD}
+          fill={`url(#${gradBubble})`}
+          stroke={`url(#${gradBubble})`}
           stroke-width="2"
           stroke-linejoin="round"
         />
         <path
-          d="M12.48 5.64L17.04 10.2"
+          class="st-ic-annotate-l1"
+          d="M8 7H16"
+          fill="none"
+          stroke="#FFFFFF"
+          stroke-width="2"
+          stroke-linecap="round"
+        />
+        <path
+          class="st-ic-annotate-l2"
+          d="M8 11H13"
           fill="none"
           stroke="#FFFFFF"
           stroke-width="2"

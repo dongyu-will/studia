@@ -269,7 +269,11 @@
 
   [data-slot="menu-content"].st-mobile-glass-menu
     :is([data-slot="menu-checkbox-item"], [data-slot="menu-radio-item"]) {
-    padding-inline-start: 1.75rem;
+    padding-inline-end: 2rem;
+  }
+
+  [data-slot="menu-content"].st-mobile-glass-menu [data-slot="menu-item-indicator"] {
+    inset-inline: auto 0.625rem;
   }
 
   [data-slot="menu-content"].st-mobile-divided-menu {

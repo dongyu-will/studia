@@ -7,7 +7,7 @@ description: "在 Studia 组件库（studia-ui/icons）中设计、重绘、对�
 
 ## 1. 文件落点与同步清单
 
-> 当前产品策略下图标总数冻结在 54 个，仅在大观园 2.0 真实接入反馈确有新增或替换需求时扩展。
+> 当前产品策略下图标总数随大观园 2.0 全量接入维护在 103 个，仅在确有新增或替换需求时扩展。
 
 - 公共外壳：`src/icons/IconBase.tsx`（固定 `viewBox="0 0 24 24"`）
 - 图标实现：双态组件 `src/icons/<module>.tsx` 与炫彩组件 `src/icons/luminous<Module>.tsx` 成对维护，保持几何与中心一致

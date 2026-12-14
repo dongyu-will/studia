@@ -569,11 +569,11 @@
   }
 
   :where([data-slot="menu-checkbox-item"], [data-slot="menu-radio-item"]) {
-    padding-inline-start: 1.75rem;
+    padding-inline: 0.5rem 1.75rem;
   }
 
   :where([data-slot="menu-item-indicator"]) {
-    inset-inline-start: 0.4375rem;
+    inset-inline: auto 0.5rem;
     color: var(--st-accent-text);
   }
 

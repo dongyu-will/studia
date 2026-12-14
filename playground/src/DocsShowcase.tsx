@@ -144,7 +144,7 @@ export function DocsShowcase(props: DocsShowcaseProps) {
       path: "studia-ui/icons.css",
       desc: t(
         "Luminous gradients and pure-CSS semantic micro-motion keyframes for feature icons.",
-        "54 个功能图标的炫彩渐变与纯 CSS 微动效关键帧。",
+        "103 个图标的炫彩渐变与纯 CSS 微动效关键帧。",
       ),
     },
     {

@@ -160,6 +160,68 @@ export function EyeLuminous() {
   );
 }
 
+/** Crisp teal-azure hidden eye contour with soft iris ring and bold indigo diagonal slash. */
+export function EyeOffLuminous() {
+  const uid = nextIconUid();
+  const gradSclera = `${uid}-eyeoff-sclera`;
+  const gradSlash = `${uid}-eyeoff-slash`;
+
+  const eyeD =
+    "M2.64 12C4.8 7.44 8.16 5.28 12 5.28C15.84 5.28 19.2 7.44 21.36 12C19.2 16.56 15.84 18.72 12 18.72C8.16 18.72 4.8 16.56 2.64 12Z";
+
+  return (
+    <>
+      <defs>
+        <linearGradient
+          id={gradSclera}
+          x1="2.64"
+          y1="5.28"
+          x2="21.36"
+          y2="18.72"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop offset="0%" stop-color="#14B8A6" />
+          <stop offset="100%" stop-color="#2563EB" />
+        </linearGradient>
+        <linearGradient id={gradSlash} x1="4" y1="4" x2="20" y2="20" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#0EA5E9" />
+          <stop offset="100%" stop-color="#4F46E5" />
+        </linearGradient>
+      </defs>
+
+      <g class="st-ic-eye-group">
+        <path
+          d={eyeD}
+          fill={`url(#${gradSclera})`}
+          fill-opacity="0.1"
+          stroke={`url(#${gradSclera})`}
+          stroke-width="2"
+          stroke-linejoin="round"
+        />
+        <circle
+          cx="12"
+          cy="12"
+          r="3.12"
+          fill="#0EA5E9"
+          fill-opacity="0.14"
+          stroke="#0EA5E9"
+          stroke-opacity="0.55"
+          stroke-width="2"
+        />
+      </g>
+      <path
+        class="st-ic-eye-slash"
+        pathLength="1"
+        d="M4 4L20 20"
+        fill="none"
+        stroke={`url(#${gradSlash})`}
+        stroke-width="2"
+        stroke-linecap="round"
+      />
+    </>
+  );
+}
+
 /** Crisp indigo-shackled amber-orange padlock with pure white keyhole. */
 export function LockLuminous() {
   const uid = nextIconUid();

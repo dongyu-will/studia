@@ -6,16 +6,16 @@ const { AiIcon, CopyIcon, RefreshIcon, STUDIA_ICONS, StudiaIcon, StudyHistoryIco
   StudiaIcons;
 
 describe("studia-ui/icons", () => {
-  it("exports all 54 unique feature-driven icons in canonical order", () => {
-    expect(STUDIA_ICONS).toHaveLength(54);
+  it("exports all 103 unique feature-driven icons in canonical order", () => {
+    expect(STUDIA_ICONS).toHaveLength(103);
     const names = STUDIA_ICONS.map((entry) => entry.name);
-    expect(new Set(names).size).toBe(54);
+    expect(new Set(names).size).toBe(103);
     for (const entry of STUDIA_ICONS) {
       expect(typeof entry.component).toBe("function");
     }
   });
 
-  it("renders all 54 icons in hybrid, duotone, and luminous modes with clean SVG semantics", () => {
+  it("renders all 103 icons in hybrid, duotone, and luminous modes with clean SVG semantics", () => {
     for (const entry of STUDIA_ICONS) {
       const Icon = entry.component;
       const htmlDefault = renderToString(() => <Icon />);
@@ -66,13 +66,19 @@ describe("studia-ui/icons", () => {
         <StudiaIcon name="mistakes" size={20} active />
         <StudiaIcon name="exam-paper" size={20} />
         <StudiaIcon name="split-view" size={20} />
+        <StudiaIcon name="stack-view" size={20} />
         <StudiaIcon name="annotate" size={20} />
+        <StudiaIcon name="eye-off" size={20} />
         <StudiaIcon name="suspend" size={20} />
         <StudiaIcon name="diagnostics" size={20} active />
         <StudiaIcon name="question-graph" size={20} />
         <StudiaIcon name="layout-grid" size={20} />
         <StudiaIcon name="sliders" size={20} />
         <StudiaIcon name="layers" size={20} active />
+        <StudiaIcon name="check-circle" size={20} active />
+        <StudiaIcon name="eraser" size={20} />
+        <StudiaIcon name="sparkle" size={20} active />
+        <StudiaIcon name="chevron-right" size={20} />
         <AiIcon loading size="lg" />
         <StudiaIcon name="review" loading size="md" />
         <StudyHistoryIcon loading size="sm" />
@@ -86,7 +92,9 @@ describe("studia-ui/icons", () => {
       "mistakes",
       "exam-paper",
       "split-view",
+      "stack-view",
       "annotate",
+      "eye-off",
       "suspend",
       "diagnostics",
       "question-graph",

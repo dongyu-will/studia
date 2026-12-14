@@ -37,13 +37,22 @@ export type {
   StudiaIconTone,
   StudiaIconVariant,
 } from "./types";
-export { DownloadIcon, EyeIcon, LayersIcon, LockIcon, ShuffleIcon, SlidersIcon } from "./utility";
+export {
+  DownloadIcon,
+  EyeIcon,
+  EyeOffIcon,
+  LayersIcon,
+  LockIcon,
+  ShuffleIcon,
+  SlidersIcon,
+} from "./utility";
 export {
   AnnotateIcon,
   ExamPaperIcon,
   FormulaIcon,
   MistakesIcon,
   SplitViewIcon,
+  StackViewIcon,
   SuspendIcon,
 } from "./workflow";
 export {
@@ -54,3 +63,52 @@ export {
   PrintIcon,
   ShortcutIcon,
 } from "./workspace";
+export {
+  CheckCircleIcon,
+  CheckDoubleIcon,
+  InfoIcon,
+  PauseIcon,
+  PlayCircleIcon,
+  PlayIcon,
+  RotateCcwIcon,
+  RotateCwIcon,
+  StopIcon,
+  WarningCircleIcon,
+  WarningIcon,
+} from "./status";
+export { CropIcon, EraserIcon, HandIcon, LassoIcon, PenIcon } from "./canvas";
+export {
+  BrainIcon,
+  ChatIcon,
+  CrownIcon,
+  CubeIcon,
+  DiamondIcon,
+  FileTextIcon,
+  FlagIcon,
+  FolderIcon,
+  ImageIcon,
+  SignOutIcon,
+  SparkleIcon,
+  TocIcon,
+  UserCircleIcon,
+  UserIcon,
+} from "./content";
+export {
+  ArrowDownIcon,
+  ArrowLeftIcon,
+  ArrowUpIcon,
+  CheckIcon,
+  ChevronDownIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  CloseIcon,
+  CollapseIcon,
+  ExpandIcon,
+  ExternalLinkIcon,
+  GripVerticalIcon,
+  LinkIcon,
+  MinusIcon,
+  MoreVerticalIcon,
+  PlusIcon,
+  UndoIcon,
+} from "./ui";

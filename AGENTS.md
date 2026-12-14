@@ -48,7 +48,7 @@ src/
   components/       # 27 个精选通用原语、光学双端标杆件与扩展底座
   cards/            # studia-ui/cards 5 个首屏与看板数据卡片模板 + 4 槽位卡片布局编辑器
   study/            # studia-ui/study 学习与刷题域组件及纯状态辅助函数
-  icons/            # studia-ui/icons 54 个零依赖双态与微动效图标组件
+  icons/            # studia-ui/icons 103 个零依赖双态与微动效图标组件
   styles/           # tokens、主题、表面、材质、UI SDK 皮肤、移动端、图标、数据卡片、学习样式与 Tailwind 映射
   provider/         # 最小的平台/主题配置及上下文
   optics/           # 渐进式 SVG 折射与阻尼弹簧原语

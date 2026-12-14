@@ -634,22 +634,61 @@
 
 .st-icon .st-ic-formula-sym,
 .st-icon .st-ic-suspend-slash,
+.st-icon .st-ic-eye-slash,
 .st-icon .st-ic-diag-line {
   stroke-dasharray: 1;
   stroke-dashoffset: 0;
+}
+
+.st-icon .st-ic-formula-bg {
+  fill: currentColor;
+  fill-opacity: 0.1;
+  transition: fill-opacity 220ms ease;
+}
+
+.st-icon[data-st-mode="duotone"][data-st-active="true"] .st-ic-formula-bg {
+  fill-opacity: 0.16;
+}
+
+.st-icon .st-ic-formula-var {
+  transform-origin: 17px 14px;
+}
+
+.st-icon[data-st-mode="duotone"] .st-ic-formula-var {
+  stroke: color-mix(in srgb, currentColor 76%, var(--st-surface, Canvas));
+}
+
+.st-icon[data-st-mode="duotone"][data-st-active="true"] .st-ic-formula-var {
+  stroke: currentColor;
 }
 
 .st-icon .st-ic-mistakes-x {
   transform-origin: 13.8px 12px;
 }
 
-.st-icon .st-ic-split-right:not([fill^="url"]) {
+.st-icon .st-ic-split-right:not([fill^="url"]),
+.st-icon .st-ic-stack-bottom:not([fill^="url"]) {
   fill: currentColor;
   fill-opacity: 0.16;
 }
 
-.st-icon .st-ic-annotate-pen {
-  transform-origin: 7.2px 15.6px;
+.st-icon[data-st-mode="duotone"] .st-ic-annotate-hl {
+  fill: currentColor;
+  fill-opacity: 0.14;
+  transition: fill-opacity 220ms ease;
+}
+
+.st-icon[data-st-mode="duotone"][data-st-active="true"] .st-ic-annotate-hl {
+  fill-opacity: 0.22;
+}
+
+.st-icon .st-ic-annotate-bubble {
+  transform-origin: 4px 18px;
+}
+
+.st-icon .st-ic-annotate-anchor {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
 }
 
 .st-icon .st-ic-comm-front {
@@ -896,12 +935,20 @@
   animation: st-eye-blink 400ms cubic-bezier(0.22, 1.08, 0.36, 1);
 }
 
+.st-icon[data-st-anim="true"] .st-ic-eye-slash {
+  animation: st-draw-path 380ms cubic-bezier(0.2, 0, 0, 1);
+}
+
 .st-icon[data-st-anim="true"] .st-ic-lock-shackle {
   animation: st-lock-seat 420ms cubic-bezier(0.22, 1.08, 0.36, 1);
 }
 
 .st-icon[data-st-anim="true"] .st-ic-formula-sym {
   animation: st-draw-path 420ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.st-icon[data-st-anim="true"] .st-ic-formula-var {
+  animation: st-hop 360ms cubic-bezier(0.22, 1.08, 0.36, 1) 60ms;
 }
 
 .st-icon[data-st-anim="true"] .st-ic-mistakes-x {
@@ -916,8 +963,24 @@
   animation: st-slide-x 380ms cubic-bezier(0.22, 1.08, 0.36, 1);
 }
 
-.st-icon[data-st-anim="true"] .st-ic-annotate-pen {
-  animation: st-pen-dip 420ms cubic-bezier(0.22, 1.08, 0.36, 1);
+.st-icon[data-st-anim="true"] .st-ic-stack-bottom {
+  animation: st-lift-sm 380ms cubic-bezier(0.22, 1.08, 0.36, 1);
+}
+
+.st-icon[data-st-anim="true"] .st-ic-annotate-anchor {
+  animation: st-draw-path 360ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.st-icon[data-st-anim="true"] .st-ic-annotate-bubble {
+  animation: st-hop 400ms cubic-bezier(0.22, 1.08, 0.36, 1) 40ms;
+}
+
+.st-icon[data-st-anim="true"] .st-ic-annotate-l1 {
+  animation: st-fade-pulse 340ms ease 60ms;
+}
+
+.st-icon[data-st-anim="true"] .st-ic-annotate-l2 {
+  animation: st-fade-pulse 340ms ease 110ms;
 }
 
 .st-icon[data-st-anim="true"] .st-ic-suspend-slash {
@@ -1026,6 +1089,74 @@
 
 .st-icon[data-st-anim="true"] .st-ic-layers-bot {
   animation: st-lift-sm 360ms cubic-bezier(0.22, 1.08, 0.36, 1) 90ms;
+}
+
+/* ---------- Status, Canvas, Content & UI Micro-Motion ---------- */
+.st-icon .st-ic-check-mark {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+
+.st-icon[data-st-anim="true"] .st-ic-check-mark {
+  animation: st-draw-path 360ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.st-icon .st-ic-warning-mark,
+.st-icon .st-ic-sparkle-main,
+.st-icon .st-ic-pen-tool,
+.st-icon .st-ic-eraser-body,
+.st-icon .st-ic-crown-body,
+.st-icon .st-ic-rotate-ccw,
+.st-icon .st-ic-rotate-cw,
+.st-icon .st-ic-play-tri,
+.st-icon .st-ic-signout-arrow,
+.st-icon .st-ic-arrow-u,
+.st-icon .st-ic-arrow-d,
+.st-icon .st-ic-arrow-l,
+.st-icon .st-ic-ext-arrow,
+.st-icon .st-ic-undo,
+.st-icon .st-ic-hand-palm {
+  transform-origin: 12px 12px;
+}
+
+.st-icon[data-st-anim="true"] .st-ic-warning-mark {
+  animation: st-warn-shake 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.st-icon[data-st-anim="true"] .st-ic-rotate-ccw {
+  animation: st-spin-ccw 480ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.st-icon[data-st-anim="true"] .st-ic-rotate-cw {
+  animation: st-spin-cw 480ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.st-icon[data-st-anim="true"] .st-ic-play-tri,
+.st-icon[data-st-anim="true"] .st-ic-signout-arrow {
+  animation: st-slide-x 340ms cubic-bezier(0.22, 1.08, 0.36, 1);
+}
+
+.st-icon[data-st-anim="true"] .st-ic-arrow-u,
+.st-icon[data-st-anim="true"] .st-ic-ext-arrow {
+  animation: st-arrow-lift 340ms cubic-bezier(0.22, 1.08, 0.36, 1);
+}
+
+.st-icon[data-st-anim="true"] .st-ic-arrow-d {
+  animation: st-arrow-drop 340ms cubic-bezier(0.22, 1.08, 0.36, 1);
+}
+
+.st-icon[data-st-anim="true"] .st-ic-sparkle-main,
+.st-icon[data-st-anim="true"] .st-ic-pen-tool,
+.st-icon[data-st-anim="true"] .st-ic-eraser-body {
+  animation: st-pop-tilt 380ms cubic-bezier(0.22, 1.08, 0.36, 1);
+}
+
+.st-icon[data-st-anim="true"] .st-ic-crown-body {
+  animation: st-crown-press 360ms cubic-bezier(0.22, 1.08, 0.36, 1);
+}
+
+.st-icon[data-st-anim="true"] .st-ic-hand-palm {
+  animation: st-lift-sm 340ms cubic-bezier(0.22, 1.08, 0.36, 1);
 }
 
 /* ---------- Keyframes ---------- */
