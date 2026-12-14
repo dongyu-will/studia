@@ -1,6 +1,6 @@
 # Studia — UI and study tools for Solid
 
-Studia provides 59 UI primitives and a dedicated set of study tools for SolidJS 2. Use the same API for compact desktop controls and touch-friendly mobile layouts. Choose a theme, an accent color and a surface material for each part of your app.
+Studia provides 27 curated adaptive & optical UI primitives along with dedicated dashboard cards, study tools, and feature icons for SolidJS 2. Generic headless primitives (`Checkbox`, `Accordion`, `Tabs`, `Command`, `DatePicker`, etc.) can be used directly from `@ui-sdk/solid` with `studia-ui/ui-sdk.css`. Use the same API for compact desktop controls and touch-friendly mobile layouts, and choose a theme, an accent color and a surface material for each part of your app.
 
 [Playground](https://dongyu-will.github.io/studia/) · [Component exports](src/components/index.ts) · [Design guidelines](DESIGN.md)
 

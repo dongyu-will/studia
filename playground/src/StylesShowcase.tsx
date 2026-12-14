@@ -18,7 +18,6 @@ import {
   MenuRadioGroup,
   MenuRadioItem,
   MenuTrigger,
-  Textarea,
   Toast,
   ToastClose,
   ToastDescription,
@@ -72,13 +71,14 @@ export function ComposerExample() {
 
   return (
     <div class="st-composer rounded-xl px-3 py-2.5">
-      <Textarea
+      <textarea
+        data-slot="textarea"
         rows={2}
         aria-label={t("Composer input", "输入框")}
         placeholder={t("Unified input composer...", "统一边框输入容器，输入与按钮一体化...")}
         value={text()}
-        onValueChange={(next) => setText(next)}
-        class="min-h-12 text-xs"
+        onInput={(e) => setText(e.currentTarget.value)}
+        class="min-h-12 w-full bg-transparent text-xs text-st-foreground outline-none placeholder:text-st-subtle-foreground"
       />
       <div class="mt-2 flex items-center justify-between gap-2">
         <span class="text-xs text-st-muted">

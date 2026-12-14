@@ -1,15 +1,14 @@
 import { createSignal, For } from "solid-js";
 import {
-  Badge,
   Button,
   CopyButton,
   Input,
   SegmentedControl,
   SegmentedControlItem,
-  StatusDot,
   Switch,
   useStudia,
 } from "studia-ui";
+import { PgBadge, PgStatusDot } from "./PlaygroundPrimitives";
 import { MetricCard, ProgressBreakdownCard } from "studia-ui/cards";
 import { AiIcon, CalendarIcon, StudyHistoryIcon, TargetIcon } from "studia-ui/icons";
 import {
@@ -112,7 +111,7 @@ function OverviewBentoContent() {
         <div class="st-surface flex flex-col gap-3 rounded-2xl p-4 sm:p-5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2">
-              <StatusDot tone="accent" label={t("Adaptive Controls", "自适应基础控件")} />
+              <PgStatusDot tone="accent" label={t("Adaptive Controls", "自适应基础控件")} />
             </div>
             <SegmentedControl<"all" | "due" | "mistakes">
               aria-label={t("Queue scope", "刷题范围")}
@@ -154,7 +153,7 @@ function OverviewBentoContent() {
           icon={<CalendarIcon variant="luminous" size={16} />}
           value={124}
           unit={t("days", "天")}
-          badge={<Badge tone="accent">{t("Sprint", "冲刺阶段")}</Badge>}
+          badge={<PgBadge tone="accent">{t("Sprint", "冲刺阶段")}</PgBadge>}
           caption={t("Solid opaque reading & metric surface", "实体高对比数据与阅读表面")}
           details={[
             { label: t("This week", "本周完成"), value: t("48 Qs", "48 题") },
@@ -168,9 +167,9 @@ function OverviewBentoContent() {
               <StudyHistoryIcon variant="duotone" size={16} />
               {t("Active Surface & Platform", "当前渲染域与材质")}
             </span>
-            <Badge variant="outline" size="sm">
+            <PgBadge variant="outline" size="sm">
               {studia.platform()} · {studia.material()}
-            </Badge>
+            </PgBadge>
           </div>
 
           <div
@@ -220,8 +219,8 @@ export function OverviewShowcase(props: OverviewShowcaseProps) {
     {
       title: t("Modular domain extensions", "解耦的领域扩展子入口"),
       desc: t(
-        "Adopt core controls standalone or add studia-ui/cards, studia-ui/study, and zero-dep studia-ui/icons.",
-        "59 个核心原语之外，按需挂载数据卡、学习组件或 54 枚零依赖双态图标。",
+        "Adopt 27 core primitives standalone or add studia-ui/cards, studia-ui/study, and zero-dep studia-ui/icons.",
+        "27 个精选核心原语之外，按需挂载数据卡、学习组件或 54 枚零依赖双态图标。",
       ),
     },
     {
@@ -238,12 +237,12 @@ export function OverviewShowcase(props: OverviewShowcaseProps) {
       {/* Open-Source Landing Hero */}
       <header class="flex flex-col gap-4 border-b border-st-separator pb-8">
         <div class="flex flex-wrap items-center gap-2 text-xs text-st-muted">
-          <Badge tone="accent" size="sm">
+          <PgBadge tone="accent" size="sm">
             Open Source · MIT
-          </Badge>
-          <Badge variant="outline" size="sm">
+          </PgBadge>
+          <PgBadge variant="outline" size="sm">
             v0.1.0
-          </Badge>
+          </PgBadge>
           <span class="font-mono text-st-subtle-foreground">
             SolidJS 2 · @ui-sdk/solid · Tailwind 4
           </span>
@@ -258,8 +257,8 @@ export function OverviewShowcase(props: OverviewShowcaseProps) {
 
         <p class="max-w-2xl text-sm leading-relaxed text-st-muted sm:text-[15px]">
           {t(
-            "59 adaptive core primitives paired with domain-agnostic dashboard cards, study tools, 54 feature icons, and progressive optical glass — shipped as strict TSX + Tailwind CSS 4 tokens.",
-            "提供 59 个桌面/移动自适应基础原语，以及可按需引入的首屏数据卡片、刷题组件、54 枚零依赖功能图标与渐进式 SVG 光学玻璃效果。",
+            "27 curated adaptive & optical primitives paired with domain-agnostic dashboard cards, study tools, 54 feature icons, and progressive SVG glass — shipped as strict TSX + Tailwind CSS 4 tokens.",
+            "聚焦 27 个打磨完备的交互原语与光学双端标杆件，结合可按需引入的看板数据卡、学习工具、54 枚零依赖功能图标与渐进式 SVG 液态玻璃。",
           )}
         </p>
 

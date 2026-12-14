@@ -1,3 +1,4 @@
+import type { JSX } from "@solidjs/web";
 import { createEffect, createSignal, createUniqueId, For, Show } from "solid-js";
 import {
   Button,
@@ -9,10 +10,6 @@ import {
   SheetContent,
   SheetTitle,
   SheetTrigger,
-  Sidebar,
-  SidebarContent,
-  SidebarGroup,
-  SidebarItem,
 } from "studia-ui";
 import { ListIcon } from "studia-ui/icons";
 import { ChevronRightIcon } from "./ChromeIcons";
@@ -78,8 +75,8 @@ const categories = [
     label: () => t("Inputs & controls", "输入与控件"),
     description: () =>
       t(
-        "Adaptive buttons, segmented controls, search inputs, rich query editors, and form primitives.",
-        "自适应按钮、分段选择、表单输入、行内编辑、选择器和结构化搜索控件。",
+        "Adaptive buttons, segmented controls, optical form inputs, inline editing, and rich structured search.",
+        "自适应按钮、分段选择、光学表单控件、行内编辑与结构化搜索控件。",
       ),
     importPath: "studia-ui",
     cssPath: "studia-ui/core.css",
@@ -108,48 +105,26 @@ const categories = [
       },
       {
         id: "form-controls",
-        label: () => t("Form controls", "表单控件"),
+        label: () => t("Optical & adaptive controls", "光学与双端表单控件"),
         subtitle: () =>
           t(
-            "Field wrapper, checkboxes, radio groups, switches, and continuous sliders.",
-            "表单字段校验包裹、复选、单选、开关与滑动条。",
+            "Adaptive Select (popover on desktop, sheet on mobile), Input, optical Switch, Slider, and ToggleGroup.",
+            "自适应 Select（桌面弹层 / 移动抽屉）、Input、光学 Switch、Slider 与 ToggleGroup。",
           ),
         platform: "both",
         keywords: [
           "Input",
-          "Field",
-          "Checkbox",
-          "RadioGroup",
+          "Select",
           "Switch",
           "Slider",
+          "ToggleGroup",
+          "Meter",
           "form",
-          "checkbox",
-          "radio",
+          "select",
           "switch",
           "slider",
           "表单",
-        ],
-      },
-      {
-        id: "pickers",
-        label: () => t("Pickers & upload", "选择器与上传"),
-        subtitle: () =>
-          t(
-            "Adaptive Select & Combobox that stay popovers on desktop and become sheets on mobile.",
-            "桌面端弹出列表、移动端自动切换抽屉的 Select 与 Combobox。",
-          ),
-        platform: "both",
-        keywords: [
-          "Select",
-          "Combobox",
-          "DatePicker",
-          "FileUpload",
-          "select",
-          "combobox",
-          "datepicker",
-          "upload",
-          "选择",
-          "上传",
+          "光学",
         ],
       },
       {
@@ -204,8 +179,8 @@ const categories = [
     label: () => t("Navigation", "导航与结构"),
     description: () =>
       t(
-        "Sidebars, toolbars, mobile TabBars, tabs, accordions, breadcrumbs, trees, and pagination.",
-        "侧栏与工具栏、移动底栏 TabBar、选项卡、目录树、面包屑与分页器。",
+        "Interactive card surfaces, navigation items, toolbars, and mobile TabBars.",
+        "交互卡片表面、导航项、工具栏与移动底栏 TabBar。",
       ),
     importPath: "studia-ui",
     cssPath: "studia-ui/core.css",
@@ -215,44 +190,11 @@ const categories = [
         label: () => t("Cards & navigation", "卡片与导航"),
         subtitle: () =>
           t(
-            "Sidebar adapts alongside desktop toolbars and transforms into mobile TabBars.",
-            "桌面侧栏与工具栏，移动端可预览浮动 TabBar 形态。",
+            "Interactive surfaces, nav items, desktop toolbars, and mobile TabBar morphology.",
+            "交互表面、导航项、桌面工具栏与移动端浮动 TabBar 形态。",
           ),
         platform: "both",
-        keywords: [
-          "Sidebar",
-          "TabBar",
-          "Toolbar",
-          "sidebar",
-          "tabbar",
-          "toolbar",
-          "navigation",
-          "导航",
-        ],
-      },
-      {
-        id: "tabs-disclosure",
-        label: () => t("Tabs, tree & pages", "标签、树与分页"),
-        subtitle: () =>
-          t(
-            "Tabs, Accordion, Breadcrumb, Tree view, and responsive Pagination.",
-            "选项卡、手风琴、面包屑、可展开目录树与分页器。",
-          ),
-        platform: "both",
-        keywords: [
-          "Tabs",
-          "Accordion",
-          "Tree",
-          "Breadcrumb",
-          "Pagination",
-          "tabs",
-          "accordion",
-          "tree",
-          "pagination",
-          "标签",
-          "树",
-          "分页",
-        ],
+        keywords: ["TabBar", "Toolbar", "NavigationBar", "tabbar", "toolbar", "navigation", "导航"],
       },
     ],
   },
@@ -262,36 +204,12 @@ const categories = [
     label: () => t("Data & canvas", "数据与画布"),
     description: () =>
       t(
-        "Progress meters, badges, timelines, search highlighting, heatmap grids, transfer boards, and graph canvases.",
-        "进度与状态展示、分词匹配高亮、热力网格、跨栏看板与节点关系画布。",
+        "Search highlighting, heatmap grids, transfer boards, and node-link graph canvases.",
+        "分词匹配高亮、热力网格、跨栏看板与节点关系画布。",
       ),
     importPath: "studia-ui",
     cssPath: "studia-ui/core.css",
     examples: [
-      {
-        id: "data-display",
-        label: () => t("Feedback & data", "进度、徽标与时间线"),
-        subtitle: () =>
-          t(
-            "Progress rings/bars, Meters, Badges, StatusDots, Avatars, and Timelines.",
-            "进度条、度量计、徽标、状态点、头像与时间线。",
-          ),
-        platform: "desktop",
-        keywords: [
-          "Progress",
-          "Meter",
-          "Badge",
-          "StatusDot",
-          "Avatar",
-          "Timeline",
-          "progress",
-          "meter",
-          "badge",
-          "timeline",
-          "进度",
-          "时间线",
-        ],
-      },
       {
         id: "highlight",
         label: () => t("Search & highlights", "搜索与高亮"),
@@ -353,8 +271,8 @@ const categories = [
     label: () => t("Overlays & feedback", "弹层与反馈"),
     description: () =>
       t(
-        "Portaled dialogs, bottom sheets, menus, command palettes, filter popovers, tooltips, and toasts inheriting scope tokens.",
-        "自动继承作用域主题与双端形态的弹窗、抽屉、菜单、筛选气泡、提示与划词悬浮栏。",
+        "Portaled dialogs, bottom sheets, morph menus, filter popovers, tooltips, and toasts inheriting scope tokens.",
+        "自动继承作用域主题与双端形态的弹窗、抽屉、变形菜单、筛选气泡、提示与划词悬浮栏。",
       ),
     importPath: "studia-ui",
     cssPath: "studia-ui/core.css",
@@ -375,11 +293,11 @@ const categories = [
         label: () => t("Anchored dialog", "锚定弹窗"),
         subtitle: () =>
           t(
-            "Dialog modals, AlertDialogs, and expandable Sheets with mobile bottom presentation.",
-            "居中或顶部锚定弹窗、确认框与移动端底部抽屉。",
+            "Anchored Dialog modals and expandable Sheets with mobile bottom presentation.",
+            "居中或顶部锚定弹窗与移动端底部抽屉。",
           ),
         platform: "both",
-        keywords: ["Dialog", "Sheet", "AlertDialog", "dialog", "sheet", "modal", "弹窗", "抽屉"],
+        keywords: ["Dialog", "Sheet", "dialog", "sheet", "modal", "弹窗", "抽屉"],
       },
       {
         id: "morph-menu",
@@ -391,26 +309,6 @@ const categories = [
           ),
         platform: "both",
         keywords: ["Menu", "MenuTrigger", "MenuContent", "menu", "dropdown", "菜单"],
-      },
-      {
-        id: "command-overlays",
-        label: () => t("Command & popovers", "命令面板与轻弹层"),
-        subtitle: () =>
-          t(
-            "Filterable Command list, Popover cards, and right-click / long-press ContextMenu.",
-            "支持实时过滤的命令面板、信息气泡卡与右键菜单。",
-          ),
-        platform: "both",
-        keywords: [
-          "Command",
-          "Popover",
-          "ContextMenu",
-          "command",
-          "popover",
-          "contextmenu",
-          "命令",
-          "弹层",
-        ],
       },
       {
         id: "filter-popover",
@@ -936,6 +834,33 @@ interface DirectoryProps {
 
 type DirectorySection = "docs" | ComponentSection;
 
+function DirGroup(props: { label: string; children: JSX.Element }) {
+  return (
+    <div class="pg-dir-group">
+      <h2 class="pg-dir-group-label">{props.label}</h2>
+      {props.children}
+    </div>
+  );
+}
+
+function DirItem(props: {
+  href: string;
+  active?: boolean;
+  onClick?: (event: MouseEvent) => void;
+  children: JSX.Element;
+}) {
+  return (
+    <a
+      href={props.href}
+      data-active={props.active ? "true" : undefined}
+      onClick={(event) => props.onClick?.(event)}
+      class="pg-dir-item st-focus-ring"
+    >
+      <span class="pg-dir-item-label">{props.children}</span>
+    </a>
+  );
+}
+
 function DirectoryItems(props: {
   selection: CatalogSelection;
   section: DirectorySection;
@@ -984,13 +909,13 @@ function DirectoryItems(props: {
       {(example) => {
         const target: CatalogSelection = { kind: "component", category, example };
         return (
-          <SidebarItem
+          <DirItem
             href={selectionToHash(target)}
             active={isExampleActive(example.id)}
             onClick={(event) => handleLinkClick(event, target)}
           >
             {example.label()}
-          </SidebarItem>
+          </DirItem>
         );
       }}
     </For>
@@ -1004,22 +929,22 @@ function DirectoryItems(props: {
       <Show
         when={props.section !== "docs"}
         fallback={
-          <SidebarGroup label={t("Documentation", "使用文档")}>
+          <DirGroup label={t("Documentation", "使用文档")}>
             <For each={DOC_SECTIONS}>
               {(docSection) => {
                 const target: CatalogSelection = { kind: "docs", activeSectionId: docSection.id };
                 return (
-                  <SidebarItem
+                  <DirItem
                     href={selectionToHash(target)}
                     active={isDocActive(docSection.id)}
                     onClick={(event) => handleLinkClick(event, target)}
                   >
                     {docSection.label()}
-                  </SidebarItem>
+                  </DirItem>
                 );
               }}
             </For>
-          </SidebarGroup>
+          </DirGroup>
         }
       >
         <Show
@@ -1027,9 +952,7 @@ function DirectoryItems(props: {
           fallback={
             <For each={sectionCategories()}>
               {(category) => (
-                <SidebarGroup label={category.label()}>
-                  {renderComponentItems(category)}
-                </SidebarGroup>
+                <DirGroup label={category.label()}>{renderComponentItems(category)}</DirGroup>
               )}
             </For>
           }
@@ -1044,7 +967,7 @@ function DirectoryItems(props: {
                   props.selection.category.id === category.id;
 
                 return (
-                  <div class="st-sidebar-group">
+                  <div class="pg-dir-group">
                     <button
                       type="button"
                       aria-expanded={isExpanded() ? "true" : "false"}
@@ -1112,19 +1035,19 @@ export function CatalogDirectory(props: DirectoryProps) {
   return (
     <Show when={activeSection()}>
       {(section) => (
-        <Sidebar
+        <aside
           ref={sidebarEl}
-          width="14.5rem"
-          class="catalog-sidebar hidden lg:flex shrink-0 sticky top-14 z-10 h-[calc(100dvh-3.5rem)] overflow-y-auto border-r border-st-separator bg-st-background"
+          aria-label={t("Directory", "导航目录")}
+          class="catalog-sidebar hidden lg:flex flex-col shrink-0 sticky top-14 z-10 h-[calc(100dvh-3.5rem)] overflow-y-auto border-r border-st-separator bg-st-background"
         >
-          <SidebarContent class="px-3 py-4">
+          <div class="flex flex-1 flex-col gap-4 px-3 py-4">
             <DirectoryItems
               selection={props.selection}
               section={section()}
               onSelect={props.onSelect}
             />
-          </SidebarContent>
-        </Sidebar>
+          </div>
+        </aside>
       )}
     </Show>
   );
@@ -1196,7 +1119,7 @@ export function CategoryPicker(props: DirectoryProps) {
           </div>
 
           <div class="flex flex-col gap-2 border-b border-st-separator px-4 pb-3">
-            <SidebarItem
+            <DirItem
               href={selectionToHash({ kind: "overview" })}
               active={props.selection.kind === "overview"}
               onClick={(event) => {
@@ -1208,7 +1131,7 @@ export function CategoryPicker(props: DirectoryProps) {
               }}
             >
               {t("Intro & Overview", "项目介绍")}
-            </SidebarItem>
+            </DirItem>
 
             <SegmentedControl<DirectorySection>
               fullWidth

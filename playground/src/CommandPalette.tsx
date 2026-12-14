@@ -1,4 +1,3 @@
-import { For, onCleanup } from "solid-js";
 import {
   Command,
   CommandEmpty,
@@ -8,11 +7,9 @@ import {
   CommandItem,
   CommandItemText,
   CommandList,
-  Dialog,
-  DialogBackdrop,
-  DialogContent,
-  DialogTitle,
-} from "studia-ui";
+} from "@ui-sdk/solid/command";
+import { For, onCleanup } from "solid-js";
+import { Dialog, DialogBackdrop, DialogContent, DialogTitle } from "studia-ui";
 import {
   CATALOG_CATEGORIES,
   DOC_SECTIONS,
@@ -74,7 +71,7 @@ export function CommandPalette(props: CommandPaletteProps) {
         <DialogTitle class="sr-only">
           {t("Search Studia components", "搜索 Studia 组件与示例")}
         </DialogTitle>
-        <Command bordered={false} onAction={handleAction}>
+        <Command class="pg-command-palette" onAction={handleAction}>
           <CommandInput
             autofocus
             aria-label={t("Search components", "搜索组件")}

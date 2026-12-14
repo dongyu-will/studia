@@ -1,13 +1,12 @@
 import { createEffect, createSignal, For, lazy, Loading, Match, onCleanup, Switch } from "solid-js";
 import {
   Button,
-  Kbd,
   SegmentedControl,
   SegmentedControlItem,
-  Skeleton,
   StudiaProvider,
   type AppearanceMode,
 } from "studia-ui";
+import { PgKbd, PgSkeleton } from "./PlaygroundPrimitives";
 import { SearchIcon } from "studia-ui/icons";
 import {
   CatalogDirectory,
@@ -34,9 +33,9 @@ const OverviewShowcase = lazy(() => import("./OverviewShowcase"), { export: "Ove
 function RouteLoadingFallback() {
   return (
     <div class="flex flex-col gap-4 py-2" aria-busy="true" aria-label={t("Loading view", "加载中")}>
-      <Skeleton class="h-8 w-56 rounded-lg" />
-      <Skeleton class="h-4 w-80 max-w-full rounded-md" />
-      <Skeleton class="mt-2 h-56 w-full rounded-2xl" />
+      <PgSkeleton class="h-8 w-56 rounded-lg" />
+      <PgSkeleton class="h-4 w-80 max-w-full rounded-md" />
+      <PgSkeleton class="mt-2 h-56 w-full rounded-2xl" />
     </div>
   );
 }
@@ -165,9 +164,9 @@ function AppHeader(props: AppHeaderProps) {
           >
             <SearchIcon size={14} />
             <span class="hidden lg:inline text-xs">{t("Search…", "搜索…")}</span>
-            <Kbd size="sm" class="hidden lg:inline-flex">
+            <PgKbd size="sm" class="hidden lg:inline-flex">
               ⌘K
-            </Kbd>
+            </PgKbd>
           </Button>
 
           {/* Unified compact appearance + language bar */}

@@ -1,13 +1,7 @@
 import { createMemo, createSignal, For, Match, Show, Switch } from "solid-js";
 import type { JSX } from "@solidjs/web";
-import {
-  Badge,
-  Button,
-  SegmentedControl,
-  SegmentedControlItem,
-  Toggle,
-  ToggleGroup,
-} from "studia-ui";
+import { Button, SegmentedControl, SegmentedControlItem, Toggle, ToggleGroup } from "studia-ui";
+import { PgBadge } from "./PlaygroundPrimitives";
 import {
   ActionListCard,
   CARD_GRID_SIZES,
@@ -376,7 +370,7 @@ export function ActionListCardExample() {
       <Show when={lastAction()}>
         {(msg) => (
           <div role="status" class="flex items-center gap-2 text-xs text-st-muted">
-            <Badge tone="accent">{t("Action", "触发动作")}</Badge>
+            <PgBadge tone="accent">{t("Action", "触发动作")}</PgBadge>
             <span>{msg()}</span>
           </div>
         )}
@@ -442,9 +436,9 @@ export function QuickSearchCardExample() {
 
       <Show when={submittedQuery() !== null}>
         <div class="flex flex-wrap items-center gap-2 text-xs text-st-muted" role="status">
-          <Badge variant="outline">
+          <PgBadge variant="outline">
             {t("Submitted", "已检索")}: {submittedQuery() || t("(empty)", "（空）")}
-          </Badge>
+          </PgBadge>
         </div>
       </Show>
     </div>
@@ -506,9 +500,9 @@ export function CalloutCardExample() {
 
       <Show when={calloutClicks() > 0}>
         <div class="flex flex-wrap items-center gap-2 text-xs text-st-muted" role="status">
-          <Badge tone="accent">
+          <PgBadge tone="accent">
             {t("Callout clicks", "占位卡点击")}: {calloutClicks()}
-          </Badge>
+          </PgBadge>
         </div>
       </Show>
     </div>

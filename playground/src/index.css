@@ -19,28 +19,131 @@ html {
 }
 
 .catalog-sidebar {
-  width: 15rem;
+  width: 14.5rem;
 }
 
-.catalog-items .st-sidebar-item {
-  min-height: 2rem;
+.catalog-items .pg-dir-group,
+.pg-dir-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.catalog-items .pg-dir-group-label {
+  margin: 0 0 0.125rem;
+  padding: var(--st-space-xs) 0.625rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--st-muted);
+}
+
+.pg-dir-item {
+  display: flex;
+  align-items: center;
   gap: 0.625rem;
+  width: 100%;
+  min-height: 2rem;
+  padding: 0.35rem var(--st-space-sm);
+  border: 0;
+  border-radius: var(--st-field-radius);
+  background: transparent;
+  color: var(--st-muted);
+  font-family: inherit;
   font-size: 0.8125rem;
+  font-weight: 500;
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+  transition:
+    background-color var(--st-motion-state) var(--st-ease-state),
+    color var(--st-motion-state) var(--st-ease-state);
 }
 
-.catalog-items .st-sidebar-group-label {
-  padding-inline: 0.625rem;
-  margin-bottom: 0.125rem;
+@media (hover: hover) {
+  .pg-dir-item:not([data-active="true"]):hover {
+    background-color: var(--st-surface-subtle);
+    color: var(--st-foreground);
+  }
 }
 
-.catalog-items .st-sidebar-item[data-active="true"] {
+.pg-dir-item[data-active="true"] {
   background-color: var(--st-accent-bg);
   color: var(--st-accent-text);
+  font-weight: 600;
 }
 
-.catalog-items .st-sidebar-item-label {
+.pg-dir-item-label {
+  flex: 1 1 auto;
+  min-width: 0;
   white-space: normal;
   overflow-wrap: anywhere;
+}
+
+.pg-command-palette {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  background-color: var(--st-surface);
+  color: var(--st-foreground);
+}
+
+.pg-command-palette [data-slot="command-input"] {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border: 0;
+  border-bottom: 1px solid var(--st-separator);
+  background: transparent;
+  color: var(--st-foreground);
+  font-family: inherit;
+  font-size: var(--st-font-size-body);
+  outline: none;
+}
+
+.pg-command-palette [data-slot="command-input"]::placeholder {
+  color: var(--st-subtle-foreground);
+}
+
+.pg-command-palette [data-slot="command-empty"] {
+  padding: 1.5rem 1rem;
+  text-align: center;
+  font-size: var(--st-font-size-control);
+  color: var(--st-muted);
+}
+
+.pg-command-palette [data-slot="command-empty"]:not([data-empty]) {
+  display: none;
+}
+
+.pg-command-palette [data-slot="command-list"] {
+  max-height: 20rem;
+  overflow-y: auto;
+  padding: 0.375rem;
+}
+
+.pg-command-palette [data-slot="command-group-label"] {
+  padding: 0.375rem 0.625rem 0.25rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: var(--st-subtle-foreground);
+}
+
+.pg-command-palette [data-slot="command-item"] {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.125rem;
+  padding: 0.375rem 0.625rem;
+  border-radius: 0.5rem;
+  font-size: var(--st-font-size-control);
+  color: var(--st-foreground);
+  cursor: pointer;
+}
+
+.pg-command-palette [data-slot="command-item"]:is([data-highlighted], [data-selected]) {
+  background-color: var(--st-surface-hover);
 }
 
 .catalog-search::-webkit-search-cancel-button {

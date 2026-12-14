@@ -1,6 +1,7 @@
 import { createSignal, For, Show } from "solid-js";
-import { Badge, Button, SegmentedControl, SegmentedControlItem, Switch } from "studia-ui";
+import { Button, SegmentedControl, SegmentedControlItem, Switch } from "studia-ui";
 import { ListIcon } from "studia-ui/icons";
+import { PgBadge } from "./PlaygroundPrimitives";
 import {
   OptionItem,
   OptionList,
@@ -45,12 +46,12 @@ export function QuestionCardExample() {
       <QuestionCard padding={padding()} compact={compact()}>
         <QuestionCardHeader>
           <QuestionCardMeta index="12">
-            <Badge variant="subtle" size="sm">
+            <PgBadge variant="subtle" size="sm">
               {t("2024 Exam I · Calculus", "2024 考研数一 · 高等数学")}
-            </Badge>
-            <Badge tone="warning" size="sm">
+            </PgBadge>
+            <PgBadge tone="warning" size="sm">
               {t("Fuzzy", "模糊")}
-            </Badge>
+            </PgBadge>
           </QuestionCardMeta>
           <QuestionCardActions>
             <Button
@@ -223,9 +224,9 @@ export function OptionListExample() {
           {selected().length > 0 ? selected().join(", ").toUpperCase() : t("None", "无")}
         </span>
         <Show when={revealed()}>
-          <Badge tone="success">
+          <PgBadge tone="success">
             {t("Answer", "正确答案")}: {correctValues().join(", ").toUpperCase()}
-          </Badge>
+          </PgBadge>
         </Show>
       </div>
     </div>
@@ -326,9 +327,9 @@ export function ReviewBarExample() {
         </span>
         <Show when={selectedRating()}>
           {(rating) => (
-            <Badge tone="accent">
+            <PgBadge tone="accent">
               {t("Rated", "已评")}: {rating()}
-            </Badge>
+            </PgBadge>
           )}
         </Show>
       </div>

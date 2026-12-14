@@ -43,8 +43,6 @@ describe("runtime barrel entrypoint smoke tests", () => {
     expect(typeof StudiaCore.Button).toBe("function");
     expect(typeof StudiaCore.Dialog).toBe("function");
     expect(typeof StudiaCore.DialogContent).toBe("function");
-    expect(typeof StudiaCore.DatePicker).toBe("function");
-    expect(typeof StudiaCore.DatePickerContent).toBe("function");
     expect(typeof StudiaCore.Popover).toBe("function");
     expect(typeof StudiaCore.PopoverContent).toBe("function");
     expect(typeof StudiaCore.Select).toBe("function");
@@ -245,21 +243,10 @@ describe("runtime barrel entrypoint smoke tests", () => {
 
   it("renders StudiaProvider, every portaled overlay part, and study components with consistent scope attrs", () => {
     const {
-      AlertDialog,
-      AlertDialogBackdrop,
-      AlertDialogContent,
       Button,
-      Combobox,
-      ComboboxContent,
-      ComboboxInput,
-      DatePicker,
-      DatePickerContent,
-      DatePickerInput,
       Dialog,
       DialogBackdrop,
       DialogContent,
-      HoverCard,
-      HoverCardContent,
       Menu,
       MenuContent,
       MenuSub,
@@ -304,25 +291,10 @@ describe("runtime barrel entrypoint smoke tests", () => {
     const html = renderToString(() => (
       <StudiaProvider platform="mobile" appearance="dark" material="glass" accent="amber">
         <Button variant="primary">Submit</Button>
-        <AlertDialog open>
-          <AlertDialogBackdrop data-testid="alert-dialog-backdrop" />
-          <AlertDialogContent data-testid="alert-dialog-content">Alert</AlertDialogContent>
-        </AlertDialog>
-        <Combobox open>
-          <ComboboxInput />
-          <ComboboxContent data-testid="combobox-content">Options</ComboboxContent>
-        </Combobox>
-        <DatePicker open>
-          <DatePickerInput />
-          <DatePickerContent data-testid="date-picker-content">Calendar</DatePickerContent>
-        </DatePicker>
         <Dialog open>
           <DialogBackdrop data-testid="dialog-backdrop" />
           <DialogContent data-testid="dialog-content">Modal</DialogContent>
         </Dialog>
-        <HoverCard open>
-          <HoverCardContent data-testid="hover-card-content">Preview</HoverCardContent>
-        </HoverCard>
         <Menu open>
           <MenuContent data-testid="menu-content">
             <MenuSub open>
@@ -358,13 +330,8 @@ describe("runtime barrel entrypoint smoke tests", () => {
     ));
 
     const renderedOverlayTestIds = [
-      "alert-dialog-backdrop",
-      "alert-dialog-content",
-      "combobox-content",
-      "date-picker-content",
       "dialog-backdrop",
       "dialog-content",
-      "hover-card-content",
       "menu-content",
       "menu-sub-content",
       "popover-content",

@@ -1,7 +1,6 @@
 import type { JSX } from "@solidjs/web";
 import { createSignal, Show } from "solid-js";
 import {
-  Badge,
   Button,
   readViewportMetrics,
   resolvePlatform,
@@ -14,6 +13,7 @@ import type { MaterialMode, ResolvedPlatform } from "studia-ui";
 import type { ExamplePlatformMode } from "./CatalogDirectory";
 import { MonitorIcon, SmartphoneIcon } from "./ChromeIcons";
 import { t } from "./language";
+import { PgBadge } from "./PlaygroundPrimitives";
 
 export interface ExampleStageProps {
   id: string;
@@ -92,9 +92,9 @@ export function ExampleStage(props: ExampleStageProps) {
             <Show
               when={props.platform === "both"}
               fallback={
-                <Badge variant="subtle" size="sm">
+                <PgBadge variant="subtle" size="sm">
                   {t("Mobile only · 390px", "仅移动端 · 390px")}
-                </Badge>
+                </PgBadge>
               }
             >
               <SegmentedControl<ResolvedPlatform>

@@ -1,6 +1,5 @@
 import { createSignal, For, Show } from "solid-js";
 import {
-  Badge,
   Button,
   clearBrowserSelection,
   createSelectionAnchor,
@@ -25,6 +24,7 @@ import {
   type TransferLists,
 } from "studia-ui";
 import { t } from "./language";
+import { PgBadge } from "./PlaygroundPrimitives";
 
 export function FilterPopoverExample() {
   const [status, setStatus] = createSignal("all");
@@ -90,15 +90,15 @@ export function FilterPopoverExample() {
         />
       </div>
       <div class="flex flex-wrap items-center gap-1.5 text-xs">
-        <Badge variant="outline">
+        <PgBadge variant="outline">
           {t("Status", "状态")}: {status()}
-        </Badge>
-        <Badge variant="outline">
+        </PgBadge>
+        <PgBadge variant="outline">
           {t("Topic", "专题")}: {topic()}
-        </Badge>
-        <Badge tone="accent">
+        </PgBadge>
+        <PgBadge tone="accent">
           {t("Sort", "排序")}: {sort()}
-        </Badge>
+        </PgBadge>
       </div>
     </div>
   );

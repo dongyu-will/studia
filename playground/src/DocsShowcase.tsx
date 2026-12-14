@@ -1,5 +1,6 @@
 import { For } from "solid-js";
-import { Badge, Button, CopyButton } from "studia-ui";
+import { Button, CopyButton } from "studia-ui";
+import { PgBadge } from "./PlaygroundPrimitives";
 import {
   CATALOG_CATEGORIES,
   findExampleById,
@@ -107,8 +108,8 @@ export function DocsShowcase(props: DocsShowcaseProps) {
     {
       path: "studia-ui/core.css",
       desc: t(
-        "Design tokens, light/dark themes, surfaces, sticky header frost, and all 59 core component styles.",
-        "核心视觉 Token、深浅色主题、表面材质、粘性页头磨砂与 59 个核心组件样式。",
+        "Design tokens, light/dark themes, surfaces, sticky header frost, and all 27 core primitive styles.",
+        "核心视觉 Token、深浅色主题、表面材质、粘性页头磨砂与 27 个核心原语样式。",
       ),
     },
     {
@@ -140,6 +141,13 @@ export function DocsShowcase(props: DocsShowcaseProps) {
       ),
     },
     {
+      path: "studia-ui/ui-sdk.css",
+      desc: t(
+        "Opt-in slot skin for generic @ui-sdk/solid primitives (Checkbox, Accordion, Tabs, Command, DatePicker, etc.).",
+        "按需引入的 @ui-sdk/solid 通用槽位皮肤（可直接搭配 Checkbox、Accordion、Tabs、Command 等无头原语使用）。",
+      ),
+    },
+    {
       path: "studia-ui/styles.css",
       desc: t(
         "Combined core.css + study.css entry (mobile.css, ui-sdk.css, cards.css, and icons.css remain opt-in).",
@@ -153,8 +161,8 @@ export function DocsShowcase(props: DocsShowcaseProps) {
       entry: "studia-ui",
       categoryId: "inputs",
       summary: t(
-        "59 core adaptive primitives + StudiaProvider + individual subpaths (e.g. studia-ui/button).",
-        "59 个双端自适应核心控件与 StudiaProvider（同时提供各组件独立子入口如 studia-ui/button）。",
+        "27 polished core primitives (adaptive controls, optical glass, and rich interactive primitives) + StudiaProvider + subpaths; pair generic @ui-sdk/solid primitives with studia-ui/ui-sdk.css.",
+        "27 个精选核心原语（光学双端标杆件、高阶交互原语与扩展底座）及 StudiaProvider；通用无头控件可直接使用 @ui-sdk/solid + studia-ui/ui-sdk.css。",
       ),
     },
     {
@@ -198,9 +206,9 @@ export function DocsShowcase(props: DocsShowcaseProps) {
         <div class="flex flex-wrap items-center gap-2 text-xs text-st-muted">
           <span>{t("Documentation", "使用文档")}</span>
           <span aria-hidden="true">/</span>
-          <Badge variant="outline" size="sm">
+          <PgBadge variant="outline" size="sm">
             v0.1.0 · MIT
-          </Badge>
+          </PgBadge>
         </div>
         <h1 class="text-2xl font-semibold tracking-[-0.02em] text-st-foreground sm:text-[26px]">
           {t("Getting Started with Studia", "快速上手 Studia")}

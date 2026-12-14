@@ -46,7 +46,6 @@ const RUNTIME_OR_OPTIONAL_ST_VARS = new Set([
   "--st-segmented-gap",
   "--st-segmented-highlight",
   "--st-segmented-px",
-  "--st-sidebar-width",
 ]);
 
 describe("extracted stylesheet architecture & token integrity", () => {
@@ -233,24 +232,11 @@ describe("extracted stylesheet architecture & token integrity", () => {
     expect(mobileCss).toContain("--st-mobile-surface-bg: var(--st-mobile-glass-tint);");
     expect(mobileCss).not.toContain('[data-material="glass"]\n      [data-material="solid"]');
     expect(materialsCss).toContain(".st-slider-thumb:not([data-disabled], [data-dragging]):hover");
-    expect(materialsCss).not.toMatch(
-      /calendar-day"\):focus-visible\s*\{[^}]*outline-offset:\s*-2px/,
-    );
     expect(mobileCss).toContain('[data-slot="menu-radio-item"]');
     expect(studyCss).toContain('[data-platform="mobile"] .st-mastery-pill');
     expect(studyCss).toContain('.st-question-card[data-compact="true"]');
     expect(readStyle("icons.css")).not.toMatch(/var\(\s*--st-[a-z0-9-]+\s*\)/);
 
-    expect(materialsCss).toContain(".st-combobox-select-all");
-    expect(materialsCss).toContain(".st-combobox-create");
-    expect(materialsCss).toContain(".st-empty-state-extra");
-    expect(materialsCss).toContain(".st-command-empty:not([data-empty])");
-    expect(materialsCss).toContain(
-      ".st-calendar-day:is([data-in-range], [data-range-middle]):not(",
-    );
-    expect(materialsCss).toContain(".st-tree-item:focus-visible");
-    expect(materialsCss).toContain(".st-timeline-item:focus-visible");
     expect(materialsCss).toContain(".st-select-trigger:is(:focus-visible, [data-open])");
-    expect(materialsCss).toContain(".st-tabs-tab:focus-visible");
   });
 });

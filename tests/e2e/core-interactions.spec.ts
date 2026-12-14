@@ -86,7 +86,7 @@ test.describe("core interactive components", () => {
     tracker.assertNoErrors();
   });
 
-  test("Select updates active option and Combobox filters and toggles selections", async ({
+  test("Select updates active option and Switch toggles invalid state on form controls", async ({
     page,
   }) => {
     const tracker = trackPageErrors(page);
@@ -100,19 +100,14 @@ test.describe("core interactive components", () => {
     await page.getByRole("option", { name: "Linear Algebra" }).click();
     await expect(selectTrigger).toContainText("Linear Algebra");
 
-    await page.goto("/#/components/pickers");
-    const pickersSection = page.locator('[data-example-id="pickers"]');
-    const comboboxInput = pickersSection.getByPlaceholder("Search topic tags…");
-    await expect(comboboxInput).toBeVisible();
+    const topicInput = formSection.getByLabel("Topic filter");
+    await expect(topicInput).toBeVisible();
+    await expect(selectTrigger).not.toHaveAttribute("aria-invalid", "true");
+    await expect(topicInput).not.toHaveAttribute("aria-invalid", "true");
 
-    await comboboxInput.click();
-    await comboboxInput.fill("Bayes");
-    const bayesOption = page.getByRole("option", { name: "Bayes rule" });
-    await expect(bayesOption).toBeVisible();
-    await expect(bayesOption).toHaveAttribute("aria-selected", "false");
-
-    await bayesOption.click();
-    await expect(bayesOption).toHaveAttribute("aria-selected", "true");
+    await formSection.getByRole("switch", { name: "Invalid state" }).click();
+    await expect(selectTrigger).toHaveAttribute("aria-invalid", "true");
+    await expect(topicInput).toHaveAttribute("aria-invalid", "true");
 
     tracker.assertNoErrors();
   });

@@ -1,7 +1,6 @@
 import type { JSX } from "@solidjs/web";
 import { createSignal, For, lazy, Loading, Show } from "solid-js";
 import {
-  Badge,
   Button,
   HighlightedText,
   Input,
@@ -9,11 +8,11 @@ import {
   SegmentedControl,
   SegmentedControlItem,
   SegmentedOptions,
-  Skeleton,
   StudiaProvider,
   Switch,
   useStudia,
 } from "studia-ui";
+import { PgBadge, PgSkeleton } from "./PlaygroundPrimitives";
 import { AiIcon, BankIcon, ListIcon, NoteIcon, SearchIcon, TargetIcon } from "studia-ui/icons";
 import {
   parseRichQuery,
@@ -54,11 +53,7 @@ const IconsMotionLabExample = lazy(loadIconsShowcase, { export: "IconsMotionLabE
 const IconsWallExample = lazy(loadIconsShowcase, { export: "IconsWallExample" });
 
 const loadComponentsShowcase = () => import("./ComponentsShowcase");
-const CommandOverlaysExample = lazy(loadComponentsShowcase, { export: "CommandOverlaysExample" });
-const DataDisplayExample = lazy(loadComponentsShowcase, { export: "DataDisplayExample" });
 const FormControlsExample = lazy(loadComponentsShowcase, { export: "FormControlsExample" });
-const PickersExample = lazy(loadComponentsShowcase, { export: "PickersExample" });
-const TabsDisclosureExample = lazy(loadComponentsShowcase, { export: "TabsDisclosureExample" });
 
 const loadPrimitivesShowcase = () => import("./PrimitivesShowcase");
 const FilterPopoverExample = lazy(loadPrimitivesShowcase, { export: "FilterPopoverExample" });
@@ -297,7 +292,7 @@ export function ComponentCatalog(props: {
             showMaterialControls={activeComponent()?.category.id === "materials"}
           >
             <div class="flex min-w-0 flex-col gap-4">
-              <Loading fallback={<Skeleton class="h-44 w-full rounded-xl" />}>
+              <Loading fallback={<PgSkeleton class="h-44 w-full rounded-xl" />}>
                 {card.children}
               </Loading>
             </div>
@@ -432,16 +427,16 @@ export function ComponentCatalog(props: {
           />
           <div class="flex flex-wrap items-center gap-1.5 text-xs">
             <Show when={richParsed().text}>
-              <Badge variant="outline">
+              <PgBadge variant="outline">
                 {t("Text", "关键词")}: {richParsed().text}
-              </Badge>
+              </PgBadge>
             </Show>
             <For each={richParsed().filters}>
               {(f) => (
-                <Badge tone={f.negated ? "destructive" : "accent"}>
+                <PgBadge tone={f.negated ? "destructive" : "accent"}>
                   {f.negated ? "−" : ""}
                   {f.key}:{f.value}
-                </Badge>
+                </PgBadge>
               )}
             </For>
             <Show when={richSubmitted()}>
@@ -490,10 +485,6 @@ export function ComponentCatalog(props: {
           <FormControlsExample />
         </Example>
 
-        <Example id="pickers">
-          <PickersExample />
-        </Example>
-
         {/* Surfaces & nav */}
         <Example id="cards-nav">
           <CardsNavExample />
@@ -505,14 +496,6 @@ export function ComponentCatalog(props: {
 
         <Example id="paper">
           <CanvasPaperExample />
-        </Example>
-
-        <Example id="tabs-disclosure">
-          <TabsDisclosureExample />
-        </Example>
-
-        <Example id="data-display">
-          <DataDisplayExample />
         </Example>
 
         <Example id="heatmap-grid">
@@ -538,10 +521,6 @@ export function ComponentCatalog(props: {
 
         <Example id="morph-menu">
           <MorphMenuExample />
-        </Example>
-
-        <Example id="command-overlays">
-          <CommandOverlaysExample />
         </Example>
 
         <Example id="tooltips">
