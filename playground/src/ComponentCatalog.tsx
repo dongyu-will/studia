@@ -33,11 +33,21 @@ import { ExampleStage } from "./ExampleStage";
 import { t } from "./language";
 
 const loadDashboardCards = () => import("./DashboardCardsShowcase");
+const ActionListCardExample = lazy(loadDashboardCards, { export: "ActionListCardExample" });
+const CalloutCardExample = lazy(loadDashboardCards, { export: "CalloutCardExample" });
 const CardLayoutCustomizerExample = lazy(loadDashboardCards, {
   export: "CardLayoutCustomizerExample",
 });
-const HomeActionCardsExample = lazy(loadDashboardCards, { export: "HomeActionCardsExample" });
-const OverviewCardsExample = lazy(loadDashboardCards, { export: "OverviewCardsExample" });
+const MetricCardExample = lazy(loadDashboardCards, { export: "MetricCardExample" });
+const ProgressBreakdownCardExample = lazy(loadDashboardCards, {
+  export: "ProgressBreakdownCardExample",
+});
+const QuickSearchCardExample = lazy(loadDashboardCards, { export: "QuickSearchCardExample" });
+
+const loadStudyShowcase = () => import("./StudyShowcase");
+const OptionListExample = lazy(loadStudyShowcase, { export: "OptionListExample" });
+const QuestionCardExample = lazy(loadStudyShowcase, { export: "QuestionCardExample" });
+const ReviewBarExample = lazy(loadStudyShowcase, { export: "ReviewBarExample" });
 
 const loadIconsShowcase = () => import("./IconsShowcase");
 const IconsMotionLabExample = lazy(loadIconsShowcase, { export: "IconsMotionLabExample" });
@@ -551,20 +561,46 @@ export function ComponentCatalog(props: {
           <MobileGlassSearchExample />
         </Example>
 
-        {/* Data cards */}
-        <Example id="overview-cards">
-          <OverviewCardsExample />
+        {/* Dashboard cards */}
+        <Example id="progress-breakdown-card">
+          <ProgressBreakdownCardExample />
         </Example>
 
-        <Example id="home-action-cards">
-          <HomeActionCardsExample />
+        <Example id="metric-card">
+          <MetricCardExample />
         </Example>
 
+        <Example id="action-list-card">
+          <ActionListCardExample />
+        </Example>
+
+        <Example id="quick-search-card">
+          <QuickSearchCardExample />
+        </Example>
+
+        <Example id="callout-card">
+          <CalloutCardExample />
+        </Example>
+
+        {/* Layout editors */}
         <Example id="card-layout-customizer">
           <CardLayoutCustomizerExample />
         </Example>
 
-        {/* Study */}
+        {/* Study components */}
+        <Example id="question-card">
+          <QuestionCardExample />
+        </Example>
+
+        <Example id="option-list">
+          <OptionListExample />
+        </Example>
+
+        <Example id="review-bar">
+          <ReviewBarExample />
+        </Example>
+
+        {/* Study styles */}
         <Example id="annotations">
           <AnnotationsExample />
         </Example>

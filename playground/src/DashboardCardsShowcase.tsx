@@ -1,4 +1,5 @@
 import { createMemo, createSignal, For, Match, Show, Switch } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import {
   Badge,
   Button,
@@ -9,6 +10,7 @@ import {
 } from "studia-ui";
 import {
   ActionListCard,
+  CARD_GRID_SIZES,
   CalloutCard,
   CardLayoutCustomizer,
   CardLayoutCustomizerDialog,
@@ -16,13 +18,17 @@ import {
   MetricCard,
   ProgressBreakdownCard,
   QuickSearchCard,
+  type ActionListLayout,
   type CalloutTone,
+  type CardGridSize,
+  type CardLayout,
   type CardLayoutField,
   type CardLayoutLabels,
   type CardLayoutPreset,
   type CardSlotLayout,
   type MetricLayout,
   type ProgressBreakdownLayout,
+  type QuickSearchLayout,
 } from "studia-ui/cards";
 import {
   AiIcon,
@@ -43,7 +49,76 @@ import {
 } from "studia-ui/icons";
 import { t } from "./language";
 
-export function OverviewCardsExample() {
+const GRID_SIZE_LABEL: Record<CardGridSize, string> = {
+  "1x1": "1×1",
+  "1x2": "1×2",
+  "2x1": "2×1",
+  "2x2": "2×2",
+};
+
+function gridSizeTitle(size: CardGridSize): string {
+  const [rows, cols] = size.split("x");
+  return t(`${rows} row × ${cols} col`, `${rows} 行 × ${cols} 列`);
+}
+
+function CardSizeControl(props: {
+  ariaLabel: string;
+  value: CardLayout;
+  onChange: (next: CardLayout) => void;
+}) {
+  return (
+    <SegmentedControl<CardLayout>
+      aria-label={props.ariaLabel}
+      value={props.value}
+      onValueChange={(next) => {
+        if (next) props.onChange(next);
+      }}
+    >
+      <SegmentedControlItem value="auto">Auto</SegmentedControlItem>
+      <For each={CARD_GRID_SIZES}>
+        {(size) => (
+          <SegmentedControlItem value={size} title={gridSizeTitle(size)}>
+            {GRID_SIZE_LABEL[size]}
+          </SegmentedControlItem>
+        )}
+      </For>
+    </SegmentedControl>
+  );
+}
+
+function BentoPreviewGrid(props: {
+  layout: CardLayout;
+  autoClass?: string;
+  ghost?: boolean;
+  children: JSX.Element;
+}) {
+  const isGrid = () => props.layout !== "auto";
+  const rows = () => (props.layout === "2x1" || props.layout === "2x2" ? 2 : 1);
+  const showGhost = () =>
+    Boolean(props.ghost) && (props.layout === "1x1" || props.layout === "2x1");
+
+  return (
+    <div class={isGrid() ? "pg-bento-grid" : props.autoClass}>
+      {props.children}
+      <Show when={showGhost()}>
+        <div class="pg-bento-ghost" data-rows={rows()} aria-hidden="true" />
+      </Show>
+    </div>
+  );
+}
+
+function BentoPreviewSlot(props: { layout: CardLayout; children: JSX.Element }) {
+  return (
+    <div
+      class={props.layout === "auto" ? "min-w-0" : "pg-bento-slot"}
+      data-size={props.layout === "auto" ? undefined : props.layout}
+    >
+      {props.children}
+    </div>
+  );
+}
+
+export function ProgressBreakdownCardExample() {
   const [progressLayout, setProgressLayout] = createSignal<ProgressBreakdownLayout>("auto");
   const [mastered, setMastered] = createSignal(64);
   const [fuzzy, setFuzzy] = createSignal(22);
@@ -54,6 +129,100 @@ export function OverviewCardsExample() {
   const overallPercent = () =>
     totalPracticed() === 0 ? 0 : Math.round((mastered() / totalPracticed()) * 100);
 
+  return (
+    <div class="flex flex-col gap-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="text-xs font-medium text-st-muted">
+          {t(
+            "ProgressBreakdownCard — adaptive distribution & breakdown meters",
+            "ProgressBreakdownCard — 自适应掌握分布与分项进度条",
+          )}
+        </span>
+        <div class="flex flex-wrap items-center gap-2">
+          <Button
+            variant="secondary"
+            size="xs"
+            onClick={() => {
+              setMastered((v) => v + 1);
+              setFuzzy((v) => Math.max(0, v - 1));
+            }}
+          >
+            {t("+1 Mastered", "+1 已掌握")}
+          </Button>
+          <CardSizeControl
+            ariaLabel={t("Progress card layout", "统计卡布局")}
+            value={progressLayout()}
+            onChange={(next) => setProgressLayout(next)}
+          />
+        </div>
+      </div>
+
+      <BentoPreviewGrid layout={progressLayout()} ghost>
+        <BentoPreviewSlot layout={progressLayout()}>
+          <ProgressBreakdownCard
+            layout={progressLayout()}
+            icon={<TargetIcon variant="luminous" size={16} />}
+            title={t("Mastery progress", "学习进度")}
+            summary={`${t("Mastered", "已掌握")} ${mastered()}/${totalPracticed()}`}
+            value={`${overallPercent()}%`}
+            subtitle={t("Practiced mastery rate", "已练题库掌握率")}
+            segments={[
+              {
+                id: "mastered",
+                label: t("Mastered", "掌握"),
+                value: mastered(),
+                tone: "success",
+              },
+              { id: "fuzzy", label: t("Fuzzy", "模糊"), value: fuzzy(), tone: "warning" },
+              {
+                id: "unfamiliar",
+                label: t("Unfamiliar", "不会"),
+                value: unfamiliar,
+                tone: "destructive",
+              },
+            ]}
+            items={[
+              {
+                id: "calc",
+                label: t("Calculus", "高等数学"),
+                value: Math.min(mastered(), 40),
+                max: 56,
+                icon: <CalculusIcon size={14} />,
+                onClick: () => setClickedItem(t("Calculus", "高等数学")),
+              },
+              {
+                id: "la",
+                label: t("Linear Algebra", "线性代数"),
+                value: 14,
+                max: 24,
+                icon: <LinearAlgebraIcon size={14} />,
+                onClick: () => setClickedItem(t("Linear Algebra", "线性代数")),
+              },
+              {
+                id: "prob",
+                label: t("Probability", "概率统计"),
+                value: 10,
+                max: 20,
+                icon: <ProbabilityIcon size={14} />,
+                onClick: () => setClickedItem(t("Probability", "概率统计")),
+              },
+            ]}
+          />
+        </BentoPreviewSlot>
+      </BentoPreviewGrid>
+
+      <Show when={clickedItem()}>
+        {(name) => (
+          <span role="status" class="text-xs text-st-muted">
+            {t("Selected breakdown row", "点击分项")}: {name()}
+          </span>
+        )}
+      </Show>
+    </div>
+  );
+}
+
+export function MetricCardExample() {
   const [metricLayout, setMetricLayout] = createSignal<MetricLayout>("auto");
   const targetDateStr = createMemo(() => {
     const dt = new Date();
@@ -66,115 +235,23 @@ export function OverviewCardsExample() {
   const daysLeft = () => computeCountdownDays(targetDateStr()) ?? 42;
 
   return (
-    <div class="flex flex-col gap-5">
-      <div class="flex flex-col gap-2.5">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <span class="text-xs font-medium text-st-muted">
-            {t(
-              "ProgressBreakdownCard — adaptive distribution & breakdown meters",
-              "ProgressBreakdownCard — 自适应掌握分布与分项进度条",
-            )}
-          </span>
-          <div class="flex flex-wrap items-center gap-2">
-            <Button
-              variant="secondary"
-              size="xs"
-              onClick={() => {
-                setMastered((v) => v + 1);
-                setFuzzy((v) => Math.max(0, v - 1));
-              }}
-            >
-              {t("+1 Mastered", "+1 已掌握")}
-            </Button>
-            <SegmentedControl<ProgressBreakdownLayout>
-              aria-label={t("Progress card layout", "统计卡布局")}
-              value={progressLayout()}
-              onValueChange={(next) => {
-                if (next) setProgressLayout(next);
-              }}
-            >
-              <SegmentedControlItem value="auto">Auto</SegmentedControlItem>
-              <SegmentedControlItem value="compact">{t("Compact", "紧凑")}</SegmentedControlItem>
-              <SegmentedControlItem value="default">{t("Default", "常规")}</SegmentedControlItem>
-              <SegmentedControlItem value="wide">{t("Wide", "宽屏")}</SegmentedControlItem>
-            </SegmentedControl>
-          </div>
-        </div>
-
-        <ProgressBreakdownCard
-          layout={progressLayout()}
-          icon={<TargetIcon variant="luminous" size={16} />}
-          title={t("Mastery progress", "学习进度")}
-          summary={`${t("Mastered", "已掌握")} ${mastered()}/${totalPracticed()}`}
-          value={`${overallPercent()}%`}
-          subtitle={t("Practiced mastery rate", "已练题库掌握率")}
-          segments={[
-            { id: "mastered", label: t("Mastered", "掌握"), value: mastered(), tone: "success" },
-            { id: "fuzzy", label: t("Fuzzy", "模糊"), value: fuzzy(), tone: "warning" },
-            {
-              id: "unfamiliar",
-              label: t("Unfamiliar", "不会"),
-              value: unfamiliar,
-              tone: "destructive",
-            },
-          ]}
-          items={[
-            {
-              id: "calc",
-              label: t("Calculus", "高等数学"),
-              value: Math.min(mastered(), 40),
-              max: 56,
-              icon: <CalculusIcon size={14} />,
-              onClick: () => setClickedItem(t("Calculus", "高等数学")),
-            },
-            {
-              id: "la",
-              label: t("Linear Algebra", "线性代数"),
-              value: 14,
-              max: 24,
-              icon: <LinearAlgebraIcon size={14} />,
-              onClick: () => setClickedItem(t("Linear Algebra", "线性代数")),
-            },
-            {
-              id: "prob",
-              label: t("Probability", "概率统计"),
-              value: 10,
-              max: 20,
-              icon: <ProbabilityIcon size={14} />,
-              onClick: () => setClickedItem(t("Probability", "概率统计")),
-            },
-          ]}
+    <div class="flex flex-col gap-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="text-xs font-medium text-st-muted">
+          {t("MetricCard — countdown & KPI tiles", "MetricCard — 倒计时与核心指标卡")}
+        </span>
+        <CardSizeControl
+          ariaLabel={t("Metric card layout", "指标卡布局")}
+          value={metricLayout()}
+          onChange={(next) => setMetricLayout(next)}
         />
-        <Show when={clickedItem()}>
-          {(name) => (
-            <span role="status" class="text-xs text-st-muted">
-              {t("Selected breakdown row", "点击分项")}: {name()}
-            </span>
-          )}
-        </Show>
       </div>
 
-      <div class="flex flex-col gap-2.5">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <span class="text-xs font-medium text-st-muted">
-            {t("MetricCard — countdown & KPI tiles", "MetricCard — 倒计时与核心指标卡")}
-          </span>
-          <SegmentedControl<MetricLayout>
-            aria-label={t("Metric card layout", "指标卡布局")}
-            value={metricLayout()}
-            onValueChange={(next) => {
-              if (next) setMetricLayout(next);
-            }}
-          >
-            <SegmentedControlItem value="auto">Auto</SegmentedControlItem>
-            <SegmentedControlItem value="micro">{t("Micro", "极简")}</SegmentedControlItem>
-            <SegmentedControlItem value="compact">{t("Compact", "紧凑")}</SegmentedControlItem>
-            <SegmentedControlItem value="default">{t("Default", "常规")}</SegmentedControlItem>
-            <SegmentedControlItem value="wide">{t("Wide", "宽屏")}</SegmentedControlItem>
-          </SegmentedControl>
-        </div>
-
-        <div class="grid grid-cols-1 gap-3 @[640px]/catalog:grid-cols-2">
+      <BentoPreviewGrid
+        layout={metricLayout()}
+        autoClass="grid grid-cols-1 gap-3 @[640px]/catalog:grid-cols-2"
+      >
+        <BentoPreviewSlot layout={metricLayout()}>
           <MetricCard
             layout={metricLayout()}
             tone="destructive"
@@ -189,7 +266,9 @@ export function OverviewCardsExample() {
               { label: t("Daily pace", "每日建议"), value: t("18 items", "18 题") },
             ]}
           />
+        </BentoPreviewSlot>
 
+        <BentoPreviewSlot layout={metricLayout()}>
           <MetricCard
             layout={metricLayout()}
             tone="accent"
@@ -203,79 +282,96 @@ export function OverviewCardsExample() {
               { label: t("Avg time", "平均用时"), value: "3m 10s" },
             ]}
           />
-        </div>
-      </div>
+        </BentoPreviewSlot>
+      </BentoPreviewGrid>
     </div>
   );
 }
 
-export function HomeActionCardsExample() {
+export function ActionListCardExample() {
+  const [actionLayout, setActionLayout] = createSignal<ActionListLayout>("auto");
   const [lastAction, setLastAction] = createSignal<string | null>(null);
-  const [searchValue, setSearchValue] = createSignal("");
-  const [submittedQuery, setSubmittedQuery] = createSignal<string | null>(null);
-  const [calloutTone, setCalloutTone] = createSignal<CalloutTone>("blue");
-  const [calloutClicks, setCalloutClicks] = createSignal(0);
 
   return (
-    <div class="flex flex-col gap-5">
-      <div class="grid grid-cols-1 gap-3 @[640px]/catalog:grid-cols-2">
-        <ActionListCard
-          icon={<ListIcon variant="luminous" size={16} />}
-          title={t("Continue learning", "继续学习")}
-          meta="42 / 120"
-          heading={t("Core Calculus 120", "高等数学核心 120 题")}
-          progress={{
-            value: 42,
-            max: 120,
-            ariaLabel: t("Deck completion", "题单完成进度"),
-          }}
-          items={[
-            {
-              id: "q-1",
-              title: t("Limits — Squeeze Theorem", "数列极限 · 夹逼准则"),
-              subtitle: t("Chapter 1 · Functions & Limits", "第一章 · 函数与极限"),
-              onClick: () =>
-                setLastAction(t("Opened Limits — Squeeze Theorem", "打开：数列极限 · 夹逼准则")),
-            },
-            {
-              id: "q-2",
-              title: t("Rolle & Lagrange Mean Value", "罗尔定理与拉格朗日中值定理"),
-              subtitle: t("Chapter 3 · Differential Calculus", "第三章 · 微分中值定理"),
-              onClick: () => setLastAction(t("Opened Mean Value Theorems", "打开：中值定理")),
-            },
-          ]}
-          actionLabel={t("Continue", "继续练习")}
-          actionVariant="secondary"
-          onAction={() =>
-            setLastAction(t("Resumed Core Calculus 120", "继续练习：高等数学核心 120 题"))
-          }
-        />
-
-        <ActionListCard
-          icon={<ReviewIcon variant="luminous" size={16} />}
-          title={t("Due today", "今日复习")}
-          metric={{ value: 8, label: t("due items", "题待复习") }}
-          items={[
-            {
-              id: "r-1",
-              title: t("Integration by Parts", "分部积分法典型错题"),
-              subtitle: t("Last rated: Fuzzy", "上次评价：模糊"),
-              meta: "2d",
-              onClick: () => setLastAction(t("Launched review #1", "开始复习：分部积分法")),
-            },
-            {
-              id: "r-2",
-              title: t("Matrix Diagonalization", "相似矩阵与对角化"),
-              subtitle: t("Last rated: Unfamiliar", "上次评价：不会"),
-              meta: "1d",
-              onClick: () => setLastAction(t("Launched review #2", "开始复习：相似矩阵与对角化")),
-            },
-          ]}
-          actionLabel={t("Review 8 items", "开始复习 8 题")}
-          actionVariant="primary"
-          onAction={() => setLastAction(t("Started full due queue", "开始全部今日复习"))}
+    <div class="flex flex-col gap-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="text-xs font-medium text-st-muted">
+          {t("ActionListCard — deck resume & due queue", "ActionListCard — 题单续学与今日复习")}
+        </span>
+        <CardSizeControl
+          ariaLabel={t("Action list card size", "行动列表卡尺寸")}
+          value={actionLayout()}
+          onChange={(next) => setActionLayout(next)}
         />
       </div>
+
+      <BentoPreviewGrid
+        layout={actionLayout()}
+        autoClass="grid grid-cols-1 gap-3 @[640px]/catalog:grid-cols-2"
+      >
+        <BentoPreviewSlot layout={actionLayout()}>
+          <ActionListCard
+            layout={actionLayout()}
+            icon={<ListIcon variant="luminous" size={16} />}
+            title={t("Continue learning", "继续学习")}
+            meta="42 / 120"
+            heading={t("Core Calculus 120", "高等数学核心 120 题")}
+            progress={{
+              value: 42,
+              max: 120,
+              ariaLabel: t("Deck completion", "题单完成进度"),
+            }}
+            items={[
+              {
+                id: "q-1",
+                title: t("Limits — Squeeze Theorem", "数列极限 · 夹逼准则"),
+                subtitle: t("Chapter 1 · Functions & Limits", "第一章 · 函数与极限"),
+                onClick: () =>
+                  setLastAction(t("Opened Limits — Squeeze Theorem", "打开：数列极限 · 夹逼准则")),
+              },
+              {
+                id: "q-2",
+                title: t("Rolle & Lagrange Mean Value", "罗尔定理与拉格朗日中值定理"),
+                subtitle: t("Chapter 3 · Differential Calculus", "第三章 · 微分中值定理"),
+                onClick: () => setLastAction(t("Opened Mean Value Theorems", "打开：中值定理")),
+              },
+            ]}
+            actionLabel={t("Continue", "继续练习")}
+            actionVariant="secondary"
+            onAction={() =>
+              setLastAction(t("Resumed Core Calculus 120", "继续练习：高等数学核心 120 题"))
+            }
+          />
+        </BentoPreviewSlot>
+
+        <BentoPreviewSlot layout={actionLayout()}>
+          <ActionListCard
+            layout={actionLayout()}
+            icon={<ReviewIcon variant="luminous" size={16} />}
+            title={t("Due today", "今日复习")}
+            metric={{ value: 8, label: t("due items", "题待复习") }}
+            items={[
+              {
+                id: "r-1",
+                title: t("Integration by Parts", "分部积分法典型错题"),
+                subtitle: t("Last rated: Fuzzy", "上次评价：模糊"),
+                meta: "2d",
+                onClick: () => setLastAction(t("Launched review #1", "开始复习：分部积分法")),
+              },
+              {
+                id: "r-2",
+                title: t("Matrix Diagonalization", "相似矩阵与对角化"),
+                subtitle: t("Last rated: Unfamiliar", "上次评价：不会"),
+                meta: "1d",
+                onClick: () => setLastAction(t("Launched review #2", "开始复习：相似矩阵与对角化")),
+              },
+            ]}
+            actionLabel={t("Review 8 items", "开始复习 8 题")}
+            actionVariant="primary"
+            onAction={() => setLastAction(t("Started full due queue", "开始全部今日复习"))}
+          />
+        </BentoPreviewSlot>
+      </BentoPreviewGrid>
 
       <Show when={lastAction()}>
         {(msg) => (
@@ -285,88 +381,134 @@ export function HomeActionCardsExample() {
           </div>
         )}
       </Show>
+    </div>
+  );
+}
 
-      <div class="grid grid-cols-1 gap-3 @[640px]/catalog:grid-cols-2">
-        <QuickSearchCard
-          icon={<SearchIcon variant="luminous" size={16} />}
-          title={t("Quick search", "快捷搜题")}
-          value={searchValue()}
-          onValueChange={setSearchValue}
-          placeholder={t("Search topics, chapters, or years…", "搜考点、章节或年份…")}
-          clearLabel={t("Clear query", "清空搜索")}
-          submitLabel={t("Search", "查找")}
-          onSubmit={(q) => setSubmittedQuery(q)}
-          groups={[
-            {
-              id: "hot",
-              label: t("Popular", "热门考点"),
-              items: [
-                t("Limits", "极限"),
-                t("Mean value", "中值定理"),
-                t("Definite integral", "定积分"),
-                t("Eigenvalues", "特征值"),
-              ],
-            },
-            {
-              id: "subjects",
-              label: t("Subjects", "学科直达"),
-              items: [
-                t("Calculus", "高等数学"),
-                t("Linear Algebra", "线性代数"),
-                t("Probability", "概率论与数理统计"),
-              ],
-            },
-          ]}
+export function QuickSearchCardExample() {
+  const [searchLayout, setSearchLayout] = createSignal<QuickSearchLayout>("auto");
+  const [searchValue, setSearchValue] = createSignal("");
+  const [submittedQuery, setSubmittedQuery] = createSignal<string | null>(null);
+
+  return (
+    <div class="flex flex-col gap-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="text-xs font-medium text-st-muted">
+          {t("QuickSearchCard — grouped chips & instant search", "QuickSearchCard — 快捷搜题")}
+        </span>
+        <CardSizeControl
+          ariaLabel={t("Quick search card size", "快捷搜题卡尺寸")}
+          value={searchLayout()}
+          onChange={(next) => setSearchLayout(next)}
         />
-
-        <div class="flex flex-col gap-2">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="text-xs text-st-muted">
-              {t(
-                "CalloutCard — centered gate / onboarding card",
-                "CalloutCard — 居中引导与游客占位卡",
-              )}
-            </span>
-            <SegmentedControl<CalloutTone>
-              aria-label={t("Callout tone", "提示卡片色调")}
-              value={calloutTone()}
-              onValueChange={(next) => {
-                if (next) setCalloutTone(next);
-              }}
-            >
-              <SegmentedControlItem value="blue">{t("Blue", "蓝")}</SegmentedControlItem>
-              <SegmentedControlItem value="orange">{t("Orange", "橙")}</SegmentedControlItem>
-              <SegmentedControlItem value="green">{t("Green", "绿")}</SegmentedControlItem>
-            </SegmentedControl>
-          </div>
-          <CalloutCard
-            class="flex-1"
-            tone={calloutTone()}
-            icon={<LockIcon variant="duotone" size={22} />}
-            title={t("Sign in to sync progress", "登录以同步学习进度")}
-            description={t(
-              "Resume from your last question across desktop and mobile",
-              "登录后从上次练习的位置继续，双端同步记录",
-            )}
-            actionLabel={t("Sign in now", "立即登录")}
-            ariaHasPopup="dialog"
-            onClick={() => setCalloutClicks((c) => c + 1)}
-          />
-        </div>
       </div>
 
-      <Show when={submittedQuery() !== null || calloutClicks() > 0}>
+      <BentoPreviewGrid layout={searchLayout()} ghost>
+        <BentoPreviewSlot layout={searchLayout()}>
+          <QuickSearchCard
+            layout={searchLayout()}
+            icon={<SearchIcon variant="luminous" size={16} />}
+            title={t("Quick search", "快捷搜题")}
+            value={searchValue()}
+            onValueChange={setSearchValue}
+            placeholder={t("Search topics, chapters, or years…", "搜考点、章节或年份…")}
+            clearLabel={t("Clear query", "清空搜索")}
+            submitLabel={t("Search", "查找")}
+            onSubmit={(q) => setSubmittedQuery(q)}
+            groups={[
+              {
+                id: "hot",
+                label: t("Popular", "热门考点"),
+                items: [
+                  t("Limits", "极限"),
+                  t("Mean value", "中值定理"),
+                  t("Definite integral", "定积分"),
+                  t("Eigenvalues", "特征值"),
+                ],
+              },
+              {
+                id: "subjects",
+                label: t("Subjects", "学科直达"),
+                items: [
+                  t("Calculus", "高等数学"),
+                  t("Linear Algebra", "线性代数"),
+                  t("Probability", "概率论与数理统计"),
+                ],
+              },
+            ]}
+          />
+        </BentoPreviewSlot>
+      </BentoPreviewGrid>
+
+      <Show when={submittedQuery() !== null}>
         <div class="flex flex-wrap items-center gap-2 text-xs text-st-muted" role="status">
-          <Show when={submittedQuery() !== null}>
-            <Badge variant="outline">
-              {t("Submitted", "已检索")}: {submittedQuery() || t("(empty)", "（空）")}
-            </Badge>
-          </Show>
-          <Show when={calloutClicks() > 0}>
-            <Badge tone="accent">
-              {t("Callout clicks", "占位卡点击")}: {calloutClicks()}
-            </Badge>
-          </Show>
+          <Badge variant="outline">
+            {t("Submitted", "已检索")}: {submittedQuery() || t("(empty)", "（空）")}
+          </Badge>
+        </div>
+      </Show>
+    </div>
+  );
+}
+
+export function CalloutCardExample() {
+  const [calloutTone, setCalloutTone] = createSignal<CalloutTone>("blue");
+  const [calloutClicks, setCalloutClicks] = createSignal(0);
+
+  return (
+    <div class="flex flex-col gap-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="text-xs font-medium text-st-muted">
+          {t(
+            "CalloutCard — interactive gate & static empty state",
+            "CalloutCard — 居中引导与静态空状态卡",
+          )}
+        </span>
+        <SegmentedControl<CalloutTone>
+          aria-label={t("Callout tone", "提示卡片色调")}
+          value={calloutTone()}
+          onValueChange={(next) => {
+            if (next) setCalloutTone(next);
+          }}
+        >
+          <SegmentedControlItem value="blue">{t("Blue", "蓝")}</SegmentedControlItem>
+          <SegmentedControlItem value="orange">{t("Orange", "橙")}</SegmentedControlItem>
+          <SegmentedControlItem value="green">{t("Green", "绿")}</SegmentedControlItem>
+          <SegmentedControlItem value="accent">{t("Accent", "主题")}</SegmentedControlItem>
+          <SegmentedControlItem value="neutral">{t("Neutral", "中性")}</SegmentedControlItem>
+        </SegmentedControl>
+      </div>
+
+      <div class="grid grid-cols-1 gap-3 @[640px]/catalog:grid-cols-2">
+        <CalloutCard
+          tone={calloutTone()}
+          icon={<LockIcon variant="duotone" size={22} />}
+          title={t("Sign in to sync progress", "登录以同步学习进度")}
+          description={t(
+            "Resume from your last question across desktop and mobile",
+            "登录后从上次练习的位置继续，双端同步记录",
+          )}
+          actionLabel={t("Sign in now", "立即登录")}
+          ariaHasPopup="dialog"
+          onClick={() => setCalloutClicks((c) => c + 1)}
+        />
+
+        <CalloutCard
+          tone="green"
+          icon={<ReviewIcon variant="duotone" size={22} />}
+          title={t("All caught up for today", "今日复习已全部清空")}
+          description={t(
+            "Static surface mode without click handler — suitable for empty-queue milestones.",
+            "无点击回调的静态空状态模式，适用于待办清空或阶段完成占位。",
+          )}
+        />
+      </div>
+
+      <Show when={calloutClicks() > 0}>
+        <div class="flex flex-wrap items-center gap-2 text-xs text-st-muted" role="status">
+          <Badge tone="accent">
+            {t("Callout clicks", "占位卡点击")}: {calloutClicks()}
+          </Badge>
         </div>
       </Show>
     </div>

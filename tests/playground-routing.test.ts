@@ -56,8 +56,14 @@ describe("playground hash routing", () => {
       "overlays",
       "materials",
     ]);
+    expect(categoriesForSection("extensions").map((c) => c.id)).toEqual([
+      "cards",
+      "layout-editors",
+      "study",
+      "study-styles",
+    ]);
     expect(examplesForSection("core")).toHaveLength(26);
-    expect(examplesForSection("extensions")).toHaveLength(5);
+    expect(examplesForSection("extensions")).toHaveLength(11);
     expect(examplesForSection("icons")).toHaveLength(2);
 
     const coreStart = parseHashToSelection("#/core");
@@ -71,7 +77,19 @@ describe("playground hash routing", () => {
     expect(extStart.kind).toBe("component");
     if (extStart.kind === "component") {
       expect(extStart.category.group).toBe("extensions");
-      expect(extStart.example.id).toBe("overview-cards");
+      expect(extStart.example.id).toBe("progress-breakdown-card");
+    }
+
+    const legacyOverview = parseHashToSelection("#/components/overview-cards");
+    expect(legacyOverview.kind).toBe("component");
+    if (legacyOverview.kind === "component") {
+      expect(legacyOverview.example.id).toBe("progress-breakdown-card");
+    }
+
+    const legacyActions = parseHashToSelection("#/components/home-action-cards");
+    expect(legacyActions.kind).toBe("component");
+    if (legacyActions.kind === "component") {
+      expect(legacyActions.example.id).toBe("action-list-card");
     }
 
     const iconStart = parseHashToSelection("#/icons");

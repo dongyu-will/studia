@@ -106,4 +106,113 @@ test.describe("extracted primitives and dashboard card customizer", () => {
 
     tracker.assertNoErrors();
   });
+
+  test("dashboard cards switch across 1x1, 1x2, 2x1, 2x2 bento grid sizes", async ({ page }) => {
+    const tracker = trackPageErrors(page);
+
+    await page.goto("/#/components/progress-breakdown-card");
+    const progressSection = page.locator('[data-example-id="progress-breakdown-card"]');
+    const progressGroup = progressSection.getByRole("radiogroup", {
+      name: /Progress card layout|统计卡布局/i,
+    });
+    const progressCard = progressSection.locator('[data-slot="progress-breakdown-card"]').first();
+
+    await progressGroup.getByRole("radio", { name: "1×1" }).click();
+    await expect(progressCard).toHaveAttribute("data-layout", "1x1");
+    const box1x1 = await progressCard.boundingBox();
+    expect(box1x1).not.toBeNull();
+
+    await progressGroup.getByRole("radio", { name: "1×2" }).click();
+    await expect(progressCard).toHaveAttribute("data-layout", "1x2");
+    const box1x2 = await progressCard.boundingBox();
+    expect(box1x2).not.toBeNull();
+    expect(box1x2!.width).toBeGreaterThan(box1x1!.width * 1.5);
+
+    await progressGroup.getByRole("radio", { name: "2×1" }).click();
+    await expect(progressCard).toHaveAttribute("data-layout", "2x1");
+    const box2x1 = await progressCard.boundingBox();
+    expect(box2x1).not.toBeNull();
+    expect(box2x1!.height).toBeGreaterThan(box1x1!.height * 1.5);
+
+    await progressGroup.getByRole("radio", { name: "2×2" }).click();
+    await expect(progressCard).toHaveAttribute("data-layout", "2x2");
+    const box2x2 = await progressCard.boundingBox();
+    expect(box2x2).not.toBeNull();
+    expect(box2x2!.width).toBeGreaterThan(box1x1!.width * 1.5);
+    expect(box2x2!.height).toBeGreaterThan(box1x1!.height * 1.5);
+
+    await page.goto("/#/components/metric-card");
+    const metricSection = page.locator('[data-example-id="metric-card"]');
+    const metricGroup = metricSection.getByRole("radiogroup", {
+      name: /Metric card layout|指标卡布局/i,
+    });
+    const metricCard = metricSection.locator('[data-slot="metric-card"]').first();
+    for (const [label, layout] of [
+      ["1×1", "1x1"],
+      ["1×2", "1x2"],
+      ["2×1", "2x1"],
+      ["2×2", "2x2"],
+    ] as const) {
+      await metricGroup.getByRole("radio", { name: label }).click();
+      await expect(metricCard).toHaveAttribute("data-layout", layout);
+    }
+
+    await page.goto("/#/components/action-list-card");
+    const actionSection = page.locator('[data-example-id="action-list-card"]');
+    const actionGroup = actionSection.getByRole("radiogroup", {
+      name: /Action list card size|行动列表卡尺寸/i,
+    });
+    const actionCard = actionSection.locator('[data-slot="action-list-card"]').first();
+    for (const [label, layout] of [
+      ["1×1", "1x1"],
+      ["1×2", "1x2"],
+      ["2×1", "2x1"],
+      ["2×2", "2x2"],
+    ] as const) {
+      await actionGroup.getByRole("radio", { name: label }).click();
+      await expect(actionCard).toHaveAttribute("data-layout", layout);
+    }
+
+    await page.goto("/#/components/quick-search-card");
+    const searchSection = page.locator('[data-example-id="quick-search-card"]');
+    const searchGroup = searchSection.getByRole("radiogroup", {
+      name: /Quick search card size|快捷搜题卡尺寸/i,
+    });
+    const searchCard = searchSection.locator('[data-slot="quick-search-card"]').first();
+    for (const [label, layout] of [
+      ["1×1", "1x1"],
+      ["1×2", "1x2"],
+      ["2×1", "2x1"],
+      ["2×2", "2x2"],
+    ] as const) {
+      await searchGroup.getByRole("radio", { name: label }).click();
+      await expect(searchCard).toHaveAttribute("data-layout", layout);
+    }
+
+    tracker.assertNoErrors();
+  });
+
+  test("study extension components support interactive option reveal and review rating", async ({
+    page,
+  }) => {
+    const tracker = trackPageErrors(page);
+
+    await page.goto("/#/components/option-list");
+    const optionSection = page.locator('[data-example-id="option-list"]');
+    await optionSection.getByRole("radio", { name: /Lagrange Mean Value/i }).click();
+    await optionSection.getByRole("button", { name: /Check answer/i }).click();
+    await expect(optionSection.getByRole("status")).toContainText(/Answer: A/i);
+    await expect(optionSection.locator('[data-option-value="a"]')).toHaveAttribute(
+      "data-status",
+      "correct",
+    );
+
+    await page.goto("/#/components/review-bar");
+    const reviewSection = page.locator('[data-example-id="review-bar"]');
+    await reviewSection.getByRole("button", { name: /Show answer/i }).click();
+    await reviewSection.getByRole("button", { name: /Mastered/i }).click();
+    await expect(reviewSection.getByRole("status")).toContainText(/Rated: mastered/i);
+
+    tracker.assertNoErrors();
+  });
 });

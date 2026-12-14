@@ -21,7 +21,7 @@ test.describe("playground routing, lazy chunks, search, theme & language", () =>
     await expect(page.getByRole("heading", { level: 1, name: "Buttons" })).toBeVisible();
 
     await nav.getByRole("link", { name: "Extensions" }).click();
-    await expect(page).toHaveURL(/#\/components\/overview-cards$/);
+    await expect(page).toHaveURL(/#\/components\/progress-breakdown-card$/);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 
     await nav.getByRole("link", { name: "Icons" }).click();

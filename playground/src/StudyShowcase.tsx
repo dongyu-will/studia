@@ -1,0 +1,337 @@
+import { createSignal, For, Show } from "solid-js";
+import { Badge, Button, SegmentedControl, SegmentedControlItem, Switch } from "studia-ui";
+import { ListIcon } from "studia-ui/icons";
+import {
+  OptionItem,
+  OptionList,
+  QuestionCard,
+  QuestionCardActions,
+  QuestionCardBody,
+  QuestionCardFooter,
+  QuestionCardHeader,
+  QuestionCardMeta,
+  QuestionCardStem,
+  ReviewBar,
+  type QuestionCardPadding,
+  type ReviewRatingOption,
+} from "studia-ui/study";
+import { t } from "./language";
+
+export function QuestionCardExample() {
+  const [padding, setPadding] = createSignal<QuestionCardPadding>("md");
+  const [compact, setCompact] = createSignal(false);
+  const [bookmarked, setBookmarked] = createSignal(false);
+
+  return (
+    <div class="flex flex-col gap-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <SegmentedControl<QuestionCardPadding>
+          aria-label={t("Card padding", "卡片内边距")}
+          value={padding()}
+          onValueChange={(next) => {
+            if (next) setPadding(next);
+          }}
+        >
+          <SegmentedControlItem value="sm">sm</SegmentedControlItem>
+          <SegmentedControlItem value="md">md</SegmentedControlItem>
+          <SegmentedControlItem value="lg">lg</SegmentedControlItem>
+        </SegmentedControl>
+
+        <Switch checked={compact()} onCheckedChange={setCompact}>
+          <span class="text-xs text-st-muted">{t("Compact density", "紧凑模式")}</span>
+        </Switch>
+      </div>
+
+      <QuestionCard padding={padding()} compact={compact()}>
+        <QuestionCardHeader>
+          <QuestionCardMeta index="12">
+            <Badge variant="subtle" size="sm">
+              {t("2024 Exam I · Calculus", "2024 考研数一 · 高等数学")}
+            </Badge>
+            <Badge tone="warning" size="sm">
+              {t("Fuzzy", "模糊")}
+            </Badge>
+          </QuestionCardMeta>
+          <QuestionCardActions>
+            <Button
+              variant={bookmarked() ? "tinted" : "ghost"}
+              size="xs"
+              aria-pressed={bookmarked() ? "true" : "false"}
+              onClick={() => setBookmarked((v) => !v)}
+            >
+              <ListIcon size={14} active={bookmarked()} />
+              <span>{bookmarked() ? t("Saved", "已收藏") : t("Save", "收藏")}</span>
+            </Button>
+          </QuestionCardActions>
+        </QuestionCardHeader>
+
+        <QuestionCardStem>
+          <p class="m-0 text-sm leading-relaxed text-st-foreground">
+            {t(
+              "Let f(x) be continuous on [0, 1] and differentiable on (0, 1) with f(0) = 0 and f(1) = 1. Which condition guarantees a point c in (0, 1) where f'(c) = 1?",
+              "设函数 f(x) 在 [0, 1] 上连续，在 (0, 1) 内可导，且 f(0) = 0，f(1) = 1。下列关于必存在一点 c ∈ (0, 1) 使得 f'(c) = 1 的依据中，正确的是？",
+            )}
+          </p>
+        </QuestionCardStem>
+
+        <QuestionCardBody>
+          <div class="rounded-lg bg-st-surface-subtle/75 px-3 py-2 text-xs text-st-muted">
+            {t(
+              "Body slot — host apps mount OptionList, blank inputs, or solution editors here.",
+              "正文插槽（QuestionCardBody）— 宿主在此挂载选项列表、填空输入或解答区。",
+            )}
+          </div>
+        </QuestionCardBody>
+
+        <QuestionCardFooter>
+          <span class="text-xs text-st-subtle-foreground">
+            {t("Chapter 3 · Mean Value Theorems", "第三章 · 微分中值定理")}
+          </span>
+          <span class="text-xs text-st-subtle-foreground tabular-nums">
+            {t("Last reviewed: 2d ago", "上次复习：2 天前")}
+          </span>
+        </QuestionCardFooter>
+      </QuestionCard>
+    </div>
+  );
+}
+
+export function OptionListExample() {
+  const [mode, setMode] = createSignal<"single" | "multiple">("single");
+  const [columns, setColumns] = createSignal<1 | 2>(1);
+  const [selected, setSelected] = createSignal<string[]>(["b"]);
+  const [revealed, setRevealed] = createSignal(false);
+
+  const correctValues = () => (mode() === "single" ? ["a"] : ["a", "c"]);
+
+  const options = () => [
+    {
+      value: "a",
+      label: "A",
+      shortcut: "1",
+      text: t(
+        "Lagrange Mean Value Theorem directly on [0, 1]",
+        "直接对 [0, 1] 应用拉格朗日中值定理",
+      ),
+    },
+    {
+      value: "b",
+      label: "B",
+      shortcut: "2",
+      text: t("Intermediate Value Theorem on f'(x)", "对导函数 f'(x) 直接应用介值定理"),
+    },
+    {
+      value: "c",
+      label: "C",
+      shortcut: "3",
+      text: t(
+        "Rolle's Theorem applied to g(x) = f(x) - x",
+        "构造辅助函数 g(x) = f(x) - x 并用罗尔定理",
+      ),
+    },
+    {
+      value: "d",
+      label: "D",
+      shortcut: "4",
+      text: t("Monotonicity of f(x) on [0, 1]", "假设 f(x) 在 [0, 1] 上单调递增"),
+    },
+  ];
+
+  const handleModeChange = (next: "single" | "multiple") => {
+    setMode(next);
+    setRevealed(false);
+    setSelected(next === "single" ? ["b"] : ["a", "b"]);
+  };
+
+  return (
+    <div class="flex flex-col gap-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <SegmentedControl<"single" | "multiple">
+            aria-label={t("Selection mode", "题型模式")}
+            value={mode()}
+            onValueChange={(next) => {
+              if (next) handleModeChange(next);
+            }}
+          >
+            <SegmentedControlItem value="single">{t("Single", "单选")}</SegmentedControlItem>
+            <SegmentedControlItem value="multiple">{t("Multiple", "多选")}</SegmentedControlItem>
+          </SegmentedControl>
+
+          <SegmentedControl<"1" | "2">
+            aria-label={t("Option columns", "选项列数")}
+            value={String(columns()) as "1" | "2"}
+            onValueChange={(next) => {
+              if (next === "1" || next === "2") setColumns(Number(next) as 1 | 2);
+            }}
+          >
+            <SegmentedControlItem value="1">{t("1 col", "单列")}</SegmentedControlItem>
+            <SegmentedControlItem value="2">{t("2 cols", "双列")}</SegmentedControlItem>
+          </SegmentedControl>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <Button
+            variant={revealed() ? "secondary" : "primary"}
+            size="xs"
+            onClick={() => setRevealed((v) => !v)}
+          >
+            {revealed() ? t("Hide answer", "隐藏判题") : t("Check answer", "交卷判题")}
+          </Button>
+          <Button
+            variant="ghost"
+            size="xs"
+            onClick={() => {
+              setRevealed(false);
+              setSelected([]);
+            }}
+          >
+            {t("Reset", "清空")}
+          </Button>
+        </div>
+      </div>
+
+      <OptionList
+        mode={mode()}
+        columns={columns()}
+        value={selected()}
+        onValueChange={setSelected}
+        revealed={revealed()}
+        correctValues={correctValues()}
+      >
+        <For each={options()}>
+          {(opt) => (
+            <OptionItem
+              value={opt.value}
+              label={opt.label}
+              shortcut={opt.shortcut}
+              statusLabels={{
+                correct: t("Correct", "正确"),
+                incorrect: t("Wrong", "错选"),
+                missed: t("Missed", "漏选"),
+              }}
+            >
+              {opt.text}
+            </OptionItem>
+          )}
+        </For>
+      </OptionList>
+
+      <div class="flex flex-wrap items-center gap-2 text-xs text-st-muted" role="status">
+        <span>
+          {t("Selected", "已选")}:{" "}
+          {selected().length > 0 ? selected().join(", ").toUpperCase() : t("None", "无")}
+        </span>
+        <Show when={revealed()}>
+          <Badge tone="success">
+            {t("Answer", "正确答案")}: {correctValues().join(", ").toUpperCase()}
+          </Badge>
+        </Show>
+      </div>
+    </div>
+  );
+}
+
+export function ReviewBarExample() {
+  const [preset, setPreset] = createSignal<"mastery" | "fsrs">("mastery");
+  const [revealed, setRevealed] = createSignal(false);
+  const [selectedRating, setSelectedRating] = createSignal<string | null>(null);
+  const [index, setIndex] = createSignal(1);
+  const [floating, setFloating] = createSignal(false);
+
+  const ratings = (): readonly ReviewRatingOption[] =>
+    preset() === "mastery"
+      ? [
+          { value: "again", label: t("Again", "不会"), tone: "destructive", shortcut: "1" },
+          { value: "fuzzy", label: t("Fuzzy", "模糊"), tone: "warning", shortcut: "2" },
+          { value: "mastered", label: t("Mastered", "掌握"), tone: "success", shortcut: "3" },
+        ]
+      : [
+          { value: "again", label: t("Again", "重来"), hint: "1d", tone: "destructive" },
+          { value: "hard", label: t("Hard", "困难"), hint: "2d", tone: "warning" },
+          { value: "good", label: t("Good", "良好"), hint: "6d", tone: "success" },
+          { value: "easy", label: t("Easy", "简单"), hint: "14d", tone: "accent" },
+        ];
+
+  const moveQuestion = (delta: -1 | 1) => {
+    setIndex((v) => Math.max(1, Math.min(5, v + delta)));
+    setRevealed(false);
+    setSelectedRating(null);
+  };
+
+  return (
+    <div class="flex flex-col gap-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <SegmentedControl<"mastery" | "fsrs">
+          aria-label={t("Rating scale", "评分方案")}
+          value={preset()}
+          onValueChange={(next) => {
+            if (next) {
+              setPreset(next);
+              setSelectedRating(null);
+            }
+          }}
+        >
+          <SegmentedControlItem value="mastery">
+            {t("3-tier Mastery", "掌握度三键")}
+          </SegmentedControlItem>
+          <SegmentedControlItem value="fsrs">{t("4-tier FSRS", "FSRS 四档")}</SegmentedControlItem>
+        </SegmentedControl>
+
+        <div class="flex items-center gap-3">
+          <Switch checked={floating()} onCheckedChange={setFloating}>
+            <span class="text-xs text-st-muted">{t("Floating glass", "浮动玻璃态")}</span>
+          </Switch>
+          <span class="text-xs text-st-subtle-foreground tabular-nums">
+            {t("Question", "第")} {index()} / 5 {t("", "题")}
+          </span>
+        </div>
+      </div>
+
+      <ReviewBar
+        revealed={revealed()}
+        onReveal={() => setRevealed(true)}
+        revealLabel={t("Show answer", "查看解析")}
+        revealShortcut="Space"
+        ratings={ratings()}
+        selectedRating={selectedRating()}
+        onRate={(val) => setSelectedRating(val)}
+        onPrev={() => moveQuestion(-1)}
+        onNext={() => moveQuestion(1)}
+        canPrev={index() > 1}
+        canNext={index() < 5}
+        prevLabel={t("Prev", "上一题")}
+        nextLabel={t("Next", "下一题")}
+        ratingsLabel={t("Mastery rating", "掌握度评分")}
+        floating={floating()}
+        actions={
+          <Button
+            variant="ghost"
+            size="xs"
+            onClick={() => {
+              setRevealed(false);
+              setSelectedRating(null);
+            }}
+          >
+            {t("Reset", "重置")}
+          </Button>
+        }
+      />
+
+      <div class="flex flex-wrap items-center gap-2 text-xs text-st-muted" role="status">
+        <span>
+          {revealed()
+            ? t("State: Rated / Revealed", "状态：已展开解析")
+            : t("State: Answering", "状态：作答中")}
+        </span>
+        <Show when={selectedRating()}>
+          {(rating) => (
+            <Badge tone="accent">
+              {t("Rated", "已评")}: {rating()}
+            </Badge>
+          )}
+        </Show>
+      </div>
+    </div>
+  );
+}

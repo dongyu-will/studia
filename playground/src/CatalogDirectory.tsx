@@ -516,58 +516,110 @@ const categories = [
   {
     id: "cards",
     group: "extensions",
-    label: () => t("Data cards", "数据卡片"),
+    label: () => t("Dashboard cards", "看板数据卡"),
     description: () =>
       t(
-        "Domain-agnostic first-screen KPI cards, action rows, quick search, and a 4-slot layout editor.",
-        "从大观首屏抽离的通用统计卡、行动列表、速搜入口与 4 槽位题卡排版器。",
+        "Domain-agnostic first-screen Bento cards with 1×1, 1×2, 2×1, and 2×2 grid layouts.",
+        "从大观首屏抽离的通用看板卡片，支持 1×1、1×2、2×1 与 2×2 网格形态。",
       ),
     importPath: "studia-ui/cards",
     cssPath: "studia-ui/cards.css",
     examples: [
       {
-        id: "overview-cards",
-        label: () => t("Progress & metric cards", "统计与指标卡"),
+        id: "progress-breakdown-card",
+        label: () => t("Progress breakdown", "进度分布卡"),
         subtitle: () =>
           t(
-            "Segmented mastery breakdown and numeric countdown cards with tabular digits.",
-            "分段占比统计卡与多细节倒计时指标卡，内含数字等宽对齐。",
+            "Segmented mastery distribution bar, legend tiles, and clickable subject progress meters.",
+            "分段掌握度分布条、指标分格与可交互分项进度条。",
           ),
         platform: "both",
         keywords: [
           "ProgressBreakdownCard",
-          "MetricCard",
-          "metric",
-          "breakdown",
+          "ProgressBreakdownLayout",
           "progress",
+          "breakdown",
+          "进度",
+          "分布",
           "统计",
-          "指标",
         ],
       },
       {
-        id: "home-action-cards",
-        label: () => t("Action, search & callout", "行动、速搜与占位卡"),
+        id: "metric-card",
+        label: () => t("Metric card", "指标与倒计时卡"),
         subtitle: () =>
           t(
-            "Grouped shortcut rows, multi-group chip search launcher, and empty/login callouts.",
-            "分组待办卡、多排速搜芯片卡与登录/空状态占位引导卡。",
+            "Numeric KPI and local-calendar countdown tiles with tabular digits and detail rows.",
+            "数字等宽对齐的核心指标卡与本地日历倒计时卡片。",
           ),
         platform: "both",
         keywords: [
-          "ActionListCard",
-          "QuickSearchCard",
-          "CalloutCard",
-          "action",
-          "quicksearch",
-          "callout",
-          "行动",
-          "速搜",
-          "占位卡",
+          "MetricCard",
+          "MetricLayout",
+          "computeCountdownDays",
+          "metric",
+          "指标",
+          "倒计时",
         ],
       },
       {
+        id: "action-list-card",
+        label: () => t("Action list card", "行动列表卡"),
+        subtitle: () =>
+          t(
+            "Continue-learning progress header, interactive task rows, and primary CTA action.",
+            "含续学进度、可点击任务行与底部主操作按钮的行动列表卡。",
+          ),
+        platform: "both",
+        keywords: ["ActionListCard", "ActionListLayout", "action", "list", "行动", "列表", "复习"],
+      },
+      {
+        id: "quick-search-card",
+        label: () => t("Quick search card", "快捷搜题卡"),
+        subtitle: () =>
+          t(
+            "Instant search form with grouped suggestion chips that collapse cleanly on smaller tiles.",
+            "内置搜索输入框与多分组快捷芯片，随卡片尺寸自动收束。",
+          ),
+        platform: "both",
+        keywords: ["QuickSearchCard", "QuickSearchLayout", "search", "chips", "速搜", "搜题"],
+      },
+      {
+        id: "callout-card",
+        label: () => t("Callout card", "引导占位卡"),
+        subtitle: () =>
+          t(
+            "Centered login gate, onboarding prompt, and empty-state surface in button, link, or static mode.",
+            "支持按钮、链接与静态三种模式的居中引导与空状态占位卡。",
+          ),
+        platform: "both",
+        keywords: [
+          "CalloutCard",
+          "CalloutTone",
+          "callout",
+          "empty",
+          "onboarding",
+          "占位卡",
+          "引导",
+        ],
+      },
+    ],
+  },
+  {
+    id: "layout-editors",
+    group: "extensions",
+    label: () => t("Layout editors", "布局编排"),
+    description: () =>
+      t(
+        "4-slot drag-and-drop and keyboard card layout editor with presets and dialog presentation.",
+        "支持 4 槽位拖拽与键盘编排、预设切换及弹窗呈现的卡片布局编辑器。",
+      ),
+    importPath: "studia-ui/cards",
+    cssPath: "studia-ui/cards.css",
+    examples: [
+      {
         id: "card-layout-customizer",
-        label: () => t("Card layout customizer", "自定义卡片布局"),
+        label: () => t("Card layout customizer", "题卡布局编排器"),
         subtitle: () =>
           t(
             "Live preview question card synced with inline & dialog 4-slot drag-and-drop customizer.",
@@ -582,6 +634,7 @@ const categories = [
           "question",
           "自定义",
           "题卡",
+          "编排",
         ],
       },
     ],
@@ -589,27 +642,100 @@ const categories = [
   {
     id: "study",
     group: "extensions",
-    label: () => t("Study", "学习组件"),
+    label: () => t("Study components", "学习组件"),
     description: () =>
       t(
-        "Slot-driven reading highlights, notes, question containers, option lists, and review bars.",
-        "插槽驱动的高亮批注、题干选项容器与复习评分操作栏。",
+        "Slot-driven question cards, accessible option lists, and adaptive review bars.",
+        "插槽驱动的题卡容器、无障碍选项判题与双端复习评分栏。",
       ),
     importPath: "studia-ui/study",
     cssPath: "studia-ui/study.css",
     examples: [
       {
-        id: "annotations",
-        label: () => t("Inline annotations", "内联批注"),
+        id: "question-card",
+        label: () => t("Question card", "题卡容器"),
         subtitle: () =>
           t(
-            "High-contrast inline highlight marks and attached reading notes on solid paper.",
-            "实色纸面上的语义高亮标注与行内笔记浮层。",
+            "Solid high-contrast question card with Header, Meta, Actions, Stem, Body, and Footer slots.",
+            "实色高对比题卡结构，提供顶栏、元信息、操作、题干、正文与底栏插槽。",
+          ),
+        platform: "both",
+        keywords: [
+          "QuestionCard",
+          "QuestionCardHeader",
+          "QuestionCardMeta",
+          "QuestionCardStem",
+          "QuestionCardBody",
+          "QuestionCardFooter",
+          "question",
+          "题卡",
+        ],
+      },
+      {
+        id: "option-list",
+        label: () => t("Option list", "选项与判题"),
+        subtitle: () =>
+          t(
+            "Single and multiple choice option groups with keyboard navigation and revealed status feedback.",
+            "支持单选/多选、键盘漫游及交卷后正确/错选/漏选双通道反馈的选项列表。",
+          ),
+        platform: "both",
+        keywords: [
+          "OptionList",
+          "OptionItem",
+          "resolveOptionStatus",
+          "toggleOptionSelection",
+          "option",
+          "choice",
+          "选项",
+          "判题",
+        ],
+      },
+      {
+        id: "review-bar",
+        label: () => t("Review bar", "复习评分栏"),
+        subtitle: () =>
+          t(
+            "Adaptive review toolbar switching between reveal trigger and mastery / FSRS rating pills.",
+            "在查看解析与掌握度 / FSRS 评分之间切换的双端自适应复习工具栏。",
+          ),
+        platform: "both",
+        keywords: [
+          "ReviewBar",
+          "DEFAULT_MASTERY_RATINGS",
+          "FSRS_FOUR_RATINGS",
+          "review",
+          "rating",
+          "复习",
+          "评分",
+        ],
+      },
+    ],
+  },
+  {
+    id: "study-styles",
+    group: "extensions",
+    label: () => t("Study styles", "学习样式"),
+    description: () =>
+      t(
+        "CSS-only reading annotation highlights and compact mastery rating pills from study.css.",
+        "来自 study.css 的阅读行内批注高亮与紧凑掌握度胶囊样式原语。",
+      ),
+    importPath: "studia-ui/study.css",
+    cssPath: "studia-ui/study.css",
+    examples: [
+      {
+        id: "annotations",
+        label: () => t("Inline annotations", "内联批注样式"),
+        subtitle: () =>
+          t(
+            "High-contrast .st-annotation-mark highlights and superscript .st-annotation-badge markers on solid paper.",
+            "实色纸面上的 .st-annotation-mark 语义高亮标注与 .st-annotation-badge 角标。",
           ),
         platform: "desktop",
         keywords: [
-          "AnnotationHighlight",
-          "AnnotationNote",
+          "st-annotation-mark",
+          "st-annotation-badge",
           "annotation",
           "highlight",
           "note",
@@ -618,24 +744,14 @@ const categories = [
       },
       {
         id: "mastery",
-        label: () => t("Mastery pills", "掌握度胶囊"),
+        label: () => t("Mastery pills", "掌握度胶囊样式"),
         subtitle: () =>
           t(
-            "Revealed question card, interactive option list, and adaptive mobile/desktop ReviewBar.",
-            "完整题目卡片、选项核对与双端自适应底部复习栏。",
+            "Compact .st-mastery-pill segmented rating buttons with semantic indicator dots.",
+            "带语义圆点的 .st-mastery-pill 紧凑掌握度评价按钮样式。",
           ),
         platform: "both",
-        keywords: [
-          "QuestionCard",
-          "OptionList",
-          "ReviewBar",
-          "question",
-          "review",
-          "mastery",
-          "option",
-          "复习",
-          "掌握度",
-        ],
+        keywords: ["st-mastery-pill", "st-mastery-pill-dot", "mastery", "pill", "掌握度", "胶囊"],
       },
     ],
   },
@@ -735,8 +851,14 @@ export type CatalogSelection =
       readonly example: CatalogExample;
     };
 
+const LEGACY_EXAMPLE_ALIASES: Record<string, ExampleId> = {
+  "overview-cards": "progress-breakdown-card",
+  "home-action-cards": "action-list-card",
+};
+
 export function findExampleById(id: string): FlatCatalogExample | undefined {
-  return ALL_EXAMPLES.find((entry) => entry.example.id === id);
+  const resolvedId = LEGACY_EXAMPLE_ALIASES[id] ?? id;
+  return ALL_EXAMPLES.find((entry) => entry.example.id === resolvedId);
 }
 
 export function firstExampleOfCategory(category: CatalogCategory): CatalogSelection {
