@@ -30,6 +30,14 @@ export default defineConfig({
         find: "studia-ui/rich-input",
         replacement: resolve(import.meta.dirname, "src/components/RichInput/index.ts"),
       },
+      {
+        find: "studia-ui/scratchpad/core",
+        replacement: resolve(import.meta.dirname, "src/components/Scratchpad/core.ts"),
+      },
+      {
+        find: "studia-ui/scratchpad",
+        replacement: resolve(import.meta.dirname, "src/components/Scratchpad/index.ts"),
+      },
       { find: /^studia-ui$/, replacement: resolve(import.meta.dirname, "src/index.ts") },
     ],
   },

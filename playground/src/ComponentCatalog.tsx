@@ -60,6 +60,7 @@ const FilterPopoverExample = lazy(loadPrimitivesShowcase, { export: "FilterPopov
 const GraphCanvasExample = lazy(loadPrimitivesShowcase, { export: "GraphCanvasExample" });
 const HeatmapGridExample = lazy(loadPrimitivesShowcase, { export: "HeatmapGridExample" });
 const InlineEditableExample = lazy(loadPrimitivesShowcase, { export: "InlineEditableExample" });
+const ScratchpadExample = lazy(loadPrimitivesShowcase, { export: "ScratchpadExample" });
 const SelectionToolbarExample = lazy(loadPrimitivesShowcase, {
   export: "SelectionToolbarExample",
 });
@@ -508,6 +509,10 @@ export function ComponentCatalog(props: {
 
         <Example id="graph-canvas">
           <GraphCanvasExample />
+        </Example>
+
+        <Example id="scratchpad">
+          <ScratchpadExample />
         </Example>
 
         {/* Overlays & feedback */}

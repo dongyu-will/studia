@@ -75,6 +75,14 @@
       "types": "./src/components/SelectionFloatingToolbar/SelectionFloatingToolbar.tsx",
       "default": "./src/components/SelectionFloatingToolbar/SelectionFloatingToolbar.tsx"
     },
+    "./scratchpad/core": {
+      "types": "./src/components/Scratchpad/core.ts",
+      "default": "./src/components/Scratchpad/core.ts"
+    },
+    "./scratchpad": {
+      "types": "./src/components/Scratchpad/index.ts",
+      "default": "./src/components/Scratchpad/index.ts"
+    },
     "./cards": {
       "types": "./src/cards/index.ts",
       "default": "./src/cards/index.ts"

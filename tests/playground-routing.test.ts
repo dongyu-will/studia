@@ -62,7 +62,7 @@ describe("playground hash routing", () => {
       "study",
       "study-styles",
     ]);
-    expect(examplesForSection("core")).toHaveLength(22);
+    expect(examplesForSection("core")).toHaveLength(23);
     expect(examplesForSection("extensions")).toHaveLength(11);
     expect(examplesForSection("icons")).toHaveLength(2);
 

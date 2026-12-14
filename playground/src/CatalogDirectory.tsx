@@ -276,6 +276,17 @@ const categories = [
         platform: "desktop",
         keywords: ["GraphCanvas", "graph", "canvas", "关系图"],
       },
+      {
+        id: "scratchpad",
+        label: () => t("Scratchpad surface", "手写演草画布"),
+        subtitle: () =>
+          t(
+            "Dual-layer canvas with pen, stroke eraser, lasso move/delete, hold-to-snap lines, and multi-touch gestures.",
+            "双层画布演草纸：画笔、整笔橡皮、套索拖拽删除、长按直线吸附与双指/三指手势。",
+          ),
+        platform: "both",
+        keywords: ["ScratchpadSurface", "scratchpad", "canvas", "ink", "演草纸", "手写"],
+      },
     ],
   },
   {
