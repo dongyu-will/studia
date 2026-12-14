@@ -1,0 +1,98 @@
+import { renderToString } from "@solidjs/web";
+import { MenuItem } from "@ui-sdk/solid/menu";
+import { describe, expect, it } from "vitest";
+import {
+  FilterChipBar,
+  MobileDrawerHeader,
+  MobileGlassIconButton,
+  MobileGlassMenuTrigger,
+  MobileGlassSurface,
+  MobileListGroup,
+  MobileListRow,
+  MobileSearchPill,
+  MobileSectionHeader,
+  MobileSubpage,
+  MobileTabBar,
+  MobileTriggerMenu,
+} from "../src/mobile";
+import { StudiaProvider } from "../src/provider";
+
+describe("studia-ui/mobile", () => {
+  it("renders liquid glass surfaces, buttons, tab bar, search pill, and morphing menu trigger", () => {
+    const html = renderToString(() => (
+      <StudiaProvider platform="mobile">
+        <MobileGlassSurface interactive data-testid="glass-surface">
+          <span>Glass</span>
+        </MobileGlassSurface>
+        <MobileGlassIconButton aria-label="Add item">+</MobileGlassIconButton>
+        <MobileTriggerMenu
+          align="end"
+          trigger={<MobileGlassMenuTrigger aria-label="Menu" icon={<span>M</span>} busy />}
+        >
+          <MenuItem value="a">Action A</MenuItem>
+        </MobileTriggerMenu>
+        <MobileSearchPill
+          value=""
+          onValueChange={() => {}}
+          placeholder="Search..."
+          ariaLabel="Search"
+        />
+        <MobileTabBar
+          ariaLabel="Navigation"
+          activeId="home"
+          items={[
+            {
+              id: "home",
+              label: "Home",
+              href: "#/",
+              badgeCount: 120,
+              renderIcon: () => <span>H</span>,
+            },
+            {
+              id: "bank",
+              label: "Bank",
+              href: "#/bank",
+              renderIcon: () => <span>B</span>,
+            },
+          ]}
+        />
+      </StudiaProvider>
+    ));
+
+    expect(html).toContain("st-mobile-glass");
+    expect(html).toContain("st-mobile-glass-interactive");
+    expect(html).toContain('aria-busy="true"');
+    expect(html).toContain("st-mobile-search-pill");
+    expect(html).toContain("st-loupe");
+    expect(html).toContain('aria-current="page"');
+    expect(html).toContain("99+");
+  });
+
+  it("renders inset grouped lists, drawer headers, filter chips, and subpage chrome", () => {
+    const html = renderToString(() => (
+      <StudiaProvider platform="mobile">
+        <MobileSubpage title="Account" backLabel="Back" onBack={() => {}}>
+          <MobileDrawerHeader title="Lists" count={4} />
+          <MobileSectionHeader title="Recent" meta="2 items" />
+          <MobileListGroup>
+            <MobileListRow title="Calculus" subtitle="12 items" onClick={() => {}} />
+          </MobileListGroup>
+          <FilterChipBar
+            ariaLabel="Filters"
+            items={[
+              { id: "all", label: "All", active: true, onClick: () => {} },
+              { id: "warn", label: "Due", active: true, tone: "warning", onClick: () => {} },
+            ]}
+          />
+        </MobileSubpage>
+      </StudiaProvider>
+    ));
+
+    expect(html).toContain("Account");
+    expect(html).toContain("Lists");
+    expect(html).toContain("Calculus");
+    expect(html).toContain("st-scroll-fade-x");
+    expect(html).toContain("All");
+    expect(html).toContain("Due");
+  });
+});
