@@ -520,6 +520,7 @@ type DemoCardFieldId =
   | "note"
   | "answer"
   | "analysis"
+  | "ai"
   | "addToList"
   | "mastery"
   | "copyQuestion";
@@ -527,19 +528,21 @@ type DemoCardFieldId =
 const INITIAL_DEMO_LAYOUT: CardSlotLayout<DemoCardFieldId> = {
   topLeft: ["index", "source"],
   topRight: [],
-  bottomLeft: ["answer", "analysis", "note"],
+  bottomLeft: ["answer", "analysis", "note", "ai"],
   bottomRight: ["mastery"],
 };
 
 export function CardLayoutCustomizerExample() {
   const [layout, setLayout] = createSignal<CardSlotLayout<DemoCardFieldId>>(INITIAL_DEMO_LAYOUT);
   const [dialogOpen, setDialogOpen] = createSignal(false);
-  const [activePanel, setActivePanel] = createSignal<"answer" | "analysis" | "note" | null>(null);
+  const [activePanel, setActivePanel] = createSignal<"answer" | "analysis" | "note" | "ai" | null>(
+    null,
+  );
   const [mastery, setMastery] = createSignal<"unfamiliar" | "fuzzy" | "mastered">("fuzzy");
   const [savedToList, setSavedToList] = createSignal(false);
   const [copied, setCopied] = createSignal(false);
 
-  const togglePanel = (panel: "answer" | "analysis" | "note") =>
+  const togglePanel = (panel: "answer" | "analysis" | "note" | "ai") =>
     setActivePanel((prev) => (prev === panel ? null : panel));
 
   const fields = (): readonly CardLayoutField<DemoCardFieldId>[] => [
@@ -568,6 +571,12 @@ export function CardLayoutCustomizerExample() {
     { id: "note", label: t("Notes", "笔记"), defaultSlot: "bottomLeft" },
     { id: "answer", label: t("Answer", "答案"), defaultSlot: "bottomLeft" },
     { id: "analysis", label: t("Explanation", "解析"), defaultSlot: "bottomLeft" },
+    {
+      id: "ai",
+      label: t("AI Tutor", "AI 快捷辅导"),
+      shortLabel: "AI",
+      defaultSlot: "bottomLeft",
+    },
     { id: "addToList", label: t("Save to list", "加入题单"), defaultSlot: "bottomRight" },
     {
       id: "mastery",
@@ -585,7 +594,7 @@ export function CardLayoutCustomizerExample() {
       layout: {
         topLeft: ["index", "source"],
         topRight: [],
-        bottomLeft: ["answer", "analysis", "note"],
+        bottomLeft: ["answer", "analysis", "note", "ai"],
         bottomRight: ["mastery"],
       },
     },
@@ -811,6 +820,24 @@ export function CardLayoutCustomizerExample() {
           <span class="size-1.5 rounded-full bg-st-accent" aria-hidden="true" />
         </Button>
       </Match>
+      <Match when={id === "ai"}>
+        <Button
+          data-preview-field="ai"
+          variant="ghost"
+          size="sm"
+          aria-pressed={activePanel() === "ai" ? "true" : "false"}
+          onClick={() => togglePanel("ai")}
+          class={[
+            "shrink-0 gap-1.5 px-2 text-xs",
+            activePanel() === "ai"
+              ? "bg-st-surface-subtle font-medium text-st-foreground"
+              : "text-st-muted",
+          ]}
+        >
+          <AiIcon size="sm" active={activePanel() === "ai"} />
+          <span>AI</span>
+        </Button>
+      </Match>
       <Match when={id === "addToList"}>
         <Button
           data-preview-field="addToList"
@@ -914,15 +941,6 @@ export function CardLayoutCustomizerExample() {
               variant="ghost"
               size="sm"
               iconOnly
-              aria-label={t("Ask AI about question", "向 AI 提问本题")}
-              class="shrink-0 text-st-subtle-foreground"
-            >
-              <AiIcon size="sm" />
-            </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              iconOnly
               aria-label={t("Customize card layout", "更多题目操作 / 自定义题卡")}
               onClick={() => setDialogOpen(true)}
               class="shrink-0 text-st-subtle-foreground"
@@ -973,6 +991,14 @@ export function CardLayoutCustomizerExample() {
                 {t(
                   "Note: Remember higher-order Peano remainder avoids L'Hôpital repetition.",
                   "笔记：使用三阶佩亚诺余项展开比反复洛必达更快且不易出错。",
+                )}
+              </span>
+            </Show>
+            <Show when={activePanel() === "ai"}>
+              <span class="text-st-muted">
+                {t(
+                  "AI Tutor: Try expanding sin x around 0 to x³ — notice the x term cancels cleanly.",
+                  "AI 辅导：优先观察分母为 x³，将 sin x 展开至三阶佩亚诺余项即可消去一次项。",
                 )}
               </span>
             </Show>

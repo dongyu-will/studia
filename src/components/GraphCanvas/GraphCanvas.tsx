@@ -14,6 +14,76 @@ import { createEffect, createSignal, merge, omit, onSettled } from "solid-js";
 
 export type { CanvasRect, Viewport, ViewportReason };
 
+export interface ReadableFitOptions {
+  fullBounds: CanvasRect;
+  focusBounds?: CanvasRect | null;
+  padding?: number;
+  focusPadding?: number;
+  minReadableZoom?: number;
+  maxZoom?: number;
+  focusMaxZoom?: number;
+  fallbackZoom?: number;
+}
+
+export type ReadableFitPlan =
+  | { kind: "fit"; bounds: CanvasRect; padding: number; maxZoom: number }
+  | { kind: "center"; bounds: CanvasRect; zoom: number };
+
+export function computeRectsBounds(rects: readonly CanvasRect[]): CanvasRect | null {
+  if (rects.length === 0) return null;
+  let left = Infinity;
+  let top = Infinity;
+  let right = -Infinity;
+  let bottom = -Infinity;
+  for (const rect of rects) {
+    if (rect.left < left) left = rect.left;
+    if (rect.top < top) top = rect.top;
+    if (rect.right > right) right = rect.right;
+    if (rect.bottom > bottom) bottom = rect.bottom;
+  }
+  return { left, top, right, bottom };
+}
+
+export function resolveReadableFitPlan(
+  params: ReadableFitOptions & { viewportWidth: number; viewportHeight: number },
+): ReadableFitPlan {
+  const padding = params.padding ?? 28;
+  const focusPadding = params.focusPadding ?? 36;
+  const minReadableZoom = params.minReadableZoom ?? 0.85;
+  const maxZoom = params.maxZoom ?? 1.35;
+  const focusMaxZoom = params.focusMaxZoom ?? 1.25;
+  const fallbackZoom = params.fallbackZoom ?? 0.95;
+
+  const vw = params.viewportWidth;
+  const vh = params.viewportHeight;
+  const fullW = Math.max(1, params.fullBounds.right - params.fullBounds.left);
+  const fullH = Math.max(1, params.fullBounds.bottom - params.fullBounds.top);
+  const estZoom =
+    vw > 0 && vh > 0 ? Math.min((vw - 2 * padding) / fullW, (vh - 2 * padding) / fullH) : 1;
+
+  if (estZoom >= minReadableZoom || !params.focusBounds) {
+    return { kind: "fit", bounds: params.fullBounds, padding, maxZoom };
+  }
+
+  const focusW = Math.max(1, params.focusBounds.right - params.focusBounds.left);
+  const focusH = Math.max(1, params.focusBounds.bottom - params.focusBounds.top);
+  const localEstZoom =
+    vw > 0 && vh > 0
+      ? Math.min((vw - 2 * focusPadding) / focusW, (vh - 2 * focusPadding) / focusH)
+      : 0;
+
+  if (localEstZoom >= minReadableZoom) {
+    return {
+      kind: "fit",
+      bounds: params.focusBounds,
+      padding: focusPadding,
+      maxZoom: focusMaxZoom,
+    };
+  }
+
+  return { kind: "center", bounds: params.focusBounds, zoom: fallbackZoom };
+}
+
 export interface GraphCanvasOptions {
   minZoom?: number;
   maxZoom?: number;
@@ -23,6 +93,7 @@ export interface GraphCanvasOptions {
   ) => void;
   onBlankClick?: () => void;
   onDraggingChange?: (dragging: boolean) => void;
+  onResize?: (size: { width: number; height: number }) => void;
   interactiveSelector?: string;
   formatZoomMessage?: (zoom: number) => string;
 }
@@ -56,6 +127,7 @@ const graphCanvasPrimitive = definePrimitive({
     onViewportChange: "callback",
     onBlankClick: "callback",
     onDraggingChange: "callback",
+    onResize: "callback",
     interactiveSelector: "string",
     formatZoomMessage: "callback",
   },
@@ -102,9 +174,29 @@ const graphCanvasPrimitive = definePrimitive({
     const interactiveSelector = () =>
       context.options().interactiveSelector ?? DEFAULT_INTERACTIVE_SELECTOR;
 
+    function fitReadable(options: ReadableFitOptions) {
+      const surface = context.element("root");
+      const plan = resolveReadableFitPlan({
+        ...options,
+        viewportWidth: surface?.clientWidth ?? 0,
+        viewportHeight: surface?.clientHeight ?? 0,
+      });
+      if (plan.kind === "fit") {
+        viewport.fit(
+          plan.bounds,
+          { padding: plan.padding, maxZoom: plan.maxZoom },
+          { reason: "imperative" },
+        );
+        return;
+      }
+      viewport.zoomTo(plan.zoom, undefined, { reason: "imperative" });
+      centerOnRect(plan.bounds);
+    }
+
     return {
       viewport,
       centerOnRect,
+      fitReadable,
       interactiveSelector,
     };
   },
@@ -217,6 +309,7 @@ export function GraphCanvas(
     "onViewportChange",
     "onBlankClick",
     "onDraggingChange",
+    "onResize",
     "interactiveSelector",
     "formatZoomMessage",
     "children",
@@ -228,16 +321,39 @@ export function GraphCanvas(
     "onPointerUp",
     "onPointerCancel",
     "onClick",
+    "ref",
   );
 
   let downPoint: { x: number; y: number } | null = null;
   let moved = false;
   let stopDragRelease: (() => void) | null = null;
   const [dragging, setDragging] = createSignal(false);
+  const [rootEl, setRootEl] = createSignal<HTMLDivElement | undefined>(undefined);
 
   createEffect(dragging, (next) => {
     props.onDraggingChange?.(next);
   });
+
+  createEffect(
+    () => ({ el: rootEl(), hasHandler: Boolean(props.onResize) }),
+    ({ el, hasHandler }) => {
+      if (!el || !hasHandler || typeof ResizeObserver === "undefined") return;
+      let lastWidth = -1;
+      let lastHeight = -1;
+      const observer = new ResizeObserver((entries) => {
+        const rect = entries[0]?.contentRect;
+        if (!rect) return;
+        const width = Math.round(rect.width);
+        const height = Math.round(rect.height);
+        if (Math.abs(width - lastWidth) < 2 && Math.abs(height - lastHeight) < 2) return;
+        lastWidth = width;
+        lastHeight = height;
+        props.onResize?.({ width, height });
+      });
+      observer.observe(el);
+      return () => observer.disconnect();
+    },
+  );
 
   onSettled(() => () => {
     stopDragRelease?.();
@@ -250,6 +366,12 @@ export function GraphCanvas(
   };
 
   const rootProps = merge(rest, {
+    ref: (el: HTMLDivElement) => {
+      setRootEl(el);
+      if (typeof props.ref === "function") {
+        props.ref(el);
+      }
+    },
     onPointerDown: (e: PointerEvent & { currentTarget: HTMLDivElement; target: Element }) => {
       invokeHandler(props.onPointerDown, e);
       if (e.defaultPrevented) return;

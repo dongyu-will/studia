@@ -234,7 +234,11 @@ describe("extracted stylesheet architecture & token integrity", () => {
     expect(materialsCss).toContain(".st-slider-thumb:not([data-disabled], [data-dragging]):hover");
     expect(mobileCss).toContain('[data-slot="menu-radio-item"]');
     expect(studyCss).toContain('[data-platform="mobile"] .st-mastery-pill');
+    expect(studyCss).toContain('.st-mastery-pill[data-suggested="true"]');
+    expect(studyCss).toContain('.st-option-list[data-columns="2"][data-columns-mode="auto"]');
     expect(studyCss).toContain('.st-question-card[data-compact="true"]');
+    expect(surfacesCss).toContain("min(94vw, 1440px)");
+    expect(surfacesCss).toContain("max-height: 94dvh;");
     expect(readStyle("icons.css")).not.toMatch(/var\(\s*--st-[a-z0-9-]+\s*\)/);
 
     expect(materialsCss).toContain(".st-select-trigger:is(:focus-visible, [data-open])");

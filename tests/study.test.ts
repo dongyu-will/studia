@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { resolveAdaptiveOptionColumns } from "../src/study/optionLayout";
 import {
   DEFAULT_MASTERY_RATINGS,
   FSRS_FOUR_RATINGS,
@@ -95,5 +96,16 @@ describe("study rating presets", () => {
     const fsrsValues = FSRS_FOUR_RATINGS.map((r) => r.value);
     expect(new Set(fsrsValues).size).toBe(FSRS_FOUR_RATINGS.length);
     expect(fsrsValues).toEqual(["again", "hard", "good", "easy"]);
+  });
+});
+
+describe("resolveAdaptiveOptionColumns", () => {
+  it("resolves 1 or 2 columns from container width and threshold edge cases", () => {
+    expect(resolveAdaptiveOptionColumns(0, 320)).toBe(1);
+    expect(resolveAdaptiveOptionColumns(500, null)).toBe(1);
+    expect(resolveAdaptiveOptionColumns(500, Number.POSITIVE_INFINITY)).toBe(1);
+    expect(resolveAdaptiveOptionColumns(419, 420)).toBe(1);
+    expect(resolveAdaptiveOptionColumns(420, 420)).toBe(2);
+    expect(resolveAdaptiveOptionColumns(640, 420)).toBe(2);
   });
 });

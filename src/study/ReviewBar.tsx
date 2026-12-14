@@ -55,6 +55,12 @@ export interface ReviewBarProps<T extends string = string> {
   ratingsLabel?: string;
   prevLabel?: string;
   nextLabel?: string;
+  suggestedRating?: T | null;
+  blind?: boolean;
+  completed?: boolean;
+  completedLabel?: JSX.Element;
+  completedActionLabel?: JSX.Element;
+  onCompletedAction?: () => void;
   actions?: JSX.Element;
   floating?: boolean;
   optics?: boolean;
@@ -67,6 +73,10 @@ export function ReviewBar<T extends string = string>(props: ReviewBarProps<T>) {
 
   const isMobile = createMemo(() => studia.platform() === "mobile");
   const isFloating = createMemo(() => (props.floating !== undefined ? props.floating : isMobile()));
+  const isRatingSelected = (value: T) => !props.blind && props.selectedRating === value;
+  const isRatingSuggested = (value: T) =>
+    !isRatingSelected(value) && props.suggestedRating === value;
+
   const glassRef = liquidGlass({
     get enabled() {
       return isFloating() && !isMobile() && props.optics !== false;
@@ -77,6 +87,40 @@ export function ReviewBar<T extends string = string>(props: ReviewBarProps<T>) {
     dispersion: 0.08,
     radius: 14,
   });
+
+  function MobileCompleted() {
+    const completedRef = liquidGlass({
+      get enabled() {
+        return isFloating() && props.optics !== false;
+      },
+      bezelWidth: 16,
+      strength: 1.06,
+      blur: 4.5,
+      dispersion: 0.09,
+      saturation: 1.22,
+    });
+    return (
+      <div
+        ref={completedRef}
+        class={[
+          "st-review-completed st-review-mobile-completed",
+          isFloating() ? "st-glass" : "st-surface",
+        ]}
+      >
+        <span class="st-review-completed-label">{props.completedLabel ?? "已完成本次练习"}</span>
+        <Show when={props.completedActionLabel !== undefined}>
+          <Button
+            variant="primary"
+            size="sm"
+            shape="capsule"
+            onClick={() => props.onCompletedAction?.()}
+          >
+            {props.completedActionLabel}
+          </Button>
+        </Show>
+      </div>
+    );
+  }
 
   function MobileRatings() {
     const ratingRef = liquidGlass({
@@ -101,8 +145,9 @@ export function ReviewBar<T extends string = string>(props: ReviewBarProps<T>) {
             <UiButton
               disabled={item.disabled}
               data-tone={item.tone ?? "neutral"}
-              data-selected={props.selectedRating === item.value ? "true" : undefined}
-              aria-pressed={props.selectedRating === item.value ? "true" : "false"}
+              data-selected={isRatingSelected(item.value) ? "true" : undefined}
+              data-suggested={isRatingSuggested(item.value) ? "true" : undefined}
+              aria-pressed={isRatingSelected(item.value) ? "true" : "false"}
               onClick={() => props.onRate?.(item.value)}
               class="st-review-mobile-rate-btn st-focus-ring"
             >
@@ -125,6 +170,7 @@ export function ReviewBar<T extends string = string>(props: ReviewBarProps<T>) {
       data-slot="review-bar"
       data-floating={isFloating() ? "true" : "false"}
       data-revealed={props.revealed ? "true" : "false"}
+      data-completed={props.completed ? "true" : undefined}
       class={[
         "st-review-bar",
         !isMobile() && (isFloating() ? "st-glass" : "st-surface"),
@@ -162,45 +208,68 @@ export function ReviewBar<T extends string = string>(props: ReviewBarProps<T>) {
 
             <div class="st-review-bar-center">
               <Show
-                when={props.revealed}
+                when={!props.completed}
                 fallback={
-                  <UiButton
-                    onClick={() => props.onReveal?.()}
-                    class="st-review-reveal-btn st-focus-ring"
-                  >
-                    <span>{props.revealLabel ?? "查看解析"}</span>
-                    <Show when={props.revealShortcut}>
-                      <kbd class="st-study-kbd st-study-kbd-on-accent">{props.revealShortcut}</kbd>
+                  <div class="st-review-completed">
+                    <span class="st-review-completed-label">
+                      {props.completedLabel ?? "已完成本次练习"}
+                    </span>
+                    <Show when={props.completedActionLabel !== undefined}>
+                      <Button
+                        variant="primary"
+                        size="sm"
+                        onClick={() => props.onCompletedAction?.()}
+                      >
+                        {props.completedActionLabel}
+                      </Button>
                     </Show>
-                  </UiButton>
+                  </div>
                 }
               >
-                <div
-                  class="st-review-ratings"
-                  role="group"
-                  aria-label={props.ratingsLabel ?? "掌握度评分"}
+                <Show
+                  when={props.revealed}
+                  fallback={
+                    <UiButton
+                      onClick={() => props.onReveal?.()}
+                      class="st-review-reveal-btn st-focus-ring"
+                    >
+                      <span>{props.revealLabel ?? "查看解析"}</span>
+                      <Show when={props.revealShortcut}>
+                        <kbd class="st-study-kbd st-study-kbd-on-accent">
+                          {props.revealShortcut}
+                        </kbd>
+                      </Show>
+                    </UiButton>
+                  }
                 >
-                  <For each={props.ratings}>
-                    {(item) => (
-                      <UiButton
-                        disabled={item.disabled}
-                        data-tone={item.tone ?? "neutral"}
-                        data-selected={props.selectedRating === item.value ? "true" : undefined}
-                        aria-pressed={props.selectedRating === item.value ? "true" : "false"}
-                        onClick={() => props.onRate?.(item.value)}
-                        class="st-review-rate-btn st-focus-ring"
-                      >
-                        <span class="st-review-rate-label">{item.label}</span>
-                        <Show when={item.hint}>
-                          <span class="st-review-rate-hint">{item.hint}</span>
-                        </Show>
-                        <Show when={item.shortcut}>
-                          <kbd class="st-study-kbd">{item.shortcut}</kbd>
-                        </Show>
-                      </UiButton>
-                    )}
-                  </For>
-                </div>
+                  <div
+                    class="st-review-ratings"
+                    role="group"
+                    aria-label={props.ratingsLabel ?? "掌握度评分"}
+                  >
+                    <For each={props.ratings}>
+                      {(item) => (
+                        <UiButton
+                          disabled={item.disabled}
+                          data-tone={item.tone ?? "neutral"}
+                          data-selected={isRatingSelected(item.value) ? "true" : undefined}
+                          data-suggested={isRatingSuggested(item.value) ? "true" : undefined}
+                          aria-pressed={isRatingSelected(item.value) ? "true" : "false"}
+                          onClick={() => props.onRate?.(item.value)}
+                          class="st-review-rate-btn st-focus-ring"
+                        >
+                          <span class="st-review-rate-label">{item.label}</span>
+                          <Show when={item.hint}>
+                            <span class="st-review-rate-hint">{item.hint}</span>
+                          </Show>
+                          <Show when={item.shortcut}>
+                            <kbd class="st-study-kbd">{item.shortcut}</kbd>
+                          </Show>
+                        </UiButton>
+                      )}
+                    </For>
+                  </div>
+                </Show>
               </Show>
             </div>
 
@@ -225,20 +294,22 @@ export function ReviewBar<T extends string = string>(props: ReviewBarProps<T>) {
               <ChevronLeftIcon />
             </Button>
           </Show>
-          <Show
-            when={props.revealed}
-            fallback={
-              <Button
-                variant="primary"
-                shape="capsule"
-                class="st-review-mobile-reveal"
-                onClick={() => props.onReveal?.()}
-              >
-                {props.revealLabel ?? "查看解析"}
-              </Button>
-            }
-          >
-            <MobileRatings />
+          <Show when={!props.completed} fallback={<MobileCompleted />}>
+            <Show
+              when={props.revealed}
+              fallback={
+                <Button
+                  variant="primary"
+                  shape="capsule"
+                  class="st-review-mobile-reveal"
+                  onClick={() => props.onReveal?.()}
+                >
+                  {props.revealLabel ?? "查看解析"}
+                </Button>
+              }
+            >
+              <MobileRatings />
+            </Show>
           </Show>
           <Show when={props.onNext !== undefined}>
             <Button

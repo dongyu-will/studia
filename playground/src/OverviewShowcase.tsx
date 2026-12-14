@@ -22,6 +22,10 @@ import {
 import { ExampleStage } from "./ExampleStage";
 import { t } from "./language";
 
+const FIGRA_REPO_URL = "https://github.com/dongyu-will/figra";
+const FIGRA_PLAYGROUND_URL = "https://dongyu-will.github.io/figra/";
+const FIGRA_NPM_URL = "https://www.npmjs.com/package/figra";
+
 export interface OverviewShowcaseProps {
   onSelect: (selection: CatalogSelection) => void;
 }
@@ -344,6 +348,114 @@ export function OverviewShowcase(props: OverviewShowcaseProps) {
         </div>
       </section>
 
+      {/* Companion Project: Figra */}
+      <section class="st-surface flex flex-col gap-4 rounded-2xl p-5 sm:p-6">
+        <div class="flex flex-wrap items-center gap-2 text-xs text-st-muted">
+          <PgBadge tone="accent" size="sm">
+            {t("Companion Project", "配套开源项目")}
+          </PgBadge>
+          <PgBadge variant="outline" size="sm">
+            MIT / Apache-2.0
+          </PgBadge>
+          <span class="font-mono text-st-subtle-foreground">Rust / WASM · AI-native · 2D / 3D</span>
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <h2 class="text-base font-semibold tracking-[-0.015em] text-st-foreground sm:text-[18px]">
+            {t("Figra — Mermaid for Math & STEM", "Figra — 面向数学与科学的声明式绘图引擎")}
+          </h2>
+          <p class="max-w-2xl text-xs leading-relaxed text-st-muted sm:text-[13px]">
+            {t(
+              "An open-source, AI-native diagram language and Rust/WASM engine that turns declarative text into interactive, verifiable 2D and 3D scientific diagrams — embedding cleanly into Studia QuestionCard slots via <figra-diagram> with zero backend.",
+              "开源、AI 原生的声明式数学与科学绘图引擎（Rust / WASM）。用几行文本生成可交互、可校验的 2D/3D 图形，可通过框架无关的 <figra-diagram> Web Component 零后端嵌入 Studia 题卡插槽。",
+            )}
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+          <div class="rounded-xl border border-st-separator bg-st-background/60 p-3">
+            <div class="text-xs font-semibold text-st-foreground">
+              {t("Declarative DSL & AI QA", "声明式 DSL 与 8 项校验")}
+            </div>
+            <p class="mt-1 text-xs leading-relaxed text-st-muted">
+              {t(
+                "Compact math syntax with automatic viewport/camera framing, KaTeX labels, and self-correction diagnostics.",
+                "自动推断坐标范围与相机视角，自动避让 KaTeX 标注，并提供编译诊断与自纠提示。",
+              )}
+            </p>
+          </div>
+          <div class="rounded-xl border border-st-separator bg-st-background/60 p-3">
+            <div class="text-xs font-semibold text-st-foreground">
+              {t("Interactive 2D / 3D", "交互式 2D / 3D 与分步教学")}
+            </div>
+            <p class="mt-1 text-xs leading-relaxed text-st-muted">
+              {t(
+                "2D pan/zoom, 3D surface orbit, parameter sliders, draggable points, and step-by-step playback.",
+                "支持 2D 平移缩放、3D 曲面旋转、参数滑块、拖拽控制点与渐进式分步演示。",
+              )}
+            </p>
+          </div>
+          <div class="rounded-xl border border-st-separator bg-st-background/60 p-3">
+            <div class="text-xs font-semibold text-st-foreground">
+              {t("Drop-in Ecosystem", "全栈工具链与零耦合集成")}
+            </div>
+            <p class="mt-1 text-xs leading-relaxed text-st-muted">
+              {t(
+                "Ships <figra-diagram>, figra/markdown, figra-cli, figra-mcp, and an Obsidian plugin (~483 KiB WASM).",
+                "提供 <figra-diagram>、Markdown 插件、CLI/MCP 二进制及 Obsidian 插件（~483 KiB WASM）。",
+              )}
+            </p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <a
+              href={FIGRA_PLAYGROUND_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="st-button st-focus-ring"
+              data-variant="primary"
+              data-size="sm"
+            >
+              {t("Live Playground", "在线体验 Figra")}
+            </a>
+            <a
+              href={FIGRA_REPO_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="st-button st-focus-ring"
+              data-variant="secondary"
+              data-size="sm"
+            >
+              GitHub
+            </a>
+            <a
+              href={FIGRA_NPM_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="st-button st-focus-ring"
+              data-variant="ghost"
+              data-size="sm"
+            >
+              npm (figra)
+            </a>
+          </div>
+
+          <div class="flex items-center gap-2 rounded-lg border border-st-separator bg-st-background px-2.5 py-1 text-xs">
+            <code class="font-mono text-st-foreground">pnpm add figra</code>
+            <CopyButton
+              value="pnpm add figra"
+              variant="ghost"
+              size="xs"
+              label={t("Copy", "复制")}
+              copiedLabel={t("Copied", "已复制")}
+              copyAriaLabel={t("Copy Figra install command", "复制 Figra 安装命令")}
+            />
+          </div>
+        </div>
+      </section>
+
       {/* Open-Source Footer */}
       <footer class="flex flex-wrap items-center justify-between gap-3 border-t border-st-separator pt-6 text-xs text-st-subtle-foreground">
         <span>Studia UI · MIT License · SolidJS 2</span>
@@ -355,6 +467,14 @@ export function OverviewShowcase(props: OverviewShowcaseProps) {
           >
             {t("Docs", "文档")}
           </button>
+          <a
+            href={FIGRA_REPO_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-st-muted hover:text-st-foreground"
+          >
+            Figra
+          </a>
           <a
             href={GITHUB_REPO_URL}
             target="_blank"

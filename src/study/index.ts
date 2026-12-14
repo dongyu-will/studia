@@ -1,5 +1,10 @@
 export { OptionItem, OptionList, type OptionItemProps, type OptionListProps } from "./OptionList";
 export {
+  measureOptionListMinTwoColWidth,
+  resolveAdaptiveOptionColumns,
+  type OptionColumnsMode,
+} from "./optionLayout";
+export {
   QuestionCard,
   QuestionCardActions,
   QuestionCardBody,

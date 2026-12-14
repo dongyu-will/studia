@@ -123,6 +123,12 @@
     }
   }
 
+  .st-option-list[data-columns="2"][data-columns-mode="auto"] {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.625rem;
+  }
+
   .st-option-item {
     display: flex;
     align-items: center;
@@ -543,11 +549,43 @@
     }
   }
 
+  [data-slot="button"].st-review-rate-btn[data-suggested="true"],
+  [data-slot="button"].st-review-mobile-rate-btn[data-suggested="true"],
+  .st-review-rate-btn[data-suggested="true"],
+  .st-review-mobile-rate-btn[data-suggested="true"] {
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, currentColor 42%, transparent);
+  }
+
   [data-slot="button"].st-review-rate-btn[data-selected="true"],
   [data-slot="button"].st-review-mobile-rate-btn[data-selected="true"],
   .st-review-rate-btn[data-selected="true"],
   .st-review-mobile-rate-btn[data-selected="true"] {
     border-color: currentColor;
+  }
+
+  .st-review-completed {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--st-space-sm);
+    min-width: 0;
+  }
+
+  .st-review-completed-label {
+    font-size: var(--st-font-size-control);
+    font-weight: 500;
+    color: var(--st-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .st-review-mobile-completed {
+    flex: 1 1 0;
+    justify-content: space-between;
+    min-height: 3rem;
+    padding: 0.25rem 0.375rem 0.25rem 1rem;
+    border-radius: var(--st-capsule-radius);
   }
 
   .st-review-rate-label {
@@ -634,6 +672,11 @@
   .st-review-mobile-ratings
     .st-review-mobile-rate-btn[data-slot="button"]:not(:active, [data-selected]) {
     background-color: transparent;
+  }
+
+  .st-review-mobile-ratings
+    .st-review-mobile-rate-btn[data-slot="button"][data-suggested="true"]:not([data-selected]) {
+    background-color: color-mix(in oklab, currentColor 12%, transparent);
   }
 
   .st-review-mobile-rate-btn + .st-review-mobile-rate-btn::before {
@@ -842,6 +885,34 @@
 
   .st-mastery-pill:active:not(:disabled, [data-disabled]) {
     transform: scale(0.97);
+  }
+
+  .st-mastery-pill[data-suggested="true"] {
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--st-border-strong) 80%, transparent);
+    background-color: color-mix(in oklab, var(--st-surface-subtle) 65%, transparent);
+    color: var(--st-foreground);
+  }
+
+  .st-mastery-pill[data-suggested="true"][data-tone="danger"] {
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--st-system-red) 55%, transparent);
+    background-color: var(--st-destructive-bg);
+    color: var(--st-destructive-text);
+  }
+
+  .st-mastery-pill[data-suggested="true"][data-tone="warning"] {
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--st-system-orange) 55%, transparent);
+    background-color: var(--st-warning-bg);
+    color: var(--st-warning);
+  }
+
+  .st-mastery-pill[data-suggested="true"][data-tone="success"] {
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--st-system-green) 55%, transparent);
+    background-color: var(--st-success-bg);
+    color: var(--st-success);
+  }
+
+  .st-mastery-pill[data-suggested="true"] .st-mastery-pill-dot {
+    opacity: 0.9;
   }
 
   .st-mastery-pill[data-active-tone] {

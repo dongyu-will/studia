@@ -381,6 +381,18 @@ export function GraphCanvasExample() {
               size="xs"
               variant="secondary"
               onClick={() =>
+                canvasApi?.fitReadable({
+                  fullBounds: { left: 16, top: 16, right: 320, bottom: 168 },
+                  focusBounds: { left: 136, top: 56, right: 224, bottom: 100 },
+                })
+              }
+            >
+              {t("Fit", "自适应")}
+            </Button>
+            <Button
+              size="xs"
+              variant="secondary"
+              onClick={() =>
                 canvasApi?.viewport.setViewport({ x: 0, y: 0, zoom: 1 }, { reason: "imperative" })
               }
             >

@@ -412,11 +412,15 @@ export {
   type TransferReason,
 } from "./TransferBoard/TransferBoard";
 export {
+  computeRectsBounds,
   GraphCanvas,
+  resolveReadableFitPlan,
   type CanvasRect,
   type GraphCanvasApi,
   type GraphCanvasOptions,
   type GraphCanvasState,
+  type ReadableFitOptions,
+  type ReadableFitPlan,
   type Viewport,
   type ViewportReason,
 } from "./GraphCanvas/GraphCanvas";

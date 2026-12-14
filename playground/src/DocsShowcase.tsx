@@ -10,6 +10,20 @@ import {
 } from "./CatalogDirectory";
 import { t } from "./language";
 
+const FIGRA_REPO_URL = "https://github.com/dongyu-will/figra";
+const FIGRA_PLAYGROUND_URL = "https://dongyu-will.github.io/figra/";
+
+const FIGRA_SNIPPET = `import { registerFigraElement } from "figra";
+import { QuestionCard, QuestionCardStem } from "studia-ui/study";
+
+registerFigraElement();
+
+<QuestionCard>
+  <QuestionCardStem>
+    <figra-diagram dsl="range auto&#10;axes xy&#10;f(x) = e^{-x}\\sin x on 0..3*pi" theme="auto" responsive />
+  </QuestionCardStem>
+</QuestionCard>`;
+
 export interface DocsShowcaseProps {
   onSelect: (selection: CatalogSelection) => void;
 }
@@ -368,6 +382,45 @@ export function DocsShowcase(props: DocsShowcaseProps) {
                 )}
               </p>
             </div>
+          </div>
+
+          <div class="rounded-xl border border-st-separator bg-st-surface p-4 flex flex-col gap-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div class="text-xs font-semibold text-st-foreground">
+                  {t("Companion diagram engine: Figra", "配套绘图引擎：Figra")}
+                </div>
+                <p class="mt-0.5 text-xs leading-relaxed text-st-muted">
+                  {t(
+                    "Studia keeps QuestionCard diagram-agnostic; pair it with Figra's <figra-diagram> Web Component for interactive 2D/3D math & STEM figures.",
+                    "Studia 的题卡保持渲染器无关；需要 2D/3D 数学与科学配图时，可直接把 Figra 的 <figra-diagram> 传入 QuestionCard 插槽。",
+                  )}
+                </p>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <a
+                  href={FIGRA_PLAYGROUND_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="st-button st-focus-ring"
+                  data-variant="secondary"
+                  data-size="xs"
+                >
+                  {t("Figra Playground", "体验 Figra")}
+                </a>
+                <a
+                  href={FIGRA_REPO_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="st-button st-focus-ring"
+                  data-variant="ghost"
+                  data-size="xs"
+                >
+                  GitHub
+                </a>
+              </div>
+            </div>
+            <CodeBlock label="QuestionCard + Figra" code={FIGRA_SNIPPET} />
           </div>
 
           <div class="flex flex-wrap items-center gap-2 border-t border-st-separator pt-3 text-xs">

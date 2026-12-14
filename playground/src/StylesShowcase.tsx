@@ -18,6 +18,7 @@ import {
   MenuRadioGroup,
   MenuRadioItem,
   MenuTrigger,
+  Switch,
   Toast,
   ToastClose,
   ToastDescription,
@@ -459,12 +460,18 @@ export function AnnotationsExample() {
 
 export function MasteryPillsExample() {
   const [mastery, setMastery] = createSignal<"unfamiliar" | "fuzzy" | "mastered">("fuzzy");
+  const [showSuggested, setShowSuggested] = createSignal(true);
 
   return (
     <div class="flex flex-wrap items-center justify-between gap-3">
-      <span class="text-xs text-st-muted">
-        {t("Compact mastery selector", "紧凑掌握度圆点胶囊")}
-      </span>
+      <div class="flex flex-wrap items-center gap-3">
+        <span class="text-xs text-st-muted">
+          {t("Compact mastery selector", "紧凑掌握度圆点胶囊")}
+        </span>
+        <Switch checked={showSuggested()} onCheckedChange={setShowSuggested}>
+          <span class="text-xs text-st-muted">{t("Suggested ring", "推荐态提示")}</span>
+        </Switch>
+      </div>
       <div
         class="inline-flex items-center gap-1 rounded-lg bg-st-surface-subtle p-1"
         role="group"
@@ -497,6 +504,7 @@ export function MasteryPillsExample() {
           class="st-mastery-pill"
           data-tone="success"
           data-active-tone={mastery() === "mastered" ? "success" : undefined}
+          data-suggested={showSuggested() && mastery() !== "mastered" ? "true" : undefined}
           aria-pressed={mastery() === "mastered" ? "true" : "false"}
           onClick={() => setMastery("mastered")}
         >

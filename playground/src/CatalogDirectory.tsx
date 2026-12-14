@@ -62,7 +62,20 @@ export const DOC_SECTIONS: readonly DocSectionMeta[] = [
   {
     id: "design",
     label: () => t("Design & open source", "5. 设计原则与开源资料"),
-    keywords: ["design", "license", "mit", "github", "DESIGN.md", "PRODUCT.md", "开源", "设计原则"],
+    keywords: [
+      "design",
+      "license",
+      "mit",
+      "github",
+      "DESIGN.md",
+      "PRODUCT.md",
+      "figra",
+      "Figra",
+      "diagram",
+      "开源",
+      "设计原则",
+      "绘图",
+    ],
   },
 ];
 
@@ -521,7 +534,7 @@ const categories = [
         subtitle: () =>
           t(
             "Live preview question card synced with inline & dialog 4-slot drag-and-drop customizer.",
-            "1:1 对齐真实题卡视觉与 13 项字段体系，支持行内与弹窗同步编排。",
+            "1:1 对齐真实题卡视觉与 14 项字段体系，支持行内与弹窗同步编排。",
           ),
         platform: "both",
         keywords: [

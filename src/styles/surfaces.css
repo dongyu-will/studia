@@ -566,9 +566,9 @@
   }
 
   [data-slot="dialog-content"].st-lightbox-content {
-    width: min(94vw, 1120px);
-    max-width: min(94vw, 1120px);
-    max-height: 92vh;
+    width: min(94vw, 1440px);
+    max-width: min(94vw, 1440px);
+    max-height: 94dvh;
     padding: 0;
     border-radius: 1rem;
     border: 1px solid var(--st-lightbox-border);

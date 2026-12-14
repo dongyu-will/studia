@@ -14,6 +14,13 @@ import {
 } from "solid-js";
 import { composeRefs } from "../optics";
 import {
+  ensureOptionLayoutFontsTracked,
+  measureOptionListMinTwoColWidth,
+  optionLayoutFontsVersion,
+  resolveAdaptiveOptionColumns,
+  type OptionColumnsMode,
+} from "./optionLayout";
+import {
   resolveOptionStatus,
   toggleOptionSelection,
   type OptionSelectionMode,
@@ -86,7 +93,7 @@ function CrossIcon() {
 
 export interface OptionListProps extends Omit<JSX.HTMLAttributes<HTMLDivElement>, "children"> {
   mode?: OptionSelectionMode;
-  columns?: 1 | 2;
+  columns?: OptionColumnsMode;
   value?: readonly string[];
   defaultValue?: readonly string[];
   onValueChange?: (value: string[]) => void;
@@ -104,8 +111,19 @@ export function OptionList(props: OptionListProps) {
     props.defaultValue ? [...props.defaultValue] : [],
   );
   const [registered, setRegistered] = createSignal<RegisteredOption[]>([]);
+  const [containerWidth, setContainerWidth] = createSignal(0);
+  const [minTwoColWidth, setMinTwoColWidth] = createSignal<number | null>(null);
+  const [contentVersion, setContentVersion] = createSignal(0);
 
   const mode = createMemo<OptionSelectionMode>(() => props.mode ?? "single");
+  const isAutoColumns = createMemo(() => props.columns === "auto");
+  const resolvedColumns = createMemo<1 | 2>(() =>
+    isAutoColumns()
+      ? resolveAdaptiveOptionColumns(containerWidth(), minTwoColWidth())
+      : props.columns === 2
+        ? 2
+        : 1,
+  );
   const selected = createMemo<readonly string[]>(() =>
     props.value !== undefined ? props.value : internalValue(),
   );
@@ -198,6 +216,94 @@ export function OptionList(props: OptionListProps) {
     }
   };
 
+  createEffect(
+    () => isAutoColumns(),
+    (auto) => {
+      if (!auto || !listEl) {
+        setContainerWidth(0);
+        return;
+      }
+      ensureOptionLayoutFontsTracked();
+      const el = listEl;
+      const syncWidth = (rawWidth: number) => {
+        const next = Math.round(rawWidth);
+        setContainerWidth((prev) => (prev === next ? prev : next));
+      };
+      syncWidth(el.getBoundingClientRect().width);
+
+      let resizeObserver: ResizeObserver | undefined;
+      if (typeof ResizeObserver !== "undefined") {
+        resizeObserver = new ResizeObserver((entries) => {
+          for (const entry of entries) {
+            syncWidth(entry.contentRect.width);
+          }
+        });
+        resizeObserver.observe(el);
+      }
+
+      let mutationObserver: MutationObserver | undefined;
+      if (typeof MutationObserver !== "undefined") {
+        mutationObserver = new MutationObserver(() => {
+          setContentVersion((v) => v + 1);
+        });
+        mutationObserver.observe(el, {
+          childList: true,
+          subtree: true,
+          characterData: true,
+        });
+      }
+
+      return () => {
+        resizeObserver?.disconnect();
+        mutationObserver?.disconnect();
+      };
+    },
+  );
+
+  createEffect(
+    () => ({
+      auto: isAutoColumns(),
+      count: registered().length,
+      hasWidth: containerWidth() > 0,
+      fontGen: optionLayoutFontsVersion(),
+      contentGen: contentVersion(),
+    }),
+    ({ auto, count, hasWidth }) => {
+      if (!auto) {
+        setMinTwoColWidth(null);
+        return;
+      }
+      if (count < 2) {
+        setMinTwoColWidth(Number.POSITIVE_INFINITY);
+        return;
+      }
+      if (!hasWidth || !listEl) return;
+
+      let cancelled = false;
+      let rafId = 0;
+
+      const applyMeasured = () => {
+        if (cancelled || !listEl) return false;
+        const measured = measureOptionListMinTwoColWidth(listEl);
+        if (measured === null) return false;
+        setMinTwoColWidth(measured);
+        return true;
+      };
+
+      queueMicrotask(() => {
+        if (cancelled || applyMeasured()) return;
+        rafId = requestAnimationFrame(() => {
+          applyMeasured();
+        });
+      });
+
+      return () => {
+        cancelled = true;
+        if (rafId) cancelAnimationFrame(rafId);
+      };
+    },
+  );
+
   const rest = omit(
     props,
     "mode",
@@ -236,7 +342,8 @@ export function OptionList(props: OptionListProps) {
         role={props.role ?? (mode() === "single" ? "radiogroup" : "group")}
         data-slot="option-list"
         data-mode={mode()}
-        data-columns={props.columns ?? 1}
+        data-columns={resolvedColumns()}
+        data-columns-mode={isAutoColumns() ? "auto" : undefined}
         data-revealed={revealed() ? "true" : undefined}
         onKeyDown={handleKeyDown}
         class={props.class ? `st-option-list ${props.class}` : "st-option-list"}

@@ -137,6 +137,12 @@ On mobile, `ReviewBar` keeps the previous and next buttons in place when ratings
 
 To localize the study controls, pass `statusLabels={{ correct: "Correct", incorrect: "Incorrect", missed: "Missed" }}` to each `OptionItem`. Use `ratingsLabel="Mastery rating"` on `ReviewBar` for the rating group’s accessible name. Supply the button text with `prevLabel`, `nextLabel`, `revealLabel` and the labels in `ratings`.
 
+## Companion project: Figra
+
+[**Figra**](https://github.com/dongyu-will/figra) (*Mermaid for Math & STEM*) is an open-source (MIT / Apache-2.0), AI-native diagram language and Rust/WASM engine that compiles concise declarative text into interactive, verifiable 2D and 3D scientific diagrams. Because `studia-ui/study` stays renderer-agnostic, you can drop Figra's `<figra-diagram>` Web Component straight into `QuestionCardStem` or `QuestionCardBody` slots without coupling Studia to any diagram runtime.
+
+- [Figra Live Playground](https://dongyu-will.github.io/figra/) · [GitHub](https://github.com/dongyu-will/figra) · [npm (`figra`)](https://www.npmjs.com/package/figra)
+
 ## Development
 
 The playground provides five top-level sections (**Intro**, **Docs**, **Core**, **Extensions**, and **Icons**) with single-component hash routing, `⌘K` quick search, and per-stage desktop/mobile previews. On narrow screens, the directory opens in a bottom sheet. New work follows verified host application needs.

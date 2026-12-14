@@ -13,6 +13,7 @@ import {
   QuestionCardMeta,
   QuestionCardStem,
   ReviewBar,
+  type OptionColumnsMode,
   type QuestionCardPadding,
   type ReviewRatingOption,
 } from "studia-ui/study";
@@ -99,44 +100,53 @@ export function QuestionCardExample() {
 
 export function OptionListExample() {
   const [mode, setMode] = createSignal<"single" | "multiple">("single");
-  const [columns, setColumns] = createSignal<1 | 2>(1);
+  const [columns, setColumns] = createSignal<OptionColumnsMode>("auto");
+  const [shortOptions, setShortOptions] = createSignal(false);
   const [selected, setSelected] = createSignal<string[]>(["b"]);
   const [revealed, setRevealed] = createSignal(false);
 
   const correctValues = () => (mode() === "single" ? ["a"] : ["a", "c"]);
 
-  const options = () => [
-    {
-      value: "a",
-      label: "A",
-      shortcut: "1",
-      text: t(
-        "Lagrange Mean Value Theorem directly on [0, 1]",
-        "直接对 [0, 1] 应用拉格朗日中值定理",
-      ),
-    },
-    {
-      value: "b",
-      label: "B",
-      shortcut: "2",
-      text: t("Intermediate Value Theorem on f'(x)", "对导函数 f'(x) 直接应用介值定理"),
-    },
-    {
-      value: "c",
-      label: "C",
-      shortcut: "3",
-      text: t(
-        "Rolle's Theorem applied to g(x) = f(x) - x",
-        "构造辅助函数 g(x) = f(x) - x 并用罗尔定理",
-      ),
-    },
-    {
-      value: "d",
-      label: "D",
-      shortcut: "4",
-      text: t("Monotonicity of f(x) on [0, 1]", "假设 f(x) 在 [0, 1] 上单调递增"),
-    },
-  ];
+  const options = () =>
+    shortOptions()
+      ? [
+          { value: "a", label: "A", shortcut: "1", text: "f'(ξ) = 0" },
+          { value: "b", label: "B", shortcut: "2", text: "f(ξ) = 0" },
+          { value: "c", label: "C", shortcut: "3", text: "g'(ξ) = 1" },
+          { value: "d", label: "D", shortcut: "4", text: "f''(ξ) = 0" },
+        ]
+      : [
+          {
+            value: "a",
+            label: "A",
+            shortcut: "1",
+            text: t(
+              "Lagrange Mean Value Theorem directly on [0, 1]",
+              "直接对 [0, 1] 应用拉格朗日中值定理",
+            ),
+          },
+          {
+            value: "b",
+            label: "B",
+            shortcut: "2",
+            text: t("Intermediate Value Theorem on f'(x)", "对导函数 f'(x) 直接应用介值定理"),
+          },
+          {
+            value: "c",
+            label: "C",
+            shortcut: "3",
+            text: t(
+              "Rolle's Theorem applied to g(x) = f(x) - x",
+              "构造辅助函数 g(x) = f(x) - x 并用罗尔定理",
+            ),
+          },
+          {
+            value: "d",
+            label: "D",
+            shortcut: "4",
+            text: t("Monotonicity of f(x) on [0, 1]", "假设 f(x) 在 [0, 1] 上单调递增"),
+          },
+        ];
 
   const handleModeChange = (next: "single" | "multiple") => {
     setMode(next);
@@ -159,16 +169,22 @@ export function OptionListExample() {
             <SegmentedControlItem value="multiple">{t("Multiple", "多选")}</SegmentedControlItem>
           </SegmentedControl>
 
-          <SegmentedControl<"1" | "2">
+          <SegmentedControl<"1" | "2" | "auto">
             aria-label={t("Option columns", "选项列数")}
-            value={String(columns()) as "1" | "2"}
+            value={String(columns()) as "1" | "2" | "auto"}
             onValueChange={(next) => {
-              if (next === "1" || next === "2") setColumns(Number(next) as 1 | 2);
+              if (next === "auto") setColumns("auto");
+              else if (next === "1" || next === "2") setColumns(Number(next) as 1 | 2);
             }}
           >
+            <SegmentedControlItem value="auto">{t("Auto", "自适应")}</SegmentedControlItem>
             <SegmentedControlItem value="1">{t("1 col", "单列")}</SegmentedControlItem>
             <SegmentedControlItem value="2">{t("2 cols", "双列")}</SegmentedControlItem>
           </SegmentedControl>
+
+          <Switch checked={shortOptions()} onCheckedChange={setShortOptions}>
+            <span class="text-xs text-st-muted">{t("Short labels", "短选项")}</span>
+          </Switch>
         </div>
 
         <div class="flex items-center gap-1.5">
@@ -237,6 +253,8 @@ export function ReviewBarExample() {
   const [preset, setPreset] = createSignal<"mastery" | "fsrs">("mastery");
   const [revealed, setRevealed] = createSignal(false);
   const [selectedRating, setSelectedRating] = createSignal<string | null>(null);
+  const [blind, setBlind] = createSignal(false);
+  const [completed, setCompleted] = createSignal(false);
   const [index, setIndex] = createSignal(1);
   const [floating, setFloating] = createSignal(false);
 
@@ -279,7 +297,13 @@ export function ReviewBarExample() {
           <SegmentedControlItem value="fsrs">{t("4-tier FSRS", "FSRS 四档")}</SegmentedControlItem>
         </SegmentedControl>
 
-        <div class="flex items-center gap-3">
+        <div class="flex flex-wrap items-center gap-3">
+          <Switch checked={blind()} onCheckedChange={setBlind}>
+            <span class="text-xs text-st-muted">{t("Blind", "盲测态")}</span>
+          </Switch>
+          <Switch checked={completed()} onCheckedChange={setCompleted}>
+            <span class="text-xs text-st-muted">{t("Completed", "完成态")}</span>
+          </Switch>
           <Switch checked={floating()} onCheckedChange={setFloating}>
             <span class="text-xs text-st-muted">{t("Floating glass", "浮动玻璃态")}</span>
           </Switch>
@@ -296,6 +320,17 @@ export function ReviewBarExample() {
         revealShortcut="Space"
         ratings={ratings()}
         selectedRating={selectedRating()}
+        suggestedRating={preset() === "mastery" ? "mastered" : "good"}
+        blind={blind()}
+        completed={completed()}
+        completedLabel={t("Session complete", "已完成本次练习")}
+        completedActionLabel={t("Restart", "再练一轮")}
+        onCompletedAction={() => {
+          setCompleted(false);
+          setRevealed(false);
+          setSelectedRating(null);
+          setIndex(1);
+        }}
         onRate={(val) => setSelectedRating(val)}
         onPrev={() => moveQuestion(-1)}
         onNext={() => moveQuestion(1)}
@@ -312,6 +347,7 @@ export function ReviewBarExample() {
             onClick={() => {
               setRevealed(false);
               setSelectedRating(null);
+              setCompleted(false);
             }}
           >
             {t("Reset", "重置")}

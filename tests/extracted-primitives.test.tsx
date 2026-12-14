@@ -2,6 +2,7 @@ import { renderToString } from "@solidjs/web";
 import { describe, expect, it } from "vitest";
 import {
   clearBrowserSelection,
+  computeRectsBounds,
   createSharedTooltip,
   ExpandableSearch,
   FilterPopover,
@@ -13,6 +14,7 @@ import {
   nonButtonTooltipProps,
   Popover,
   PopoverContent,
+  resolveReadableFitPlan,
   resolveVisibleFilterSections,
   SelectionFloatingToolbar,
   SharedTooltip,
@@ -345,5 +347,60 @@ describe("extracted primitives pure logic & SSR", () => {
 
     expect(scopedOverlayHtml).toMatch(/data-testid="scoped-popover"[^>]*data-theme="light"/);
     expect(scopedOverlayHtml).toMatch(/data-testid="scoped-tooltip"[^>]*data-theme="light"/);
+  });
+
+  it("computes GraphCanvas bounds and readable adaptive fit plans", () => {
+    expect(computeRectsBounds([])).toBeNull();
+    const fullBounds = computeRectsBounds([
+      { left: 10, top: 20, right: 110, bottom: 70 },
+      { left: 400, top: 300, right: 620, bottom: 480 },
+    ]);
+    expect(fullBounds).toEqual({ left: 10, top: 20, right: 620, bottom: 480 });
+
+    const focusBounds = { left: 120, top: 100, right: 320, bottom: 200 };
+
+    // Small graph fits comfortably inside a wide viewport -> fit full bounds.
+    expect(
+      resolveReadableFitPlan({
+        fullBounds: { left: 0, top: 0, right: 400, bottom: 240 },
+        focusBounds,
+        viewportWidth: 800,
+        viewportHeight: 600,
+      }),
+    ).toEqual({
+      kind: "fit",
+      bounds: { left: 0, top: 0, right: 400, bottom: 240 },
+      padding: 28,
+      maxZoom: 1.35,
+    });
+
+    // Huge graph shrinks below 0.85 -> fits readable focus bounds instead.
+    expect(
+      resolveReadableFitPlan({
+        fullBounds: { left: 0, top: 0, right: 2000, bottom: 1400 },
+        focusBounds,
+        viewportWidth: 600,
+        viewportHeight: 400,
+      }),
+    ).toEqual({
+      kind: "fit",
+      bounds: focusBounds,
+      padding: 36,
+      maxZoom: 1.25,
+    });
+
+    // Even local focus bounds would shrink below 0.85 -> fallback zoom and center on focusBounds.
+    expect(
+      resolveReadableFitPlan({
+        fullBounds: { left: 0, top: 0, right: 2000, bottom: 1400 },
+        focusBounds: { left: 0, top: 0, right: 900, bottom: 600 },
+        viewportWidth: 400,
+        viewportHeight: 300,
+      }),
+    ).toEqual({
+      kind: "center",
+      bounds: { left: 0, top: 0, right: 900, bottom: 600 },
+      zoom: 0.95,
+    });
   });
 });

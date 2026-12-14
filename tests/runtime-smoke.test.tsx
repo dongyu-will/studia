@@ -202,6 +202,74 @@ describe("runtime barrel entrypoint smoke tests", () => {
     if (revealed) expect(html).toContain('aria-pressed="true"');
   });
 
+  it("supports auto columns on OptionList and suggested, blind, and completed states on ReviewBar", () => {
+    const { StudiaProvider } = StudiaCore;
+    const { OptionItem, OptionList, ReviewBar } = StudiaStudy;
+
+    const optionAutoHtml = renderToString(() => (
+      <StudiaProvider platform="desktop">
+        <OptionList columns="auto" value={["a"]}>
+          <OptionItem value="a" label="A">
+            Short A
+          </OptionItem>
+          <OptionItem value="b" label="B">
+            Short B
+          </OptionItem>
+        </OptionList>
+      </StudiaProvider>
+    ));
+    expect(optionAutoHtml).toContain('data-columns-mode="auto"');
+    expect(optionAutoHtml).toContain('data-columns="1"');
+
+    const suggestedBlindHtml = renderToString(() => (
+      <StudiaProvider platform="desktop">
+        <ReviewBar
+          revealed
+          blind
+          selectedRating="again"
+          suggestedRating="mastered"
+          ratings={[
+            { value: "again", label: "Again" },
+            { value: "mastered", label: "Mastered" },
+          ]}
+        />
+      </StudiaProvider>
+    ));
+    expect(suggestedBlindHtml).not.toContain('data-selected="true"');
+    expect(suggestedBlindHtml).toContain('data-suggested="true"');
+
+    const completedDesktopHtml = renderToString(() => (
+      <StudiaProvider platform="desktop">
+        <ReviewBar
+          revealed
+          completed
+          completedLabel="All done"
+          completedActionLabel="Restart"
+          ratings={[{ value: "again", label: "Again" }]}
+        />
+      </StudiaProvider>
+    ));
+    expect(completedDesktopHtml).toContain('data-completed="true"');
+    expect(completedDesktopHtml).toContain("st-review-completed");
+    expect(completedDesktopHtml).toContain("All done");
+    expect(completedDesktopHtml).toContain("Restart");
+
+    const completedMobileHtml = renderToString(() => (
+      <StudiaProvider platform="mobile">
+        <ReviewBar
+          revealed
+          completed
+          completedLabel="All done"
+          completedActionLabel="Finish"
+          ratings={[{ value: "again", label: "Again" }]}
+        />
+      </StudiaProvider>
+    ));
+    expect(completedMobileHtml).toContain("st-review-mobile-completed");
+    expect(completedMobileHtml).toContain("All done");
+    expect(completedMobileHtml).toContain("Finish");
+  });
+
   it("only sizes bottom sheets using the expandable preset and leaves host themes alone", () => {
     const { Sheet, SheetContent } = StudiaCore;
     const render = (side: "bottom" | "right", points?: number[]) =>
