@@ -174,7 +174,8 @@ export function ImageLightbox(props: ImageLightboxProps) {
               <Toggle
                 pressed={!darkAdapt()}
                 onPressedChange={(pressed) => setDarkAdapt(!pressed)}
-                class="hidden! h-7! min-w-0! cursor-pointer items-center! rounded-md! border border-white/15! bg-white/8! px-2.5! text-[11.5px]! font-medium text-white/85! shadow-none! transition-colors hover:bg-white/16! data-pressed:border-white/30! data-pressed:bg-white/20! data-pressed:text-white! dark:inline-flex!"
+                data-size="sm"
+                class="st-toggle st-focus-ring hidden border-white/15 bg-white/8 text-white/85 shadow-none hover:bg-white/16 data-pressed:border-white/30 data-pressed:bg-white/20 data-pressed:text-white dark:inline-flex"
               >
                 {darkAdapt()
                   ? (props.labels?.darkAdaptOn ?? "Dark invert")
@@ -184,7 +185,8 @@ export function ImageLightbox(props: ImageLightboxProps) {
             <Toggle
               pressed={actualSize()}
               onPressedChange={setActualSize}
-              class="inline-flex! h-7! min-w-0! cursor-pointer items-center! rounded-md! border border-white/15! bg-white/8! px-2.5! text-[11.5px]! font-medium text-white/85! shadow-none! transition-colors hover:bg-white/16! data-pressed:border-white/30! data-pressed:bg-white/20! data-pressed:text-white!"
+              data-size="sm"
+              class="st-toggle st-focus-ring border-white/15 bg-white/8 text-white/85 shadow-none hover:bg-white/16 data-pressed:border-white/30 data-pressed:bg-white/20 data-pressed:text-white"
             >
               {actualSize()
                 ? (props.labels?.fitWindow ?? "Fit window")
@@ -195,7 +197,8 @@ export function ImageLightbox(props: ImageLightboxProps) {
               fallback={
                 <DialogClose
                   aria-label={props.labels?.close ?? "Close image preview"}
-                  class="st-focus-ring inline-flex size-8 cursor-pointer items-center justify-center rounded-md text-white/70 transition-colors hover:bg-white/12 hover:text-white"
+                  data-icon-only="true"
+                  class="st-button st-button-sm st-focus-ring bg-transparent text-white/70 hover:bg-white/12 hover:text-white"
                 >
                   <Show when={props.closeIcon} fallback={<CloseSvg />}>
                     {props.closeIcon}
@@ -269,7 +272,8 @@ export function ImageLightbox(props: ImageLightboxProps) {
           <Show when={totalCount() > 1}>
             <CarouselPrevious
               aria-label={props.labels?.prev ?? "Previous image"}
-              class="absolute! top-1/2 left-4 z-10 inline-flex! h-9! w-9! -translate-y-1/2 items-center! justify-center! rounded-full! border border-white/15! bg-black/60! text-white/90! backdrop-blur-sm transition-opacity hover:bg-black/80! disabled:opacity-25"
+              data-icon-only="true"
+              class="st-button st-button-capsule st-focus-ring absolute top-1/2 left-4 z-10 -translate-y-1/2 border-white/15 bg-black/60 text-white/90 backdrop-blur-sm hover:bg-black/80 disabled:opacity-25"
             >
               <Show when={props.prevIcon} fallback={<ChevronLeftSvg />}>
                 {props.prevIcon}
@@ -277,7 +281,8 @@ export function ImageLightbox(props: ImageLightboxProps) {
             </CarouselPrevious>
             <CarouselNext
               aria-label={props.labels?.next ?? "Next image"}
-              class="absolute! top-1/2 right-4 z-10 inline-flex! h-9! w-9! -translate-y-1/2 items-center! justify-center! rounded-full! border border-white/15! bg-black/60! text-white/90! backdrop-blur-sm hover:bg-black/80! disabled:opacity-25"
+              data-icon-only="true"
+              class="st-button st-button-capsule st-focus-ring absolute top-1/2 right-4 z-10 -translate-y-1/2 border-white/15 bg-black/60 text-white/90 backdrop-blur-sm hover:bg-black/80 disabled:opacity-25"
             >
               <Show when={props.nextIcon} fallback={<ChevronRightSvg />}>
                 {props.nextIcon}

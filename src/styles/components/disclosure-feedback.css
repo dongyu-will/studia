@@ -5,6 +5,7 @@
     align-items: center;
     justify-content: center;
     gap: 0.4em;
+    height: auto;
     min-height: var(--st-control-height);
     padding-inline: var(--st-control-px);
     padding-block: 0.25rem;
@@ -29,6 +30,7 @@
 
   .st-toggle[data-size="sm"] {
     min-height: var(--st-control-height-sm);
+    border-radius: var(--st-button-radius-sm, var(--st-control-radius));
     padding-inline: calc(var(--st-control-px) * 0.75);
     font-size: var(--st-font-size-muted);
   }
@@ -49,6 +51,20 @@
 
   .st-toggle[data-icon-only="true"][data-size="lg"] {
     width: var(--st-control-height-lg);
+  }
+
+  [data-platform="mobile"] .st-toggle {
+    min-height: 2.75rem;
+    font-weight: 600;
+  }
+
+  [data-platform="mobile"] .st-toggle[data-size="sm"] {
+    padding-inline: 1rem;
+  }
+
+  [data-platform="mobile"] .st-toggle[data-icon-only="true"] {
+    width: 2.75rem;
+    padding-inline: 0;
   }
 
   .st-toggle[data-variant="subtle"] {

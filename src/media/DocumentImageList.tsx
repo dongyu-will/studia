@@ -96,7 +96,8 @@ export function DocumentImageList(props: DocumentImageListProps) {
             <Toggle
               pressed={!darkAdapt()}
               onPressedChange={(pressed) => setDarkAdapt(!pressed)}
-              class="inline-flex! h-6! min-w-0! cursor-pointer items-center! gap-1 rounded-md! border-transparent! bg-st-surface-subtle px-2! text-xs font-medium text-st-muted shadow-none! hover:bg-st-surface-hover! hover:text-st-foreground! data-pressed:bg-st-accent-bg! data-pressed:text-st-accent-text!"
+              data-size="sm"
+              class="st-toggle st-focus-ring bg-st-surface-subtle"
             >
               <Show when={props.toggleIcon} fallback={<EyeSvg />}>
                 {props.toggleIcon}

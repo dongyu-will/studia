@@ -553,7 +553,7 @@ export function DocumentImageCropper(props: DocumentImageCropperProps) {
             </ImageCropperViewport>
 
             <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-              <ImageCropperRotate class="st-button-secondary st-focus-ring inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-st-muted hover:text-st-foreground">
+              <ImageCropperRotate class="st-button st-button-sm st-button-secondary st-focus-ring gap-1.5 text-st-muted hover:text-st-foreground">
                 <Show when={props.rotateIcon} fallback={<RotateCwSvg />}>
                   {props.rotateIcon}
                 </Show>
@@ -623,7 +623,6 @@ export function DocumentImageCropper(props: DocumentImageCropperProps) {
                 value={preset()}
                 onValueChange={setPreset}
                 options={presetOptions()}
-                class="h-7.5"
               />
 
               <div class="flex flex-wrap items-center gap-3">
@@ -642,7 +641,8 @@ export function DocumentImageCropper(props: DocumentImageCropperProps) {
                 <Toggle
                   pressed={whiteoutActive()}
                   onPressedChange={setWhiteoutActive}
-                  class="inline-flex! h-7.5! min-w-0! cursor-pointer items-center! gap-1.5 rounded-lg! border-transparent! bg-st-surface! px-2.5! text-xs! font-medium text-st-muted shadow-2xs transition-colors hover:text-st-foreground! data-pressed:bg-st-accent-bg! data-pressed:text-st-accent-text!"
+                  data-size="sm"
+                  class="st-toggle st-focus-ring bg-st-surface shadow-2xs"
                 >
                   <Show when={props.eraserIcon} fallback={<EraserSvg />}>
                     {props.eraserIcon}
@@ -695,7 +695,6 @@ export function DocumentImageCropper(props: DocumentImageCropperProps) {
                       value={brushSize()}
                       onValueChange={setBrushSize}
                       options={brushOptions()}
-                      class="h-6.5"
                     />
                   </Show>
                 </div>
