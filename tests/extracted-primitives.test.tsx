@@ -220,24 +220,42 @@ describe("extracted primitives pure logic & SSR", () => {
       },
     ];
 
+    const extractTrigger = (html: string) =>
+      html.match(/<button[^>]*st-filter-popover-trigger[^>]*>[\s\S]*?<\/button>/)?.[0] ?? "";
+
     const idleHtml = renderInProvider(() => (
-      <FilterPopover sections={makeSections("all", "all")} triggerLabel="Filter" />
+      <FilterPopover sections={makeSections("all", "all")} ariaLabel="Filter items" />
     ));
-    expect(idleHtml).toContain("st-filter-popover-trigger");
-    expect(idleHtml).toContain(">Filter<");
+    const idleTrigger = extractTrigger(idleHtml);
+    expect(idleTrigger).toContain('data-icon-only="true"');
+    expect(idleTrigger).toContain('aria-label="Filter items"');
+    expect(idleTrigger).toContain('data-slot="popover-trigger"');
+    expect(idleTrigger).not.toContain("<span");
+    expect(idleTrigger).not.toContain('data-active="true"');
+    expect(idleHtml).toContain("<span>Filter items</span>");
 
     const singleHtml = renderInProvider(() => (
       <FilterPopover sections={makeSections("due", "all")} resetLabel="Clear all" />
     ));
-    expect(singleHtml).toContain('data-active="true"');
-    expect(singleHtml).toContain(">Due only<");
+    const singleTrigger = extractTrigger(singleHtml);
+    expect(singleTrigger).toContain('data-active="true"');
+    expect(singleTrigger).not.toContain('data-icon-only="true"');
+    expect(singleTrigger).toContain(">Due only<");
     expect(singleHtml).toContain('aria-label="Clear all"');
 
     const multiHtml = renderInProvider(() => (
-      <FilterPopover sections={makeSections("due", "notes")} triggerLabel="Filters" />
+      <FilterPopover
+        sections={makeSections("due", "notes")}
+        ariaLabel="Filter items"
+        tooltipLabel="Filters"
+      />
     ));
-    expect(multiHtml).toContain(">Filters<");
-    expect(multiHtml).toContain(">2<");
+    const multiTrigger = extractTrigger(multiHtml);
+    expect(multiTrigger).toContain('data-active="true"');
+    expect(multiTrigger).not.toContain('data-icon-only="true"');
+    expect(multiTrigger).toContain('class="st-filter-popover-count">2<');
+    expect(multiTrigger).not.toContain(">Filters<");
+    expect(multiHtml).toContain("<span>Filters</span>");
   });
 
   it("renders InlineEditableText, HeatmapGrid, TransferBoard, GraphCanvas, and SelectionFloatingToolbar", () => {

@@ -90,7 +90,6 @@ export function FilterPopoverExample() {
         <FilterPopover
           size="sm"
           sections={sections()}
-          triggerLabel={t("Filter", "筛选")}
           ariaLabel={t("Filters and sorting", "筛选与排序")}
           resetLabel={t("Reset filters", "重置筛选")}
           onReset={() => {

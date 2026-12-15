@@ -215,4 +215,52 @@ test.describe("extracted primitives and dashboard card customizer", () => {
 
     tracker.assertNoErrors();
   });
+
+  test("FilterPopover defaults to icon-only with tooltip and expands for active filters", async ({
+    page,
+  }) => {
+    const tracker = trackPageErrors(page);
+
+    await page.goto("/#/components/filter-popover");
+    const section = page.locator('[data-example-id="filter-popover"]');
+    const trigger = section.locator(".st-filter-popover-trigger");
+    await expect(trigger).toBeVisible();
+    await expect(trigger).toHaveAttribute("data-icon-only", "true");
+    await expect(trigger).toHaveText("");
+
+    const idleBox = await trigger.boundingBox();
+    expect(idleBox).not.toBeNull();
+    expect(Math.abs((idleBox?.width ?? 0) - (idleBox?.height ?? 0))).toBeLessThanOrEqual(1);
+
+    await trigger.hover();
+    const tooltip = page.getByRole("tooltip", { name: /Filters and sorting|筛选与排序/ });
+    await expect(tooltip).toBeVisible();
+
+    await trigger.click();
+    const popover = page.locator(".st-filter-popover-content");
+    await expect(popover).toBeVisible();
+    await expect(tooltip).toBeHidden();
+
+    await popover.getByRole("button", { name: /Due|待复习/ }).click();
+    await expect(trigger).toHaveAttribute("data-active", "true");
+    await expect(trigger).not.toHaveAttribute("data-icon-only", "true");
+    await expect(trigger).toContainText(/Due|待复习/);
+
+    await popover.getByRole("button", { name: /Calculus|微积分/ }).click();
+    await expect(trigger.locator(".st-filter-popover-count")).toHaveText("2");
+    await expect(trigger).not.toContainText(/Filters|筛选/);
+
+    await page.keyboard.press("Escape");
+    await expect(popover).toBeHidden();
+
+    const clearButton = section.locator(".st-filter-popover-clear");
+    await expect(clearButton).toBeVisible();
+    await clearButton.click();
+
+    await expect(trigger).toHaveAttribute("data-icon-only", "true");
+    await expect(trigger).not.toHaveAttribute("data-active", "true");
+    await expect(trigger).toHaveText("");
+
+    tracker.assertNoErrors();
+  });
 });

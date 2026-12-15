@@ -1,5 +1,5 @@
 import type { JSX } from "@solidjs/web";
-import { createMemo, For, Show } from "solid-js";
+import { createMemo, createSignal, For, Show } from "solid-js";
 import { Button } from "../Button/Button";
 import { Popover, PopoverContent, PopoverTrigger } from "../Popover/Popover";
 import { Toggle, ToggleGroup } from "../Toggle/Toggle";
@@ -111,7 +111,9 @@ export interface FilterPopoverProps {
   sections: readonly FilterSection[];
   leading?: JSX.Element;
   leadingActive?: boolean;
+  /** @deprecated Idle triggers are icon-only by default; use `tooltipLabel` or `ariaLabel`. */
   triggerLabel?: string;
+  tooltipLabel?: string;
   ariaLabel?: string;
   resetLabel?: string;
   size?: "sm" | "base";
@@ -120,6 +122,13 @@ export interface FilterPopoverProps {
   icon?: JSX.Element;
   clearIcon?: JSX.Element;
   onReset?: () => void;
+}
+
+function FilterPopoverSurface(props: {
+  children: (open: () => boolean, setOpen: (next: boolean) => void) => JSX.Element;
+}) {
+  const [open, setOpen] = createSignal(false);
+  return props.children(open, setOpen);
 }
 
 export function FilterPopover(props: FilterPopoverProps) {
@@ -138,7 +147,9 @@ export function FilterPopover(props: FilterPopoverProps) {
   const activeCount = () => activeEntries().length;
   const hasActive = () => activeCount() > 0;
   const resetText = () => props.resetLabel ?? "Reset filters";
-  const triggerText = () => props.triggerLabel ?? "Filter";
+  const ariaText = () => props.ariaLabel ?? props.tooltipLabel ?? props.triggerLabel ?? "Filters";
+  const tooltipText = () =>
+    props.tooltipLabel ?? props.ariaLabel ?? props.triggerLabel ?? "Filters";
 
   const singleTriggerLabel = createMemo(() => {
     const list = activeEntries();
@@ -146,6 +157,9 @@ export function FilterPopover(props: FilterPopoverProps) {
     const { option, section } = list[0];
     return option?.triggerLabel ?? option?.label ?? section.label;
   });
+
+  const hasTriggerText = () =>
+    (activeCount() === 1 && Boolean(singleTriggerLabel())) || activeCount() > 1;
 
   function handleReset() {
     if (props.onReset) {
@@ -160,141 +174,155 @@ export function FilterPopover(props: FilterPopoverProps) {
   }
 
   return (
-    <Show when={visibleSections().length > 0 || props.leading}>
-      <div class="st-filter-popover">
-        <Popover>
-          <PopoverTrigger
-            aria-label={props.ariaLabel ?? "Filters"}
-            data-size={props.size ?? "base"}
-            data-active={hasActive() ? "true" : undefined}
-            class="st-button-secondary st-focus-ring st-filter-popover-trigger"
-          >
-            <Show when={props.icon !== undefined} fallback={<FilterSvg active={hasActive()} />}>
-              {props.icon}
-            </Show>
-            <Show
-              when={activeCount() === 1 && singleTriggerLabel()}
-              fallback={
-                <>
-                  <span>{triggerText()}</span>
-                  <Show when={activeCount() > 1}>
-                    <span class="st-filter-popover-count">{activeCount()}</span>
-                  </Show>
-                </>
-              }
-            >
-              <span>{singleTriggerLabel()}</span>
-            </Show>
-          </PopoverTrigger>
-          <PopoverContent
-            side="bottom"
-            align={props.align ?? "end"}
-            sideOffset={6}
-            class={
-              props.contentClass
-                ? `st-filter-popover-content ${props.contentClass}`
-                : "st-filter-popover-content"
-            }
-          >
-            <div class="st-filter-popover-body">
-              {props.leading}
-              <For each={visibleSections()} keyed={(sec) => sec.id}>
-                {(sec, idx) => {
-                  const isSort = () => sec().kind === "sort";
-                  const chipOptions = () =>
-                    isSort()
-                      ? sec().options
-                      : sec().options.filter((opt) => opt.value !== sec().defaultValue);
-                  const needsSortDivider = () => {
-                    const i = idx();
-                    if (i <= 0 || !isSort()) return false;
-                    return visibleSections()[i - 1]?.kind !== "sort";
-                  };
-                  return (
-                    <div
-                      data-divider={needsSortDivider() ? "true" : undefined}
-                      class="st-filter-popover-section"
+    <Show when={visibleSections().length > 0 || Boolean(props.leading)}>
+      <FilterPopoverSurface>
+        {(open, setOpen) => (
+          <div class="st-filter-popover">
+            <Popover open={open()} onOpenChange={(next) => setOpen(next)}>
+              <HintTooltip
+                label={tooltipText()}
+                side="bottom"
+                disabled={open()}
+                type={tooltipText() === ariaText() ? "label" : undefined}
+                render={(tp) => (
+                  <PopoverTrigger
+                    {...tp}
+                    aria-label={ariaText()}
+                    data-size={props.size ?? "base"}
+                    data-active={hasActive() ? "true" : undefined}
+                    data-icon-only={!hasTriggerText() ? "true" : undefined}
+                    class="st-button-secondary st-focus-ring st-filter-popover-trigger"
+                  >
+                    <Show
+                      when={props.icon !== undefined}
+                      fallback={<FilterSvg active={hasActive()} />}
                     >
-                      <span class="st-filter-popover-section-label">{sec().label}</span>
-                      <ToggleGroup
-                        aria-label={sec().ariaLabel ?? sec().label}
-                        value={
-                          isSort()
-                            ? [sec().value]
-                            : sec().value === sec().defaultValue
-                              ? []
-                              : [sec().value]
-                        }
-                        deselectable={!isSort()}
-                        onValueChange={(vals) => {
-                          const next = vals[0];
-                          if (next) {
-                            sec().onChange(next);
-                          } else if (!isSort()) {
-                            sec().onChange(sec().defaultValue);
-                          }
-                        }}
-                        class="st-filter-popover-group"
-                      >
-                        <For each={chipOptions()} keyed={(opt) => opt.value}>
-                          {(opt) => (
-                            <Toggle value={opt().value} class="st-filter-popover-chip">
-                              <span>{opt().label}</span>
-                              <Show when={opt().count !== undefined}>
-                                <span class="st-filter-popover-count">{opt().count}</span>
-                              </Show>
-                            </Toggle>
-                          )}
-                        </For>
-                      </ToggleGroup>
-                    </div>
-                  );
-                }}
-              </For>
+                      {props.icon}
+                    </Show>
+                    <Show
+                      when={activeCount() === 1 && singleTriggerLabel()}
+                      fallback={
+                        <Show when={activeCount() > 1}>
+                          <span class="st-filter-popover-count">{activeCount()}</span>
+                        </Show>
+                      }
+                    >
+                      <span>{singleTriggerLabel()}</span>
+                    </Show>
+                  </PopoverTrigger>
+                )}
+              />
+              <PopoverContent
+                side="bottom"
+                align={props.align ?? "end"}
+                sideOffset={6}
+                class={
+                  props.contentClass
+                    ? `st-filter-popover-content ${props.contentClass}`
+                    : "st-filter-popover-content"
+                }
+              >
+                <div class="st-filter-popover-body">
+                  {props.leading}
+                  <For each={visibleSections()} keyed={(sec) => sec.id}>
+                    {(sec, idx) => {
+                      const isSort = () => sec().kind === "sort";
+                      const chipOptions = () =>
+                        isSort()
+                          ? sec().options
+                          : sec().options.filter((opt) => opt.value !== sec().defaultValue);
+                      const needsSortDivider = () => {
+                        const i = idx();
+                        if (i <= 0 || !isSort()) return false;
+                        return visibleSections()[i - 1]?.kind !== "sort";
+                      };
+                      return (
+                        <div
+                          data-divider={needsSortDivider() ? "true" : undefined}
+                          class="st-filter-popover-section"
+                        >
+                          <span class="st-filter-popover-section-label">{sec().label}</span>
+                          <ToggleGroup
+                            aria-label={sec().ariaLabel ?? sec().label}
+                            value={
+                              isSort()
+                                ? [sec().value]
+                                : sec().value === sec().defaultValue
+                                  ? []
+                                  : [sec().value]
+                            }
+                            deselectable={!isSort()}
+                            onValueChange={(vals) => {
+                              const next = vals[0];
+                              if (next) {
+                                sec().onChange(next);
+                              } else if (!isSort()) {
+                                sec().onChange(sec().defaultValue);
+                              }
+                            }}
+                            class="st-filter-popover-group"
+                          >
+                            <For each={chipOptions()} keyed={(opt) => opt.value}>
+                              {(opt) => (
+                                <Toggle value={opt().value} class="st-filter-popover-chip">
+                                  <span>{opt().label}</span>
+                                  <Show when={opt().count !== undefined}>
+                                    <span class="st-filter-popover-count">{opt().count}</span>
+                                  </Show>
+                                </Toggle>
+                              )}
+                            </For>
+                          </ToggleGroup>
+                        </div>
+                      );
+                    }}
+                  </For>
 
-              <Show when={hasActive() || Boolean(props.leadingActive && props.onReset)}>
-                <div class="st-filter-popover-footer">
+                  <Show when={hasActive() || Boolean(props.leadingActive && props.onReset)}>
+                    <div class="st-filter-popover-footer">
+                      <Button
+                        variant="ghost"
+                        size="xs"
+                        onClick={handleReset}
+                        class="text-st-subtle-foreground hover:text-st-foreground"
+                      >
+                        {resetText()}
+                      </Button>
+                    </div>
+                  </Show>
+                </div>
+              </PopoverContent>
+            </Popover>
+
+            <Show when={hasActive()}>
+              <HintTooltip
+                label={resetText()}
+                side="bottom"
+                onPress={handleReset}
+                render={(tp) => (
                   <Button
+                    {...tp}
                     variant="ghost"
                     size="xs"
-                    onClick={handleReset}
-                    class="text-st-subtle-foreground hover:text-st-foreground"
+                    iconOnly
+                    aria-label={resetText()}
+                    class={[
+                      "st-filter-popover-clear",
+                      props.size === "sm"
+                        ? "st-filter-popover-clear-sm"
+                        : "st-filter-popover-clear-base",
+                    ]}
                   >
-                    {resetText()}
+                    <Show when={props.clearIcon !== undefined} fallback={<CloseSvg />}>
+                      {props.clearIcon}
+                    </Show>
                   </Button>
-                </div>
-              </Show>
-            </div>
-          </PopoverContent>
-        </Popover>
-
-        <Show when={hasActive()}>
-          <HintTooltip
-            label={resetText()}
-            side="bottom"
-            onPress={handleReset}
-            render={(tp) => (
-              <Button
-                {...tp}
-                variant="ghost"
-                size="xs"
-                iconOnly
-                aria-label={resetText()}
-                class={[
-                  "st-filter-popover-clear",
-                  props.size === "sm"
-                    ? "st-filter-popover-clear-sm"
-                    : "st-filter-popover-clear-base",
-                ]}
-              >
-                <Show when={props.clearIcon !== undefined} fallback={<CloseSvg />}>
-                  {props.clearIcon}
-                </Show>
-              </Button>
-            )}
-          />
-        </Show>
-      </div>
+                )}
+              />
+            </Show>
+          </div>
+        )}
+      </FilterPopoverSurface>
     </Show>
   );
 }
