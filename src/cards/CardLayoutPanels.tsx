@@ -119,7 +119,7 @@ export function CardSlotZone<TField extends string>(props: CardSlotZoneProps<TFi
           props.onDropSelectedIntoSlot(props.slot);
         }
       }}
-      class={props.alignRight ? "st-card-slot-zone shrink-0" : "st-card-slot-zone min-w-0 flex-1"}
+      class={props.alignRight ? "st-card-slot-zone shrink-0" : "st-card-slot-zone flex-1"}
     >
       <div
         class={[

@@ -458,6 +458,7 @@ describe("card layout customizer pure helpers & SSR", () => {
       expect(html).toContain('data-card-slot="bottomLeft"');
       expect(html).toContain('data-card-slot="bottomRight"');
       expect(html).toContain('data-card-slot="hidden"');
+      expect(html).not.toContain("st-card-slot-zone min-w-0");
       expect(html).toContain("Standard");
       expect(html).toContain("Minimal");
       expect(html).toContain("Bottom slots are empty");
@@ -480,11 +481,15 @@ describe("card layout customizer pure helpers & SSR", () => {
   );
 
   it("supports anchored opt-in, hiding dialog close button, and transfer customization props", () => {
+    const slotMemory = new Map<TestField, "topLeft" | "topRight" | "bottomLeft" | "bottomRight">([
+      ["note", "topRight"],
+    ]);
     const customDialogHtml = renderInProvider("desktop", () => (
       <CardLayoutCustomizerDialog
         open
         anchored
         showCloseButton={false}
+        slotMemory={slotMemory}
         ignoreSelector="[data-hide-field]"
         formatTransferMessage={(msg) => `msg:${msg.type}`}
         onOpenChange={() => {}}

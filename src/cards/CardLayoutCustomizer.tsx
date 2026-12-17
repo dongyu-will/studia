@@ -64,6 +64,7 @@ export interface CardLayoutCustomizerProps<TField extends string = string> {
   labels?: CardLayoutLabels;
   formatTransferMessage?: TransferBoardOptions["formatMessage"];
   ignoreSelector?: string;
+  slotMemory?: Map<TField, CardSlotId>;
   selectedFieldId?: TField | null;
   onSelectedFieldIdChange?: (next: TField | null) => void;
   showHeader?: boolean;
@@ -95,7 +96,8 @@ export function CardLayoutCustomizer<TField extends string = string>(
     }
     props.onSelectedFieldIdChange?.(resolved);
   };
-  const lastSlotMemory = new Map<TField, CardSlotId>();
+  const fallbackSlotMemory = new Map<TField, CardSlotId>();
+  const slotMemory = () => props.slotMemory ?? fallbackSlotMemory;
   let rootEl: HTMLDivElement | undefined;
 
   const fieldMap = createMemo(() => {
@@ -161,10 +163,10 @@ export function CardLayoutCustomizer<TField extends string = string>(
   function commitMove(fieldId: TField, target: CardSlotId | "hidden", targetIndex?: number) {
     const currentSlot = findCardFieldSlot(props.layout, fieldId);
     if (currentSlot) {
-      lastSlotMemory.set(fieldId, currentSlot);
+      slotMemory().set(fieldId, currentSlot);
     }
     if (target !== "hidden") {
-      lastSlotMemory.set(fieldId, target);
+      slotMemory().set(fieldId, target);
     }
     props.onLayoutChange(moveCardField(props.layout, fieldId, target, targetIndex));
   }
@@ -175,15 +177,15 @@ export function CardLayoutCustomizer<TField extends string = string>(
     const currentSlot = findCardFieldSlot(props.layout, fieldId);
     const wasVisible = currentSlot !== null;
     if (currentSlot) {
-      lastSlotMemory.set(fieldId, currentSlot);
+      slotMemory().set(fieldId, currentSlot);
       if (selectedFieldId() === fieldId) {
         setSelectedFieldId(null);
       }
     }
-    const next = toggleCardField(props.layout, fieldId, props.fields, lastSlotMemory.get(fieldId));
+    const next = toggleCardField(props.layout, fieldId, props.fields, slotMemory().get(fieldId));
     const restoredSlot = findCardFieldSlot(next, fieldId);
     if (restoredSlot) {
-      lastSlotMemory.set(fieldId, restoredSlot);
+      slotMemory().set(fieldId, restoredSlot);
     }
     props.onLayoutChange(next);
     if (hadFocus) {
@@ -218,9 +220,9 @@ export function CardLayoutCustomizer<TField extends string = string>(
       const prevSlot = findCardFieldSlot(props.layout, field.id);
       const nextSlot = findCardFieldSlot(sanitized, field.id);
       if (prevSlot && !nextSlot) {
-        lastSlotMemory.set(field.id, prevSlot);
+        slotMemory().set(field.id, prevSlot);
       } else if (nextSlot) {
-        lastSlotMemory.set(field.id, nextSlot);
+        slotMemory().set(field.id, nextSlot);
       }
     }
     props.onLayoutChange(sanitized);
@@ -437,9 +439,11 @@ export function CardLayoutCustomizerDialog<TField extends string = string>(
     "boardClass",
     "anchored",
     "showCloseButton",
+    "slotMemory",
     "selectedFieldId",
     "onSelectedFieldIdChange",
   );
+  const dialogSlotMemory = new Map<TField, CardSlotId>();
   const [internalSelected, setInternalSelected] = createSignal<TField | null>(null);
   const selectedFieldId = () =>
     props.selectedFieldId !== undefined ? props.selectedFieldId : internalSelected();
@@ -514,6 +518,7 @@ export function CardLayoutCustomizerDialog<TField extends string = string>(
         <div class="st-dialog-scroll mt-3">
           <CardLayoutCustomizer
             {...customizerProps}
+            slotMemory={props.slotMemory ?? dialogSlotMemory}
             selectedFieldId={selectedFieldId()}
             onSelectedFieldIdChange={setSelectedFieldId}
             showHeader={false}
