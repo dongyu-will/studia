@@ -12,6 +12,14 @@ export interface FilterOption {
   triggerLabel?: string;
 }
 
+/**
+ * Unrendered default baseline option so `resolveVisibleFilterSections` can compare group counts
+ * without exposing a redundant "All" chip in filter popovers.
+ */
+export function filterBaselineOption(count: number, value = "all"): FilterOption {
+  return { value, label: "", count };
+}
+
 export interface FilterSection {
   id: string;
   label: string;
@@ -119,7 +127,7 @@ export interface FilterPopoverProps {
   size?: "sm" | "base";
   align?: "start" | "end";
   contentClass?: string;
-  icon?: JSX.Element;
+  icon?: JSX.Element | ((active: boolean) => JSX.Element);
   clearIcon?: JSX.Element;
   onReset?: () => void;
 }
@@ -197,7 +205,7 @@ export function FilterPopover(props: FilterPopoverProps) {
                       when={props.icon !== undefined}
                       fallback={<FilterSvg active={hasActive()} />}
                     >
-                      {props.icon}
+                      {typeof props.icon === "function" ? props.icon(hasActive()) : props.icon}
                     </Show>
                     <Show
                       when={activeCount() === 1 && singleTriggerLabel()}

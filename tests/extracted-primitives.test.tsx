@@ -3,8 +3,10 @@ import { describe, expect, it } from "vitest";
 import {
   clearBrowserSelection,
   computeRectsBounds,
+  CopyButton,
   createSharedTooltip,
   ExpandableSearch,
+  filterBaselineOption,
   FilterPopover,
   GraphCanvas,
   HeatmapCell,
@@ -256,6 +258,64 @@ describe("extracted primitives pure logic & SSR", () => {
     expect(multiTrigger).toContain('class="st-filter-popover-count">2<');
     expect(multiTrigger).not.toContain(">Filters<");
     expect(multiHtml).toContain("<span>Filters</span>");
+
+    expect(filterBaselineOption(10)).toEqual({ value: "all", label: "", count: 10 });
+    expect(filterBaselineOption(5, "none")).toEqual({ value: "none", label: "", count: 5 });
+
+    const fnIconIdleHtml = renderInProvider(() => (
+      <FilterPopover
+        sections={makeSections("all", "all")}
+        icon={(active) => <span data-fn-icon={active ? "on" : "off"} />}
+      />
+    ));
+    expect(fnIconIdleHtml).toContain('data-fn-icon="off"');
+
+    const fnIconActiveHtml = renderInProvider(() => (
+      <FilterPopover
+        sections={makeSections("due", "all")}
+        icon={(active) => <span data-fn-icon={active ? "on" : "off"} />}
+      />
+    ));
+    expect(fnIconActiveHtml).toContain('data-fn-icon="on"');
+  });
+
+  it("renders CopyButton in both uncontrolled and controlled iconOnly tooltip modes", () => {
+    const uncontrolledHtml = renderInProvider(() => (
+      <CopyButton value="x + y" label="Copy formula" copiedLabel="Copied!" />
+    ));
+    expect(uncontrolledHtml).toContain('type="button"');
+    expect(uncontrolledHtml).toContain("st-copy-button");
+    expect(uncontrolledHtml).toContain(">Copy formula<");
+    expect(uncontrolledHtml).not.toContain("st-tooltip-content");
+
+    const controlledHtml = renderInProvider(() => (
+      <CopyButton
+        copied
+        onClick={() => {}}
+        iconOnly
+        focusableWhenDisabled
+        disabled
+        copyAriaLabel="Copy question"
+        copiedAriaLabel="Copied question"
+        tooltip="Copy question"
+        copiedTooltip="Copied!"
+        icon={(active) => <span data-copy-fn-icon={active ? "active" : "idle"} />}
+        class={["host-copy", { active: true }]}
+      />
+    ));
+    expect(controlledHtml).toContain('data-copied="true"');
+    expect(controlledHtml).toContain('data-icon-only="true"');
+    expect(controlledHtml).toContain('aria-disabled="true"');
+    expect(controlledHtml).toContain('data-copy-fn-icon="active"');
+    expect(controlledHtml).toContain("host-copy active");
+    expect(controlledHtml).toContain(">Copied!<");
+
+    const nativeDisabledTooltipHtml = renderInProvider(() => (
+      <CopyButton disabled tooltip="Copy question" copyAriaLabel="Copy question" />
+    ));
+    expect(nativeDisabledTooltipHtml).toContain("disabled");
+    expect(nativeDisabledTooltipHtml).not.toContain("st-tooltip-content");
+    expect(nativeDisabledTooltipHtml).not.toContain("aria-describedby");
   });
 
   it("renders InlineEditableText, HeatmapGrid, TransferBoard, GraphCanvas, and SelectionFloatingToolbar", () => {

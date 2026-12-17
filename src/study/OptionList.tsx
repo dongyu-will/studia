@@ -101,6 +101,7 @@ export interface OptionListProps extends Omit<JSX.HTMLAttributes<HTMLDivElement>
   correctValues?: readonly string[];
   disabled?: boolean;
   deselectable?: boolean;
+  selectOnArrowNavigation?: boolean;
   class?: string;
   children?: JSX.Element;
 }
@@ -110,6 +111,7 @@ export function OptionList(props: OptionListProps) {
   const [internalValue, setInternalValue] = createSignal<string[]>(
     props.defaultValue ? [...props.defaultValue] : [],
   );
+  const [focusedValue, setFocusedValue] = createSignal<string | null>(null);
   const [registered, setRegistered] = createSignal<RegisteredOption[]>([]);
   const [containerWidth, setContainerWidth] = createSignal(0);
   const [minTwoColWidth, setMinTwoColWidth] = createSignal<number | null>(null);
@@ -142,12 +144,17 @@ export function OptionList(props: OptionListProps) {
     if (mode() !== "single") return null;
     const enabledItems = registered().filter((item) => !item.disabled);
     if (enabledItems.length === 0) return null;
+    const focused = focusedValue();
+    if (focused && enabledItems.some((item) => item.value === focused)) {
+      return focused;
+    }
     const active = enabledItems.find((item) => selected().includes(item.value));
     return active ? active.value : enabledItems[0].value;
   });
 
   const toggle = (optionValue: string) => {
     if (disabled()) return;
+    setFocusedValue(optionValue);
     const next = toggleOptionSelection(
       selected(),
       optionValue,
@@ -210,9 +217,30 @@ export function OptionList(props: OptionListProps) {
     if (!nextBtn || !nextVal) return;
 
     event.preventDefault();
+    setFocusedValue(nextVal);
     nextBtn.focus();
-    if (!disabled()) {
+    if (props.selectOnArrowNavigation !== false && !disabled()) {
       toggle(nextVal);
+    }
+  };
+
+  const handleFocusOut = (
+    event: FocusEvent & { currentTarget: HTMLDivElement; target: Element },
+  ) => {
+    if (Array.isArray(props.onFocusOut)) {
+      const [handler, data] = props.onFocusOut;
+      (
+        handler as (
+          d: unknown,
+          ev: FocusEvent & { currentTarget: HTMLDivElement; target: Element },
+        ) => void
+      )(data, event);
+    } else if (typeof props.onFocusOut === "function") {
+      props.onFocusOut(event);
+    }
+    const nextTarget = event.relatedTarget as Node | null;
+    if (!nextTarget || !event.currentTarget.contains(nextTarget)) {
+      setFocusedValue(null);
     }
   };
 
@@ -315,9 +343,11 @@ export function OptionList(props: OptionListProps) {
     "correctValues",
     "disabled",
     "deselectable",
+    "selectOnArrowNavigation",
     "class",
     "children",
     "onKeyDown",
+    "onFocusOut",
     "ref",
   );
 
@@ -346,6 +376,7 @@ export function OptionList(props: OptionListProps) {
         data-columns-mode={isAutoColumns() ? "auto" : undefined}
         data-revealed={revealed() ? "true" : undefined}
         onKeyDown={handleKeyDown}
+        onFocusOut={handleFocusOut}
         class={props.class ? `st-option-list ${props.class}` : "st-option-list"}
       >
         {props.children}

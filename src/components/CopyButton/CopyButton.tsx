@@ -1,6 +1,7 @@
 import type { JSX } from "@solidjs/web";
 import { createSignal, onCleanup, omit, Show } from "solid-js";
 import { Button, type ButtonShape, type ButtonSize, type ButtonVariant } from "../Button/Button";
+import { HintTooltip, type TooltipSide } from "../Tooltip/Tooltip";
 import { copyTextToClipboard, resolveCopyText } from "./clipboard";
 
 function CopyIcon() {
@@ -39,7 +40,9 @@ function CheckIcon() {
 }
 
 export interface CopyButtonProps {
-  value: string | (() => string);
+  value?: string | (() => string);
+  copied?: boolean;
+  onClick?: (event: MouseEvent) => void;
   timeout?: number;
   label?: JSX.Element;
   copiedLabel?: JSX.Element;
@@ -50,12 +53,19 @@ export interface CopyButtonProps {
   variant?: ButtonVariant;
   size?: ButtonSize;
   shape?: ButtonShape;
+  iconOnly?: boolean;
+  tooltip?: boolean | string;
+  copiedTooltip?: string;
+  tooltipSide?: TooltipSide;
+  icon?: JSX.Element | ((copied: boolean) => JSX.Element);
+  copiedIcon?: JSX.Element;
+  focusableWhenDisabled?: boolean;
   disabled?: boolean;
-  class?: string;
+  class?: JSX.HTMLAttributes<HTMLButtonElement>["class"];
 }
 
 export function CopyButton(props: CopyButtonProps) {
-  const [copied, setCopied] = createSignal(false);
+  const [internalCopied, setInternalCopied] = createSignal(false);
   let resetTimer: ReturnType<typeof setTimeout> | undefined;
   let disposed = false;
 
@@ -74,6 +84,8 @@ export function CopyButton(props: CopyButtonProps) {
   const rest = omit(
     props,
     "value",
+    "copied",
+    "onClick",
     "timeout",
     "label",
     "copiedLabel",
@@ -83,10 +95,23 @@ export function CopyButton(props: CopyButtonProps) {
     "onCopyError",
     "variant",
     "size",
+    "shape",
+    "iconOnly",
+    "tooltip",
+    "copiedTooltip",
+    "tooltipSide",
+    "icon",
+    "copiedIcon",
+    "focusableWhenDisabled",
+    "disabled",
     "class",
   );
 
+  const isControlled = () => props.copied !== undefined;
+  const isCopied = () => (isControlled() ? Boolean(props.copied) : internalCopied());
+
   const handleCopy = async () => {
+    if (props.value === undefined) return;
     const text = resolveCopyText(props.value);
     try {
       const ok = await copyTextToClipboard(text);
@@ -94,16 +119,18 @@ export function CopyButton(props: CopyButtonProps) {
       if (!ok) {
         throw new Error("Clipboard copy unavailable");
       }
-      clearTimer();
-      setCopied(true);
-      props.onCopied?.(text);
-      const duration = props.timeout ?? 2000;
-      if (duration > 0) {
-        resetTimer = setTimeout(() => {
-          setCopied(false);
-          resetTimer = undefined;
-        }, duration);
+      if (!isControlled()) {
+        clearTimer();
+        setInternalCopied(true);
+        const duration = props.timeout ?? 2000;
+        if (duration > 0) {
+          resetTimer = setTimeout(() => {
+            setInternalCopied(false);
+            resetTimer = undefined;
+          }, duration);
+        }
       }
+      props.onCopied?.(text);
     } catch (error) {
       if (!disposed) {
         props.onCopyError?.(error);
@@ -111,32 +138,81 @@ export function CopyButton(props: CopyButtonProps) {
     }
   };
 
-  const hasLabel = () => props.label !== undefined || props.copiedLabel !== undefined;
+  const handlePress = (event: MouseEvent) => {
+    if (props.disabled) return;
+    props.onClick?.(event);
+    if (event.defaultPrevented || props.value === undefined) return;
+    void handleCopy();
+  };
 
-  return (
+  const hasVisibleLabel = () =>
+    !props.iconOnly && (props.label !== undefined || props.copiedLabel !== undefined);
+
+  const renderIcon = () => {
+    const copied = isCopied();
+    if (typeof props.icon === "function") return props.icon(copied);
+    if (copied) return props.copiedIcon ?? <CheckIcon />;
+    return props.icon ?? <CopyIcon />;
+  };
+
+  const idleTooltip = () =>
+    typeof props.tooltip === "string"
+      ? props.tooltip
+      : props.tooltip === true
+        ? (props.copyAriaLabel ??
+          (typeof props.label === "string" ? props.label : "Copy to clipboard"))
+        : undefined;
+
+  const activeTooltip = () =>
+    props.copiedTooltip ??
+    props.copiedAriaLabel ??
+    (typeof props.copiedLabel === "string" ? props.copiedLabel : "Copied");
+
+  const renderButton = (tp?: Record<string, unknown>) => (
     <Button
       {...rest}
+      {...(tp ?? { onClick: handlePress })}
+      type="button"
       variant={props.variant ?? "ghost"}
       size={props.size ?? "sm"}
-      data-copied={copied() ? "true" : undefined}
+      shape={props.shape}
+      iconOnly={props.iconOnly}
+      focusableWhenDisabled={props.focusableWhenDisabled}
+      disabled={props.disabled}
+      data-copied={isCopied() ? "true" : undefined}
       aria-label={
-        copied()
-          ? (props.copiedAriaLabel ?? (hasLabel() ? undefined : "Copied"))
-          : (props.copyAriaLabel ?? (hasLabel() ? undefined : "Copy to clipboard"))
+        isCopied()
+          ? (props.copiedAriaLabel ?? (hasVisibleLabel() ? undefined : "Copied"))
+          : (props.copyAriaLabel ?? (hasVisibleLabel() ? undefined : "Copy to clipboard"))
       }
-      leadingIcon={copied() ? <CheckIcon /> : <CopyIcon />}
-      onClick={() => void handleCopy()}
-      class={props.class ? `st-copy-button ${props.class}` : "st-copy-button"}
+      leadingIcon={renderIcon()}
+      class={["st-copy-button", props.class]}
     >
-      <Show when={hasLabel()}>
-        <Show when={copied()} fallback={props.label}>
+      <Show when={hasVisibleLabel()}>
+        <Show when={isCopied()} fallback={props.label}>
           {props.copiedLabel ?? "Copied"}
         </Show>
       </Show>
       <span class="st-sr-only" aria-live="polite">
-        {copied() ? (props.copiedAriaLabel ?? "Copied") : ""}
+        {isCopied() ? (props.copiedAriaLabel ?? "Copied") : ""}
       </span>
     </Button>
+  );
+
+  const showTooltip = () =>
+    Boolean(idleTooltip()?.trim()) && !(props.disabled && !props.focusableWhenDisabled);
+
+  return (
+    <Show when={showTooltip()} fallback={renderButton()}>
+      <HintTooltip
+        closeOnPress={false}
+        label={isCopied() ? activeTooltip() : idleTooltip()}
+        side={props.tooltipSide}
+        disabled={props.disabled}
+        onPress={handlePress}
+        render={(tp) => renderButton(tp)}
+      />
+    </Show>
   );
 }
 

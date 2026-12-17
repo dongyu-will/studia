@@ -473,10 +473,31 @@ describe("card layout customizer pure helpers & SSR", () => {
         />
       ));
       expect(dialogHtml).toContain("st-card-customizer-dialog");
+      expect(dialogHtml).not.toContain("st-dialog-anchored");
       expect(dialogHtml).toContain("Customize card layout");
       expect(dialogHtml).toContain("st-dialog-close-icon");
     },
   );
+
+  it("supports anchored opt-in, hiding dialog close button, and transfer customization props", () => {
+    const customDialogHtml = renderInProvider("desktop", () => (
+      <CardLayoutCustomizerDialog
+        open
+        anchored
+        showCloseButton={false}
+        ignoreSelector="[data-hide-field]"
+        formatTransferMessage={(msg) => `msg:${msg.type}`}
+        onOpenChange={() => {}}
+        layout={baseLayout}
+        onLayoutChange={() => {}}
+        fields={fields}
+        presets={presets}
+        labels={{ hiddenListLabel: "Hidden Pool" }}
+      />
+    ));
+    expect(customDialogHtml).toContain("st-dialog-anchored");
+    expect(customDialogHtml).not.toContain("st-dialog-close-icon");
+  });
 
   it("honors explicit columns={1} on 2x2 ActionListCard and forwards native aria attributes on CalloutCard", () => {
     const html = renderInProvider("desktop", () => (

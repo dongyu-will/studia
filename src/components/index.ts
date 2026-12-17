@@ -379,6 +379,7 @@ export {
 } from "./RichInput/query";
 export { ExpandableSearch, type ExpandableSearchProps } from "./ExpandableSearch/ExpandableSearch";
 export {
+  filterBaselineOption,
   FilterPopover,
   resolveVisibleFilterSections,
   type FilterOption,

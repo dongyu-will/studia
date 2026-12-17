@@ -196,7 +196,25 @@ describe("extracted stylesheet architecture & token integrity", () => {
     const uiSdkCss = readStyle("ui-sdk.css");
 
     expect(materialsCss).not.toMatch(/st-collapsible-panel\[data-open\][^}]*overflow:\s*visible/);
-    expect(uiSdkCss).not.toMatch(/collapsible-panel"\)\]\[data-open\][^}]*overflow:\s*visible/);
+    expect(uiSdkCss).not.toMatch(
+      /collapsible-panel"\)\]\[data-open\](?!:is\(\s*\[style\*="--collapsible-panel-height:\s*auto")[^}]*overflow:\s*visible/,
+    );
+    expect(uiSdkCss).toContain(':where([data-slot="collapsible-panel"])[data-open]:is(');
+    expect(uiSdkCss).toContain('[style*="--collapsible-panel-height: auto"]');
+    expect(uiSdkCss).toContain(
+      ':where([data-slot="tooltip-content"]):is([data-ending-style], [data-closed]) {\n    pointer-events: none;',
+    );
+    expect(uiSdkCss).not.toMatch(
+      /:where\(\[data-slot="tooltip-content"\]\)\s*\{[^}]*pointer-events:\s*none;/,
+    );
+    expect(materialsCss).toMatch(
+      /\.st-tooltip-content:is\(\[data-ending-style\],\s*\[data-closed\]\)\s*\{[^}]*pointer-events:\s*none;/,
+    );
+    expect(materialsCss).not.toMatch(/\.st-tooltip-content\s*\{[^}]*pointer-events:\s*none;/);
+    expect(uiSdkCss).toContain('[data-slot="combobox-input"]');
+    const sheetCss = readStyle("sheet.css");
+    expect(uiSdkCss).toContain("@media (prefers-reduced-transparency: reduce)");
+    expect(sheetCss).toContain("@media (prefers-reduced-transparency: reduce)");
     expect(uiSdkCss).not.toContain('[value="confirm"]');
     expect(surfacesCss).not.toContain("135%");
     expect(surfacesCss).toContain(":where(.st-plain-button:not(.st-surface, .st-floating))");
@@ -222,10 +240,17 @@ describe("extracted stylesheet architecture & token integrity", () => {
     const tokensCss = readStyle("tokens.css");
     expect(uiSdkCss).toContain(':is([data-invalid], [aria-invalid="true"])');
     expect(tokensCss).toContain("--st-input-border: #8e8e93;");
-    const dialogScrollIdx = surfacesCss.indexOf(".st-dialog-anchored .st-dialog-scroll");
+    const dialogScrollIdx = surfacesCss.indexOf(".st-dialog-scroll");
     const dialogMediaIdx = surfacesCss.indexOf('[data-slot="dialog-content"].st-dialog-anchored');
     expect(dialogScrollIdx).toBeGreaterThanOrEqual(0);
     expect(dialogScrollIdx).toBeLessThan(dialogMediaIdx);
+    expect(surfacesCss).not.toContain(".st-dialog-anchored .st-dialog-scroll");
+    expect(surfacesCss).toMatch(/\.st-dialog-scroll\s*\{[^}]*flex:\s*1\s+1\s+auto;/);
+    expect(mobileCss).toContain(".st-mobile-sheet-surface");
+    expect(mobileCss).toContain('[data-platform="mobile"][data-material="solid"]');
+    expect(mobileCss).toContain(
+      '[data-platform="mobile"]:has([data-slot="drawer-content"][data-open])',
+    );
     expect(surfacesCss).toContain(
       '[data-slot="dialog-content"].st-dialog-anchored[data-platform="desktop"]',
     );

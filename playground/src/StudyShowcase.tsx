@@ -105,6 +105,7 @@ export function OptionListExample() {
   const [mode, setMode] = createSignal<"single" | "multiple">("single");
   const [columns, setColumns] = createSignal<OptionColumnsMode>("auto");
   const [shortOptions, setShortOptions] = createSignal(false);
+  const [selectOnArrow, setSelectOnArrow] = createSignal(true);
   const [selected, setSelected] = createSignal<string[]>(["b"]);
   const [revealed, setRevealed] = createSignal(false);
 
@@ -188,6 +189,9 @@ export function OptionListExample() {
           <Switch checked={shortOptions()} onCheckedChange={setShortOptions}>
             <span class="text-xs text-st-muted">{t("Short labels", "短选项")}</span>
           </Switch>
+          <Switch checked={selectOnArrow()} onCheckedChange={setSelectOnArrow}>
+            <span class="text-xs text-st-muted">{t("Arrow selects", "方向键选中")}</span>
+          </Switch>
         </div>
 
         <div class="flex items-center gap-1.5">
@@ -216,6 +220,7 @@ export function OptionListExample() {
         columns={columns()}
         value={selected()}
         onValueChange={setSelected}
+        selectOnArrowNavigation={selectOnArrow()}
         revealed={revealed()}
         correctValues={correctValues()}
       >

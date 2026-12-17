@@ -212,6 +212,10 @@
     transform: scale(0.95);
   }
 
+  .st-tooltip-content:is([data-ending-style], [data-closed]) {
+    pointer-events: none;
+  }
+
   .st-tooltip-shortcut {
     padding: 0.05rem 0.3rem;
     border-radius: 4px;

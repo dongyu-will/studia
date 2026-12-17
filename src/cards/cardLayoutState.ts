@@ -35,6 +35,7 @@ export interface CardLayoutLabels {
   emptySlotPlaceholder?: string;
   bottomEmptyHint?: string;
   pinnedOverflowTooltip?: string;
+  hiddenListLabel?: string;
   hiddenTrayTitle?: string;
   hiddenEmptyHint?: string;
   hiddenCountLabel?: (count: number) => string;

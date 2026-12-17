@@ -56,6 +56,7 @@ const EXPECTED_CORE_EXPORTS = [
   "TruncatedTextTooltip",
   "ExpandableSearch",
   "FilterPopover",
+  "filterBaselineOption",
   "resolveVisibleFilterSections",
   "InlineEditableText",
   "HeatmapGrid",
@@ -137,6 +138,7 @@ describe("studia-ui public core exports", () => {
     const requiredSubpaths = [
       ".",
       "./button",
+      "./copy-button",
       "./sheet",
       "./segmented-control",
       "./highlighted-text",

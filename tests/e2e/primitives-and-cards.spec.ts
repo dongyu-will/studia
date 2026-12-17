@@ -199,6 +199,37 @@ test.describe("extracted primitives and dashboard card customizer", () => {
 
     await page.goto("/#/components/option-list");
     const optionSection = page.locator('[data-example-id="option-list"]');
+    const resetButton = optionSection.getByRole("button", { name: /Reset|清空/i });
+    const optA = optionSection.locator('[data-option-value="a"]');
+    const optB = optionSection.locator('[data-option-value="b"]');
+
+    await resetButton.click();
+    await optA.focus();
+    await page.keyboard.press("ArrowDown");
+    await expect(optB).toBeFocused();
+    await expect(optB).toHaveAttribute("aria-checked", "true");
+
+    await optionSection.getByRole("switch", { name: /Arrow selects|方向键选中/i }).click();
+    await resetButton.click();
+    await optA.focus();
+    await page.keyboard.press("ArrowDown");
+    await expect(optB).toBeFocused();
+    await expect(optB).toHaveAttribute("aria-checked", "false");
+    await expect(optB).toHaveAttribute("tabindex", "0");
+    await expect(optionSection.getByRole("status")).toContainText(
+      /Selected:\s*(None|无)|已选:\s*无/i,
+    );
+
+    await resetButton.focus();
+    await expect(optA).toHaveAttribute("tabindex", "0");
+    await expect(optB).toHaveAttribute("tabindex", "-1");
+
+    await optA.focus();
+    await page.keyboard.press("ArrowDown");
+    await expect(optB).toBeFocused();
+    await page.keyboard.press("Space");
+    await expect(optB).toHaveAttribute("aria-checked", "true");
+
     await optionSection.getByRole("radio", { name: /Lagrange Mean Value/i }).click();
     await optionSection.getByRole("button", { name: /Check answer/i }).click();
     await expect(optionSection.getByRole("status")).toContainText(/Answer: A/i);

@@ -1,6 +1,6 @@
 import { isRTL } from "@ui-sdk/core";
 import type { JSX } from "@solidjs/web";
-import { createMemo, createSignal, For, omit, Show } from "solid-js";
+import { createEffect, createMemo, createSignal, For, omit, Show } from "solid-js";
 import { Button } from "../components/Button/Button";
 import {
   Dialog,
@@ -11,7 +11,11 @@ import {
   DialogTitle,
 } from "../components/Dialog/Dialog";
 import { Toggle, ToggleGroup } from "../components/Toggle/Toggle";
-import { TransferBoard, type TransferLists } from "../components/TransferBoard/TransferBoard";
+import {
+  TransferBoard,
+  type TransferBoardOptions,
+  type TransferLists,
+} from "../components/TransferBoard/TransferBoard";
 import { CardHiddenTray, CardSelectedControls, CardSlotZone } from "./CardLayoutPanels";
 import {
   CARD_SLOT_IDS,
@@ -58,6 +62,10 @@ export interface CardLayoutCustomizerProps<TField extends string = string> {
   pinnedTopRight?: JSX.Element | boolean;
   bodyPreview?: JSX.Element;
   labels?: CardLayoutLabels;
+  formatTransferMessage?: TransferBoardOptions["formatMessage"];
+  ignoreSelector?: string;
+  selectedFieldId?: TField | null;
+  onSelectedFieldIdChange?: (next: TField | null) => void;
   showHeader?: boolean;
   class?: string;
 }
@@ -68,6 +76,8 @@ export interface CardLayoutCustomizerDialogProps<TField extends string = string>
 > {
   open: boolean;
   onOpenChange: (next: boolean) => void;
+  anchored?: boolean;
+  showCloseButton?: boolean;
   contentClass?: string;
   boardClass?: string;
 }
@@ -75,7 +85,16 @@ export interface CardLayoutCustomizerDialogProps<TField extends string = string>
 export function CardLayoutCustomizer<TField extends string = string>(
   props: CardLayoutCustomizerProps<TField>,
 ) {
-  const [selectedFieldId, setSelectedFieldId] = createSignal<TField | null>(null);
+  const [internalSelected, setInternalSelected] = createSignal<TField | null>(null);
+  const selectedFieldId = () =>
+    props.selectedFieldId !== undefined ? props.selectedFieldId : internalSelected();
+  const setSelectedFieldId = (next: TField | null | ((prev: TField | null) => TField | null)) => {
+    const resolved = typeof next === "function" ? next(selectedFieldId()) : next;
+    if (props.selectedFieldId === undefined) {
+      setInternalSelected(() => resolved);
+    }
+    props.onSelectedFieldIdChange?.(resolved);
+  };
   const lastSlotMemory = new Map<TField, CardSlotId>();
   let rootEl: HTMLDivElement | undefined;
 
@@ -276,10 +295,12 @@ export function CardLayoutCustomizer<TField extends string = string>(
         lists={transferLists()}
         order={TRANSFER_LIST_ORDER}
         orientation="horizontal"
+        ignoreSelector={props.ignoreSelector}
+        formatMessage={props.formatTransferMessage}
         label={(key) => fieldShortLabel(key as TField)}
         listLabel={(list) =>
           list === "hidden"
-            ? (props.labels?.hiddenTrayTitle ?? "Hidden")
+            ? (props.labels?.hiddenListLabel ?? props.labels?.hiddenTrayTitle ?? "Hidden")
             : slotLabel(list as CardSlotId)
         }
         onTransfer={(nextLists) => handleTransfer(nextLists)}
@@ -408,7 +429,35 @@ export function CardLayoutCustomizer<TField extends string = string>(
 export function CardLayoutCustomizerDialog<TField extends string = string>(
   props: CardLayoutCustomizerDialogProps<TField>,
 ) {
-  const customizerProps = omit(props, "open", "onOpenChange", "contentClass", "boardClass");
+  const customizerProps = omit(
+    props,
+    "open",
+    "onOpenChange",
+    "contentClass",
+    "boardClass",
+    "anchored",
+    "showCloseButton",
+    "selectedFieldId",
+    "onSelectedFieldIdChange",
+  );
+  const [internalSelected, setInternalSelected] = createSignal<TField | null>(null);
+  const selectedFieldId = () =>
+    props.selectedFieldId !== undefined ? props.selectedFieldId : internalSelected();
+  const setSelectedFieldId = (next: TField | null) => {
+    if (props.selectedFieldId === undefined) {
+      setInternalSelected(() => next);
+    }
+    props.onSelectedFieldIdChange?.(next);
+  };
+
+  createEffect(
+    () => props.open,
+    (isOpen, prevOpen) => {
+      if (prevOpen && !isOpen) {
+        setSelectedFieldId(null);
+      }
+    },
+  );
 
   const baselineLayout = createMemo(
     () => props.defaultLayout ?? props.presets?.[0]?.layout ?? null,
@@ -421,6 +470,7 @@ export function CardLayoutCustomizerDialog<TField extends string = string>(
   function handleReset() {
     const base = baselineLayout();
     if (!base) return;
+    setSelectedFieldId(null);
     props.onLayoutChange(cloneCardSlotLayout(base));
   }
 
@@ -428,7 +478,7 @@ export function CardLayoutCustomizerDialog<TField extends string = string>(
     <Dialog open={props.open} onOpenChange={(next) => props.onOpenChange(next)}>
       <DialogBackdrop />
       <DialogContent
-        anchored
+        anchored={props.anchored}
         class={
           props.contentClass
             ? `st-card-customizer-dialog ${props.contentClass}`
@@ -455,12 +505,20 @@ export function CardLayoutCustomizerDialog<TField extends string = string>(
                 {props.labels?.reset ?? "Reset"}
               </Button>
             </Show>
-            <DialogClose icon aria-label={props.labels?.closeLabel ?? "Close"} />
+            <Show when={props.showCloseButton !== false}>
+              <DialogClose icon aria-label={props.labels?.closeLabel ?? "Close"} />
+            </Show>
           </div>
         </div>
 
         <div class="st-dialog-scroll mt-3">
-          <CardLayoutCustomizer {...customizerProps} showHeader={false} class={props.boardClass} />
+          <CardLayoutCustomizer
+            {...customizerProps}
+            selectedFieldId={selectedFieldId()}
+            onSelectedFieldIdChange={setSelectedFieldId}
+            showHeader={false}
+            class={props.boardClass}
+          />
         </div>
       </DialogContent>
     </Dialog>

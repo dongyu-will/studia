@@ -264,6 +264,8 @@
   .st-card-customizer-dialog {
     width: min(36.25rem, calc(100vw - 2rem));
     max-width: min(36.25rem, calc(100vw - 2rem));
+    height: min(35rem, 84dvh);
+    overflow: hidden;
   }
 
   .st-card-preset-group[data-slot="toggle-group"] {

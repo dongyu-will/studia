@@ -1,6 +1,6 @@
 {
   "name": "studia-ui",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Adaptive UI primitives and study tools for SolidJS 2",
   "type": "module",
   "license": "MIT",
@@ -26,6 +26,10 @@
     "./button": {
       "types": "./src/components/Button/Button.tsx",
       "default": "./src/components/Button/Button.tsx"
+    },
+    "./copy-button": {
+      "types": "./src/components/CopyButton/CopyButton.tsx",
+      "default": "./src/components/CopyButton/CopyButton.tsx"
     },
     "./segmented-control": {
       "types": "./src/components/SegmentedControl/SegmentedControl.tsx",
