@@ -17,6 +17,7 @@ export type { CanvasRect, Viewport, ViewportReason };
 export interface ReadableFitOptions {
   fullBounds: CanvasRect;
   focusBounds?: CanvasRect | null;
+  fallbackAnchorRect?: CanvasRect | null;
   padding?: number;
   focusPadding?: number;
   minReadableZoom?: number;
@@ -61,27 +62,33 @@ export function resolveReadableFitPlan(
   const estZoom =
     vw > 0 && vh > 0 ? Math.min((vw - 2 * padding) / fullW, (vh - 2 * padding) / fullH) : 1;
 
-  if (estZoom >= minReadableZoom || !params.focusBounds) {
+  if (estZoom >= minReadableZoom || (!params.focusBounds && !params.fallbackAnchorRect)) {
     return { kind: "fit", bounds: params.fullBounds, padding, maxZoom };
   }
 
-  const focusW = Math.max(1, params.focusBounds.right - params.focusBounds.left);
-  const focusH = Math.max(1, params.focusBounds.bottom - params.focusBounds.top);
-  const localEstZoom =
-    vw > 0 && vh > 0
-      ? Math.min((vw - 2 * focusPadding) / focusW, (vh - 2 * focusPadding) / focusH)
-      : 0;
+  if (params.focusBounds) {
+    const focusW = Math.max(1, params.focusBounds.right - params.focusBounds.left);
+    const focusH = Math.max(1, params.focusBounds.bottom - params.focusBounds.top);
+    const localEstZoom =
+      vw > 0 && vh > 0
+        ? Math.min((vw - 2 * focusPadding) / focusW, (vh - 2 * focusPadding) / focusH)
+        : 0;
 
-  if (localEstZoom >= minReadableZoom) {
-    return {
-      kind: "fit",
-      bounds: params.focusBounds,
-      padding: focusPadding,
-      maxZoom: focusMaxZoom,
-    };
+    if (localEstZoom >= minReadableZoom) {
+      return {
+        kind: "fit",
+        bounds: params.focusBounds,
+        padding: focusPadding,
+        maxZoom: focusMaxZoom,
+      };
+    }
   }
 
-  return { kind: "center", bounds: params.focusBounds, zoom: fallbackZoom };
+  return {
+    kind: "center",
+    bounds: params.fallbackAnchorRect ?? params.focusBounds!,
+    zoom: fallbackZoom,
+  };
 }
 
 export interface GraphCanvasOptions {

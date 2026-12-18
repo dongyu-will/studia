@@ -96,6 +96,14 @@ export function computePaperBackgroundStyle(
   };
 }
 
+export interface ScratchpadTightBoundsOptions {
+  minWidth?: number;
+  minHeight?: number;
+  padRatio?: number;
+  minPad?: number;
+  maxPad?: number;
+}
+
 export function computeScratchpadExportBounds(
   strokes: readonly ScratchpadStroke[],
   minWidth: number,
@@ -120,4 +128,44 @@ export function computeScratchpadExportBounds(
   const width = Math.max(400, Math.round(minWidth), Math.ceil(maxX + offsetX + 32));
   const height = Math.max(360, Math.round(minHeight), Math.ceil(maxY + offsetY + 48));
   return { width, height, offsetX, offsetY };
+}
+
+/**
+ * Computes tight centered export bounds around non-eraser ink strokes.
+ * Returns null when there are no non-eraser points to export.
+ */
+export function computeScratchpadTightExportBounds(
+  strokes: readonly ScratchpadStroke[],
+  options: ScratchpadTightBoundsOptions = {},
+): ScratchpadExportBounds | null {
+  let minX = Infinity;
+  let minY = Infinity;
+  let maxX = -Infinity;
+  let maxY = -Infinity;
+  for (const stroke of strokes) {
+    if (stroke.tool === "eraser" || stroke.points.length === 0) continue;
+    const radius = Math.max(0.9, stroke.size * 0.5);
+    for (const pt of stroke.points) {
+      if (pt.x - radius < minX) minX = pt.x - radius;
+      if (pt.y - radius < minY) minY = pt.y - radius;
+      if (pt.x + radius > maxX) maxX = pt.x + radius;
+      if (pt.y + radius > maxY) maxY = pt.y + radius;
+    }
+  }
+  if (!Number.isFinite(minX)) return null;
+
+  const minWidth = options.minWidth ?? 360;
+  const minHeight = options.minHeight ?? 200;
+  const padRatio = options.padRatio ?? 0.14;
+  const minPad = options.minPad ?? 40;
+  const maxPad = options.maxPad ?? 72;
+
+  const inkW = Math.max(1, maxX - minX);
+  const inkH = Math.max(1, maxY - minY);
+  const pad = Math.max(minPad, Math.min(maxPad, Math.round(Math.max(inkW, inkH) * padRatio)));
+  const width = Math.max(minWidth, Math.ceil(inkW + pad * 2));
+  const height = Math.max(minHeight, Math.ceil(inkH + pad * 2));
+  const cropLeft = Math.floor((minX + maxX) * 0.5 - width * 0.5);
+  const cropTop = Math.floor((minY + maxY) * 0.5 - height * 0.5);
+  return { width, height, offsetX: -cropLeft, offsetY: -cropTop };
 }

@@ -1,8 +1,9 @@
 import { renderToString } from "@solidjs/web";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   computePaperBackgroundStyle,
   computeScratchpadExportBounds,
+  computeScratchpadTightExportBounds,
   computeStrokesBounds,
   createTouchGestureController,
   defaultResolveScratchpadColor,
@@ -14,6 +15,7 @@ import {
   PEN_PALM_COOLDOWN_MS,
   pointInBounds,
   pointInPolygon,
+  renderScratchpadCanvasWithBounds,
   ScratchpadSurface,
   shouldRejectPalmTouch,
   shouldSnapFreehandStrokeToLine,
@@ -154,5 +156,188 @@ describe("Scratchpad core & surface", () => {
     expect(html).toContain('data-scratchpad-layer="live"');
     expect(html).toContain("st-paper-dot");
     expect(html).toContain("Write here");
+  });
+
+  it("computes tight export bounds excluding eraser strokes and composites offscreen export options", () => {
+    expect(computeScratchpadTightExportBounds([])).toBeNull();
+    expect(
+      computeScratchpadTightExportBounds([
+        {
+          id: "e1",
+          tool: "eraser",
+          colorId: "ink",
+          size: 16,
+          points: [
+            { x: 0, y: 0 },
+            { x: 500, y: 500 },
+          ],
+        },
+      ]),
+    ).toBeNull();
+
+    const mixedStrokes: ScratchpadStroke[] = [
+      {
+        id: "p1",
+        tool: "pen",
+        colorId: "ink",
+        size: 2,
+        points: [
+          { x: 100, y: 120 },
+          { x: 180, y: 160 },
+        ],
+      },
+      {
+        id: "e-far",
+        tool: "eraser",
+        colorId: "ink",
+        size: 18,
+        points: [
+          { x: 900, y: 900 },
+          { x: 940, y: 940 },
+        ],
+      },
+    ];
+
+    const tight = computeScratchpadTightExportBounds(mixedStrokes);
+    expect(tight).toEqual({
+      width: 360,
+      height: 200,
+      offsetX: 40,
+      offsetY: -40,
+    });
+
+    const customTight = computeScratchpadTightExportBounds(mixedStrokes, {
+      minWidth: 200,
+      minHeight: 120,
+      padRatio: 0.25,
+      minPad: 20,
+      maxPad: 40,
+    });
+    expect(customTight).toEqual({
+      width: 200,
+      height: 120,
+      offsetX: -40,
+      offsetY: -80,
+    });
+
+    const thickStrokeBounds = computeScratchpadTightExportBounds(
+      [
+        {
+          id: "thick",
+          tool: "pen",
+          colorId: "ink",
+          size: 40,
+          points: [
+            { x: 100, y: 120 },
+            { x: 180, y: 160 },
+          ],
+        },
+      ],
+      { minWidth: 0, minHeight: 0, padRatio: 0, minPad: 0, maxPad: 0 },
+    );
+    expect(thickStrokeBounds).toEqual({
+      width: 120,
+      height: 80,
+      offsetX: -80,
+      offsetY: -100,
+    });
+
+    const contexts: Array<{
+      scaleArgs: Array<[number, number]>;
+      fillRectArgs: Array<[number, number, number, number]>;
+      drawImageCalls: number;
+      ops: Array<{ composite: string; lineWidth: number }>;
+    }> = [];
+
+    const createdCanvases: Array<{ width: number; height: number }> = [];
+    vi.stubGlobal("document", {
+      createElement: (tagName: string) => {
+        if (tagName.toLowerCase() !== "canvas") {
+          return {};
+        }
+        const record = {
+          scaleArgs: [] as Array<[number, number]>,
+          fillRectArgs: [] as Array<[number, number, number, number]>,
+          drawImageCalls: 0,
+          ops: [] as Array<{ composite: string; lineWidth: number }>,
+        };
+        contexts.push(record);
+        const fakeCtx = {
+          fillStyle: "",
+          strokeStyle: "",
+          lineCap: "butt",
+          lineJoin: "miter",
+          lineWidth: 1,
+          globalCompositeOperation: "source-over",
+          save: () => {},
+          restore: () => {},
+          scale: (sx: number, sy: number) => record.scaleArgs.push([sx, sy]),
+          translate: () => {},
+          setTransform: () => {},
+          fillRect: (x: number, y: number, w: number, h: number) =>
+            record.fillRectArgs.push([x, y, w, h]),
+          beginPath: () => {},
+          moveTo: () => {},
+          lineTo: () => {},
+          quadraticCurveTo: () => {},
+          arc: () => {},
+          fill: () => {},
+          stroke: () => {
+            record.ops.push({
+              composite: fakeCtx.globalCompositeOperation,
+              lineWidth: fakeCtx.lineWidth,
+            });
+          },
+          drawImage: () => {
+            record.drawImageCalls += 1;
+          },
+        };
+        const canvas = {
+          width: 0,
+          height: 0,
+          getContext: () => fakeCtx,
+        };
+        createdCanvases.push(canvas);
+        return canvas;
+      },
+    });
+
+    try {
+      const result = renderScratchpadCanvasWithBounds({
+        strokes: mixedStrokes,
+        width: 800,
+        height: 600,
+        paper: "grid",
+        theme: "dark",
+        bounds: tight!,
+        backgroundColor: "#ffffff",
+        targetMaxEdge: 1280,
+        minScale: 1.5,
+        maxScale: 2.5,
+        strokeWidthScale: 1.35,
+        minStrokeWidth: 4,
+      });
+
+      expect(result.bounds).toEqual(tight);
+      // 1280 / 360 = 3.55 -> clamped to maxScale 2.5 => 360*2.5 = 900, 200*2.5 = 500
+      expect(result.canvas.width).toBe(900);
+      expect(result.canvas.height).toBe(500);
+      expect(createdCanvases).toHaveLength(2);
+      expect(createdCanvases[1].width).toBe(900);
+      expect(createdCanvases[1].height).toBe(500);
+
+      const outCtx = contexts[0];
+      const inkCtx = contexts[1];
+      expect(outCtx.scaleArgs).toEqual([[2.5, 2.5]]);
+      expect(outCtx.fillRectArgs).toEqual([[0, 0, 360, 200]]);
+      expect(outCtx.drawImageCalls).toBe(1);
+      expect(outCtx.ops).toEqual([]);
+      expect(inkCtx.ops).toEqual([
+        { composite: "source-over", lineWidth: 4 },
+        { composite: "destination-out", lineWidth: 18 },
+      ]);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

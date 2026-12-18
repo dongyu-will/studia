@@ -5,7 +5,14 @@ import {
   intervalTickCount,
   parseDateKeyDays,
 } from "../src/study";
-import { resolveAdaptiveOptionColumns } from "../src/study/optionLayout";
+import {
+  clearOptionLayoutCache,
+  estimateOptionFallbackMinTwoColPx,
+  estimateOptionTextWeight,
+  getCachedOptionMinTwoColWidth,
+  resolveAdaptiveOptionColumns,
+  setCachedOptionMinTwoColWidth,
+} from "../src/study/optionLayout";
 import {
   DEFAULT_MASTERY_RATINGS,
   FSRS_FOUR_RATINGS,
@@ -113,6 +120,41 @@ describe("resolveAdaptiveOptionColumns", () => {
     expect(resolveAdaptiveOptionColumns(419, 420)).toBe(1);
     expect(resolveAdaptiveOptionColumns(420, 420)).toBe(2);
     expect(resolveAdaptiveOptionColumns(640, 420)).toBe(2);
+  });
+
+  it("caches and evicts option layout widths with LRU order and computes fallback thresholds", () => {
+    clearOptionLayoutCache();
+    expect(getCachedOptionMinTwoColWidth("k1")).toBeUndefined();
+    setCachedOptionMinTwoColWidth("k1", 480);
+    setCachedOptionMinTwoColWidth("k2", 520);
+    expect(getCachedOptionMinTwoColWidth("k1")).toBe(480);
+
+    // Fill cache to capacity (800) so "k2" becomes the oldest and gets evicted while "k1" stays.
+    for (let i = 0; i < 799; i += 1) {
+      setCachedOptionMinTwoColWidth(`fill-${i}`, 400 + i);
+    }
+    expect(getCachedOptionMinTwoColWidth("k2")).toBeUndefined();
+    expect(getCachedOptionMinTwoColWidth("k1")).toBe(480);
+
+    clearOptionLayoutCache();
+    expect(getCachedOptionMinTwoColWidth("k1")).toBeUndefined();
+
+    expect(estimateOptionTextWeight("a + b")).toBe(3);
+    expect(estimateOptionTextWeight("中文选项")).toBeCloseTo(7.2);
+    expect(estimateOptionTextWeight("line1\nline2")).toBe(Number.POSITIVE_INFINITY);
+    expect(estimateOptionTextWeight("\\begin{matrix}1&2\\\\3&4\\end{matrix}")).toBe(
+      Number.POSITIVE_INFINITY,
+    );
+
+    expect(estimateOptionFallbackMinTwoColPx([])).toBe(Number.POSITIVE_INFINITY);
+    expect(estimateOptionFallbackMinTwoColPx(["only one"])).toBe(Number.POSITIVE_INFINITY);
+    expect(estimateOptionFallbackMinTwoColPx(["$f'(x)=0$", "$g'(x)=1$"])).toBe(448);
+    expect(estimateOptionFallbackMinTwoColPx(["x".repeat(20), "y".repeat(10)])).toBe(640);
+    expect(estimateOptionFallbackMinTwoColPx(["x".repeat(30), "y".repeat(10)])).toBe(768);
+    expect(estimateOptionFallbackMinTwoColPx(["x".repeat(38), "y".repeat(10)])).toBe(896);
+    expect(estimateOptionFallbackMinTwoColPx(["x".repeat(42), "y".repeat(10)])).toBe(
+      Number.POSITIVE_INFINITY,
+    );
   });
 });
 

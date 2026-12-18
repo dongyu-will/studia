@@ -225,6 +225,20 @@ test.describe("extracted primitives and dashboard card customizer", () => {
     await expect(optB).toHaveAttribute("tabindex", "-1");
 
     await optA.focus();
+    await page.keyboard.press("End");
+    const optD = optionSection.locator('[data-option-value="d"]');
+    await expect(optD).toBeFocused();
+    await expect(optD).toHaveAttribute("aria-checked", "false");
+
+    await page.keyboard.press("Home");
+    await expect(optA).toBeFocused();
+    await page.keyboard.press("ArrowDown");
+    await expect(optB).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(optB).toHaveAttribute("aria-checked", "true");
+
+    await resetButton.click();
+    await optA.focus();
     await page.keyboard.press("ArrowDown");
     await expect(optB).toBeFocused();
     await page.keyboard.press("Space");

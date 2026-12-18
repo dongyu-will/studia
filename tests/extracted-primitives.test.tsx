@@ -480,5 +480,35 @@ describe("extracted primitives pure logic & SSR", () => {
       bounds: { left: 0, top: 0, right: 900, bottom: 600 },
       zoom: 0.95,
     });
+
+    // When fallbackAnchorRect is provided and focusBounds is unreadable, center on the anchor node rect.
+    const fallbackAnchorRect = { left: 100, top: 80, right: 220, bottom: 130 };
+    expect(
+      resolveReadableFitPlan({
+        fullBounds: { left: 0, top: 0, right: 2000, bottom: 1400 },
+        focusBounds: { left: 0, top: 0, right: 900, bottom: 600 },
+        fallbackAnchorRect,
+        viewportWidth: 400,
+        viewportHeight: 300,
+      }),
+    ).toEqual({
+      kind: "center",
+      bounds: fallbackAnchorRect,
+      zoom: 0.95,
+    });
+
+    // When only fallbackAnchorRect is supplied on an unreadable full graph, fall back cleanly to it.
+    expect(
+      resolveReadableFitPlan({
+        fullBounds: { left: 0, top: 0, right: 2000, bottom: 1400 },
+        fallbackAnchorRect,
+        viewportWidth: 400,
+        viewportHeight: 300,
+      }),
+    ).toEqual({
+      kind: "center",
+      bounds: fallbackAnchorRect,
+      zoom: 0.95,
+    });
   });
 });

@@ -393,7 +393,8 @@ export function GraphCanvasExample() {
               onClick={() =>
                 canvasApi?.fitReadable({
                   fullBounds: { left: 16, top: 16, right: 320, bottom: 168 },
-                  focusBounds: { left: 136, top: 56, right: 224, bottom: 100 },
+                  focusBounds: { left: 16, top: 16, right: 280, bottom: 150 },
+                  fallbackAnchorRect: { left: 136, top: 56, right: 224, bottom: 100 },
                 })
               }
             >

@@ -218,6 +218,7 @@ export function OptionListExample() {
       <OptionList
         mode={mode()}
         columns={columns()}
+        cacheKey={`demo-${shortOptions() ? "short" : "long"}-${t("en", "zh")}`}
         value={selected()}
         onValueChange={setSelected}
         selectOnArrowNavigation={selectOnArrow()}

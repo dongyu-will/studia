@@ -55,6 +55,11 @@ describe("runtime barrel entrypoint smoke tests", () => {
     expect(typeof StudiaStudy.OptionItem).toBe("function");
     expect(typeof StudiaStudy.ReviewBar).toBe("function");
     expect(typeof StudiaStudy.resolveOptionStatus).toBe("function");
+    expect(typeof StudiaStudy.getCachedOptionMinTwoColWidth).toBe("function");
+    expect(typeof StudiaStudy.setCachedOptionMinTwoColWidth).toBe("function");
+    expect(typeof StudiaStudy.clearOptionLayoutCache).toBe("function");
+    expect(typeof StudiaStudy.estimateOptionTextWeight).toBe("function");
+    expect(typeof StudiaStudy.estimateOptionFallbackMinTwoColPx).toBe("function");
 
     expect(Array.isArray(StudiaCards.CARD_GRID_SIZES)).toBe(true);
     expect(typeof StudiaCards.ProgressBreakdownCard).toBe("function");
@@ -220,6 +225,43 @@ describe("runtime barrel entrypoint smoke tests", () => {
     ));
     expect(optionAutoHtml).toContain('data-columns-mode="auto"');
     expect(optionAutoHtml).toContain('data-columns="1"');
+    expect(optionAutoHtml).toContain('role="radiogroup"');
+    expect(optionAutoHtml).toContain('role="radio"');
+    expect(optionAutoHtml).toContain('data-slot="radio-group"');
+    expect(optionAutoHtml).toContain('data-slot="radio"');
+
+    const optionMultiHtml = renderToString(() => (
+      <StudiaProvider platform="desktop">
+        <OptionList mode="multiple" value={["a", "b"]}>
+          <OptionItem value="a" label="A">
+            Option A
+          </OptionItem>
+          <OptionItem value="b" label="B">
+            Option B
+          </OptionItem>
+        </OptionList>
+      </StudiaProvider>
+    ));
+    expect(optionMultiHtml).toContain('role="group"');
+    expect(optionMultiHtml).toContain('role="checkbox"');
+    expect(optionMultiHtml).toContain('data-slot="checkbox-group"');
+    expect(optionMultiHtml).toContain('data-slot="checkbox"');
+
+    const _optionClickCheck: Parameters<typeof OptionItem>[0]["onClick"] = (_event, details) => {
+      void details.source;
+    };
+    void _optionClickCheck;
+
+    const standaloneItemHtml = renderToString(() => (
+      <StudiaProvider platform="desktop">
+        <OptionItem value="solo" label="A">
+          Standalone
+        </OptionItem>
+      </StudiaProvider>
+    ));
+    expect(standaloneItemHtml).toContain('data-option-value="solo"');
+    expect(standaloneItemHtml).toContain('role="radio"');
+    expect(standaloneItemHtml).toContain("Standalone");
 
     const suggestedBlindHtml = renderToString(() => (
       <StudiaProvider platform="desktop">

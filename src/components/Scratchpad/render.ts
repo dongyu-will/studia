@@ -102,6 +102,14 @@ export interface ScratchpadRenderParams {
   paper: ScratchpadPaper;
   theme: ScratchpadTheme;
   resolveColor?: ScratchpadColorResolver;
+  bounds?: ScratchpadExportBounds;
+  backgroundColor?: string;
+  scale?: number;
+  targetMaxEdge?: number;
+  minScale?: number;
+  maxScale?: number;
+  strokeWidthScale?: number;
+  minStrokeWidth?: number;
 }
 
 function drawPaperPattern(
@@ -436,48 +444,122 @@ export function drawLassoOverlay(params: {
   ctx.restore();
 }
 
+function resolveExportScale(params: ScratchpadRenderParams, width: number, height: number): number {
+  if (params.scale !== undefined) {
+    return Number.isFinite(params.scale) && params.scale > 0 ? params.scale : 2;
+  }
+  if (
+    params.targetMaxEdge !== undefined &&
+    Number.isFinite(params.targetMaxEdge) &&
+    params.targetMaxEdge > 0
+  ) {
+    const maxEdge = Math.max(1, width, height);
+    const minScale =
+      params.minScale !== undefined && Number.isFinite(params.minScale) && params.minScale > 0
+        ? params.minScale
+        : 1;
+    const maxScale =
+      params.maxScale !== undefined &&
+      Number.isFinite(params.maxScale) &&
+      params.maxScale >= minScale
+        ? params.maxScale
+        : Math.max(minScale, 3);
+    return Math.max(minScale, Math.min(maxScale, params.targetMaxEdge / maxEdge));
+  }
+  return 2;
+}
+
+function resolveExportStroke(
+  stroke: ScratchpadStroke,
+  strokeWidthScale: number,
+  minStrokeWidth: number,
+): ScratchpadStroke {
+  // Keep eraser width unscaled so thickened ink strokes do not alter erased paths.
+  if (stroke.tool === "eraser" || (strokeWidthScale === 1 && minStrokeWidth <= 0)) {
+    return stroke;
+  }
+  return {
+    ...stroke,
+    size: Math.max(stroke.size * strokeWidthScale, minStrokeWidth),
+  };
+}
+
 export function renderScratchpadCanvasWithBounds(params: ScratchpadRenderParams): {
   canvas: HTMLCanvasElement;
   bounds: ScratchpadExportBounds;
 } {
   const resolveColor = params.resolveColor ?? defaultResolveScratchpadColor;
-  const bounds = computeScratchpadExportBounds(params.strokes, params.width, params.height);
+  const bounds =
+    params.bounds ?? computeScratchpadExportBounds(params.strokes, params.width, params.height);
   const { width: w, height: h, offsetX, offsetY } = bounds;
+  const scale = resolveExportScale(params, w, h);
+  const pixelW = Math.max(1, Math.round(w * scale));
+  const pixelH = Math.max(1, Math.round(h * scale));
+  const strokeWidthScale =
+    params.strokeWidthScale !== undefined &&
+    Number.isFinite(params.strokeWidthScale) &&
+    params.strokeWidthScale > 0
+      ? params.strokeWidthScale
+      : 1;
+  const minStrokeWidth =
+    params.minStrokeWidth !== undefined &&
+    Number.isFinite(params.minStrokeWidth) &&
+    params.minStrokeWidth > 0
+      ? params.minStrokeWidth
+      : 0;
 
   const out = document.createElement("canvas");
-  out.width = w * 2;
-  out.height = h * 2;
+  out.width = pixelW;
+  out.height = pixelH;
   const ctx = out.getContext("2d");
   if (!ctx) return { canvas: out, bounds };
 
-  ctx.scale(2, 2);
-  drawPaperPattern(ctx, w, h, params.paper, params.theme);
+  ctx.save();
+  ctx.scale(scale, scale);
+  if (params.backgroundColor !== undefined) {
+    ctx.fillStyle = params.backgroundColor;
+    ctx.fillRect(0, 0, w, h);
+  } else {
+    drawPaperPattern(ctx, w, h, params.paper, params.theme);
+  }
 
   // Draw strokes on a transparent offscreen layer so destination-out eraser
   // punches through ink without erasing the paper background underneath.
   const inkCanvas = document.createElement("canvas");
-  inkCanvas.width = w * 2;
-  inkCanvas.height = h * 2;
+  inkCanvas.width = pixelW;
+  inkCanvas.height = pixelH;
   const inkCtx = inkCanvas.getContext("2d");
   if (inkCtx) {
-    inkCtx.scale(2, 2);
+    inkCtx.scale(scale, scale);
     if (offsetX !== 0 || offsetY !== 0) {
       inkCtx.translate(offsetX, offsetY);
     }
     for (const stroke of params.strokes) {
-      drawSmoothStroke(inkCtx, stroke, params.theme, resolveColor);
+      drawSmoothStroke(
+        inkCtx,
+        resolveExportStroke(stroke, strokeWidthScale, minStrokeWidth),
+        params.theme,
+        resolveColor,
+      );
     }
-    ctx.drawImage(inkCanvas, 0, 0, w, h);
-  } else {
     ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.drawImage(inkCanvas, 0, 0);
+    ctx.restore();
+  } else {
     if (offsetX !== 0 || offsetY !== 0) {
       ctx.translate(offsetX, offsetY);
     }
     for (const stroke of params.strokes) {
-      drawSmoothStroke(ctx, stroke, params.theme, resolveColor);
+      drawSmoothStroke(
+        ctx,
+        resolveExportStroke(stroke, strokeWidthScale, minStrokeWidth),
+        params.theme,
+        resolveColor,
+      );
     }
-    ctx.restore();
   }
+  ctx.restore();
   return { canvas: out, bounds };
 }
 

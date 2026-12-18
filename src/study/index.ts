@@ -1,8 +1,17 @@
 export { OptionItem, OptionList, type OptionItemProps, type OptionListProps } from "./OptionList";
 export {
+  clearOptionLayoutCache,
+  ensureOptionLayoutFontsTracked,
+  estimateOptionFallbackMinTwoColPx,
+  estimateOptionTextWeight,
+  getCachedOptionMinTwoColWidth,
+  isOptionLayoutFontsReady,
   measureOptionListMinTwoColWidth,
+  optionLayoutFontsVersion,
   resolveAdaptiveOptionColumns,
+  setCachedOptionMinTwoColWidth,
   type OptionColumnsMode,
+  type OptionListMeasureOptions,
 } from "./optionLayout";
 export {
   QuestionCard,

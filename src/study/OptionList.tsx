@@ -1,6 +1,10 @@
-import { Button as UiButton } from "@ui-sdk/solid/button";
-import type { ComponentProps, Accessor } from "solid-js";
+import type { ChangeSource } from "@ui-sdk/core";
+import type { ButtonActionDetails, ButtonProps as UiButtonProps } from "@ui-sdk/solid/button";
+import { Checkbox, CheckboxGroup } from "@ui-sdk/solid/checkbox";
+import type { PartProps } from "@ui-sdk/solid/primitive";
+import { Radio, RadioGroup } from "@ui-sdk/solid/radio";
 import type { JSX } from "@solidjs/web";
+import type { Accessor } from "solid-js";
 import {
   createContext,
   createEffect,
@@ -15,45 +19,38 @@ import {
 import { composeRefs } from "../optics";
 import {
   ensureOptionLayoutFontsTracked,
+  getCachedOptionMinTwoColWidth,
+  isOptionLayoutFontsReady,
   measureOptionListMinTwoColWidth,
   optionLayoutFontsVersion,
   resolveAdaptiveOptionColumns,
+  setCachedOptionMinTwoColWidth,
   type OptionColumnsMode,
 } from "./optionLayout";
-import {
-  resolveOptionStatus,
-  toggleOptionSelection,
-  type OptionSelectionMode,
-  type OptionStatus,
-} from "./state";
-
-type UiButtonProps = ComponentProps<typeof UiButton>;
-
-interface RegisteredOption {
-  value: string;
-  disabled: boolean;
-}
+import { resolveOptionStatus, type OptionSelectionMode, type OptionStatus } from "./state";
 
 interface OptionListContextValue {
+  inList: Accessor<boolean>;
   mode: Accessor<OptionSelectionMode>;
   selected: Accessor<readonly string[]>;
   revealed: Accessor<boolean>;
   correctValues: Accessor<readonly string[] | undefined>;
   disabled: Accessor<boolean>;
-  tabStopValue: Accessor<string | null>;
-  register: (entry: RegisteredOption) => () => void;
-  toggle: (value: string) => void;
+  deselectable: Accessor<boolean>;
+  selectSingle: (value: string) => void;
+  clearSingleSelection: () => void;
 }
 
 const OptionListContext = createContext<OptionListContextValue>({
+  inList: () => false,
   mode: () => "single",
   selected: () => [],
   revealed: () => false,
   correctValues: () => undefined,
   disabled: () => false,
-  tabStopValue: () => null,
-  register: () => () => {},
-  toggle: () => {},
+  deselectable: () => false,
+  selectSingle: () => {},
+  clearSingleSelection: () => {},
 });
 
 function CheckIcon() {
@@ -91,9 +88,63 @@ function CrossIcon() {
   );
 }
 
-export interface OptionListProps extends Omit<JSX.HTMLAttributes<HTMLDivElement>, "children"> {
+function resolveActionSource(event: MouseEvent): ChangeSource {
+  if (!event.isTrusted) return "programmatic";
+  if (event.detail === 0) return "keyboard";
+  const pointerType = (event as PointerEvent).pointerType;
+  if (pointerType === "touch" || pointerType === "pen" || pointerType === "mouse") {
+    return pointerType;
+  }
+  return "mouse";
+}
+
+function invokeOptionClick(
+  handler: UiButtonProps["onClick"] | undefined,
+  event: MouseEvent & { currentTarget: HTMLButtonElement; target: Element },
+) {
+  if (!handler) return;
+  const details: ButtonActionDetails = { source: resolveActionSource(event) };
+  if (Array.isArray(handler)) {
+    const [fn, data] = handler;
+    (
+      fn as (
+        d: unknown,
+        ev: MouseEvent & { currentTarget: HTMLButtonElement; target: Element },
+        det: ButtonActionDetails,
+      ) => void
+    )(data, event, details);
+    return;
+  }
+  if (typeof handler === "function") {
+    handler(event, details);
+  }
+}
+
+function invokeKeyDown<El extends HTMLElement>(
+  handler: JSX.EventHandlerUnion<El, KeyboardEvent> | undefined,
+  event: KeyboardEvent & { currentTarget: El; target: Element },
+) {
+  if (!handler) return;
+  if (Array.isArray(handler)) {
+    const [fn, data] = handler;
+    (fn as (d: unknown, ev: KeyboardEvent & { currentTarget: El; target: Element }) => void)(
+      data,
+      event,
+    );
+    return;
+  }
+  if (typeof handler === "function") {
+    handler(event);
+  }
+}
+
+export interface OptionListProps extends Omit<
+  PartProps<"div">,
+  "class" | "style" | "children" | "onChange" | "onSelect"
+> {
   mode?: OptionSelectionMode;
   columns?: OptionColumnsMode;
+  cacheKey?: string;
   value?: readonly string[];
   defaultValue?: readonly string[];
   onValueChange?: (value: string[]) => void;
@@ -102,17 +153,16 @@ export interface OptionListProps extends Omit<JSX.HTMLAttributes<HTMLDivElement>
   disabled?: boolean;
   deselectable?: boolean;
   selectOnArrowNavigation?: boolean;
+  style?: JSX.CSSProperties | string;
   class?: string;
   children?: JSX.Element;
 }
 
 export function OptionList(props: OptionListProps) {
-  let listEl: HTMLDivElement | undefined;
+  const [listEl, setListEl] = createSignal<HTMLDivElement | undefined>(undefined);
   const [internalValue, setInternalValue] = createSignal<string[]>(
     props.defaultValue ? [...props.defaultValue] : [],
   );
-  const [focusedValue, setFocusedValue] = createSignal<string | null>(null);
-  const [registered, setRegistered] = createSignal<RegisteredOption[]>([]);
   const [containerWidth, setContainerWidth] = createSignal(0);
   const [minTwoColWidth, setMinTwoColWidth] = createSignal<number | null>(null);
   const [contentVersion, setContentVersion] = createSignal(0);
@@ -132,127 +182,71 @@ export function OptionList(props: OptionListProps) {
   const revealed = createMemo(() => Boolean(props.revealed));
   const correctValues = createMemo(() => props.correctValues);
   const disabled = createMemo(() => Boolean(props.disabled));
+  const deselectable = createMemo(() => Boolean(props.deselectable));
 
-  const register = (entry: RegisteredOption) => {
-    setRegistered((prev) => [...prev, entry]);
-    return () => {
-      setRegistered((prev) => prev.filter((item) => item !== entry));
-    };
-  };
-
-  const tabStopValue = createMemo<string | null>(() => {
-    if (mode() !== "single") return null;
-    const enabledItems = registered().filter((item) => !item.disabled);
-    if (enabledItems.length === 0) return null;
-    const focused = focusedValue();
-    if (focused && enabledItems.some((item) => item.value === focused)) {
-      return focused;
-    }
-    const active = enabledItems.find((item) => selected().includes(item.value));
-    return active ? active.value : enabledItems[0].value;
-  });
-
-  const toggle = (optionValue: string) => {
+  const commitValue = (next: string[]) => {
     if (disabled()) return;
-    setFocusedValue(optionValue);
-    const next = toggleOptionSelection(
-      selected(),
-      optionValue,
-      mode(),
-      Boolean(props.deselectable),
-    );
     if (props.value === undefined) {
       setInternalValue(next);
     }
     props.onValueChange?.(next);
   };
 
-  const handleKeyDown = (
+  const selectSingle = (optionValue: string) => {
+    commitValue([optionValue]);
+  };
+
+  const clearSingleSelection = () => {
+    commitValue([]);
+  };
+
+  const handleSingleGroupKeyDown = (
     event: KeyboardEvent & { currentTarget: HTMLDivElement; target: Element },
   ) => {
-    if (Array.isArray(props.onKeyDown)) {
-      const [handler, data] = props.onKeyDown;
-      (
-        handler as (
-          d: unknown,
-          ev: KeyboardEvent & { currentTarget: HTMLDivElement; target: Element },
-        ) => void
-      )(data, event);
-    } else if (typeof props.onKeyDown === "function") {
-      props.onKeyDown(event);
+    invokeKeyDown(props.onKeyDown, event);
+    if (
+      event.defaultPrevented ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      (event.key !== "Home" && event.key !== "End")
+    ) {
+      return;
     }
-    if (event.defaultPrevented || mode() !== "single" || !listEl) return;
-
-    const direction =
-      event.key === "ArrowDown" || event.key === "ArrowRight"
-        ? 1
-        : event.key === "ArrowUp" || event.key === "ArrowLeft"
-          ? -1
-          : event.key === "Home"
-            ? "home"
-            : event.key === "End"
-              ? "end"
-              : null;
-    if (direction === null) return;
-
+    const el = listEl();
+    if (!el) return;
     const buttons = Array.from(
-      listEl.querySelectorAll<HTMLButtonElement>("[data-option-value]:not(:disabled)"),
+      el.querySelectorAll<HTMLButtonElement>(
+        "[data-option-value]:not(:disabled):not([data-disabled])",
+      ),
     );
     if (buttons.length === 0) return;
-
-    const currentIdx = buttons.findIndex((btn) => btn === document.activeElement);
-    let targetIdx = 0;
-    if (direction === "home") {
-      targetIdx = 0;
-    } else if (direction === "end") {
-      targetIdx = buttons.length - 1;
-    } else if (currentIdx === -1) {
-      targetIdx = direction > 0 ? 0 : buttons.length - 1;
-    } else {
-      targetIdx = (currentIdx + direction + buttons.length) % buttons.length;
-    }
-
-    const nextBtn = buttons[targetIdx];
-    const nextVal = nextBtn?.getAttribute("data-option-value");
-    if (!nextBtn || !nextVal) return;
-
+    const targetBtn = event.key === "Home" ? buttons[0] : buttons[buttons.length - 1];
+    const targetVal = targetBtn?.getAttribute("data-option-value");
+    if (!targetBtn || !targetVal) return;
     event.preventDefault();
-    setFocusedValue(nextVal);
-    nextBtn.focus();
+    targetBtn.focus();
     if (props.selectOnArrowNavigation !== false && !disabled()) {
-      toggle(nextVal);
+      selectSingle(targetVal);
     }
   };
 
-  const handleFocusOut = (
-    event: FocusEvent & { currentTarget: HTMLDivElement; target: Element },
-  ) => {
-    if (Array.isArray(props.onFocusOut)) {
-      const [handler, data] = props.onFocusOut;
-      (
-        handler as (
-          d: unknown,
-          ev: FocusEvent & { currentTarget: HTMLDivElement; target: Element },
-        ) => void
-      )(data, event);
-    } else if (typeof props.onFocusOut === "function") {
-      props.onFocusOut(event);
-    }
-    const nextTarget = event.relatedTarget as Node | null;
-    if (!nextTarget || !event.currentTarget.contains(nextTarget)) {
-      setFocusedValue(null);
-    }
-  };
+  // Scope cached width thresholds by revealed state because revealed status labels
+  // swap out compact shortcut badges and widen option trailing chrome.
+  const effectiveCacheKey = createMemo(() => {
+    if (!props.cacheKey) return undefined;
+    return revealed() ? `${props.cacheKey}\0revealed` : props.cacheKey;
+  });
 
   createEffect(
-    () => isAutoColumns(),
-    (auto) => {
-      if (!auto || !listEl) {
+    () => ({ auto: isAutoColumns(), el: listEl() }),
+    ({ auto, el }) => {
+      if (!auto || !el) {
         setContainerWidth(0);
         return;
       }
       ensureOptionLayoutFontsTracked();
-      const el = listEl;
       const syncWidth = (rawWidth: number) => {
         const next = Math.round(rawWidth);
         setContainerWidth((prev) => (prev === next ? prev : next));
@@ -288,32 +282,57 @@ export function OptionList(props: OptionListProps) {
     },
   );
 
+  let prevCacheKey: string | undefined;
+  let prevContentGen = -1;
+  let prevFontGen = -1;
+
   createEffect(
     () => ({
       auto: isAutoColumns(),
-      count: registered().length,
+      el: listEl(),
+      cacheKey: effectiveCacheKey(),
       hasWidth: containerWidth() > 0,
       fontGen: optionLayoutFontsVersion(),
       contentGen: contentVersion(),
     }),
-    ({ auto, count, hasWidth }) => {
+    ({ auto, el, cacheKey, hasWidth, fontGen, contentGen }) => {
       if (!auto) {
+        prevCacheKey = undefined;
+        prevContentGen = -1;
+        prevFontGen = -1;
         setMinTwoColWidth(null);
         return;
       }
-      if (count < 2) {
-        setMinTwoColWidth(Number.POSITIVE_INFINITY);
-        return;
+
+      const keyChanged = cacheKey !== prevCacheKey;
+      const domOrFontChanged =
+        !keyChanged && (contentGen !== prevContentGen || fontGen !== prevFontGen);
+      prevCacheKey = cacheKey;
+      prevContentGen = contentGen;
+      prevFontGen = fontGen;
+
+      if (cacheKey && !domOrFontChanged) {
+        const cached = getCachedOptionMinTwoColWidth(cacheKey);
+        if (cached !== undefined) {
+          setMinTwoColWidth(cached);
+          return;
+        }
       }
-      if (!hasWidth || !listEl) return;
+      if (keyChanged) {
+        setMinTwoColWidth(null);
+      }
+      if (!hasWidth || !el) return;
 
       let cancelled = false;
       let rafId = 0;
 
       const applyMeasured = () => {
-        if (cancelled || !listEl) return false;
-        const measured = measureOptionListMinTwoColWidth(listEl);
+        if (cancelled) return false;
+        const measured = measureOptionListMinTwoColWidth(el);
         if (measured === null) return false;
+        if (cacheKey && isOptionLayoutFontsReady()) {
+          setCachedOptionMinTwoColWidth(cacheKey, measured);
+        }
         setMinTwoColWidth(measured);
         return true;
       };
@@ -336,6 +355,7 @@ export function OptionList(props: OptionListProps) {
     props,
     "mode",
     "columns",
+    "cacheKey",
     "value",
     "defaultValue",
     "onValueChange",
@@ -344,56 +364,132 @@ export function OptionList(props: OptionListProps) {
     "disabled",
     "deselectable",
     "selectOnArrowNavigation",
+    "onKeyDown",
     "class",
     "children",
-    "onKeyDown",
-    "onFocusOut",
     "ref",
+  );
+
+  const groupClass = createMemo(() =>
+    props.class ? `st-option-list ${props.class}` : "st-option-list",
   );
 
   return (
     <OptionListContext
       value={{
+        inList: () => true,
         mode,
         selected,
         revealed,
         correctValues,
         disabled,
-        tabStopValue,
-        register,
-        toggle,
+        deselectable,
+        selectSingle,
+        clearSingleSelection,
       }}
     >
-      <div
-        {...rest}
-        ref={composeRefs(props.ref, (el) => {
-          listEl = el;
-        })}
-        role={props.role ?? (mode() === "single" ? "radiogroup" : "group")}
-        data-slot="option-list"
-        data-mode={mode()}
-        data-columns={resolvedColumns()}
-        data-columns-mode={isAutoColumns() ? "auto" : undefined}
-        data-revealed={revealed() ? "true" : undefined}
-        onKeyDown={handleKeyDown}
-        onFocusOut={handleFocusOut}
-        class={props.class ? `st-option-list ${props.class}` : "st-option-list"}
+      <Show
+        when={mode() === "single"}
+        fallback={
+          <CheckboxGroup<string>
+            {...rest}
+            ref={composeRefs(props.ref, setListEl)}
+            value={[...selected()]}
+            disabled={disabled()}
+            onKeyDown={props.onKeyDown}
+            onValueChange={(next) => commitValue(next)}
+            data-mode={mode()}
+            data-columns={resolvedColumns()}
+            data-columns-mode={isAutoColumns() ? "auto" : undefined}
+            data-revealed={revealed() ? "true" : undefined}
+            class={groupClass()}
+          >
+            {props.children}
+          </CheckboxGroup>
+        }
       >
-        {props.children}
-      </div>
+        <RadioGroup<string>
+          {...rest}
+          ref={composeRefs(props.ref, setListEl)}
+          value={selected()[0] ?? null}
+          disabled={disabled()}
+          onKeyDown={handleSingleGroupKeyDown}
+          onValueChange={(next, details) => {
+            if (details.reason === "list-navigation" && props.selectOnArrowNavigation === false) {
+              details.cancel();
+              return;
+            }
+            commitValue(next === null ? [] : [next]);
+          }}
+          data-mode={mode()}
+          data-columns={resolvedColumns()}
+          data-columns-mode={isAutoColumns() ? "auto" : undefined}
+          data-revealed={revealed() ? "true" : undefined}
+          class={groupClass()}
+        >
+          {props.children}
+        </RadioGroup>
+      </Show>
     </OptionListContext>
   );
 }
 
-export interface OptionItemProps extends Omit<UiButtonProps, "class" | "children" | "value"> {
+export interface OptionItemProps extends Omit<
+  PartProps<"button">,
+  "class" | "style" | "children" | "value" | "name" | "form" | "onChange" | "onSelect" | "onClick"
+> {
   value: string;
   label: string;
   status?: OptionStatus;
   statusLabels?: Partial<Record<"correct" | "incorrect" | "missed", string>>;
   shortcut?: string;
   trailing?: JSX.Element;
+  onClick?: UiButtonProps["onClick"];
+  style?: JSX.CSSProperties | string;
   class?: string;
   children?: JSX.Element;
+}
+
+function OptionItemBody(props: {
+  label: string;
+  status: OptionStatus;
+  statusText: string | undefined;
+  shortcut: string | undefined;
+  revealed: boolean;
+  trailing: JSX.Element | undefined;
+  children: JSX.Element | undefined;
+}) {
+  return (
+    <>
+      <span aria-hidden="true" class="st-option-marker">
+        <Switch fallback={props.label}>
+          <Match when={props.status === "correct"}>
+            <CheckIcon />
+          </Match>
+          <Match when={props.status === "incorrect"}>
+            <CrossIcon />
+          </Match>
+          <Match when={props.status === "missed"}>
+            <CheckIcon />
+          </Match>
+        </Switch>
+      </span>
+
+      <span class="st-option-content">{props.children}</span>
+
+      <Show when={props.trailing !== undefined || props.statusText !== undefined || props.shortcut}>
+        <span class="st-option-trailing">
+          <Show when={props.statusText}>
+            <span class="st-option-status-text">{props.statusText}</span>
+          </Show>
+          {props.trailing}
+          <Show when={props.shortcut && !props.revealed}>
+            <kbd class="st-study-kbd">{props.shortcut}</kbd>
+          </Show>
+        </span>
+      </Show>
+    </>
+  );
 }
 
 export function OptionItem(props: OptionItemProps) {
@@ -410,7 +506,7 @@ export function OptionItem(props: OptionItemProps) {
     "children",
     "disabled",
     "onClick",
-    "tabindex",
+    "onKeyDown",
   );
 
   const isSelected = createMemo(() => ctx.selected().includes(props.value));
@@ -425,11 +521,6 @@ export function OptionItem(props: OptionItemProps) {
     });
   });
 
-  createEffect(
-    () => ({ value: props.value, disabled: isDisabled() }),
-    (entry) => ctx.register(entry),
-  );
-
   const statusText = createMemo(() => {
     switch (status()) {
       case "correct":
@@ -443,66 +534,127 @@ export function OptionItem(props: OptionItemProps) {
     }
   });
 
+  const itemClass = createMemo(() =>
+    props.class ? `st-option-item st-focus-ring ${props.class}` : "st-option-item st-focus-ring",
+  );
+
+  const handleRadioClick = (
+    event: MouseEvent & { currentTarget: HTMLButtonElement; target: Element },
+  ) => {
+    invokeOptionClick(props.onClick, event);
+    if (!event.defaultPrevented && !isDisabled() && ctx.deselectable() && isSelected()) {
+      event.preventDefault();
+      ctx.clearSingleSelection();
+    }
+  };
+
+  const handleRadioKeyDown = (
+    event: KeyboardEvent & { currentTarget: HTMLButtonElement; target: Element },
+  ) => {
+    invokeKeyDown(props.onKeyDown, event);
+    if (
+      event.defaultPrevented ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.key !== "Enter"
+    ) {
+      return;
+    }
+    // Intercept Enter on the radio button before UI SDK treats it as implicit form submission.
+    event.preventDefault();
+    if (event.repeat || isDisabled()) return;
+    if (ctx.deselectable() && isSelected()) {
+      ctx.clearSingleSelection();
+    } else {
+      ctx.selectSingle(props.value);
+    }
+  };
+
+  const handleOptionClick = (
+    event: MouseEvent & { currentTarget: HTMLButtonElement; target: Element },
+  ) => {
+    invokeOptionClick(props.onClick, event);
+  };
+
   return (
-    <UiButton
-      {...rest}
-      role={ctx.mode() === "single" ? "radio" : "checkbox"}
-      aria-checked={isSelected() ? "true" : "false"}
-      tabindex={
-        props.tabindex ??
-        (ctx.mode() === "single" ? (ctx.tabStopValue() === props.value ? 0 : -1) : undefined)
-      }
-      disabled={isDisabled()}
-      data-slot="option-item"
-      data-option-value={props.value}
-      data-status={status()}
-      data-selected={isSelected() ? "true" : undefined}
-      data-revealed={ctx.revealed() ? "true" : undefined}
-      onClick={(event, ...args) => {
-        if (Array.isArray(props.onClick)) {
-          const [handler, data] = props.onClick;
-          (handler as (d: unknown, ev: MouseEvent, ...rest: unknown[]) => void)(
-            data,
-            event,
-            ...args,
-          );
-        } else if (typeof props.onClick === "function") {
-          (props.onClick as (ev: MouseEvent, ...rest: unknown[]) => void)(event, ...args);
-        }
-        if (event.defaultPrevented || isDisabled()) return;
-        ctx.toggle(props.value);
-      }}
-      class={() =>
-        props.class ? `st-option-item st-focus-ring ${props.class}` : "st-option-item st-focus-ring"
+    <Switch
+      fallback={
+        <button
+          type="button"
+          {...rest}
+          role={ctx.mode() === "single" ? "radio" : "checkbox"}
+          aria-checked={isSelected() ? "true" : "false"}
+          disabled={isDisabled()}
+          data-option-value={props.value}
+          data-status={status()}
+          data-selected={isSelected() ? "true" : undefined}
+          data-revealed={ctx.revealed() ? "true" : undefined}
+          onKeyDown={props.onKeyDown}
+          onClick={handleOptionClick}
+          class={itemClass()}
+        >
+          <OptionItemBody
+            label={props.label}
+            status={status()}
+            statusText={statusText()}
+            shortcut={props.shortcut}
+            revealed={ctx.revealed()}
+            trailing={props.trailing}
+            children={props.children}
+          />
+        </button>
       }
     >
-      <span aria-hidden="true" class="st-option-marker">
-        <Switch fallback={props.label}>
-          <Match when={status() === "correct"}>
-            <CheckIcon />
-          </Match>
-          <Match when={status() === "incorrect"}>
-            <CrossIcon />
-          </Match>
-          <Match when={status() === "missed"}>
-            <CheckIcon />
-          </Match>
-        </Switch>
-      </span>
-
-      <span class="st-option-content">{props.children}</span>
-
-      <Show when={props.trailing !== undefined || statusText() !== undefined || props.shortcut}>
-        <span class="st-option-trailing">
-          <Show when={statusText()}>
-            <span class="st-option-status-text">{statusText()}</span>
-          </Show>
-          {props.trailing}
-          <Show when={props.shortcut && !ctx.revealed()}>
-            <kbd class="st-study-kbd">{props.shortcut}</kbd>
-          </Show>
-        </span>
-      </Show>
-    </UiButton>
+      <Match when={ctx.inList() && ctx.mode() === "single"}>
+        <Radio
+          {...rest}
+          value={props.value}
+          disabled={isDisabled()}
+          data-option-value={props.value}
+          data-status={status()}
+          data-selected={isSelected() ? "true" : undefined}
+          data-revealed={ctx.revealed() ? "true" : undefined}
+          onKeyDown={handleRadioKeyDown}
+          onClick={handleRadioClick}
+          class={itemClass()}
+        >
+          <OptionItemBody
+            label={props.label}
+            status={status()}
+            statusText={statusText()}
+            shortcut={props.shortcut}
+            revealed={ctx.revealed()}
+            trailing={props.trailing}
+            children={props.children}
+          />
+        </Radio>
+      </Match>
+      <Match when={ctx.inList() && ctx.mode() === "multiple"}>
+        <Checkbox
+          {...rest}
+          value={props.value}
+          disabled={isDisabled()}
+          data-option-value={props.value}
+          data-status={status()}
+          data-selected={isSelected() ? "true" : undefined}
+          data-revealed={ctx.revealed() ? "true" : undefined}
+          onKeyDown={props.onKeyDown}
+          onClick={handleOptionClick}
+          class={itemClass()}
+        >
+          <OptionItemBody
+            label={props.label}
+            status={status()}
+            statusText={statusText()}
+            shortcut={props.shortcut}
+            revealed={ctx.revealed()}
+            trailing={props.trailing}
+            children={props.children}
+          />
+        </Checkbox>
+      </Match>
+    </Switch>
   );
 }

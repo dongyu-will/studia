@@ -2,6 +2,14 @@ import { createSignal } from "solid-js";
 
 export type OptionColumnsMode = 1 | 2 | "auto";
 
+export interface OptionListMeasureOptions {
+  itemSelector?: string;
+  contentSelector?: string;
+  markerSelector?: string;
+  trailingSelector?: string;
+  requireContentChildren?: boolean;
+}
+
 interface SavedInlineStyles {
   el: HTMLElement;
   flex: string;
@@ -11,11 +19,83 @@ interface SavedInlineStyles {
   overflow: string;
 }
 
+const MAX_OPTION_LAYOUT_CACHE = 800;
+const measuredMinTwoColCache = new Map<string, number>();
+
+const CJK_CHAR_RE = /[\u4e00-\u9fff\u3000-\u303f\uff00-\uffef]/;
+const MULTILINE_LATEX_RE =
+  /\\begin\{(?:[pbvBV]?matrix|smallmatrix|d?cases|aligned?|array|gathered?|split)\}|\\\\/;
+const LATEX_NOISE_RE =
+  /\\(?:left|right|displaystyle|textstyle|scriptstyle|scriptscriptstyle|limits|nolimits|[bB]ig+[lr]?|mathrm|mathbf|mathit|mathcal|mathbb|mathfrak|mathsf|mathtt|text(?:bf|it|rm)?|operatorname|rm|bf|it|hat|widehat|bar|overline|underline|tilde|widetilde|vec|dot|ddot|phantom)\b/g;
+const LATEX_CMD_RE = /\\[a-zA-Z]+/g;
+
 const [optionLayoutFontsVersion, setOptionLayoutFontsVersion] = createSignal(0);
 let fontsReady = typeof document === "undefined" || document.fonts?.status === "loaded";
 let fontTrackerAttached = false;
 
 export { optionLayoutFontsVersion };
+
+/** Reads a cached minimum two-column width threshold and refreshes LRU recency. */
+export function getCachedOptionMinTwoColWidth(key: string): number | undefined {
+  const cached = measuredMinTwoColCache.get(key);
+  if (cached === undefined) return undefined;
+  measuredMinTwoColCache.delete(key);
+  measuredMinTwoColCache.set(key, cached);
+  return cached;
+}
+
+/** Stores a minimum two-column width threshold in a bounded LRU cache. */
+export function setCachedOptionMinTwoColWidth(key: string, width: number): void {
+  if (Number.isNaN(width) || width === Number.NEGATIVE_INFINITY) return;
+  if (measuredMinTwoColCache.has(key)) {
+    measuredMinTwoColCache.delete(key);
+  } else if (measuredMinTwoColCache.size >= MAX_OPTION_LAYOUT_CACHE) {
+    const oldestKey = measuredMinTwoColCache.keys().next().value;
+    if (oldestKey !== undefined) {
+      measuredMinTwoColCache.delete(oldestKey);
+    }
+  }
+  measuredMinTwoColCache.set(key, width);
+}
+
+/** Clears cached option layout thresholds. */
+export function clearOptionLayoutCache(): void {
+  measuredMinTwoColCache.clear();
+}
+
+/** Estimates domain-agnostic text/LaTeX display weight for an option label. */
+export function estimateOptionTextWeight(label: string): number {
+  if (label.includes("\n") || MULTILINE_LATEX_RE.test(label)) {
+    return Number.POSITIVE_INFINITY;
+  }
+  const cleaned = label
+    .replace(/[$}{}]/g, "")
+    .replace(LATEX_NOISE_RE, "")
+    .replace(LATEX_CMD_RE, "xx");
+  let weight = 0;
+  for (const ch of cleaned) {
+    if (/\s/.test(ch)) continue;
+    weight += CJK_CHAR_RE.test(ch) ? 1.8 : 1;
+  }
+  return weight;
+}
+
+/**
+ * Estimates a conservative fallback minimum container width (px) for two-column rendering
+ * from raw option labels, or `Infinity` when single-column layout should be used.
+ */
+export function estimateOptionFallbackMinTwoColPx(labels: readonly string[]): number {
+  if (labels.length < 2) return Number.POSITIVE_INFINITY;
+  let maxWeight = 0;
+  for (const label of labels) {
+    maxWeight = Math.max(maxWeight, estimateOptionTextWeight(label));
+    if (maxWeight > 40) return Number.POSITIVE_INFINITY;
+  }
+  if (maxWeight <= 16) return 448;
+  if (maxWeight <= 26) return 640;
+  if (maxWeight <= 34) return 768;
+  return 896;
+}
 
 /** Tracks web font readiness once so auto column measurement re-runs after fonts settle. */
 export function ensureOptionLayoutFontsTracked(): void {
@@ -27,6 +107,7 @@ export function ensureOptionLayoutFontsTracked(): void {
   }
   void document.fonts.ready.then(() => {
     fontsReady = true;
+    clearOptionLayoutCache();
     setOptionLayoutFontsVersion((v) => v + 1);
   });
 }
@@ -55,14 +136,23 @@ export function resolveAdaptiveOptionColumns(
  * Measures the minimum container width (px) needed to render option items in 2 columns
  * without wrapping or horizontal overflow.
  */
-export function measureOptionListMinTwoColWidth(listEl: HTMLElement): number | null {
-  const buttons = Array.from(listEl.querySelectorAll<HTMLElement>('[data-slot="option-item"]'));
+export function measureOptionListMinTwoColWidth(
+  listEl: HTMLElement,
+  options: OptionListMeasureOptions = {},
+): number | null {
+  const itemSelector = options.itemSelector ?? ".st-option-item";
+  const contentSelector = options.contentSelector ?? ".st-option-content";
+  const markerSelector = options.markerSelector ?? ".st-option-marker";
+  const trailingSelector = options.trailingSelector ?? ".st-option-trailing";
+  const requireContentChildren = options.requireContentChildren ?? false;
+
+  const buttons = Array.from(listEl.querySelectorAll<HTMLElement>(itemSelector));
   if (buttons.length < 2) return Number.POSITIVE_INFINITY;
 
   const contentEls: HTMLElement[] = [];
   for (const button of buttons) {
-    const contentEl = button.querySelector<HTMLElement>(".st-option-content");
-    if (!contentEl) return null;
+    const contentEl = button.querySelector<HTMLElement>(contentSelector);
+    if (!contentEl || (requireContentChildren && contentEl.childNodes.length === 0)) return null;
     contentEls.push(contentEl);
   }
 
@@ -74,11 +164,11 @@ export function measureOptionListMinTwoColWidth(listEl: HTMLElement): number | n
     (parseFloat(btnStyle.borderLeftWidth) || 0) + (parseFloat(btnStyle.borderRightWidth) || 0);
   const flexGap = parseFloat(btnStyle.columnGap || btnStyle.gap) || 12;
   const markerWidth =
-    firstBtn.querySelector<HTMLElement>(".st-option-marker")?.getBoundingClientRect().width ?? 26;
+    firstBtn.querySelector<HTMLElement>(markerSelector)?.getBoundingClientRect().width ?? 26;
 
   let trailingWidth = 0;
   for (const button of buttons) {
-    const trailingEl = button.querySelector<HTMLElement>(".st-option-trailing");
+    const trailingEl = button.querySelector<HTMLElement>(trailingSelector);
     if (trailingEl) {
       trailingWidth = Math.max(trailingWidth, trailingEl.getBoundingClientRect().width);
     }

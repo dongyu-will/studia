@@ -103,19 +103,26 @@
   }
 
   /* OptionList & OptionItem */
+  [data-slot="radio-group"].st-option-list,
+  [data-slot="checkbox-group"].st-option-list,
   .st-option-list {
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: var(--st-space-sm);
   }
 
   @media (min-width: 48rem) {
+    [data-slot="radio-group"].st-option-list[data-columns="2"],
+    [data-slot="checkbox-group"].st-option-list[data-columns="2"],
     .st-option-list[data-columns="2"] {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 0.625rem;
     }
 
+    [data-platform="mobile"] [data-slot="radio-group"].st-option-list[data-columns="2"],
+    [data-platform="mobile"] [data-slot="checkbox-group"].st-option-list[data-columns="2"],
     [data-platform="mobile"] .st-option-list[data-columns="2"] {
       display: flex;
       flex-direction: column;
@@ -123,17 +130,24 @@
     }
   }
 
+  [data-slot="radio-group"].st-option-list[data-columns="2"][data-columns-mode="auto"],
+  [data-slot="checkbox-group"].st-option-list[data-columns="2"][data-columns-mode="auto"],
   .st-option-list[data-columns="2"][data-columns-mode="auto"] {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.625rem;
   }
 
+  [data-slot="radio"].st-option-item,
+  [data-slot="checkbox"].st-option-item,
   .st-option-item {
     display: flex;
+    flex-shrink: 1;
     align-items: center;
+    justify-content: flex-start;
     gap: var(--st-space-md);
     width: 100%;
+    height: auto;
     min-height: 3.125rem;
     padding: 0.75rem 0.9375rem;
     border: 1px solid transparent;
@@ -154,6 +168,8 @@
       transform var(--st-motion-press) var(--st-ease-state);
   }
 
+  [data-platform="mobile"] [data-slot="radio"].st-option-item,
+  [data-platform="mobile"] [data-slot="checkbox"].st-option-item,
   [data-platform="mobile"] .st-option-item {
     min-height: 3.25rem;
     padding: 0.75rem 0.9375rem;
@@ -161,35 +177,55 @@
   }
 
   @media (hover: hover) {
-    .st-option-item[data-status="default"]:not(:disabled):hover {
+    [data-slot="radio"].st-option-item[data-status="default"]:not(:disabled, [data-disabled]):hover,
+    [data-slot="checkbox"].st-option-item[data-status="default"]:not(
+        :disabled,
+        [data-disabled]
+      ):hover,
+    .st-option-item[data-status="default"]:not(:disabled, [data-disabled]):hover {
       background-color: var(--st-surface-subtle-hover);
     }
   }
 
-  .st-option-item:not(:disabled):active {
+  [data-slot="radio"].st-option-item:not(:disabled, [data-disabled]):active,
+  [data-slot="checkbox"].st-option-item:not(:disabled, [data-disabled]):active,
+  .st-option-item:not(:disabled, [data-disabled]):active {
     transform: scale(0.992);
   }
 
-  .st-option-item:disabled {
+  [data-slot="radio"].st-option-item:is(:disabled, [data-disabled]),
+  [data-slot="checkbox"].st-option-item:is(:disabled, [data-disabled]),
+  .st-option-item:is(:disabled, [data-disabled]) {
+    opacity: 1;
     cursor: default;
   }
 
+  [data-slot="radio"].st-option-item[data-selected="true"]:not([data-revealed="true"]),
+  [data-slot="checkbox"].st-option-item[data-selected="true"]:not([data-revealed="true"]),
+  [data-slot="radio"].st-option-item[data-status="selected"],
+  [data-slot="checkbox"].st-option-item[data-status="selected"],
   .st-option-item[data-selected="true"]:not([data-revealed="true"]),
   .st-option-item[data-status="selected"] {
     background-color: var(--st-accent-bg);
     border-color: var(--st-accent);
   }
 
+  [data-slot="radio"].st-option-item[data-status="correct"],
+  [data-slot="checkbox"].st-option-item[data-status="correct"],
   .st-option-item[data-status="correct"] {
     background-color: var(--st-success-bg);
     border-color: var(--st-success);
   }
 
+  [data-slot="radio"].st-option-item[data-status="incorrect"],
+  [data-slot="checkbox"].st-option-item[data-status="incorrect"],
   .st-option-item[data-status="incorrect"] {
     background-color: var(--st-destructive-bg);
     border-color: var(--st-destructive);
   }
 
+  [data-slot="radio"].st-option-item[data-status="missed"],
+  [data-slot="checkbox"].st-option-item[data-status="missed"],
   .st-option-item[data-status="missed"] {
     background-color: var(--st-success-bg);
     border-style: dashed;
