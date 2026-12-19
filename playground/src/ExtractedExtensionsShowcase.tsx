@@ -127,6 +127,15 @@ export function MediaViewerExample() {
         images={images()}
         index={activeIndex()}
         onIndexChange={setActiveIndex}
+        renderImage={(image) => (
+          <img
+            src={image.item.url}
+            alt={image.alt}
+            class={image.class}
+            data-dark-adapt={image.darkAdapt?.toString()}
+            onClick={image.onClick}
+          />
+        )}
       />
     </div>
   );

@@ -64,27 +64,22 @@ export function DocumentImageList(props: DocumentImageListProps) {
                   onClick={() => props.onSelect?.(idx())}
                   class="st-plain-button group relative block! w-fit max-w-full overflow-hidden rounded-xl bg-st-surface-subtle p-0! text-left shadow-2xs"
                 >
-                  <Show
-                    when={props.renderImage}
-                    fallback={
-                      <img
-                        src={img.url}
-                        alt={alt()}
-                        data-dark-adapt={isDarkAdapt() ? "true" : "false"}
-                        class={imgClass()}
-                      />
-                    }
-                  >
-                    {(render) =>
-                      render()({
-                        item: img,
-                        index: idx(),
-                        alt: alt(),
-                        darkAdapt: isDarkAdapt(),
-                        class: imgClass(),
-                      })
-                    }
-                  </Show>
+                  {props.renderImage ? (
+                    props.renderImage({
+                      item: img,
+                      index: idx(),
+                      alt: alt(),
+                      darkAdapt: isDarkAdapt(),
+                      class: imgClass(),
+                    })
+                  ) : (
+                    <img
+                      src={img.url}
+                      alt={alt()}
+                      data-dark-adapt={isDarkAdapt() ? "true" : "false"}
+                      class={imgClass()}
+                    />
+                  )}
                 </Button>
               );
             }}

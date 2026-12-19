@@ -239,29 +239,24 @@ export function ImageLightbox(props: ImageLightboxProps) {
                   const isDarkAdapt = () => Boolean(img.documentTone && darkAdapt());
                   return (
                     <CarouselItem class="flex h-full min-w-full overflow-auto p-4">
-                      <Show
-                        when={props.renderImage}
-                        fallback={
-                          <img
-                            src={img.url}
-                            alt={alt()}
-                            data-dark-adapt={isDarkAdapt() ? "true" : "false"}
-                            class={imgClass()}
-                            onClick={() => setActualSize((prev) => !prev)}
-                          />
-                        }
-                      >
-                        {(render) =>
-                          render()({
-                            item: img,
-                            index: idx(),
-                            alt: alt(),
-                            darkAdapt: isDarkAdapt(),
-                            class: imgClass(),
-                            onClick: () => setActualSize((prev) => !prev),
-                          })
-                        }
-                      </Show>
+                      {props.renderImage ? (
+                        props.renderImage({
+                          item: img,
+                          index: idx(),
+                          alt: alt(),
+                          darkAdapt: isDarkAdapt(),
+                          class: imgClass(),
+                          onClick: () => setActualSize((prev) => !prev),
+                        })
+                      ) : (
+                        <img
+                          src={img.url}
+                          alt={alt()}
+                          data-dark-adapt={isDarkAdapt() ? "true" : "false"}
+                          class={imgClass()}
+                          onClick={() => setActualSize((prev) => !prev)}
+                        />
+                      )}
                     </CarouselItem>
                   );
                 }}
@@ -321,21 +316,16 @@ export function ImageLightbox(props: ImageLightboxProps) {
                         : "border-white/15 opacity-55 hover:opacity-90",
                     ]}
                   >
-                    <Show
-                      when={props.renderImage}
-                      fallback={
-                        <img src={img.url} alt={alt()} class="h-full w-full object-cover" />
-                      }
-                    >
-                      {(render) =>
-                        render()({
-                          item: img,
-                          index: idx(),
-                          alt: alt(),
-                          class: "h-full w-full object-cover",
-                        })
-                      }
-                    </Show>
+                    {props.renderImage ? (
+                      props.renderImage({
+                        item: img,
+                        index: idx(),
+                        alt: alt(),
+                        class: "h-full w-full object-cover",
+                      })
+                    ) : (
+                      <img src={img.url} alt={alt()} class="h-full w-full object-cover" />
+                    )}
                   </Button>
                 );
               }}
