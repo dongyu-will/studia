@@ -40,26 +40,21 @@ export function ImageThumbnailStrip(props: ImageThumbnailStripProps) {
                   onClick={() => props.onSelect?.(idx())}
                   class="st-plain-button block! h-full w-full overflow-hidden rounded-lg!"
                 >
-                  <Show
-                    when={props.renderImage}
-                    fallback={
-                      <img
-                        src={img.url}
-                        alt={alt()}
-                        class="h-full w-full object-cover outline-1 -outline-offset-1 outline-black/10 transition-transform duration-150 group-hover:scale-[1.03] dark:outline-white/10"
-                      />
-                    }
-                  >
-                    {(render) =>
-                      render()({
-                        item: img,
-                        index: idx(),
-                        alt: alt(),
-                        class:
-                          "h-full w-full object-cover outline-1 -outline-offset-1 outline-black/10 transition-transform duration-150 group-hover:scale-[1.03] dark:outline-white/10",
-                      })
-                    }
-                  </Show>
+                  {props.renderImage ? (
+                    props.renderImage({
+                      item: img,
+                      index: idx(),
+                      alt: alt(),
+                      class:
+                        "h-full w-full object-cover outline-1 -outline-offset-1 outline-black/10 transition-transform duration-150 group-hover:scale-[1.03] dark:outline-white/10",
+                    })
+                  ) : (
+                    <img
+                      src={img.url}
+                      alt={alt()}
+                      class="h-full w-full object-cover outline-1 -outline-offset-1 outline-black/10 transition-transform duration-150 group-hover:scale-[1.03] dark:outline-white/10"
+                    />
+                  )}
                 </Button>
 
                 <Show when={props.editable && props.onRemove}>
