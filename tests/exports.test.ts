@@ -6,19 +6,42 @@ import type * as StudiaCore from "../src/index";
 const EXPECTED_CORE_EXPORTS = [
   "StudiaProvider",
   "useStudia",
+  "Avatar",
+  "AvatarImage",
+  "AvatarFallback",
   "Button",
+  "Command",
+  "CommandDialog",
+  "CommandInput",
+  "CommandList",
+  "CommandItem",
   "CopyButton",
   "copyTextToClipboard",
   "resolveCopyText",
   "Dialog",
+  "DialogActionButton",
+  "DialogCancelButton",
+  "DialogCloseButton",
+  "GroupPicker",
+  "HoverCard",
+  "HoverCardArrow",
+  "HoverCardContent",
+  "HoverCardTrigger",
   "Input",
+  "LikeButton",
   "Menu",
   "Meter",
   "NavigationBar",
   "Popover",
+  "RangeSelect",
   "SegmentedControl",
   "Select",
   "Sheet",
+  "SplitPane",
+  "SplitPanePanel",
+  "SplitPaneHandle",
+  "createSplitPaneController",
+  "splitPaneStorageKey",
   "Slider",
   "HighlightedText",
   "RichInput",
@@ -77,25 +100,33 @@ const _typeGuard: _VerifyExportsExistInTypes | null = null;
 void _typeGuard;
 
 const COMPONENT_MODULES = [
+  "Avatar/Avatar.tsx",
   "Button/Button.tsx",
+  "Command/Command.tsx",
   "CopyButton/CopyButton.tsx",
   "Dialog/Dialog.tsx",
+  "Dialog/DialogParts.tsx",
   "ExpandableSearch/ExpandableSearch.tsx",
   "FilterPopover/FilterPopover.tsx",
   "GraphCanvas/GraphCanvas.tsx",
+  "GroupPicker/GroupPicker.tsx",
   "HeatmapGrid/HeatmapGrid.tsx",
   "HighlightedText/HighlightedText.tsx",
+  "HoverCard/HoverCard.tsx",
   "InlineEditableText/InlineEditableText.tsx",
   "Input/Input.tsx",
+  "LikeButton/LikeButton.tsx",
   "Menu/Menu.tsx",
   "Meter/Meter.tsx",
   "NavigationBar/NavigationBar.tsx",
   "Popover/Popover.tsx",
+  "RangeSelect/RangeSelect.tsx",
   "RichInput/RichInput.tsx",
   "SegmentedControl/SegmentedControl.tsx",
   "Select/Select.tsx",
   "SelectionFloatingToolbar/SelectionFloatingToolbar.tsx",
   "Sheet/Sheet.tsx",
+  "SplitPane/SplitPane.tsx",
   "Slider/Slider.tsx",
   "Switch/Switch.tsx",
   "TabBar/TabBar.tsx",
@@ -107,14 +138,14 @@ const COMPONENT_MODULES = [
 ] as const;
 
 describe("studia-ui public core exports", () => {
-  it("keeps all 27 component modules and barrel exports wired", () => {
+  it("keeps all 35 component modules and barrel exports wired", () => {
     const rootDir = resolve(import.meta.dirname, "..");
     const indexTs = readFileSync(resolve(rootDir, "src/index.ts"), "utf8");
     const componentsBarrel = readFileSync(resolve(rootDir, "src/components/index.ts"), "utf8");
 
     expect(indexTs).toContain('export * from "./components"');
     expect(indexTs).toContain('export * from "./provider"');
-    expect(COMPONENT_MODULES).toHaveLength(27);
+    expect(COMPONENT_MODULES).toHaveLength(35);
 
     for (const moduleRel of COMPONENT_MODULES) {
       expect(existsSync(resolve(rootDir, "src/components", moduleRel))).toBe(true);
@@ -137,9 +168,17 @@ describe("studia-ui public core exports", () => {
 
     const requiredSubpaths = [
       ".",
+      "./avatar",
       "./button",
+      "./command",
       "./copy-button",
+      "./dialog-parts",
+      "./group-picker",
+      "./hover-card",
+      "./like-button",
+      "./range-select",
       "./sheet",
+      "./split-pane",
       "./segmented-control",
       "./highlighted-text",
       "./rich-input",
@@ -163,6 +202,7 @@ describe("studia-ui public core exports", () => {
       "./mobile",
       "./shell",
       "./media",
+      "./file-dropzone",
       "./document-cropper",
       "./document-cropper/processor",
       "./virtual-list",

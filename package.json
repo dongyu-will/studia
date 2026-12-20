@@ -27,6 +27,34 @@
       "types": "./src/components/Button/Button.tsx",
       "default": "./src/components/Button/Button.tsx"
     },
+    "./avatar": {
+      "types": "./src/components/Avatar/Avatar.tsx",
+      "default": "./src/components/Avatar/Avatar.tsx"
+    },
+    "./command": {
+      "types": "./src/components/Command/Command.tsx",
+      "default": "./src/components/Command/Command.tsx"
+    },
+    "./dialog-parts": {
+      "types": "./src/components/Dialog/DialogParts.tsx",
+      "default": "./src/components/Dialog/DialogParts.tsx"
+    },
+    "./group-picker": {
+      "types": "./src/components/GroupPicker/GroupPicker.tsx",
+      "default": "./src/components/GroupPicker/GroupPicker.tsx"
+    },
+    "./hover-card": {
+      "types": "./src/components/HoverCard/HoverCard.tsx",
+      "default": "./src/components/HoverCard/HoverCard.tsx"
+    },
+    "./like-button": {
+      "types": "./src/components/LikeButton/LikeButton.tsx",
+      "default": "./src/components/LikeButton/LikeButton.tsx"
+    },
+    "./range-select": {
+      "types": "./src/components/RangeSelect/RangeSelect.tsx",
+      "default": "./src/components/RangeSelect/RangeSelect.tsx"
+    },
     "./copy-button": {
       "types": "./src/components/CopyButton/CopyButton.tsx",
       "default": "./src/components/CopyButton/CopyButton.tsx"
@@ -38,6 +66,10 @@
     "./sheet": {
       "types": "./src/components/Sheet/Sheet.tsx",
       "default": "./src/components/Sheet/Sheet.tsx"
+    },
+    "./split-pane": {
+      "types": "./src/components/SplitPane/index.ts",
+      "default": "./src/components/SplitPane/index.ts"
     },
     "./highlighted-text": {
       "types": "./src/components/HighlightedText/HighlightedText.tsx",
@@ -122,6 +154,10 @@
     "./media": {
       "types": "./src/media/index.ts",
       "default": "./src/media/index.ts"
+    },
+    "./file-dropzone": {
+      "types": "./src/media/FileDropzone.tsx",
+      "default": "./src/media/FileDropzone.tsx"
     },
     "./document-cropper/processor": {
       "types": "./src/components/DocumentCropper/processor.ts",

@@ -2,6 +2,8 @@ import { renderToString } from "@solidjs/web";
 import { describe, expect, it } from "vitest";
 import {
   DocumentImageList,
+  FileDropzone,
+  FileDropzoneTrigger,
   ImageLightbox,
   ImageThumbnailStrip,
   type MediaImageItem,
@@ -48,5 +50,46 @@ describe("studia-ui/media", () => {
     expect(html).toContain("Night invert");
     expect(html).toContain("1 / 2");
     expect(html).toContain("Actual size");
+  });
+
+  it("renders FileDropzone empty state with paste hint and camera capture trigger", () => {
+    const html = renderToString(() => (
+      <StudiaProvider platform="desktop">
+        <FileDropzone
+          multiple
+          accept="image/*"
+          capture="environment"
+          title="Drop photos"
+          triggerLabel="Browse photos"
+          captureLabel="Snap photo"
+          onFiles={() => {}}
+        />
+      </StudiaProvider>
+    ));
+
+    expect(html).toContain("st-file-dropzone");
+    expect(html).toContain('data-variant="surface"');
+    expect(html).toContain("Drop photos");
+    expect(html).toContain("Browse photos");
+    expect(html).toContain("Snap photo");
+    expect(html).toContain('capture="environment"');
+    expect(html).toContain("paste from clipboard");
+  });
+
+  it("renders FileDropzone plain wrapper mode with ImageThumbnailStrip and selected/disabled flags", () => {
+    const html = renderToString(() => (
+      <StudiaProvider platform="desktop">
+        <FileDropzone variant="plain" selected disabled onFiles={() => {}}>
+          <ImageThumbnailStrip images={SAMPLE_IMAGES} editable onRemove={() => {}} />
+          <FileDropzoneTrigger variant="ghost">Add image</FileDropzoneTrigger>
+        </FileDropzone>
+      </StudiaProvider>
+    ));
+
+    expect(html).toContain('data-variant="plain"');
+    expect(html).toContain("data-selected");
+    expect(html).toContain("data-disabled");
+    expect(html).toContain("Page 1");
+    expect(html).toContain("Add image");
   });
 });
