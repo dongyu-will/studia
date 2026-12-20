@@ -3,7 +3,7 @@ import { Show } from "solid-js";
 import { TruncatedTextTooltip } from "../Tooltip/Tooltip";
 
 export interface PageHeaderProps {
-  title: string;
+  title?: string;
   chapter?: string;
   subtitle?: string;
   leading?: JSX.Element;
@@ -19,6 +19,9 @@ export interface PageHeaderProps {
 
 /** Sticky / overlay stage header with truncated title tooltips, container-query metadata, and frosted scroll edge. */
 export function PageHeader(props: PageHeaderProps) {
+  const hasTitle = () => Boolean(props.title?.trim());
+  const hasMeta = () => hasTitle() || Boolean((props.chapter || props.subtitle) && !props.center);
+
   return (
     <header
       data-overlay-header={props.overlay ? "true" : undefined}
@@ -49,33 +52,39 @@ export function PageHeader(props: PageHeaderProps) {
         >
           <div class="flex min-w-0 flex-1 items-center gap-2.5">
             <Show when={props.leading}>{props.leading}</Show>
-            <div class="flex min-w-0 items-baseline gap-2.5">
-              <TruncatedTextTooltip
-                as="h1"
-                label={props.title}
-                side="bottom"
-                class="min-w-0 truncate text-xl leading-[1.1] font-semibold tracking-[-0.02em] text-st-foreground"
-              />
-              <Show when={props.chapter && !props.center}>
-                <span
-                  class="hidden shrink-0 text-xs text-st-subtle-foreground/60 sm:inline"
-                  aria-hidden="true"
-                >
-                  /
-                </span>
-                <TruncatedTextTooltip
-                  as="span"
-                  label={props.chapter ?? ""}
-                  side="bottom"
-                  class="hidden min-w-0 truncate text-xs font-medium text-st-muted sm:inline"
-                />
-              </Show>
-              <Show when={props.subtitle && !props.center}>
-                <p class="page-header-secondary hidden max-w-[24cqw] truncate text-xs text-st-subtle-foreground tabular-nums md:block">
-                  {props.subtitle}
-                </p>
-              </Show>
-            </div>
+            <Show when={hasMeta()}>
+              <div class="flex min-w-0 items-baseline gap-2.5">
+                <Show when={hasTitle()}>
+                  <TruncatedTextTooltip
+                    as="h1"
+                    label={props.title ?? ""}
+                    side="bottom"
+                    class="min-w-0 truncate text-xl leading-[1.1] font-semibold tracking-[-0.02em] text-st-foreground"
+                  />
+                </Show>
+                <Show when={props.chapter && !props.center}>
+                  <Show when={hasTitle()}>
+                    <span
+                      class="hidden shrink-0 text-xs text-st-subtle-foreground/60 sm:inline"
+                      aria-hidden="true"
+                    >
+                      /
+                    </span>
+                  </Show>
+                  <TruncatedTextTooltip
+                    as="span"
+                    label={props.chapter ?? ""}
+                    side="bottom"
+                    class="hidden min-w-0 truncate text-xs font-medium text-st-muted sm:inline"
+                  />
+                </Show>
+                <Show when={props.subtitle && !props.center}>
+                  <p class="page-header-secondary hidden max-w-[24cqw] truncate text-xs text-st-subtle-foreground tabular-nums md:block">
+                    {props.subtitle}
+                  </p>
+                </Show>
+              </div>
+            </Show>
             <Show when={props.center}>
               <div class="flex min-w-0 flex-1 items-center">{props.center}</div>
             </Show>
