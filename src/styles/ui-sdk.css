@@ -741,7 +741,9 @@
 
   :where([data-slot="menu-content"]) {
     z-index: 50;
-    min-width: 10.5rem;
+    width: max-content;
+    min-width: 7.5rem;
+    max-width: var(--available-width, calc(100vw - 1rem));
     padding: 0.25rem;
     border-radius: 0.75rem;
     font-size: var(--st-font-size-muted);

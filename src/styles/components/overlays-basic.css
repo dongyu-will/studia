@@ -138,7 +138,9 @@
   .st-menu-content {
     margin: 0;
     padding: var(--st-space-xs);
-    min-width: 11.5rem;
+    width: max-content;
+    min-width: 7.5rem;
+    max-width: var(--available-width, calc(100vw - 1rem));
     max-height: var(--available-height);
     overflow-y: auto;
     overscroll-behavior: contain;
