@@ -112,62 +112,103 @@ test.describe("extracted primitives and dashboard card customizer", () => {
 
     await page.goto("/#/components/progress-breakdown-card");
     const progressSection = page.locator('[data-example-id="progress-breakdown-card"]');
+    await expect(progressSection).toHaveAttribute("data-example-platform", "desktop");
+    await expect(
+      progressSection.getByRole("radiogroup", { name: /Component viewport|组件预览端/i }),
+    ).toHaveCount(0);
     const progressGroup = progressSection.getByRole("radiogroup", {
       name: /Progress card layout|统计卡布局/i,
     });
     const progressCard = progressSection.locator('[data-slot="progress-breakdown-card"]').first();
-
-    await progressGroup.getByRole("radio", { name: "1×1" }).click();
-    await expect(progressCard).toHaveAttribute("data-layout", "1x1");
-    const box1x1 = await progressCard.boundingBox();
-    expect(box1x1).not.toBeNull();
+    const progressTiles = progressCard.locator(".st-metric-tile");
 
     await progressGroup.getByRole("radio", { name: "1×2" }).click();
     await expect(progressCard).toHaveAttribute("data-layout", "1x2");
+    await expect(progressTiles).toHaveCount(3);
     const box1x2 = await progressCard.boundingBox();
     expect(box1x2).not.toBeNull();
-    expect(box1x2!.width).toBeGreaterThan(box1x1!.width * 1.5);
-
-    await progressGroup.getByRole("radio", { name: "2×1" }).click();
-    await expect(progressCard).toHaveAttribute("data-layout", "2x1");
-    const box2x1 = await progressCard.boundingBox();
-    expect(box2x1).not.toBeNull();
-    expect(box2x1!.height).toBeGreaterThan(box1x1!.height * 1.5);
+    const progress1x2Overflow = await progressCard.evaluate((el) => ({
+      scrollHeight: el.scrollHeight,
+      clientHeight: el.clientHeight,
+      scrollWidth: el.scrollWidth,
+      clientWidth: el.clientWidth,
+    }));
+    expect(progress1x2Overflow.scrollHeight).toBeLessThanOrEqual(
+      progress1x2Overflow.clientHeight + 2,
+    );
+    expect(progress1x2Overflow.scrollWidth).toBeLessThanOrEqual(
+      progress1x2Overflow.clientWidth + 2,
+    );
 
     await progressGroup.getByRole("radio", { name: "2×2" }).click();
     await expect(progressCard).toHaveAttribute("data-layout", "2x2");
+    await expect(progressTiles).toHaveCount(3);
     const box2x2 = await progressCard.boundingBox();
     expect(box2x2).not.toBeNull();
-    expect(box2x2!.width).toBeGreaterThan(box1x1!.width * 1.5);
-    expect(box2x2!.height).toBeGreaterThan(box1x1!.height * 1.5);
+    expect(box2x2!.height).toBeGreaterThan(box1x2!.height * 1.5);
+    const progress2x2Overflow = await progressCard.evaluate((el) => ({
+      scrollHeight: el.scrollHeight,
+      clientHeight: el.clientHeight,
+      scrollWidth: el.scrollWidth,
+      clientWidth: el.clientWidth,
+    }));
+    expect(progress2x2Overflow.scrollHeight).toBeLessThanOrEqual(
+      progress2x2Overflow.clientHeight + 2,
+    );
+    expect(progress2x2Overflow.scrollWidth).toBeLessThanOrEqual(
+      progress2x2Overflow.clientWidth + 2,
+    );
 
     await page.goto("/#/components/metric-card");
     const metricSection = page.locator('[data-example-id="metric-card"]');
+    await expect(metricSection).toHaveAttribute("data-example-platform", "desktop");
+    await expect(
+      metricSection.getByRole("radiogroup", { name: /Component viewport|组件预览端/i }),
+    ).toHaveCount(0);
     const metricGroup = metricSection.getByRole("radiogroup", {
       name: /Metric card layout|指标卡布局/i,
     });
     const metricCard = metricSection.locator('[data-slot="metric-card"]').first();
-    for (const [label, layout] of [
-      ["1×1", "1x1"],
-      ["1×2", "1x2"],
-      ["2×1", "2x1"],
-      ["2×2", "2x2"],
-    ] as const) {
-      await metricGroup.getByRole("radio", { name: label }).click();
-      await expect(metricCard).toHaveAttribute("data-layout", layout);
-    }
+    const metricTiles = metricCard.locator(".st-metric-tile");
+
+    await metricGroup.getByRole("radio", { name: "1×1" }).click();
+    await expect(metricCard).toHaveAttribute("data-layout", "1x1");
+    await expect(metricTiles).toHaveCount(0);
+    const metricBox1x1 = await metricCard.boundingBox();
+    expect(metricBox1x1).not.toBeNull();
+
+    await metricGroup.getByRole("radio", { name: "1×2" }).click();
+    await expect(metricCard).toHaveAttribute("data-layout", "1x2");
+    await expect(metricTiles).toHaveCount(2);
+    const metricBox1x2 = await metricCard.boundingBox();
+    expect(metricBox1x2).not.toBeNull();
+    expect(metricBox1x2!.width).toBeGreaterThan(metricBox1x1!.width * 1.5);
+    const desktopOverflow = await metricCard.evaluate((el) => ({
+      scrollHeight: el.scrollHeight,
+      clientHeight: el.clientHeight,
+      scrollWidth: el.scrollWidth,
+      clientWidth: el.clientWidth,
+    }));
+    expect(desktopOverflow.scrollHeight).toBeLessThanOrEqual(desktopOverflow.clientHeight + 2);
+    expect(desktopOverflow.scrollWidth).toBeLessThanOrEqual(desktopOverflow.clientWidth + 2);
 
     await page.goto("/#/components/action-list-card");
     const actionSection = page.locator('[data-example-id="action-list-card"]');
+    await expect(actionSection).toHaveAttribute("data-example-platform", "desktop");
+    await expect(
+      actionSection.getByRole("radiogroup", { name: /Component viewport|组件预览端/i }),
+    ).toHaveCount(0);
     const actionGroup = actionSection.getByRole("radiogroup", {
       name: /Action list card size|行动列表卡尺寸/i,
     });
     const actionCard = actionSection.locator('[data-slot="action-list-card"]').first();
     for (const [label, layout] of [
-      ["1×1", "1x1"],
-      ["1×2", "1x2"],
       ["2×1", "2x1"],
+      ["3×1", "3x1"],
+      ["4×1", "4x1"],
       ["2×2", "2x2"],
+      ["3×2", "3x2"],
+      ["4×2", "4x2"],
     ] as const) {
       await actionGroup.getByRole("radio", { name: label }).click();
       await expect(actionCard).toHaveAttribute("data-layout", layout);
@@ -175,14 +216,16 @@ test.describe("extracted primitives and dashboard card customizer", () => {
 
     await page.goto("/#/components/quick-search-card");
     const searchSection = page.locator('[data-example-id="quick-search-card"]');
+    await expect(searchSection).toHaveAttribute("data-example-platform", "desktop");
+    await expect(
+      searchSection.getByRole("radiogroup", { name: /Component viewport|组件预览端/i }),
+    ).toHaveCount(0);
     const searchGroup = searchSection.getByRole("radiogroup", {
       name: /Quick search card size|快捷搜题卡尺寸/i,
     });
     const searchCard = searchSection.locator('[data-slot="quick-search-card"]').first();
     for (const [label, layout] of [
-      ["1×1", "1x1"],
       ["1×2", "1x2"],
-      ["2×1", "2x1"],
       ["2×2", "2x2"],
     ] as const) {
       await searchGroup.getByRole("radio", { name: label }).click();

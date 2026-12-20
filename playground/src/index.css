@@ -164,16 +164,10 @@ html {
   .pg-bento-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.75rem;
+    gap: 0.5rem;
     width: 100%;
     max-width: 33.75rem;
-    grid-auto-rows: 12rem;
-  }
-
-  [data-platform="mobile"] .pg-bento-grid {
-    gap: 0.625rem;
-    max-width: 100%;
-    grid-auto-rows: 10.75rem;
+    grid-auto-rows: 7.75rem;
   }
 
   .pg-bento-slot {
@@ -202,7 +196,28 @@ html {
     grid-column: span 2;
   }
 
-  .pg-bento-slot > .st-home-card {
+  .pg-bento-slot[data-size="3x1"] {
+    grid-row: span 3;
+    grid-column: span 1;
+  }
+
+  .pg-bento-slot[data-size="3x2"] {
+    grid-row: span 3;
+    grid-column: span 2;
+  }
+
+  .pg-bento-slot[data-size="4x1"] {
+    grid-row: span 4;
+    grid-column: span 1;
+  }
+
+  .pg-bento-slot[data-size="4x2"] {
+    grid-row: span 4;
+    grid-column: span 2;
+  }
+
+  .pg-bento-slot > .st-home-card,
+  .pg-bento-slot > .st-callout-card {
     width: 100%;
     height: 100%;
   }
@@ -215,6 +230,14 @@ html {
 
   .pg-bento-ghost[data-rows="2"] {
     grid-row: span 2;
+  }
+
+  .pg-bento-ghost[data-rows="3"] {
+    grid-row: span 3;
+  }
+
+  .pg-bento-ghost[data-rows="4"] {
+    grid-row: span 4;
   }
 
   .pg-mobile-frame {

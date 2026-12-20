@@ -153,6 +153,7 @@ function OverviewBentoContent() {
 
       <div class={[isMobile() ? "" : "lg:col-span-5", "flex min-w-0 flex-col gap-4"]}>
         <MetricCard
+          layout="1x2"
           title={t("Target Exam", "距离目标考试")}
           icon={<CalendarIcon variant="luminous" size={16} />}
           value={124}
@@ -223,8 +224,8 @@ export function OverviewShowcase(props: OverviewShowcaseProps) {
     {
       title: t("Modular domain extensions", "解耦的领域扩展子入口"),
       desc: t(
-        "Adopt 27 core primitives standalone or add studia-ui/cards, studia-ui/study, and zero-dep studia-ui/icons.",
-        "27 个精选核心原语之外，按需挂载数据卡、学习组件或 54 枚零依赖双态图标。",
+        "Adopt 35 core primitives standalone or add studia-ui/cards, studia-ui/study, and zero-dep studia-ui/icons.",
+        "35 个精选核心原语之外，按需挂载数据卡、学习组件或 54 枚零依赖双态图标。",
       ),
     },
     {
@@ -261,8 +262,8 @@ export function OverviewShowcase(props: OverviewShowcaseProps) {
 
         <p class="max-w-2xl text-sm leading-relaxed text-st-muted sm:text-[15px]">
           {t(
-            "27 curated adaptive & optical primitives paired with domain-agnostic dashboard cards, study tools, 54 feature icons, and progressive SVG glass — shipped as strict TSX + Tailwind CSS 4 tokens.",
-            "聚焦 27 个打磨完备的交互原语与光学双端标杆件，结合可按需引入的看板数据卡、学习工具、54 枚零依赖功能图标与渐进式 SVG 液态玻璃。",
+            "35 curated adaptive & optical primitives paired with domain-agnostic dashboard cards, study tools, 54 feature icons, and progressive SVG glass — shipped as strict TSX + Tailwind CSS 4 tokens.",
+            "聚焦 35 个打磨完备的交互原语与光学双端标杆件，结合可按需引入的看板数据卡、学习工具、54 枚零依赖功能图标与渐进式 SVG 液态玻璃。",
           )}
         </p>
 

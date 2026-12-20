@@ -33,16 +33,23 @@ import { t } from "./language";
 
 const loadDashboardCards = () => import("./DashboardCardsShowcase");
 const ActionListCardExample = lazy(loadDashboardCards, { export: "ActionListCardExample" });
+const ActivityHeatmapCardExample = lazy(loadDashboardCards, {
+  export: "ActivityHeatmapCardExample",
+});
 const BentoGridEditorExample = lazy(loadDashboardCards, { export: "BentoGridEditorExample" });
 const CalloutCardExample = lazy(loadDashboardCards, { export: "CalloutCardExample" });
 const CardLayoutCustomizerExample = lazy(loadDashboardCards, {
   export: "CardLayoutCustomizerExample",
 });
+const ChecklistCardExample = lazy(loadDashboardCards, { export: "ChecklistCardExample" });
 const MetricCardExample = lazy(loadDashboardCards, { export: "MetricCardExample" });
+const PomodoroCardExample = lazy(loadDashboardCards, { export: "PomodoroCardExample" });
 const ProgressBreakdownCardExample = lazy(loadDashboardCards, {
   export: "ProgressBreakdownCardExample",
 });
+const QuickNoteCardExample = lazy(loadDashboardCards, { export: "QuickNoteCardExample" });
 const QuickSearchCardExample = lazy(loadDashboardCards, { export: "QuickSearchCardExample" });
+const TrendCardExample = lazy(loadDashboardCards, { export: "TrendCardExample" });
 
 const loadStudyShowcase = () => import("./StudyShowcase");
 const OptionListExample = lazy(loadStudyShowcase, { export: "OptionListExample" });
@@ -51,6 +58,7 @@ const ReviewBarExample = lazy(loadStudyShowcase, { export: "ReviewBarExample" })
 const StudyTimerBarcodeExample = lazy(loadStudyShowcase, { export: "StudyTimerBarcodeExample" });
 
 const loadExtractedShowcase = () => import("./ExtractedExtensionsShowcase");
+const FileDropzoneExample = lazy(loadExtractedShowcase, { export: "FileDropzoneExample" });
 const MediaViewerExample = lazy(loadExtractedShowcase, { export: "MediaViewerExample" });
 const MobileSuiteExample = lazy(loadExtractedShowcase, { export: "MobileSuiteExample" });
 const ShellPrimitivesExample = lazy(loadExtractedShowcase, { export: "ShellPrimitivesExample" });
@@ -64,6 +72,13 @@ const loadComponentsShowcase = () => import("./ComponentsShowcase");
 const FormControlsExample = lazy(loadComponentsShowcase, { export: "FormControlsExample" });
 
 const loadPrimitivesShowcase = () => import("./PrimitivesShowcase");
+const loadExtractedPrimitivesShowcase = () => import("./ExtractedPrimitivesShowcase");
+const AvatarHoverCommandExample = lazy(loadExtractedPrimitivesShowcase, {
+  export: "AvatarHoverCommandExample",
+});
+const ExtractedControlsExample = lazy(loadExtractedPrimitivesShowcase, {
+  export: "ExtractedControlsExample",
+});
 const FilterPopoverExample = lazy(loadPrimitivesShowcase, { export: "FilterPopoverExample" });
 const GraphCanvasExample = lazy(loadPrimitivesShowcase, { export: "GraphCanvasExample" });
 const HeatmapGridExample = lazy(loadPrimitivesShowcase, { export: "HeatmapGridExample" });
@@ -72,6 +87,7 @@ const ScratchpadExample = lazy(loadPrimitivesShowcase, { export: "ScratchpadExam
 const SelectionToolbarExample = lazy(loadPrimitivesShowcase, {
   export: "SelectionToolbarExample",
 });
+const SplitPaneExample = lazy(loadPrimitivesShowcase, { export: "SplitPaneExample" });
 const TooltipsExample = lazy(loadPrimitivesShowcase, { export: "TooltipsExample" });
 const TransferBoardExample = lazy(loadPrimitivesShowcase, { export: "TransferBoardExample" });
 
@@ -482,6 +498,14 @@ export function ComponentCatalog(props: {
           <FilterPopoverExample />
         </Example>
 
+        <Example id="avatar-hover-command">
+          <AvatarHoverCommandExample />
+        </Example>
+
+        <Example id="extracted-controls">
+          <ExtractedControlsExample />
+        </Example>
+
         <Example id="inline-editable">
           <InlineEditableExample />
         </Example>
@@ -497,6 +521,10 @@ export function ComponentCatalog(props: {
         {/* Surfaces & nav */}
         <Example id="cards-nav">
           <CardsNavExample />
+        </Example>
+
+        <Example id="split-pane">
+          <SplitPaneExample />
         </Example>
 
         <Example id="header-frost">
@@ -574,6 +602,26 @@ export function ComponentCatalog(props: {
           <CalloutCardExample />
         </Example>
 
+        <Example id="pomodoro-card">
+          <PomodoroCardExample />
+        </Example>
+
+        <Example id="activity-heatmap-card">
+          <ActivityHeatmapCardExample />
+        </Example>
+
+        <Example id="trend-card">
+          <TrendCardExample />
+        </Example>
+
+        <Example id="quick-note-card">
+          <QuickNoteCardExample />
+        </Example>
+
+        <Example id="checklist-card">
+          <ChecklistCardExample />
+        </Example>
+
         {/* Layout editors */}
         <Example id="card-layout-customizer">
           <CardLayoutCustomizerExample />
@@ -607,6 +655,10 @@ export function ComponentCatalog(props: {
 
         <Example id="media-viewer">
           <MediaViewerExample />
+        </Example>
+
+        <Example id="file-dropzone">
+          <FileDropzoneExample />
         </Example>
 
         <Example id="virtual-list">

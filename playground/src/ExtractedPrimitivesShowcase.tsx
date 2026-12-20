@@ -1,0 +1,236 @@
+import { createSignal, For, Show } from "solid-js";
+import {
+  Avatar,
+  AvatarFallback,
+  AvatarImage,
+  Button,
+  CommandDialog,
+  CommandEmpty,
+  CommandGroup,
+  CommandGroupLabel,
+  CommandItem,
+  CommandItemText,
+  CommandList,
+  CommandSeparator,
+  CommandShortcut,
+  Dialog,
+  DialogActionButton,
+  DialogBackdrop,
+  DialogCancelButton,
+  DialogCloseButton,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+  DialogTrigger,
+  GroupPicker,
+  HoverCard,
+  HoverCardArrow,
+  HoverCardContent,
+  HoverCardTrigger,
+  LikeButton,
+  RangeSelect,
+  type GroupPickerValue,
+} from "studia-ui";
+import { t } from "./language";
+import { PgBadge } from "./PlaygroundPrimitives";
+
+const YEAR_OPTIONS = Array.from({ length: 10 }, (_, idx) => {
+  const year = 2016 + idx;
+  return { value: String(year), label: t(`${year}`, `${year} 年`) };
+});
+
+export function AvatarHoverCommandExample() {
+  const [paletteOpen, setPaletteOpen] = createSignal(false);
+  const [lastCmd, setLastCmd] = createSignal<string | null>(null);
+
+  return (
+    <div class="flex flex-col gap-4">
+      <div class="flex flex-wrap items-center gap-3">
+        <Avatar size="xs">
+          <AvatarFallback tone="neutral">XS</AvatarFallback>
+        </Avatar>
+        <Avatar size="sm">
+          <AvatarFallback tone="accent">S</AvatarFallback>
+        </Avatar>
+        <Avatar size="md">
+          <AvatarFallback tone="success">林</AvatarFallback>
+        </Avatar>
+        <Avatar size="lg" shape="rounded">
+          <AvatarFallback tone="warning">ST</AvatarFallback>
+        </Avatar>
+        <Avatar size="xl">
+          <AvatarImage src="" alt="Studia" />
+          <AvatarFallback tone="destructive">DA</AvatarFallback>
+        </Avatar>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-3">
+        <HoverCard delay={180} closeDelay={120}>
+          <HoverCardTrigger
+            href="#example-avatar-hover-command"
+            class="inline-flex items-center gap-1.5 text-sm font-medium text-st-accent-text underline-offset-4 hover:underline"
+          >
+            {t("Hover preview link", "悬停预览链接")}
+          </HoverCardTrigger>
+          <HoverCardContent>
+            <HoverCardArrow />
+            <div class="flex items-start gap-2.5">
+              <Avatar size="md">
+                <AvatarFallback tone="accent">ST</AvatarFallback>
+              </Avatar>
+              <div class="min-w-0 flex-1">
+                <p class="truncate text-sm font-semibold text-st-foreground">Studia UI</p>
+                <p class="mt-0.5 text-xs leading-relaxed text-st-muted">
+                  {t(
+                    "Adaptive SolidJS 2 primitives with unified light & dark tokens.",
+                    "面向 SolidJS 2 的自适应原语与双端语义 Token。",
+                  )}
+                </p>
+              </div>
+            </div>
+          </HoverCardContent>
+        </HoverCard>
+
+        <Button variant="secondary" size="sm" onClick={() => setPaletteOpen(true)}>
+          {t("Open command palette", "打开命令面板")}
+        </Button>
+
+        <Show when={lastCmd()}>
+          {(cmd) => (
+            <span role="status">
+              <PgBadge tone="accent">
+                {t("Ran", "已执行")}: {cmd()}
+              </PgBadge>
+            </span>
+          )}
+        </Show>
+      </div>
+
+      <CommandDialog
+        open={paletteOpen()}
+        onOpenChange={setPaletteOpen}
+        title={t("Command palette", "命令面板")}
+        placeholder={t("Type a command or search…", "输入命令或搜索…")}
+        inputAriaLabel={t("Search commands", "搜索命令")}
+        onAction={(value) => setLastCmd(value)}
+        footer={
+          <span>{t("↑↓ navigate · Enter run · Esc close", "↑↓ 选择 · Enter 执行 · Esc 关闭")}</span>
+        }
+      >
+        <CommandEmpty>{t("No matching commands.", "没有匹配的命令。")}</CommandEmpty>
+        <CommandList>
+          <CommandGroup>
+            <CommandGroupLabel>{t("Navigation", "跳转")}</CommandGroupLabel>
+            <For
+              each={[
+                { value: "overview", label: t("Overview", "总览"), shortcut: "mod+1" },
+                { value: "cards", label: t("Data cards", "数据卡片"), shortcut: "mod+2" },
+              ]}
+            >
+              {(item) => (
+                <CommandItem value={item.value} shortcut={item.shortcut}>
+                  <CommandItemText>{item.label}</CommandItemText>
+                  <CommandShortcut />
+                </CommandItem>
+              )}
+            </For>
+          </CommandGroup>
+          <CommandSeparator />
+          <CommandGroup>
+            <CommandGroupLabel>{t("Actions", "操作")}</CommandGroupLabel>
+            <CommandItem value="toggle-theme">
+              <CommandItemText>{t("Switch appearance", "切换浅色/深色主题")}</CommandItemText>
+            </CommandItem>
+          </CommandGroup>
+        </CommandList>
+      </CommandDialog>
+    </div>
+  );
+}
+
+export function ExtractedControlsExample() {
+  const [liked, setLiked] = createSignal(false);
+  const [likes, setLikes] = createSignal(18);
+  const [fromYear, setFromYear] = createSignal<string | null>("2020");
+  const [toYear, setToYear] = createSignal<string | null>("2024");
+  const [groupSize, setGroupSize] = createSignal<GroupPickerValue>(10);
+
+  return (
+    <div class="flex flex-col gap-4">
+      <div class="flex flex-wrap items-center gap-3">
+        <LikeButton
+          liked={liked()}
+          count={likes()}
+          label={t("Like", "点赞")}
+          likedLabel={t("Unlike", "取消点赞")}
+          onLikedChange={(next) => {
+            setLiked(next);
+            setLikes((n) => n + (next ? 1 : -1));
+          }}
+        />
+        <LikeButton
+          liked={liked()}
+          size="md"
+          label={t("Helpful", "有用")}
+          likedLabel={t("Remove mark", "取消标记")}
+          onLikedChange={setLiked}
+        />
+
+        <RangeSelect
+          options={YEAR_OPTIONS}
+          from={fromYear()}
+          to={toYear()}
+          onFromChange={setFromYear}
+          onToChange={setToYear}
+          fromPlaceholder={t("Start", "起始")}
+          toPlaceholder={t("End", "结束")}
+          fromAriaLabel={t("Start year", "起始年份")}
+          toAriaLabel={t("End year", "结束年份")}
+        />
+
+        <Dialog>
+          <DialogTrigger
+            render={(tp) => (
+              <Button {...tp} variant="secondary" size="sm">
+                {t("DialogParts preview", "弹窗按钮组合")}
+              </Button>
+            )}
+          />
+          <DialogBackdrop />
+          <DialogContent class="w-[min(24rem,calc(100vw-2rem))] p-4">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <DialogTitle>{t("Confirm changes", "确认修改")}</DialogTitle>
+                <DialogDescription class="mt-1">
+                  {t(
+                    "DialogCloseButton, DialogCancelButton, and DialogActionButton adapt across desktop and mobile.",
+                    "统一的弹窗关闭、取消与确认按钮，自动适配桌面与移动端。",
+                  )}
+                </DialogDescription>
+              </div>
+              <DialogCloseButton label={t("Close dialog", "关闭弹窗")} shortcut="Escape" />
+            </div>
+            <div class="mt-4 flex items-center justify-end gap-2">
+              <DialogCancelButton>{t("Cancel", "取消")}</DialogCancelButton>
+              <DialogActionButton>{t("Save", "保存")}</DialogActionButton>
+            </div>
+          </DialogContent>
+        </Dialog>
+      </div>
+
+      <div class="max-w-sm">
+        <GroupPicker
+          value={groupSize()}
+          onValueChange={setGroupSize}
+          label={t("Items per group", "每组题量")}
+          allLabel={t("All", "全部")}
+          customLabel={t("Custom", "自定义")}
+          customPrefix={t("Group of", "每组")}
+          customSuffix={t("items", "题")}
+          customPlaceholder={t("Count", "输入数量")}
+          formatPreset={(n) => t(`${n}`, `${n} 题`)}
+        />
+      </div>
+    </div>
+  );
+}

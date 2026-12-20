@@ -1,7 +1,15 @@
-import { createMemo, createSignal, For, Show } from "solid-js";
-import { Button } from "studia-ui";
+import { createMemo, createSignal, For, onCleanup, Show } from "solid-js";
+import { Button, Dialog, DialogBackdrop, DialogContent } from "studia-ui";
+import { DocumentImageCropper } from "studia-ui/document-cropper";
 import { EmptyState, PageHeader, StatusDot, SurfaceCard } from "studia-ui/shell";
-import { ImageLightbox, ImageThumbnailStrip, type MediaImageItem } from "studia-ui/media";
+import {
+  FileDropzone,
+  FileDropzoneTrigger,
+  ImageLightbox,
+  ImageThumbnailStrip,
+  type FileDropzoneRejectItem,
+  type MediaImageItem,
+} from "studia-ui/media";
 import {
   FilterChipBar,
   MobileListGroup,
@@ -293,5 +301,228 @@ export function MobileSuiteExample() {
         </MobileListGroup>
       </div>
     </Show>
+  );
+}
+
+interface CapturedDemoItem {
+  id: string;
+  name: string;
+  rawBlob: Blob;
+  previewUrl: string;
+  documentTone?: "clean-white" | "sharp-bw";
+}
+
+function makeSampleScanFile(): File {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360">
+    <rect width="640" height="360" fill="rgb(248,249,251)"/>
+    <text x="48" y="88" font-size="24" font-family="sans-serif" fill="rgb(29,29,31)">Evaluate lim (x-&gt;0) (sin x - x) / x^3</text>
+    <path d="M48 160 Q200 120 340 210 T592 150" fill="none" stroke="rgb(0,113,227)" stroke-width="5" stroke-linecap="round"/>
+    <text x="48" y="290" font-size="18" font-family="sans-serif" fill="rgb(92,92,96)">Sample problem scan for dropzone + cropper loop</text>
+  </svg>`;
+  return new File([svg], "sample-scan.svg", { type: "image/svg+xml" });
+}
+
+const MAX_DEMO_PHOTOS = 4;
+
+export function FileDropzoneExample() {
+  let pasteContainer: HTMLDivElement | undefined;
+  const [items, setItems] = createSignal<CapturedDemoItem[]>([]);
+  const [rejectMessage, setRejectMessage] = createSignal<string | null>(null);
+  const [lightboxOpen, setLightboxOpen] = createSignal(false);
+  const [activeIndex, setActiveIndex] = createSignal(0);
+  const [croppingId, setCroppingId] = createSignal<string | null>(null);
+  const objectUrls = new Set<string>();
+
+  const trackUrl = (blob: Blob) => {
+    const url = URL.createObjectURL(blob);
+    objectUrls.add(url);
+    return url;
+  };
+
+  const releaseUrl = (url: string) => {
+    objectUrls.delete(url);
+    URL.revokeObjectURL(url);
+  };
+
+  onCleanup(() => {
+    for (const url of objectUrls) URL.revokeObjectURL(url);
+    objectUrls.clear();
+  });
+
+  const appendFiles = (files: File[]) => {
+    if (!files.length) return;
+    setRejectMessage(null);
+    const remaining = MAX_DEMO_PHOTOS - items().length;
+    if (remaining <= 0) {
+      setRejectMessage(
+        t(`Up to ${MAX_DEMO_PHOTOS} images allowed`, `最多附加 ${MAX_DEMO_PHOTOS} 张图片`),
+      );
+      return;
+    }
+    const accepted = files.slice(0, remaining);
+    const next: CapturedDemoItem[] = accepted.map((file, i) => ({
+      id: `photo-${Date.now().toString(36)}-${i}-${Math.random().toString(36).slice(2, 6)}`,
+      name: file.name || `Image ${items().length + i + 1}`,
+      rawBlob: file,
+      previewUrl: trackUrl(file),
+    }));
+    setItems((prev) => [...prev, ...next]);
+  };
+
+  const handleReject = (rejected: readonly FileDropzoneRejectItem[]) => {
+    const reasons = new Set(rejected.flatMap((entry) => entry.reasons));
+    if (reasons.has("file-type")) {
+      setRejectMessage(t("Only image files are accepted.", "仅支持上传图片文件。"));
+    } else if (reasons.has("file-too-large")) {
+      setRejectMessage(t("Each image must be under 10 MB.", "单张图片不能超过 10 MB。"));
+    } else if (reasons.has("too-many-files")) {
+      setRejectMessage(
+        t(`Up to ${MAX_DEMO_PHOTOS} images allowed.`, `最多只能附加 ${MAX_DEMO_PHOTOS} 张图片。`),
+      );
+    } else {
+      setRejectMessage(t("File could not be added.", "无法添加该文件。"));
+    }
+  };
+
+  const removeItem = (id: string) => {
+    const found = items().find((item) => item.id === id);
+    if (found) releaseUrl(found.previewUrl);
+    setItems((prev) => prev.filter((item) => item.id !== id));
+  };
+
+  const mediaImages = createMemo<MediaImageItem[]>(() =>
+    items().map((item) => ({
+      id: item.id,
+      url: item.previewUrl,
+      name: item.name,
+      documentTone: item.documentTone,
+    })),
+  );
+
+  const croppingItem = createMemo(() => items().find((item) => item.id === croppingId()));
+
+  return (
+    <div ref={pasteContainer} class="flex flex-col gap-3">
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-st-muted">
+        <span>
+          {t(
+            "FileDropzone + ImageThumbnailStrip + DocumentImageCropper + ImageLightbox",
+            "拖拽 / 粘贴上传区与裁切修图、缩略图条、灯箱完整闭环",
+          )}
+        </span>
+        <div class="flex items-center gap-2">
+          <span class="tabular-nums">
+            {items().length} / {MAX_DEMO_PHOTOS}
+          </span>
+          <Button
+            variant="secondary"
+            size="xs"
+            disabled={items().length >= MAX_DEMO_PHOTOS}
+            onClick={() => appendFiles([makeSampleScanFile()])}
+          >
+            {t("Load sample scan", "载入示例题目图")}
+          </Button>
+        </div>
+      </div>
+
+      <FileDropzone
+        multiple
+        accept="image/*"
+        capture="environment"
+        maxSize={10 * 1024 * 1024}
+        maxFiles={Math.max(1, MAX_DEMO_PHOTOS - items().length)}
+        disabled={items().length >= MAX_DEMO_PHOTOS}
+        tabindex={0}
+        aria-label={t("Problem image dropzone", "题目图片上传区")}
+        pasteTarget={() => pasteContainer ?? null}
+        title={t("Drop problem photos here", "拖放题目图片到这里")}
+        triggerLabel={t("Choose images", "选择题目图片")}
+        captureLabel={t("Take photo", "拍照")}
+        onFiles={appendFiles}
+        onReject={handleReject}
+      >
+        {items().length > 0 ? (
+          <div class="flex flex-col gap-3">
+            <ImageThumbnailStrip
+              images={mediaImages()}
+              editable
+              viewAriaLabel={(idx) => t(`Preview image ${idx + 1}`, `查看大图（第 ${idx + 1} 张）`)}
+              removeLabel={t("Remove image", "移除图片")}
+              onSelect={(idx) => {
+                setActiveIndex(idx);
+                setLightboxOpen(true);
+              }}
+              onRemove={removeItem}
+            />
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <For each={items()}>
+                  {(item, idx) => (
+                    <Button variant="secondary" size="xs" onClick={() => setCroppingId(item.id)}>
+                      {t(`Crop #${idx() + 1}`, `裁切 / 修图 #${idx() + 1}`)}
+                    </Button>
+                  )}
+                </For>
+              </div>
+              <Show when={items().length < MAX_DEMO_PHOTOS}>
+                <FileDropzoneTrigger variant="ghost">
+                  {t("+ Add more", "+ 继续添加")}
+                </FileDropzoneTrigger>
+              </Show>
+            </div>
+          </div>
+        ) : undefined}
+      </FileDropzone>
+
+      <Show when={rejectMessage()}>
+        {(msg) => (
+          <div role="alert" class="text-xs font-medium text-st-destructive-text">
+            {msg()}
+          </div>
+        )}
+      </Show>
+
+      <ImageLightbox
+        open={lightboxOpen()}
+        onOpenChange={setLightboxOpen}
+        images={mediaImages()}
+        index={activeIndex()}
+        onIndexChange={setActiveIndex}
+      />
+
+      <Dialog open={Boolean(croppingItem())} onOpenChange={(open) => !open && setCroppingId(null)}>
+        <DialogBackdrop />
+        <DialogContent class="flex h-[min(680px,88dvh)] w-[880px] max-w-[calc(100vw-2rem)] flex-col gap-3 overflow-hidden p-5">
+          <Show when={croppingItem()}>
+            {(target) => (
+              <DocumentImageCropper
+                src={target().previewUrl}
+                file={target().rawBlob}
+                title={t("Crop & Enhance Scan", "裁切与清晰度增强")}
+                enableDocumentTools
+                confirmLabel={t("Apply", "更新此图")}
+                skipLabel={t("Use original", "保留原图")}
+                cancelLabel={t("Cancel", "取消")}
+                onCancel={() => setCroppingId(null)}
+                onSkipOriginal={() => setCroppingId(null)}
+                onConfirm={(result) => {
+                  const nextUrl = trackUrl(result.blob);
+                  const oldUrl = target().previewUrl;
+                  setItems((prev) =>
+                    prev.map((entry) =>
+                      entry.id === target().id
+                        ? { ...entry, previewUrl: nextUrl, documentTone: result.documentTone }
+                        : entry,
+                    ),
+                  );
+                  releaseUrl(oldUrl);
+                  setCroppingId(null);
+                }}
+              />
+            )}
+          </Show>
+        </DialogContent>
+      </Dialog>
+    </div>
   );
 }

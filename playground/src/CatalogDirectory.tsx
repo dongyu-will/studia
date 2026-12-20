@@ -209,6 +209,26 @@ const categories = [
         platform: "both",
         keywords: ["TabBar", "Toolbar", "NavigationBar", "tabbar", "toolbar", "navigation", "导航"],
       },
+      {
+        id: "split-pane",
+        label: () => t("Split pane", "可拖拽分栏"),
+        subtitle: () =>
+          t(
+            "Draggable dual-pane layout with keyboard stepping, double-click reset, and mobile stacking.",
+            "支持拖拽调宽、双击复位、键盘微调，并在移动端自动降级为单栏。",
+          ),
+        platform: "both",
+        keywords: [
+          "SplitPane",
+          "SplitPanePanel",
+          "SplitPaneHandle",
+          "resizable",
+          "split",
+          "pane",
+          "分栏",
+          "拖拽",
+        ],
+      },
     ],
   },
   {
@@ -346,6 +366,37 @@ const categories = [
         keywords: ["FilterPopover", "filter", "popover", "筛选", "排序"],
       },
       {
+        id: "avatar-hover-command",
+        label: () => t("Avatar, HoverCard & Command", "头像、悬浮预览与命令面板"),
+        subtitle: () =>
+          t(
+            "UI SDK wrappers for Avatar, HoverCard, and modal CommandDialog palette.",
+            "基于 UI SDK 封装的头像、悬浮预览卡与命令面板弹窗。",
+          ),
+        platform: "both",
+        keywords: ["Avatar", "HoverCard", "Command", "CommandDialog", "头像", "悬浮", "命令面板"],
+      },
+      {
+        id: "extracted-controls",
+        label: () => t("LikeButton, RangeSelect & GroupPicker", "点赞、区间选择与分组选择器"),
+        subtitle: () =>
+          t(
+            "Compact utility controls and adaptive DialogParts extracted from real apps.",
+            "从业务项目中抽离的高频点赞按钮、区间选择、每组数量与弹窗按钮组合。",
+          ),
+        platform: "both",
+        keywords: [
+          "LikeButton",
+          "RangeSelect",
+          "GroupPicker",
+          "DialogParts",
+          "点赞",
+          "区间",
+          "分组",
+          "弹窗按钮",
+        ],
+      },
+      {
         id: "tooltips",
         label: () => t("Hint & shared tooltips", "提示与截断文本"),
         subtitle: () =>
@@ -441,8 +492,8 @@ const categories = [
     label: () => t("Dashboard cards", "看板数据卡"),
     description: () =>
       t(
-        "Domain-agnostic first-screen Bento cards with 1×1, 1×2, 2×1, and 2×2 grid layouts.",
-        "从大观首屏抽离的通用看板卡片，支持 1×1、1×2、2×1 与 2×2 网格形态。",
+        "Domain-agnostic first-screen Bento cards with adaptive container sizing.",
+        "从大观首屏抽离的通用看板数据卡，按容器与内容自适应排布。",
       ),
     importPath: "studia-ui/cards",
     cssPath: "studia-ui/cards.css",
@@ -455,7 +506,7 @@ const categories = [
             "Segmented mastery distribution bar, legend tiles, and clickable subject progress meters.",
             "分段掌握度分布条、指标分格与可交互分项进度条。",
           ),
-        platform: "both",
+        platform: "desktop",
         keywords: [
           "ProgressBreakdownCard",
           "ProgressBreakdownLayout",
@@ -474,7 +525,7 @@ const categories = [
             "Numeric KPI and local-calendar countdown tiles with tabular digits and detail rows.",
             "数字等宽对齐的核心指标卡与本地日历倒计时卡片。",
           ),
-        platform: "both",
+        platform: "desktop",
         keywords: [
           "MetricCard",
           "MetricLayout",
@@ -492,19 +543,19 @@ const categories = [
             "Continue-learning progress header, interactive task rows, and primary CTA action.",
             "含续学进度、可点击任务行与底部主操作按钮的行动列表卡。",
           ),
-        platform: "both",
-        keywords: ["ActionListCard", "ActionListLayout", "action", "list", "行动", "列表", "复习"],
+        platform: "desktop",
+        keywords: ["ActionListCard", "action", "list", "行动", "列表", "复习"],
       },
       {
         id: "quick-search-card",
         label: () => t("Quick search card", "快捷搜题卡"),
         subtitle: () =>
           t(
-            "Instant search form with grouped suggestion chips that collapse cleanly on smaller tiles.",
-            "内置搜索输入框与多分组快捷芯片，随卡片尺寸自动收束。",
+            "Compact instant search form with horizontally scrollable suggestion chips.",
+            "紧凑型搜索输入框与横向滚动快捷词条芯片。",
           ),
-        platform: "both",
-        keywords: ["QuickSearchCard", "QuickSearchLayout", "search", "chips", "速搜", "搜题"],
+        platform: "desktop",
+        keywords: ["QuickSearchCard", "search", "chips", "速搜", "搜题"],
       },
       {
         id: "callout-card",
@@ -514,7 +565,7 @@ const categories = [
             "Centered login gate, onboarding prompt, and empty-state surface in button, link, or static mode.",
             "支持按钮、链接与静态三种模式的居中引导与空状态占位卡。",
           ),
-        platform: "both",
+        platform: "desktop",
         keywords: [
           "CalloutCard",
           "CalloutTone",
@@ -523,6 +574,98 @@ const categories = [
           "onboarding",
           "占位卡",
           "引导",
+        ],
+      },
+      {
+        id: "pomodoro-card",
+        label: () => t("Pomodoro card", "专注番茄钟"),
+        subtitle: () =>
+          t(
+            "Compact interactive focus & break timer widget with wall-clock drift protection, presets, and chime toggle.",
+            "紧凑型交互专注/休息番茄钟，支持抗漂移倒计时、预设切换与提示音控制。",
+          ),
+        platform: "desktop",
+        keywords: [
+          "PomodoroCard",
+          "createPomodoroTimer",
+          "pomodoro",
+          "timer",
+          "focus",
+          "番茄钟",
+          "专注",
+          "计时器",
+        ],
+      },
+      {
+        id: "activity-heatmap-card",
+        label: () => t("Activity heatmap card", "学习热力卡"),
+        subtitle: () =>
+          t(
+            "Square-cell activity heatmap built on HeatmapGrid supporting 1×1, 1×2, 2×1, 2×2, 3×2 and custom RxC sizes.",
+            "基于 HeatmapGrid 封装的等比正方形学习热力卡，支持 1×1、1×2、2×1、2×2、3×2 等多高宽尺寸。",
+          ),
+        platform: "desktop",
+        keywords: [
+          "ActivityHeatmapCard",
+          "computeHeatmapLevel",
+          "buildActivityHeatmapMatrix",
+          "heatmap",
+          "streak",
+          "热力图",
+          "打卡",
+          "连胜",
+        ],
+      },
+      {
+        id: "trend-card",
+        label: () => t("Trend card", "趋势折线/柱状卡"),
+        subtitle: () =>
+          t(
+            "Zero-dependency SVG line and bar sparklines with delta badges across 1×1 and 1×2 sizes.",
+            "零依赖纯 SVG 折线与柱状微图卡，支持环比徽章及 1×1 / 1×2 两种尺寸。",
+          ),
+        platform: "desktop",
+        keywords: [
+          "TrendCard",
+          "TrendLayout",
+          "computeTrendGeometry",
+          "sparkline",
+          "trend",
+          "chart",
+          "趋势",
+          "折线",
+          "柱状",
+        ],
+      },
+      {
+        id: "quick-note-card",
+        label: () => t("Quick note card", "便签备忘卡"),
+        subtitle: () =>
+          t(
+            "Repeatable inline memo card with optional character limit.",
+            "可多放的行内便签与备忘卡，支持可选字数统计。",
+          ),
+        platform: "desktop",
+        keywords: ["QuickNoteCard", "note", "memo", "便签", "备忘", "笔记"],
+      },
+      {
+        id: "checklist-card",
+        label: () => t("Checklist card", "今日打卡清单卡"),
+        subtitle: () =>
+          t(
+            "Interactive daily goal checklist with completion progress meter and optional inline task composer.",
+            "带完成进度条与可选内联添加输入框的今日打卡清单卡。",
+          ),
+        platform: "desktop",
+        keywords: [
+          "ChecklistCard",
+          "computeChecklistStats",
+          "checklist",
+          "todo",
+          "goals",
+          "清单",
+          "打卡",
+          "待办",
         ],
       },
     ],
@@ -715,6 +858,26 @@ const categories = [
         keywords: ["ImageLightbox", "ImageThumbnailStrip", "DocumentImageList", "media", "灯箱"],
       },
       {
+        id: "file-dropzone",
+        label: () => t("File dropzone", "拖拽与粘贴上传"),
+        subtitle: () =>
+          t(
+            "Drag-and-drop and clipboard paste upload zone paired with thumbnail strip and document cropper.",
+            "支持拖拽与剪贴板粘贴图片，与缩略图条和裁切弹窗形成完整录题闭环。",
+          ),
+        platform: "both",
+        keywords: [
+          "FileDropzone",
+          "FileDropzoneTrigger",
+          "dropzone",
+          "upload",
+          "paste",
+          "拖拽",
+          "粘贴",
+          "上传",
+        ],
+      },
+      {
         id: "virtual-list",
         label: () => t("Virtual list", "动态虚拟列表"),
         subtitle: () =>
@@ -809,11 +972,11 @@ const categories = [
     examples: [
       {
         id: "icons-wall",
-        label: () => t("103 Feature icons", "103 功能图标"),
+        label: () => t("109 Feature icons", "109 功能图标"),
         subtitle: () =>
           t(
-            "Browse all 103 icons across duotone, luminous, and active hybrid variants.",
-            "按分类浏览 103 枚图标的双态与炫彩切换效果。",
+            "Browse all 109 icons across duotone, luminous, and active hybrid variants.",
+            "按分类浏览 109 枚图标的双态与炫彩切换效果。",
           ),
         platform: "desktop",
         keywords: ["StudiaIcon", "STUDIA_ICONS", "icons", "duotone", "luminous", "图标"],

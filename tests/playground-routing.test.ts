@@ -64,8 +64,8 @@ describe("playground hash routing", () => {
       "mobile-suite",
       "study-styles",
     ]);
-    expect(examplesForSection("core")).toHaveLength(23);
-    expect(examplesForSection("extensions")).toHaveLength(17);
+    expect(examplesForSection("core")).toHaveLength(26);
+    expect(examplesForSection("extensions")).toHaveLength(23);
     expect(examplesForSection("icons")).toHaveLength(2);
 
     const coreStart = parseHashToSelection("#/core");

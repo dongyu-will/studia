@@ -122,8 +122,8 @@ export function DocsShowcase(props: DocsShowcaseProps) {
     {
       path: "studia-ui/core.css",
       desc: t(
-        "Design tokens, light/dark themes, surfaces, sticky header frost, and all 27 core primitive styles.",
-        "核心视觉 Token、深浅色主题、表面材质、粘性页头磨砂与 27 个核心原语样式。",
+        "Design tokens, light/dark themes, surfaces, sticky header frost, and all 35 core primitive styles.",
+        "核心视觉 Token、深浅色主题、表面材质、粘性页头磨砂与 35 个核心原语样式。",
       ),
     },
     {
@@ -144,7 +144,7 @@ export function DocsShowcase(props: DocsShowcaseProps) {
       path: "studia-ui/icons.css",
       desc: t(
         "Luminous gradients and pure-CSS semantic micro-motion keyframes for feature icons.",
-        "103 个图标的炫彩渐变与纯 CSS 微动效关键帧。",
+        "109 个图标的炫彩渐变与纯 CSS 微动效关键帧。",
       ),
     },
     {
@@ -175,8 +175,17 @@ export function DocsShowcase(props: DocsShowcaseProps) {
       entry: "studia-ui",
       categoryId: "inputs",
       summary: t(
-        "27 polished core primitives (adaptive controls, optical glass, and rich interactive primitives) + StudiaProvider + subpaths; pair generic @ui-sdk/solid primitives with studia-ui/ui-sdk.css.",
-        "27 个精选核心原语（光学双端标杆件、高阶交互原语与扩展底座）及 StudiaProvider；通用无头控件可直接使用 @ui-sdk/solid + studia-ui/ui-sdk.css。",
+        "35 polished core primitives (adaptive controls, split pane, optical glass, and rich interactive primitives) + StudiaProvider + subpaths; pair generic @ui-sdk/solid primitives with studia-ui/ui-sdk.css.",
+        "35 个精选核心原语（光学双端标杆件、可拖拽分栏、高阶交互原语与扩展底座）及 StudiaProvider；通用无头控件可直接使用 @ui-sdk/solid + studia-ui/ui-sdk.css。",
+      ),
+    },
+    {
+      entry: "studia-ui/split-pane",
+      categoryId: "navigation",
+      exampleId: "split-pane",
+      summary: t(
+        "Adaptive SplitPane, SplitPanePanel, SplitPaneHandle, createSplitPaneController, and splitPaneStorageKey.",
+        "自适应可拖拽分栏原语：支持拖拽调宽、双击复位、键盘微调与移动端单栏降级。",
       ),
     },
     {
@@ -209,8 +218,17 @@ export function DocsShowcase(props: DocsShowcaseProps) {
       categoryId: "app-shell-media",
       exampleId: "media-viewer",
       summary: t(
-        "ImageLightbox (zoom/pan/keyboard), ImageThumbnailStrip, and DocumentImageList.",
-        "支持缩放平移的全屏灯箱、缩略图条带与文档白底图列表。",
+        "FileDropzone, ImageLightbox (zoom/pan/keyboard), ImageThumbnailStrip, and DocumentImageList.",
+        "拖拽/粘贴上传区、支持缩放平移的全屏灯箱、缩略图条带与文档白底图列表。",
+      ),
+    },
+    {
+      entry: "studia-ui/file-dropzone",
+      categoryId: "app-shell-media",
+      exampleId: "file-dropzone",
+      summary: t(
+        "Standalone FileDropzone & FileDropzoneTrigger subpath for drag-and-drop and clipboard paste uploads.",
+        "拖拽与剪贴板粘贴上传区独立子入口（FileDropzone / FileDropzoneTrigger）。",
       ),
     },
     {
@@ -243,8 +261,8 @@ export function DocsShowcase(props: DocsShowcaseProps) {
       entry: "studia-ui/icons",
       categoryId: "icons",
       summary: t(
-        "103 zero-dependency 24×24 SVG icons with duotone, luminous, and CSS micro-motion modes.",
-        "103 枚零依赖 24×24 功能图标，支持双态实色、炫彩线性渐变与微动效。",
+        "109 zero-dependency 24×24 SVG icons with duotone, luminous, and CSS micro-motion modes.",
+        "109 枚零依赖 24×24 功能图标，支持双态实色、炫彩线性渐变与微动效。",
       ),
     },
     {

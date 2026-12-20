@@ -5,6 +5,7 @@ import {
   clearBrowserSelection,
   createSelectionAnchor,
   createSharedTooltip,
+  createSplitPaneController,
   FilterPopover,
   GraphCanvas,
   HeatmapCell,
@@ -16,6 +17,9 @@ import {
   SelectionFloatingToolbar,
   SharedTooltip,
   SharedTooltipTrigger,
+  SplitPane,
+  SplitPaneHandle,
+  SplitPanePanel,
   ToolbarButton,
   TransferBoard,
   TransferBoardItem,
@@ -651,6 +655,117 @@ export function ScratchpadExample() {
           </div>
         </ScratchpadSurface>
       </div>
+    </div>
+  );
+}
+
+const DEFAULT_SPLIT_LAYOUT = [48, 52] as const;
+
+export function SplitPaneExample() {
+  const controller = createSplitPaneController();
+  const [layout, setLayout] = createSignal<number[]>([...DEFAULT_SPLIT_LAYOUT]);
+  const [rightTab, setRightTab] = createSignal<"scratchpad" | "note" | "analysis">("scratchpad");
+
+  const resetSplit = () => {
+    controller.setLayout([...DEFAULT_SPLIT_LAYOUT]);
+    setLayout([...DEFAULT_SPLIT_LAYOUT]);
+  };
+
+  return (
+    <div class="flex flex-col gap-3">
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-st-muted">
+        <span data-testid="split-pane-ratio" class="tabular-nums">
+          {Math.round(layout()[0] ?? 48)}% / {Math.round(layout()[1] ?? 52)}%
+        </span>
+        <div class="flex items-center gap-2">
+          <span>
+            {t(
+              "Drag handle, double-click to reset, or use Arrow keys",
+              "拖动调宽、双击复位，或聚焦手柄用方向键微调",
+            )}
+          </span>
+          <Button variant="secondary" size="xs" onClick={resetSplit}>
+            {t("Reset", "复位")}
+          </Button>
+        </div>
+      </div>
+
+      <SplitPane
+        controller={controller}
+        defaultLayout={[...DEFAULT_SPLIT_LAYOUT]}
+        resetLayout={DEFAULT_SPLIT_LAYOUT}
+        step={2}
+        largeStep={10}
+        onLayoutChange={(next) => setLayout(next)}
+        class="gap-2 lg:h-64 lg:gap-0"
+      >
+        <SplitPanePanel
+          id="demo-stem"
+          minSize={30}
+          maxSize={70}
+          class="st-surface flex flex-col justify-between gap-3 rounded-xl p-4"
+        >
+          <div class="flex items-center justify-between gap-2">
+            <PgBadge tone="accent">{t("Stem", "题干")}</PgBadge>
+            <span class="text-[11px] text-st-subtle-foreground">{t("Calculus", "高等数学")}</span>
+          </div>
+          <p class="text-sm leading-relaxed text-st-foreground">
+            {t(
+              "Let f(x) be continuous on [a, b] and differentiable on (a, b). Prove there exists c in (a, b) such that f'(c) = (f(b) − f(a)) / (b − a).",
+              "设函数 f(x) 在闭区间 [a, b] 上连续，在开区间 (a, b) 内可导，证明至少存在一点 c ∈ (a, b)，使得 f'(c) = (f(b) − f(a)) / (b − a)。",
+            )}
+          </p>
+          <span class="text-[11px] text-st-subtle-foreground">
+            {t("Stacks automatically on mobile.", "移动端自动降级为上下单栏。")}
+          </span>
+        </SplitPanePanel>
+
+        <SplitPaneHandle
+          aria-label={t("Resize study panes", "调整分栏宽度")}
+          tooltip={t("Drag to resize · Double-click to reset", "拖动调整宽度，双击恢复默认")}
+        />
+
+        <SplitPanePanel
+          id="demo-work"
+          minSize={30}
+          maxSize={70}
+          class="st-surface flex flex-col gap-3 rounded-xl p-4"
+        >
+          <SegmentedControl<"scratchpad" | "note" | "analysis">
+            aria-label={t("Right pane tab", "右侧工作台")}
+            value={rightTab()}
+            onValueChange={(next) => {
+              if (next) setRightTab(next);
+            }}
+          >
+            <SegmentedControlItem value="scratchpad">
+              {t("Scratchpad", "草稿")}
+            </SegmentedControlItem>
+            <SegmentedControlItem value="note">{t("Notes", "笔记")}</SegmentedControlItem>
+            <SegmentedControlItem value="analysis">{t("Solution", "解析")}</SegmentedControlItem>
+          </SegmentedControl>
+          <div class="flex-1 rounded-lg bg-st-surface-subtle/60 p-3 text-xs leading-relaxed text-st-muted">
+            <Show when={rightTab() === "scratchpad"}>
+              {t(
+                "Construct g(x) = f(x) − f(a) − [(f(b) − f(a)) / (b − a)](x − a).",
+                "构造辅助函数 g(x) = f(x) − f(a) − [(f(b) − f(a)) / (b − a)](x − a)。",
+              )}
+            </Show>
+            <Show when={rightTab() === "note"}>
+              {t(
+                "Remember to verify both endpoints: g(a) = g(b) = 0.",
+                "注意验证端点条件：g(a) = g(b) = 0。",
+              )}
+            </Show>
+            <Show when={rightTab() === "analysis"}>
+              {t(
+                "By Rolle's theorem, there exists c ∈ (a, b) with g'(c) = 0.",
+                "由罗尔定理知至少存在 c ∈ (a, b) 使得 g'(c) = 0，即得所证结论。",
+              )}
+            </Show>
+          </div>
+        </SplitPanePanel>
+      </SplitPane>
     </div>
   );
 }
