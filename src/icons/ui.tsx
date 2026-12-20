@@ -16,6 +16,7 @@ import {
   MinusLuminous,
   MoreVerticalLuminous,
   PlusLuminous,
+  RedoLuminous,
   UndoLuminous,
 } from "./luminousUi";
 import type { StudiaIconProps } from "./types";
@@ -194,6 +195,27 @@ export function UndoIcon(props: StudiaIconProps) {
         <path
           class="st-ic-stroke"
           d="M4 10H14C17.3 10 20 12.7 20 16C20 17.7 18.7 19 17 19H11"
+          stroke-linecap="round"
+        />
+      </g>
+    </IconBase>
+  );
+}
+
+/** Curved U-turn right arrow mirroring UndoIcon for step-by-step redo actions. */
+export function RedoIcon(props: StudiaIconProps) {
+  return (
+    <IconBase name="redo" durationMs={360} luminous={RedoLuminous} {...props}>
+      <g class="st-ic-redo">
+        <path
+          class="st-ic-stroke"
+          d="M15 5L20 10L15 15"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+        <path
+          class="st-ic-stroke"
+          d="M20 10H10C6.7 10 4 12.7 4 16C4 17.7 5.3 19 7 19H13"
           stroke-linecap="round"
         />
       </g>

@@ -486,3 +486,53 @@ export function CrownLuminous() {
     </>
   );
 }
+
+/** Stacked golden-amber coins for billing and credit balance badges. */
+export function CoinsLuminous() {
+  const uid = nextIconUid();
+  const gradBack = `${uid}-coins-b`;
+  const gradFront = `${uid}-coins-f`;
+
+  return (
+    <>
+      <defs>
+        <linearGradient id={gradBack} x1="10" y1="4" x2="20" y2="14" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#F59E0B" />
+          <stop offset="100%" stop-color="#EA580C" />
+        </linearGradient>
+        <linearGradient
+          id={gradFront}
+          x1="4"
+          y1="10"
+          x2="14"
+          y2="20"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop offset="0%" stop-color="#FDE047" />
+          <stop offset="100%" stop-color="#F59E0B" />
+        </linearGradient>
+      </defs>
+
+      <circle
+        class="st-ic-coins-back"
+        cx="15"
+        cy="9"
+        r="5"
+        fill={`url(#${gradBack})`}
+        stroke={`url(#${gradBack})`}
+        stroke-width="2"
+      />
+      <g class="st-ic-coins-front">
+        <circle
+          cx="9"
+          cy="15"
+          r="5"
+          fill={`url(#${gradFront})`}
+          stroke={`url(#${gradFront})`}
+          stroke-width="2"
+        />
+        <path d="M9 13V17" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" />
+      </g>
+    </>
+  );
+}

@@ -6,16 +6,16 @@ const { AiIcon, CopyIcon, RefreshIcon, STUDIA_ICONS, StudiaIcon, StudyHistoryIco
   StudiaIcons;
 
 describe("studia-ui/icons", () => {
-  it("exports all 103 unique feature-driven icons in canonical order", () => {
-    expect(STUDIA_ICONS).toHaveLength(103);
+  it("exports all 109 unique feature-driven icons in canonical order", () => {
+    expect(STUDIA_ICONS).toHaveLength(109);
     const names = STUDIA_ICONS.map((entry) => entry.name);
-    expect(new Set(names).size).toBe(103);
+    expect(new Set(names).size).toBe(109);
     for (const entry of STUDIA_ICONS) {
       expect(typeof entry.component).toBe("function");
     }
   });
 
-  it("renders all 103 icons in hybrid, duotone, and luminous modes with clean SVG semantics", () => {
+  it("renders all 109 icons in hybrid, duotone, and luminous modes with clean SVG semantics", () => {
     for (const entry of STUDIA_ICONS) {
       const Icon = entry.component;
       const htmlDefault = renderToString(() => <Icon />);
@@ -75,6 +75,12 @@ describe("studia-ui/icons", () => {
         <StudiaIcon name="layout-grid" size={20} />
         <StudiaIcon name="sliders" size={20} />
         <StudiaIcon name="layers" size={20} active />
+        <StudiaIcon name="shield" size={20} />
+        <StudiaIcon name="database" size={20} />
+        <StudiaIcon name="sun" size={20} />
+        <StudiaIcon name="moon" size={20} />
+        <StudiaIcon name="coins" size={20} />
+        <StudiaIcon name="redo" size={20} />
         <StudiaIcon name="check-circle" size={20} active />
         <StudiaIcon name="eraser" size={20} />
         <StudiaIcon name="sparkle" size={20} active />
@@ -101,6 +107,12 @@ describe("studia-ui/icons", () => {
       "layout-grid",
       "sliders",
       "layers",
+      "shield",
+      "database",
+      "sun",
+      "moon",
+      "coins",
+      "redo",
       "ai",
       "review",
       "study-history",

@@ -1,12 +1,16 @@
 import { IconBase } from "./IconBase";
 import {
+  DatabaseLuminous,
   DownloadLuminous,
   EyeLuminous,
   EyeOffLuminous,
   LayersLuminous,
   LockLuminous,
+  MoonLuminous,
+  ShieldLuminous,
   ShuffleLuminous,
   SlidersLuminous,
+  SunLuminous,
 } from "./luminousUtility";
 import type { StudiaIconProps } from "./types";
 
@@ -136,6 +140,66 @@ export function LayersIcon(props: StudiaIconProps) {
         stroke-linejoin="round"
       />
       <path class="st-ic-body st-ic-layers-top" d="M12 3.36L20.64 7.44L12 11.52L3.36 7.44Z" />
+    </IconBase>
+  );
+}
+
+/** Security shield icon with checkmark for admin console and moderation controls. */
+export function ShieldIcon(props: StudiaIconProps) {
+  return (
+    <IconBase name="shield" durationMs={440} luminous={ShieldLuminous} {...props}>
+      <path
+        class="st-ic-body"
+        d="M12 3L19 6V12C19 16.5 16 19.6 12 21C8 19.6 5 16.5 5 12V6L12 3Z"
+        stroke-linejoin="round"
+      />
+      <path
+        class="st-ic-cut-stroke st-ic-shield-check"
+        pathLength="1"
+        d="M9 12L11 14L15 10"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+    </IconBase>
+  );
+}
+
+/** Stacked cylinder database icon for storage, sync, and local backup controls. */
+export function DatabaseIcon(props: StudiaIconProps) {
+  return (
+    <IconBase name="database" durationMs={440} luminous={DatabaseLuminous} {...props}>
+      <path class="st-ic-body" d="M5 6V18A7 3 0 0 0 19 18V6" stroke-linejoin="round" />
+      <path class="st-ic-detail" d="M5 12A7 3 0 0 0 19 12" stroke-linecap="round" />
+      <path class="st-ic-tint st-ic-db-top" d="M5 6A7 3 0 1 0 19 6A7 3 0 1 0 5 6Z" />
+    </IconBase>
+  );
+}
+
+/** Sun icon with rotating rays for light theme toggles. */
+export function SunIcon(props: StudiaIconProps) {
+  return (
+    <IconBase name="sun" durationMs={460} luminous={SunLuminous} {...props}>
+      <circle class="st-ic-body st-ic-sun-core" cx="12" cy="12" r="4" />
+      <g class="st-ic-sun-rays">
+        <path
+          class="st-ic-stroke"
+          d="M12 3V5M12 19V21M3 12H5M19 12H21M5.6 5.6L7 7M18.4 5.6L17 7M5.6 18.4L7 17M18.4 18.4L17 17"
+          stroke-linecap="round"
+        />
+      </g>
+    </IconBase>
+  );
+}
+
+/** Crescent moon icon for dark theme toggles. */
+export function MoonIcon(props: StudiaIconProps) {
+  return (
+    <IconBase name="moon" durationMs={440} luminous={MoonLuminous} {...props}>
+      <path
+        class="st-ic-body st-ic-moon-body"
+        d="M20 14A8.2 8.2 0 1 1 10 4A7.2 7.2 0 0 0 20 14Z"
+        stroke-linejoin="round"
+      />
     </IconBase>
   );
 }

@@ -714,7 +714,13 @@
 
 .st-icon .st-ic-layers-top,
 .st-icon .st-ic-layers-mid,
-.st-icon .st-ic-layers-bot {
+.st-icon .st-ic-layers-bot,
+.st-icon .st-ic-db-top,
+.st-icon .st-ic-sun-rays,
+.st-icon .st-ic-moon-body,
+.st-icon .st-ic-redo,
+.st-icon .st-ic-coins-back,
+.st-icon .st-ic-coins-front {
   transform-origin: 12px 12px;
 }
 
@@ -1089,6 +1095,56 @@
 
 .st-icon[data-st-anim="true"] .st-ic-layers-bot {
   animation: st-lift-sm 360ms cubic-bezier(0.22, 1.08, 0.36, 1) 90ms;
+}
+
+.st-icon .st-ic-shield-check {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+
+.st-icon[data-st-anim="true"] .st-ic-shield-check {
+  animation: st-draw-path 400ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.st-icon[data-st-anim="true"] .st-ic-db-top,
+.st-icon[data-st-anim="true"] .st-ic-coins-back {
+  animation: st-lift-sm 360ms cubic-bezier(0.22, 1.08, 0.36, 1);
+}
+
+.st-icon[data-st-anim="true"] .st-ic-redo {
+  animation: st-slide-x 340ms cubic-bezier(0.22, 1.08, 0.36, 1);
+}
+
+.st-icon[data-st-anim="true"] .st-ic-sun-rays {
+  animation: st-sun-spin 440ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.st-icon[data-st-anim="true"] .st-ic-moon-body {
+  animation: st-moon-rock 420ms cubic-bezier(0.22, 1.08, 0.36, 1);
+}
+
+@keyframes st-sun-spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(45deg);
+  }
+}
+
+@keyframes st-moon-rock {
+  0% {
+    transform: rotate(0deg);
+  }
+  40% {
+    transform: rotate(-12deg);
+  }
+  75% {
+    transform: rotate(4deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
 }
 
 /* ---------- Status, Canvas, Content & UI Micro-Motion ---------- */

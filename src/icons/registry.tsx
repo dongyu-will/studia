@@ -29,13 +29,17 @@ import {
 } from "./study";
 import type { StudiaIconMeta, StudiaIconName, StudiaIconProps } from "./types";
 import {
+  DatabaseIcon,
   DownloadIcon,
   EyeIcon,
   EyeOffIcon,
   LayersIcon,
   LockIcon,
+  MoonIcon,
+  ShieldIcon,
   ShuffleIcon,
   SlidersIcon,
+  SunIcon,
 } from "./utility";
 import {
   AnnotateIcon,
@@ -71,6 +75,7 @@ import { CropIcon, EraserIcon, HandIcon, LassoIcon, PenIcon } from "./canvas";
 import {
   BrainIcon,
   ChatIcon,
+  CoinsIcon,
   CrownIcon,
   CubeIcon,
   DiamondIcon,
@@ -101,6 +106,7 @@ import {
   MinusIcon,
   MoreVerticalIcon,
   PlusIcon,
+  RedoIcon,
   UndoIcon,
 } from "./ui";
 
@@ -207,6 +213,10 @@ export const STUDIA_ICONS: readonly StudiaIconMeta[] = [
   { name: "lock", category: "utility", tone: "orange", component: LockIcon },
   { name: "sliders", category: "utility", tone: "accent", component: SlidersIcon },
   { name: "layers", category: "utility", tone: "teal", component: LayersIcon },
+  { name: "shield", category: "utility", tone: "indigo", component: ShieldIcon },
+  { name: "database", category: "utility", tone: "teal", component: DatabaseIcon },
+  { name: "sun", category: "utility", tone: "orange", component: SunIcon },
+  { name: "moon", category: "utility", tone: "indigo", component: MoonIcon },
 
   // Status & Media Playback
   { name: "info", category: "status", tone: "accent", component: InfoIcon },
@@ -243,6 +253,7 @@ export const STUDIA_ICONS: readonly StudiaIconMeta[] = [
   { name: "diamond", category: "content", tone: "accent", component: DiamondIcon },
   { name: "cube", category: "content", tone: "indigo", component: CubeIcon },
   { name: "crown", category: "content", tone: "orange", component: CrownIcon },
+  { name: "coins", category: "content", tone: "orange", component: CoinsIcon },
 
   // UI Navigation & Chrome Symbols
   { name: "chevron-left", category: "ui", tone: "accent", component: ChevronLeftIcon },
@@ -255,6 +266,7 @@ export const STUDIA_ICONS: readonly StudiaIconMeta[] = [
   { name: "expand", category: "ui", tone: "teal", component: ExpandIcon },
   { name: "collapse", category: "ui", tone: "teal", component: CollapseIcon },
   { name: "undo", category: "ui", tone: "accent", component: UndoIcon },
+  { name: "redo", category: "ui", tone: "accent", component: RedoIcon },
   { name: "close", category: "ui", tone: "red", component: CloseIcon },
   { name: "plus", category: "ui", tone: "accent", component: PlusIcon },
   { name: "minus", category: "ui", tone: "accent", component: MinusIcon },

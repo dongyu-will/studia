@@ -415,3 +415,149 @@ export function LayersLuminous() {
     </>
   );
 }
+
+/** Indigo-cobalt security shield with crisp white verification checkmark. */
+export function ShieldLuminous() {
+  const uid = nextIconUid();
+  const grad = `${uid}-shield`;
+
+  return (
+    <>
+      <defs>
+        <linearGradient id={grad} x1="5" y1="3" x2="19" y2="21" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#818CF8" />
+          <stop offset="100%" stop-color="#4F46E5" />
+        </linearGradient>
+      </defs>
+
+      <path
+        d="M12 3L19 6V12C19 16.5 16 19.6 12 21C8 19.6 5 16.5 5 12V6L12 3Z"
+        fill={`url(#${grad})`}
+        stroke={`url(#${grad})`}
+        stroke-width="2"
+        stroke-linejoin="round"
+      />
+      <path
+        class="st-ic-shield-check"
+        pathLength="1"
+        d="M9 12L11 14L15 10"
+        fill="none"
+        stroke="#FFFFFF"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+    </>
+  );
+}
+
+/** Teal-cobalt stacked database cylinder with luminous cyan top disk. */
+export function DatabaseLuminous() {
+  const uid = nextIconUid();
+  const gradBody = `${uid}-db-body`;
+  const gradTop = `${uid}-db-top`;
+
+  return (
+    <>
+      <defs>
+        <linearGradient id={gradBody} x1="5" y1="6" x2="19" y2="21" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#14B8A6" />
+          <stop offset="100%" stop-color="#2563EB" />
+        </linearGradient>
+        <linearGradient id={gradTop} x1="5" y1="3" x2="19" y2="9" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#5EEAD4" />
+          <stop offset="100%" stop-color="#0EA5E9" />
+        </linearGradient>
+      </defs>
+
+      <path
+        d="M5 6V18A7 3 0 0 0 19 18V6Z"
+        fill={`url(#${gradBody})`}
+        stroke={`url(#${gradBody})`}
+        stroke-width="2"
+        stroke-linejoin="round"
+      />
+      <path
+        d="M5 12A7 3 0 0 0 19 12"
+        fill="none"
+        stroke="#FFFFFF"
+        stroke-width="2"
+        stroke-linecap="round"
+      />
+      <path
+        class="st-ic-db-top"
+        d="M5 6A7 3 0 1 0 19 6A7 3 0 1 0 5 6Z"
+        fill={`url(#${gradTop})`}
+        stroke={`url(#${gradTop})`}
+        stroke-width="2"
+      />
+    </>
+  );
+}
+
+/** Golden-amber sun core surrounded by warm solar rays. */
+export function SunLuminous() {
+  const uid = nextIconUid();
+  const gradCore = `${uid}-sun-core`;
+  const gradRays = `${uid}-sun-rays`;
+
+  return (
+    <>
+      <defs>
+        <linearGradient id={gradCore} x1="8" y1="8" x2="16" y2="16" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#FBBF24" />
+          <stop offset="100%" stop-color="#EA580C" />
+        </linearGradient>
+        <linearGradient id={gradRays} x1="3" y1="3" x2="21" y2="21" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#F59E0B" />
+          <stop offset="100%" stop-color="#F97316" />
+        </linearGradient>
+      </defs>
+
+      <circle
+        class="st-ic-sun-core"
+        cx="12"
+        cy="12"
+        r="4"
+        fill={`url(#${gradCore})`}
+        stroke={`url(#${gradCore})`}
+        stroke-width="2"
+      />
+      <g class="st-ic-sun-rays">
+        <path
+          d="M12 3V5M12 19V21M3 12H5M19 12H21M5.6 5.6L7 7M18.4 5.6L17 7M5.6 18.4L7 17M18.4 18.4L17 17"
+          fill="none"
+          stroke={`url(#${gradRays})`}
+          stroke-width="2"
+          stroke-linecap="round"
+        />
+      </g>
+    </>
+  );
+}
+
+/** Indigo-violet crescent moon for dark appearance state. */
+export function MoonLuminous() {
+  const uid = nextIconUid();
+  const grad = `${uid}-moon`;
+
+  return (
+    <>
+      <defs>
+        <linearGradient id={grad} x1="4" y1="4" x2="20" y2="20" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#818CF8" />
+          <stop offset="100%" stop-color="#4338CA" />
+        </linearGradient>
+      </defs>
+
+      <path
+        class="st-ic-moon-body"
+        d="M20 14A8.2 8.2 0 1 1 10 4A7.2 7.2 0 0 0 20 14Z"
+        fill={`url(#${grad})`}
+        stroke={`url(#${grad})`}
+        stroke-width="2"
+        stroke-linejoin="round"
+      />
+    </>
+  );
+}

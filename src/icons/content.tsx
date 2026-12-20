@@ -2,6 +2,7 @@ import { IconBase } from "./IconBase";
 import {
   BrainLuminous,
   ChatLuminous,
+  CoinsLuminous,
   CrownLuminous,
   CubeLuminous,
   DiamondLuminous,
@@ -220,6 +221,19 @@ export function CrownIcon(props: StudiaIconProps) {
         stroke-linejoin="round"
       />
       <path class="st-ic-stroke" d="M4 19H20" stroke-linecap="round" />
+    </IconBase>
+  );
+}
+
+/** Stacked coins icon for billing, wallet, and credit balance controls. */
+export function CoinsIcon(props: StudiaIconProps) {
+  return (
+    <IconBase name="coins" durationMs={420} luminous={CoinsLuminous} {...props}>
+      <circle class="st-ic-tint st-ic-coins-back" cx="15" cy="9" r="5" />
+      <g class="st-ic-coins-front">
+        <circle class="st-ic-body" cx="9" cy="15" r="5" />
+        <path class="st-ic-cut-stroke" d="M9 13V17" stroke-linecap="round" />
+      </g>
     </IconBase>
   );
 }

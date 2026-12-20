@@ -38,13 +38,17 @@ export type {
   StudiaIconVariant,
 } from "./types";
 export {
+  DatabaseIcon,
   DownloadIcon,
   EyeIcon,
   EyeOffIcon,
   LayersIcon,
   LockIcon,
+  MoonIcon,
+  ShieldIcon,
   ShuffleIcon,
   SlidersIcon,
+  SunIcon,
 } from "./utility";
 export {
   AnnotateIcon,
@@ -80,6 +84,7 @@ export { CropIcon, EraserIcon, HandIcon, LassoIcon, PenIcon } from "./canvas";
 export {
   BrainIcon,
   ChatIcon,
+  CoinsIcon,
   CrownIcon,
   CubeIcon,
   DiamondIcon,
@@ -110,5 +115,6 @@ export {
   MinusIcon,
   MoreVerticalIcon,
   PlusIcon,
+  RedoIcon,
   UndoIcon,
 } from "./ui";

@@ -307,6 +307,40 @@ export function UndoLuminous() {
   );
 }
 
+/** Azure-indigo U-turn redo arrow mirroring UndoLuminous. */
+export function RedoLuminous() {
+  const uid = nextIconUid();
+  const grad = `${uid}-redo`;
+
+  return (
+    <>
+      <defs>
+        <linearGradient id={grad} x1="20" y1="5" x2="4" y2="19" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#38BDF8" />
+          <stop offset="100%" stop-color="#4F46E5" />
+        </linearGradient>
+      </defs>
+      <g class="st-ic-redo">
+        <path
+          d="M15 5L20 10L15 15"
+          fill="none"
+          stroke={`url(#${grad})`}
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+        <path
+          d="M20 10H10C6.7 10 4 12.7 4 16C4 17.7 5.3 19 7 19H13"
+          fill="none"
+          stroke={`url(#${grad})`}
+          stroke-width="2"
+          stroke-linecap="round"
+        />
+      </g>
+    </>
+  );
+}
+
 /** Coral-crimson crisp dismiss cross. */
 export function CloseLuminous() {
   const uid = nextIconUid();
