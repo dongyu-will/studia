@@ -2,7 +2,7 @@ import type { JSX } from "@solidjs/web";
 import { createMemo, createSignal, For, omit, Show } from "solid-js";
 import { Button } from "../components/Button/Button";
 import { Input } from "../components/Input/Input";
-import type { CardLayout } from "./cardGridSize";
+import { createCardBoxSize, mergeElementRefs } from "./cardContainerSize";
 
 export interface QuickSearchChip {
   value: string;
@@ -14,8 +14,6 @@ export interface QuickSearchGroup {
   label?: string;
   items: readonly (string | QuickSearchChip)[];
 }
-
-export type QuickSearchLayout = CardLayout;
 
 export interface QuickSearchCardProps extends Omit<
   JSX.HTMLAttributes<HTMLElement>,
@@ -34,7 +32,6 @@ export interface QuickSearchCardProps extends Omit<
   submitLabel?: JSX.Element | null;
   suggestions?: readonly (string | QuickSearchChip)[];
   groups?: readonly QuickSearchGroup[];
-  layout?: QuickSearchLayout;
   surface?: "card" | "plain";
   class?: string;
 }
@@ -89,7 +86,6 @@ export function QuickSearchCard(props: QuickSearchCardProps) {
     "submitLabel",
     "suggestions",
     "groups",
-    "layout",
     "surface",
     "class",
   );
@@ -120,22 +116,16 @@ export function QuickSearchCard(props: QuickSearchCardProps) {
   }
 
   const surfaceMode = () => props.surface ?? "card";
-  const layoutMode = () => props.layout ?? "auto";
-  const is1x1 = () => layoutMode() === "1x1";
-  const is1x2 = () => layoutMode() === "1x2";
-  const is2x1 = () => layoutMode() === "2x1";
-  const is2x2 = () => layoutMode() === "2x2";
-  const isSingleRowChips = () => is1x1() || is1x2();
-  const isCompactControls = () => is1x1() || is1x2() || is2x1();
+  const cardBox = createCardBoxSize();
+  const isTall = () => cardBox.size().height >= 170;
 
-  const flatChips = createMemo(() => (props.suggestions ?? []).map(normalizeQuickSearchChip));
-  const normalizedGroups = createMemo(() =>
-    (props.groups ?? []).map((group) => ({
-      id: group.id,
-      label: group.label,
-      items: group.items.map(normalizeQuickSearchChip),
-    })),
-  );
+  const chips = createMemo(() => {
+    const groups = props.groups ?? [];
+    if (groups.length > 0) {
+      return groups.flatMap((group) => group.items.map(normalizeQuickSearchChip));
+    }
+    return (props.suggestions ?? []).map(normalizeQuickSearchChip);
+  });
 
   const renderChip = (chip: { value: string; label: string }) => (
     <Button
@@ -161,12 +151,11 @@ export function QuickSearchCard(props: QuickSearchCardProps) {
   return (
     <section
       {...rest}
+      ref={mergeElementRefs(rest.ref, cardBox.ref)}
       data-slot="quick-search-card"
       data-surface={surfaceMode()}
-      data-layout={layoutMode()}
       class={[
-        "@container/st-card st-home-card justify-between",
-        isSingleRowChips() ? "gap-2" : "gap-3",
+        "@container/st-card st-home-card gap-1.5",
         surfaceMode() === "card" ? "st-surface" : "",
         props.class,
       ]}
@@ -181,14 +170,14 @@ export function QuickSearchCard(props: QuickSearchCardProps) {
       <form
         onSubmit={handleSubmit}
         class={[
-          "flex shrink-0 gap-2",
-          is2x1() ? "flex-col items-stretch" : "flex-nowrap items-center",
+          "flex shrink-0 flex-nowrap items-center gap-1.5",
+          chips().length === 0 ? "my-auto" : "",
         ]}
       >
         <div class="min-w-0 flex-1">
           <Input
             type="search"
-            size={isCompactControls() ? "md" : "lg"}
+            size="md"
             aria-label={
               props.ariaLabel ?? (typeof props.title === "string" ? props.title : "Quick search")
             }
@@ -200,61 +189,27 @@ export function QuickSearchCard(props: QuickSearchCardProps) {
             onValueChange={(next) => updateValue(next)}
           />
         </div>
-        <Show when={!is1x1() && props.submitLabel !== null}>
+        <Show when={props.submitLabel !== null}>
           <Button
             type="submit"
             variant="primary"
-            size={isCompactControls() ? "md" : "lg"}
-            class={["shrink-0 whitespace-nowrap", is2x1() ? "w-full" : ""]}
+            size="md"
+            class="shrink-0 whitespace-nowrap px-2.5 @[300px]/st-card:px-3.5"
           >
             {props.submitLabel ?? "Search"}
           </Button>
         </Show>
       </form>
 
-      <Show when={normalizedGroups().length > 0}>
-        <Show
-          when={!isSingleRowChips()}
-          fallback={
-            <div class="st-no-scrollbar flex shrink-0 items-center gap-1.5 overflow-x-auto">
-              <For each={normalizedGroups().flatMap((g) => g.items)}>
-                {(chip) => renderChip(chip)}
-              </For>
-            </div>
-          }
-        >
-          <div
-            class={[
-              "flex flex-col gap-2",
-              is2x1() || is2x2() ? "min-h-0 flex-1 overflow-y-auto pr-0.5" : "",
-            ]}
-          >
-            <For each={normalizedGroups()}>
-              {(group) => (
-                <div class="flex flex-wrap items-center gap-1.5">
-                  <Show when={group.label !== undefined}>
-                    <span class="mr-0.5 text-xs text-st-subtle-foreground">{group.label}</span>
-                  </Show>
-                  <For each={group.items}>{(chip) => renderChip(chip)}</For>
-                </div>
-              )}
-            </For>
-          </div>
-        </Show>
-      </Show>
-
-      <Show when={normalizedGroups().length === 0 && flatChips().length > 0}>
+      <Show when={chips().length > 0}>
         <div
           class={
-            isSingleRowChips()
-              ? "st-no-scrollbar flex shrink-0 items-center gap-1.5 overflow-x-auto"
-              : [
-                  "flex flex-wrap content-start items-center gap-1.5",
-                  is2x1() || is2x2() ? "min-h-0 flex-1 overflow-y-auto pr-0.5" : "",
-                ].join(" ")
+            isTall()
+              ? "flex min-h-0 flex-1 flex-wrap content-start gap-1.5 overflow-y-auto"
+              : "st-no-scrollbar flex shrink-0 items-center gap-1.5 overflow-x-auto"
           }
         >
-          <For each={flatChips()}>{(chip) => renderChip(chip)}</For>
+          <For each={chips()}>{(chip) => renderChip(chip)}</For>
         </div>
       </Show>
     </section>

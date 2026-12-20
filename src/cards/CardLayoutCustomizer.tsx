@@ -348,7 +348,7 @@ export function CardLayoutCustomizer<TField extends string = string>(
                 <Show
                   when={props.bodyPreview !== undefined}
                   fallback={
-                    <div class="my-2.5 flex flex-col gap-1.5 rounded-lg bg-st-surface-subtle/75 px-3 py-2.5">
+                    <div class="my-1.5 flex flex-col gap-1.5 rounded-lg bg-st-surface-subtle/75 px-2.5 py-2">
                       <div class="flex items-center justify-between gap-2">
                         <div class="h-2 w-2/3 rounded-full bg-st-surface-hover" />
                         <span class="text-[11px] text-st-subtle-foreground">
@@ -489,7 +489,7 @@ export function CardLayoutCustomizerDialog<TField extends string = string>(
             : "st-card-customizer-dialog"
         }
       >
-        <div class="flex items-start justify-between gap-3">
+        <div class="flex items-start justify-between gap-2">
           <div class="min-w-0">
             <DialogTitle>{props.labels?.title ?? "Customize card layout"}</DialogTitle>
             <DialogDescription class="mt-0.5">
@@ -515,7 +515,7 @@ export function CardLayoutCustomizerDialog<TField extends string = string>(
           </div>
         </div>
 
-        <div class="st-dialog-scroll mt-3">
+        <div class="st-dialog-scroll">
           <CardLayoutCustomizer
             {...customizerProps}
             slotMemory={props.slotMemory ?? dialogSlotMemory}

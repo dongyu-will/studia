@@ -9,7 +9,7 @@
   }
 
   .st-home-card[data-surface="card"] {
-    padding: 1rem;
+    padding: 0.625rem 0.75rem;
   }
 
   .st-home-card[data-surface="plain"] {
@@ -20,15 +20,54 @@
     border-radius: 0;
   }
 
+  .st-home-card[data-interactive="true"] {
+    cursor: pointer;
+    transition:
+      background-color var(--st-motion-hover) var(--st-ease-state),
+      border-color var(--st-motion-hover) var(--st-ease-state);
+  }
+
+  @media (hover: hover) {
+    .st-home-card[data-interactive="true"][data-surface="card"]:hover {
+      background-color: color-mix(in oklab, var(--st-surface-subtle) 45%, var(--st-surface));
+      border-color: var(--st-border-strong);
+    }
+  }
+
+  .st-home-card[data-interactive="true"]:focus-visible {
+    outline: 2px solid var(--st-focus);
+    outline-offset: -2px;
+  }
+
+  .st-card-click-trigger {
+    display: inline-flex;
+    min-width: 0;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0;
+    border: 0;
+    border-radius: 0.375rem;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .st-card-click-trigger:focus-visible {
+    outline: 2px solid var(--st-focus);
+    outline-offset: 2px;
+  }
+
   .st-home-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 0.625rem;
+    gap: 0.5rem;
     width: 100%;
     border-radius: 0.625rem;
     background-color: color-mix(in oklab, var(--st-surface-subtle) 85%, transparent);
-    padding: 0.5625rem 0.875rem;
+    padding: 0.375rem 0.625rem;
     text-align: left;
     text-decoration: none;
     color: var(--st-foreground);
@@ -65,7 +104,7 @@
 
   [data-platform="mobile"] .st-home-row {
     min-height: var(--st-touch-min, 44px);
-    padding: 0.6875rem 0.9375rem;
+    padding: 0.5625rem 0.875rem;
     border-radius: 0.75rem;
   }
 
@@ -108,7 +147,7 @@
 
   .st-breakdown-track {
     display: flex;
-    height: 0.625rem;
+    height: 0.5rem;
     width: 100%;
     overflow: hidden;
     border-radius: var(--st-capsule-radius);
@@ -156,10 +195,10 @@
   .st-metric-tile {
     display: flex;
     flex-direction: column;
-    gap: 0.25rem;
+    gap: 0.125rem;
     border-radius: 0.625rem;
     background-color: color-mix(in oklab, var(--st-surface-subtle) 85%, transparent);
-    padding: 0.625rem 0.875rem;
+    padding: 0.375rem 0.5625rem;
   }
 
   .st-action-list-cta {
@@ -167,21 +206,24 @@
     white-space: nowrap;
   }
 
-  [data-platform="mobile"] .st-home-card:not([data-layout="1x2"]) .st-action-list-cta {
+  [data-platform="mobile"] .st-home-card .st-action-list-cta {
     width: 100%;
   }
 
   .st-callout-card {
+    container-type: inline-size;
+    container-name: st-card;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     text-align: center;
     width: 100%;
-    min-height: 10.5rem;
-    padding: 1.5rem 1.25rem;
+    height: 100%;
+    min-height: 5.5rem;
+    padding: clamp(0.625rem, 2.5cqi, 0.875rem) clamp(0.625rem, 3cqi, 1rem);
     border-radius: var(--st-panel-radius);
-    gap: 0.375rem;
+    gap: 0.25rem;
     text-decoration: none;
     color: var(--st-foreground);
     transition: background-color var(--st-motion-hover) var(--st-ease-state);
@@ -207,11 +249,11 @@
   .st-callout-badge {
     display: grid;
     place-items: center;
-    width: 2.75rem;
-    height: 2.75rem;
+    width: 2.25rem;
+    height: 2.25rem;
     border-radius: 0.75rem;
     background-color: color-mix(in oklab, currentColor 11%, transparent);
-    margin-bottom: 0.25rem;
+    margin-bottom: 0.125rem;
   }
 
   .st-callout-badge[data-tone="accent"] {
@@ -247,7 +289,7 @@
   }
 
   .st-callout-action {
-    margin-top: 0.375rem;
+    margin-top: 0.25rem;
     font-size: 0.8125rem;
     font-weight: 500;
     color: var(--st-accent-text);
@@ -265,6 +307,8 @@
     width: min(36.25rem, calc(100vw - 2rem));
     max-width: min(36.25rem, calc(100vw - 2rem));
     height: min(35rem, 84dvh);
+    padding: 0.875rem 1rem;
+    gap: 0.625rem;
     overflow: hidden;
   }
 
@@ -587,12 +631,418 @@
     }
   }
 
+  /* Interactive Pomodoro timer card (`PomodoroCard`) */
+  .st-pomodoro-ring-track {
+    stroke: var(--st-surface-subtle);
+  }
+
+  .st-pomodoro-ring-progress {
+    stroke: var(--st-accent);
+    transition:
+      stroke-dashoffset 280ms var(--st-ease-state),
+      stroke var(--st-motion-hover) var(--st-ease-state);
+  }
+
+  .st-pomodoro-ring-progress[data-phase="break"] {
+    stroke: var(--st-system-green);
+  }
+
+  .st-pomodoro-preset {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--st-capsule-radius);
+    background-color: color-mix(in oklab, var(--st-surface-subtle) 90%, transparent);
+    color: var(--st-muted);
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      background-color var(--st-motion-hover) var(--st-ease-state),
+      color var(--st-motion-hover) var(--st-ease-state);
+  }
+
+  @media (hover: hover) {
+    .st-pomodoro-preset:hover:not([data-selected="true"]) {
+      background-color: var(--st-surface-hover);
+      color: var(--st-foreground);
+    }
+  }
+
+  .st-pomodoro-preset[data-selected="true"] {
+    background-color: var(--st-accent-bg);
+    color: var(--st-accent-text);
+    font-weight: 600;
+  }
+
+  .st-pomodoro-preset:focus-visible {
+    outline: 2px solid var(--st-focus);
+    outline-offset: -2px;
+  }
+
+  [data-platform="mobile"] .st-pomodoro-preset {
+    min-height: 2rem;
+    padding-inline: 0.75rem;
+  }
+
+  /* Activity heatmap card (`ActivityHeatmapCard`) */
+  .st-heatmap-bands {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    margin-block: auto;
+  }
+
+  .st-heatmap-board {
+    display: grid;
+    grid-auto-flow: column;
+    gap: 3px;
+    width: max-content;
+    height: max-content;
+    margin-inline: auto;
+    align-content: center;
+  }
+
+  .st-heatmap-cell {
+    display: block;
+    width: 100%;
+    height: 100%;
+    aspect-ratio: 1 / 1;
+    min-width: 0;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 2.5px;
+    background-color: var(--st-surface-subtle);
+    cursor: pointer;
+    transition:
+      transform var(--st-motion-hover) var(--st-ease-state),
+      background-color var(--st-motion-hover) var(--st-ease-state);
+  }
+
+  .st-heatmap-board[data-cell-scale="sm"] .st-heatmap-cell {
+    border-radius: 2px;
+  }
+
+  .st-heatmap-board[data-cell-scale="md"] .st-heatmap-cell {
+    border-radius: 3px;
+  }
+
+  .st-heatmap-board[data-cell-scale="lg"] .st-heatmap-cell {
+    border-radius: 4px;
+  }
+
+  .st-heatmap-cell[data-placeholder="true"],
+  .st-heatmap-cell:disabled {
+    cursor: default;
+    opacity: 0.32;
+    pointer-events: none;
+  }
+
+  .st-heatmap-cell:focus-visible {
+    outline: 2px solid var(--st-focus);
+    outline-offset: 1px;
+    z-index: 1;
+  }
+
+  @media (hover: hover) {
+    .st-heatmap-cell:not(:disabled, [data-placeholder="true"]):hover {
+      transform: scale(1.18);
+    }
+  }
+
+  .st-heatmap-legend-dot {
+    display: inline-block;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 2px;
+    background-color: var(--st-surface-subtle);
+  }
+
+  .st-heatmap-cell[data-tone="success"][data-level="1"],
+  .st-heatmap-legend-dot[data-tone="success"][data-level="1"] {
+    background-color: color-mix(in oklab, var(--st-system-green) 26%, var(--st-surface-subtle));
+  }
+
+  .st-heatmap-cell[data-tone="success"][data-level="2"],
+  .st-heatmap-legend-dot[data-tone="success"][data-level="2"] {
+    background-color: color-mix(in oklab, var(--st-system-green) 50%, var(--st-surface-subtle));
+  }
+
+  .st-heatmap-cell[data-tone="success"][data-level="3"],
+  .st-heatmap-legend-dot[data-tone="success"][data-level="3"] {
+    background-color: color-mix(in oklab, var(--st-system-green) 76%, var(--st-surface-subtle));
+  }
+
+  .st-heatmap-cell[data-tone="success"][data-level="4"],
+  .st-heatmap-legend-dot[data-tone="success"][data-level="4"] {
+    background-color: var(--st-system-green);
+  }
+
+  .st-heatmap-cell[data-tone="accent"][data-level="1"],
+  .st-heatmap-legend-dot[data-tone="accent"][data-level="1"] {
+    background-color: color-mix(in oklab, var(--st-accent) 26%, var(--st-surface-subtle));
+  }
+
+  .st-heatmap-cell[data-tone="accent"][data-level="2"],
+  .st-heatmap-legend-dot[data-tone="accent"][data-level="2"] {
+    background-color: color-mix(in oklab, var(--st-accent) 50%, var(--st-surface-subtle));
+  }
+
+  .st-heatmap-cell[data-tone="accent"][data-level="3"],
+  .st-heatmap-legend-dot[data-tone="accent"][data-level="3"] {
+    background-color: color-mix(in oklab, var(--st-accent) 76%, var(--st-surface-subtle));
+  }
+
+  .st-heatmap-cell[data-tone="accent"][data-level="4"],
+  .st-heatmap-legend-dot[data-tone="accent"][data-level="4"] {
+    background-color: var(--st-accent);
+  }
+
+  .st-heatmap-cell[data-tone="warning"][data-level="1"],
+  .st-heatmap-legend-dot[data-tone="warning"][data-level="1"] {
+    background-color: color-mix(in oklab, var(--st-system-orange) 26%, var(--st-surface-subtle));
+  }
+
+  .st-heatmap-cell[data-tone="warning"][data-level="2"],
+  .st-heatmap-legend-dot[data-tone="warning"][data-level="2"] {
+    background-color: color-mix(in oklab, var(--st-system-orange) 50%, var(--st-surface-subtle));
+  }
+
+  .st-heatmap-cell[data-tone="warning"][data-level="3"],
+  .st-heatmap-legend-dot[data-tone="warning"][data-level="3"] {
+    background-color: color-mix(in oklab, var(--st-system-orange) 76%, var(--st-surface-subtle));
+  }
+
+  .st-heatmap-cell[data-tone="warning"][data-level="4"],
+  .st-heatmap-legend-dot[data-tone="warning"][data-level="4"] {
+    background-color: var(--st-system-orange);
+  }
+
+  /* Zero-dependency SVG trend card (`TrendCard`) */
+  .st-trend-chart[data-tone="accent"] {
+    color: var(--st-accent);
+  }
+
+  .st-trend-chart[data-tone="success"] {
+    color: var(--st-system-green);
+  }
+
+  .st-trend-chart[data-tone="warning"] {
+    color: var(--st-system-orange);
+  }
+
+  .st-trend-chart[data-tone="destructive"] {
+    color: var(--st-system-red);
+  }
+
+  .st-trend-chart[data-tone="neutral"] {
+    color: var(--st-muted);
+  }
+
+  .st-trend-dot {
+    fill: currentColor;
+    stroke: var(--st-surface);
+    stroke-width: 1.5;
+    transition:
+      cx var(--st-motion-hover) var(--st-ease-state),
+      cy var(--st-motion-hover) var(--st-ease-state);
+  }
+
+  .st-trend-bar {
+    fill: color-mix(in oklab, currentColor 38%, transparent);
+    cursor: pointer;
+    transition: fill var(--st-motion-hover) var(--st-ease-state);
+  }
+
+  .st-trend-bar[data-active="true"] {
+    fill: currentColor;
+  }
+
+  @media (hover: hover) {
+    .st-trend-bar:hover {
+      fill: color-mix(in oklab, currentColor 76%, transparent);
+    }
+  }
+
+  /* Quick memo card (`QuickNoteCard`) */
+  .st-quick-note-input {
+    width: 100%;
+    min-height: 2.5rem;
+    flex: 1 1 0%;
+    resize: none;
+    border: 0;
+    border-radius: 0.5rem;
+    background-color: color-mix(in oklab, var(--st-surface-subtle) 62%, transparent);
+    padding: 0.4375rem 0.625rem;
+    font-family: inherit;
+    font-size: 0.8125rem;
+    line-height: 1.45;
+    color: var(--st-foreground);
+    outline: none;
+    transition:
+      background-color var(--st-motion-hover) var(--st-ease-state),
+      box-shadow var(--st-motion-hover) var(--st-ease-state);
+  }
+
+  .st-quick-note-input::placeholder {
+    color: var(--st-subtle-foreground);
+  }
+
+  .st-quick-note-input:focus-visible {
+    background-color: var(--st-surface);
+    box-shadow: inset 0 0 0 1.5px var(--st-focus);
+  }
+
+  .st-quick-note-input:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  /* Daily checklist card (`ChecklistCard`) */
+  .st-checklist-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    width: 100%;
+    min-width: 0;
+    border-radius: 0.625rem;
+    background-color: color-mix(in oklab, var(--st-surface-subtle) 85%, transparent);
+    padding: 0.375rem 0.625rem;
+    text-align: left;
+    color: var(--st-foreground);
+    cursor: pointer;
+    transition:
+      background-color var(--st-motion-hover) var(--st-ease-state),
+      color var(--st-motion-hover) var(--st-ease-state);
+  }
+
+  .st-checklist-row:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  @media (hover: hover) {
+    .st-checklist-row:hover:not(:disabled) {
+      background-color: var(--st-surface-hover);
+    }
+  }
+
+  .st-checklist-row:focus-visible {
+    outline: 2px solid var(--st-focus);
+    outline-offset: -2px;
+  }
+
+  .st-checklist-row[data-checked="true"] .st-checklist-label {
+    color: var(--st-subtle-foreground);
+    text-decoration: line-through;
+  }
+
+  .st-checklist-box {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.0625rem;
+    height: 1.0625rem;
+    flex-shrink: 0;
+    border-radius: 0.3125rem;
+    border: 1.5px solid var(--st-border-strong);
+    background-color: var(--st-surface);
+    color: var(--st-surface);
+    transition:
+      background-color var(--st-motion-state) var(--st-ease-state),
+      border-color var(--st-motion-state) var(--st-ease-state);
+  }
+
+  .st-checklist-box[data-checked="true"] {
+    border-color: var(--st-accent);
+    background-color: var(--st-accent);
+  }
+
+  .st-checklist-add-input {
+    min-width: 0;
+    flex: 1 1 auto;
+    height: 1.75rem;
+    border: 1px solid var(--st-separator);
+    border-radius: var(--st-field-radius);
+    background-color: var(--st-surface);
+    padding-inline: 0.5rem;
+    font-family: inherit;
+    font-size: 0.75rem;
+    color: var(--st-foreground);
+    outline: none;
+    transition: border-color var(--st-motion-hover) var(--st-ease-state);
+  }
+
+  .st-checklist-add-input::placeholder {
+    color: var(--st-subtle-foreground);
+  }
+
+  .st-checklist-add-input:focus-visible {
+    border-color: var(--st-focus);
+    box-shadow: 0 0 0 1px var(--st-focus);
+  }
+
+  [data-platform="mobile"] .st-checklist-row {
+    min-height: var(--st-touch-min, 44px);
+    padding: 0.5625rem 0.875rem;
+    border-radius: 0.75rem;
+  }
+
+  [data-platform="mobile"] .st-checklist-add-input {
+    height: var(--st-control-height-sm, 2.25rem);
+    font-size: 0.8125rem;
+  }
+
+  /* Card settings dialog (`CardSettingsDialog`) */
+  .st-card-settings-trigger {
+    color: var(--st-subtle-foreground);
+  }
+
+  @media (hover: hover) {
+    .st-card-settings-trigger:hover:not(:disabled, [data-disabled]) {
+      color: var(--st-foreground);
+    }
+  }
+
+  .st-card-settings-dialog {
+    width: min(23.5rem, calc(100vw - 2rem));
+    max-width: min(23.5rem, calc(100vw - 2rem));
+    padding: 0.875rem 1rem;
+    gap: 0.625rem;
+  }
+
+  .st-card-settings-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .st-card-settings-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    border-top: 1px solid var(--st-separator);
+    padding-top: 0.5rem;
+  }
+
   @media (prefers-reduced-motion: reduce) {
+    .st-home-card[data-interactive="true"],
     .st-home-row,
     .st-home-row-caret,
     .st-home-chip,
     .st-breakdown-segment,
     .st-callout-card,
+    .st-pomodoro-ring-progress,
+    .st-pomodoro-preset,
+    .st-heatmap-cell,
+    .st-trend-dot,
+    .st-trend-bar,
+    .st-quick-note-input,
+    .st-checklist-row,
+    .st-checklist-box,
+    .st-checklist-add-input,
     .st-card-preset-item[data-slot="toggle"],
     .st-card-slot-zone,
     .st-card-field-chip,

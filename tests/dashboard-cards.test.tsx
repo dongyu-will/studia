@@ -1,40 +1,61 @@
 import { renderToString } from "@solidjs/web";
 import { describe, expect, it } from "vitest";
 import {
+  ACTION_LIST_LAYOUTS,
   ActionListCard,
+  ACTIVITY_HEATMAP_LAYOUTS,
+  ActivityHeatmapCard,
   BentoWidgetDock,
+  buildActivityHeatmapMatrix,
   canAddBentoWidget,
   canPlaceBentoRect,
   CARD_GRID_SIZES,
   CalloutCard,
   CardLayoutCustomizer,
   CardLayoutCustomizerDialog,
+  CardSettingsDialog,
+  CardSettingsField,
+  ChecklistCard,
   clampBentoGridItem,
   clampBentoResizeToFreeSpace,
   computeBentoGridRowCount,
+  computeActivityHeatmapBandCapacity,
+  computeActivityHeatmapCellLayout,
+  computeActivityHeatmapColumnCapacity,
+  computeAdaptiveActivityHeatmapGrid,
+  computeChecklistStats,
   computeCountdownDays,
+  computeHeatmapLevel,
   computeItemPercent,
+  computePomodoroCardMetrics,
   computeProgressSegments,
+  computeTrendGeometry,
   createBentoGridEditor,
   findFirstAvailableBentoSlot,
   getHiddenCardFields,
+  METRIC_LAYOUTS,
   MetricCard,
   moveCardField,
   normalizeQuickSearchChip,
   nudgeBentoItem,
+  parseActionListLayout,
+  PROGRESS_BREAKDOWN_LAYOUTS,
   ProgressBreakdownCard,
+  QuickNoteCard,
   QuickSearchCard,
   reorderBentoItem,
   resolveActiveCardPreset,
   resolveBentoGridPlacement,
+  resolveActivityHeatmapGap,
   sanitizeCardSlotLayout,
   sliceActionListItems,
   toggleCardField,
+  TREND_LAYOUTS,
+  TrendCard,
   type BentoGridConfig,
   type BentoGridItem,
   type BentoWidgetCategory,
   type BentoWidgetSpec,
-  type CardGridSize,
   type CardLayoutField,
   type CardLayoutPreset,
   type CardSlotLayout,
@@ -118,18 +139,181 @@ describe("first-screen data card pure helpers", () => {
       label: "Calculus",
     });
     expect(CARD_GRID_SIZES).toEqual(["1x1", "1x2", "2x1", "2x2"]);
+    expect(ACTION_LIST_LAYOUTS).toEqual(["2x1", "3x1", "4x1", "2x2", "3x2", "4x2"]);
+    expect(parseActionListLayout("2x1")).toEqual({ rows: 2, cols: 1 });
+    expect(parseActionListLayout("3x1")).toEqual({ rows: 3, cols: 1 });
+    expect(parseActionListLayout("4x1")).toEqual({ rows: 4, cols: 1 });
+    expect(parseActionListLayout("5x2")).toEqual({ rows: 5, cols: 2 });
+    expect(parseActionListLayout("0x1")).toBeUndefined();
+    expect(parseActionListLayout("invalid")).toBeUndefined();
+  });
+
+  it("computes heatmap intensity levels, column-major matrices, trend geometry, and checklist stats", () => {
+    expect(computeHeatmapLevel(0, 20)).toBe(0);
+    expect(computeHeatmapLevel(-3, 20)).toBe(0);
+    expect(computeHeatmapLevel(4, 20)).toBe(1);
+    expect(computeHeatmapLevel(10, 20)).toBe(2);
+    expect(computeHeatmapLevel(15, 20)).toBe(3);
+    expect(computeHeatmapLevel(20, 20)).toBe(4);
+    expect(ACTIVITY_HEATMAP_LAYOUTS).toEqual(["1x1", "1x2", "2x1", "2x2", "3x2"]);
+    expect(computeActivityHeatmapCellLayout(512, 72, 7, 12)).toEqual({ cellPx: 8, gapPx: 2 });
+    expect(computeActivityHeatmapCellLayout(512, 206, 7, 12)).toEqual({ cellPx: 26, gapPx: 4 });
+    expect(computeActivityHeatmapCellLayout(237, 206, 7, 12)).toEqual({ cellPx: 17, gapPx: 3 });
+    expect(computeActivityHeatmapCellLayout(512, 206, 7, 26)).toEqual({ cellPx: 16, gapPx: 3 });
+    expect(computeActivityHeatmapCellLayout(512, 340, 7, 26)).toEqual({ cellPx: 16, gapPx: 3 });
+    expect(computeActivityHeatmapCellLayout(512, 340, 7, 16)).toEqual({ cellPx: 28, gapPx: 4 });
+    expect(computeActivityHeatmapCellLayout(0, 0, 7, 12)).toEqual({ cellPx: 12, gapPx: 3 });
+    expect(computeActivityHeatmapColumnCapacity(512, 8, 2)).toBe(51);
+    expect(computeActivityHeatmapColumnCapacity(237, 8, 2)).toBe(23);
+    expect(computeActivityHeatmapColumnCapacity(512, 26, 4)).toBe(17);
+    expect(computeActivityHeatmapColumnCapacity(237, 26, 4)).toBe(8);
+    expect(computeActivityHeatmapColumnCapacity(0, 8, 2)).toBe(0);
+    expect(resolveActivityHeatmapGap(8)).toBe(2);
+    expect(resolveActivityHeatmapGap(10)).toBe(3);
+    expect(resolveActivityHeatmapGap(16)).toBe(4);
+    expect(computeActivityHeatmapBandCapacity(72, 7, 8, 2, 8)).toBe(1);
+    expect(computeActivityHeatmapBandCapacity(206, 7, 8, 2, 8)).toBe(2);
+    expect(computeActivityHeatmapBandCapacity(340, 7, 8, 2, 8)).toBe(4);
+    expect(computeAdaptiveActivityHeatmapGrid(237, 72)).toEqual({
+      rows: 4,
+      cols: 14,
+      cellPx: 14,
+      gapPx: 3,
+    });
+    expect(computeAdaptiveActivityHeatmapGrid(512, 72)).toEqual({
+      rows: 4,
+      cols: 30,
+      cellPx: 14,
+      gapPx: 3,
+    });
+    expect(computeAdaptiveActivityHeatmapGrid(237, 206)).toEqual({
+      rows: 12,
+      cols: 14,
+      cellPx: 14,
+      gapPx: 3,
+    });
+    expect(computeAdaptiveActivityHeatmapGrid(512, 206)).toEqual({
+      rows: 12,
+      cols: 30,
+      cellPx: 14,
+      gapPx: 3,
+    });
+    expect(computeAdaptiveActivityHeatmapGrid(512, 340)).toEqual({
+      rows: 20,
+      cols: 30,
+      cellPx: 14,
+      gapPx: 3,
+    });
+    expect(computeAdaptiveActivityHeatmapGrid(0, 0)).toEqual({
+      rows: 7,
+      cols: 1,
+      cellPx: 14,
+      gapPx: 3,
+    });
+    expect(computePomodoroCardMetrics(0, 0)).toEqual({
+      mode: "inline",
+      ringSize: 80,
+      strokeWidth: 6,
+      showRingMeta: true,
+    });
+    const compactPomodoro = computePomodoroCardMetrics(237, 124);
+    expect(compactPomodoro.mode).toBe("compact");
+    expect(compactPomodoro.showRingMeta).toBe(false);
+    expect(compactPomodoro.ringSize).toBeGreaterThanOrEqual(44);
+    expect(compactPomodoro.ringSize).toBeLessThanOrEqual(54);
+    const inlinePomodoro = computePomodoroCardMetrics(512, 124);
+    expect(inlinePomodoro.mode).toBe("inline");
+    expect(inlinePomodoro.ringSize).toBeGreaterThanOrEqual(60);
+    expect(inlinePomodoro.ringSize).toBeLessThanOrEqual(80);
+    const stackedPomodoro = computePomodoroCardMetrics(237, 258);
+    expect(stackedPomodoro.mode).toBe("stacked");
+    expect(stackedPomodoro.ringSize).toBeGreaterThanOrEqual(84);
+    expect(stackedPomodoro.ringSize).toBeLessThanOrEqual(128);
+    const spaciousPomodoro = computePomodoroCardMetrics(512, 258);
+    expect(spaciousPomodoro.mode).toBe("spacious");
+    expect(spaciousPomodoro.ringSize).toBeGreaterThanOrEqual(96);
+    expect(spaciousPomodoro.ringSize).toBeLessThanOrEqual(156);
+    const tallerPomodoro = computePomodoroCardMetrics(512, 392);
+    expect(tallerPomodoro.mode).toBe("spacious");
+    expect(tallerPomodoro.ringSize).toBeGreaterThan(spaciousPomodoro.ringSize);
+
+    const matrix = buildActivityHeatmapMatrix(
+      [
+        { date: "12-01", count: 0 },
+        { date: "12-02", count: 5 },
+        { date: "12-03", count: 20 },
+      ],
+      2,
+    );
+    expect(matrix.rows).toBe(2);
+    expect(matrix.cols).toBe(2);
+    expect(matrix.maxCount).toBe(20);
+    expect(matrix.cells).toHaveLength(4);
+    expect(matrix.cells[0]).toMatchObject({ row: 0, col: 0, level: 0, disabled: false });
+    expect(matrix.cells[2]).toMatchObject({ row: 0, col: 1, level: 4, disabled: false });
+    expect(matrix.cells[3]).toMatchObject({ row: 1, col: 1, day: null, disabled: true });
+
+    const tallMatrix = buildActivityHeatmapMatrix(
+      Array.from({ length: 12 }, (_, idx) => ({ date: `12-${idx + 1}`, count: idx })),
+      10,
+    );
+    expect(tallMatrix.rows).toBe(10);
+    expect(tallMatrix.cols).toBe(2);
+    expect(tallMatrix.cells).toHaveLength(20);
+
+    const overridden = buildActivityHeatmapMatrix([{ date: "12-01", count: 5 }], 1, 20);
+    expect(overridden.maxCount).toBe(20);
+    expect(overridden.cells[0]).toMatchObject({ level: 1 });
+
+    expect(computeTrendGeometry([]).coords).toEqual([]);
+    const single = computeTrendGeometry([{ label: "Mon", value: 12 }], 100, 40);
+    expect(single.coords).toHaveLength(1);
+    expect(single.linePath).toContain("M 6 ");
+    const flat = computeTrendGeometry(
+      [
+        { label: "A", value: 10 },
+        { label: "B", value: 10 },
+      ],
+      100,
+      40,
+    );
+    expect(flat.delta).toBe(0);
+    expect(flat.coords[0].y).toBe(flat.coords[1].y);
+
+    const trend = computeTrendGeometry(
+      [
+        { label: "D1", value: 10 },
+        { label: "D2", value: Number.NaN },
+        { label: "D3", value: 30 },
+      ],
+      120,
+      50,
+    );
+    expect(trend.min).toBe(0);
+    expect(trend.max).toBe(30);
+    expect(trend.delta).toBe(20);
+    expect(trend.areaPath.endsWith("Z")).toBe(true);
+
+    expect(computeChecklistStats([])).toEqual({ completed: 0, total: 0, percent: 0 });
+    expect(
+      computeChecklistStats([
+        { id: "1", label: "One", checked: true },
+        { id: "2", label: "Two", checked: false },
+        { id: "3", label: "Three", checked: true },
+      ]),
+    ).toEqual({ completed: 2, total: 3, percent: 67 });
   });
 });
 
 describe("first-screen data card SSR across desktop & mobile", () => {
   it.each(["desktop", "mobile"] as const)(
-    "renders ProgressBreakdownCard bento grid sizes and plain surface on %s",
+    "renders ProgressBreakdownCard 1x2 overview and 2x2 breakdown sizes on %s",
     (platform) => {
-      for (const size of ["auto", ...CARD_GRID_SIZES] as const) {
+      for (const size of PROGRESS_BREAKDOWN_LAYOUTS) {
         const html = renderInProvider(platform, () => (
           <ProgressBreakdownCard
             layout={size}
-            surface={size === "1x1" ? "plain" : "card"}
+            surface={size === "1x2" ? "plain" : "card"}
             title="Mastery"
             summary="64/100"
             value="64%"
@@ -144,6 +328,7 @@ describe("first-screen data card SSR across desktop & mobile", () => {
               { id: "calc", label: "Calculus", value: 40, max: 50, onClick: () => {} },
               { id: "la", label: "Linear Algebra", value: 24, max: 50 },
             ]}
+            footer={<button type="button">Details</button>}
           />
         ));
         expect(html).toContain('data-slot="progress-breakdown-card"');
@@ -152,30 +337,49 @@ describe("first-screen data card SSR across desktop & mobile", () => {
         expect(html).toContain('role="img"');
         expect(html).toContain('aria-label="Distribution 64 22 14"');
 
-        if (size === "1x1") {
+        if (size === "1x2") {
           expect(html).toContain('data-surface="plain"');
           expect(html).not.toContain("st-surface ");
-          expect(html).not.toContain("st-home-row");
-        } else if (size === "1x2") {
-          expect(html).toContain('data-surface="card"');
           expect(html).toContain("64/100");
+          expect(html).toContain("Overall rate");
+          expect(html).toContain("st-metric-tile");
           expect(html).not.toContain("st-home-row");
+          expect(html).not.toContain("Details");
         } else {
+          expect(html).toContain('data-surface="card"');
           expect(html).toContain("st-home-row");
           expect(html).toContain("Calculus");
           expect(html).toContain("80%");
-        }
-        if (size === "2x2") {
           expect(html).toContain("st-metric-tile");
+          expect(html).toContain("Details");
+          expect(html).toContain("auto-rows-[minmax(max-content,4.75rem)]");
+          expect(html).toContain("content-center");
         }
       }
+
+      const fourSubjectsHtml = renderInProvider(platform, () => (
+        <ProgressBreakdownCard
+          layout="2x2"
+          title="Mastery"
+          value="65%"
+          items={[
+            { id: "1", label: "Calculus", value: 40, max: 56 },
+            { id: "2", label: "Linear Algebra", value: 14, max: 24 },
+            { id: "3", label: "Probability", value: 10, max: 20 },
+            { id: "4", label: "General Studies", value: 16, max: 24 },
+          ]}
+        />
+      ));
+      expect(fourSubjectsHtml).toContain("@[420px]/st-card:grid-cols-2");
+      expect(fourSubjectsHtml).toContain("content-start auto-rows-max");
     },
   );
 
   it.each(["desktop", "mobile"] as const)(
-    "renders MetricCard bento grid sizes on %s",
+    "renders MetricCard supported sizes on %s",
     (platform) => {
-      for (const size of ["auto", ...CARD_GRID_SIZES] as const) {
+      expect(METRIC_LAYOUTS).toEqual(["1x1", "1x2"]);
+      for (const size of METRIC_LAYOUTS) {
         const html = renderInProvider(platform, () => (
           <MetricCard
             layout={size}
@@ -199,69 +403,62 @@ describe("first-screen data card SSR across desktop & mobile", () => {
         expect(html).toContain("42");
         expect(html).toContain("days");
 
-        if (size === "1x1" || size === "1x2") {
-          expect(html).not.toContain("2026-12-20");
-        } else {
-          expect(html).toContain("2026-12-20");
-        }
         if (size === "1x1") {
           expect(html).toContain('data-surface="plain"');
+          expect(html).not.toContain("6 weeks");
+          expect(html).not.toContain("2026-12-20");
+        } else {
+          expect(html).toContain('data-surface="card"');
+          expect(html).toContain("6 weeks");
+          expect(html).toContain("2026-12-20");
+          expect(html).toContain("st-metric-tile");
         }
       }
+
+      const withSlotsHtml = renderInProvider(platform, () => (
+        <MetricCard
+          layout="1x2"
+          title="Weekly accuracy"
+          value="86.4%"
+          details={[{ label: "Streak", value: "12 days" }]}
+          footer={<span>Updated</span>}
+          action={<button type="button">Details</button>}
+        />
+      ));
+      expect(withSlotsHtml).toContain("Streak");
+      expect(withSlotsHtml).toContain("Updated");
+      expect(withSlotsHtml).toContain("Details");
     },
   );
 
   it.each(["desktop", "mobile"] as const)(
-    "renders ActionListCard bento grid sizes, links, and empty state on %s",
+    "renders ActionListCard rows, links, and empty state on %s",
     (platform) => {
-      for (const size of ["auto", ...CARD_GRID_SIZES] as const) {
-        const html = renderInProvider(platform, () => (
-          <ActionListCard
-            layout={size}
-            title="Continue learning"
-            meta="12/40"
-            heading="Core Deck"
-            progress={{ value: 12, max: 40, ariaLabel: "Core Deck progress" }}
-            maxItems={3}
-            items={[
-              { id: "1", title: "Item One", subtitle: "Chapter 1", onClick: () => {} },
-              { id: "2", title: "Item Two", href: "#item-2", meta: "2d", progress: 75 },
-              { id: "3", title: "Item Three", subtitle: "Static row" },
-              { id: "4", title: "Item Four" },
-            ]}
-            actionLabel="Resume"
-            onAction={() => {}}
-          />
-        ));
-        expect(html).toContain('data-slot="action-list-card"');
-        expect(html).toContain(`data-layout="${size}"`);
-        expect(html).toContain("Core Deck");
-        expect(html).toContain("st-action-list-cta");
-
-        if (size === "1x1") {
-          expect(html).not.toContain("Item One");
-        } else if (size === "1x2") {
-          expect(html).toContain("Item One");
-          expect(html).not.toContain("hidden min-w-0");
-          expect(html).toContain("basis-full");
-          expect(html).not.toContain("Item Three");
-        } else {
-          expect(html).toContain("Item One");
-          expect(html).toContain('href="#item-2"');
-          expect(html).toContain('data-static="true"');
-          expect(html).toContain("Item Three");
-          expect(html).not.toContain("Item Four");
-        }
-      }
-
-      const itemOnlyCompactHtml = renderInProvider(platform, () => (
+      const html = renderInProvider(platform, () => (
         <ActionListCard
-          layout="1x1"
-          title="Quick Picks"
-          items={[{ id: "1", title: "Item One", onClick: () => {} }]}
+          title="Continue learning"
+          meta="12/40"
+          heading="Core Deck"
+          progress={{ value: 12, max: 40, ariaLabel: "Core Deck progress" }}
+          maxItems={3}
+          items={[
+            { id: "1", title: "Item One", subtitle: "Chapter 1", onClick: () => {} },
+            { id: "2", title: "Item Two", href: "#item-2", meta: "2d", progress: 75 },
+            { id: "3", title: "Item Three", subtitle: "Static row" },
+            { id: "4", title: "Item Four" },
+          ]}
+          actionLabel="Resume"
+          onAction={() => {}}
         />
       ));
-      expect(itemOnlyCompactHtml).toContain("Item One");
+      expect(html).toContain('data-slot="action-list-card"');
+      expect(html).toContain("Core Deck");
+      expect(html).toContain("st-action-list-cta");
+      expect(html).toContain("Item One");
+      expect(html).toContain('href="#item-2"');
+      expect(html).toContain('data-static="true"');
+      expect(html).toContain("Item Three");
+      expect(html).not.toContain("Item Four");
 
       const emptyHtml = renderInProvider(platform, () => (
         <ActionListCard title="Due today" items={[]} emptyText="All caught up" />
@@ -271,58 +468,42 @@ describe("first-screen data card SSR across desktop & mobile", () => {
   );
 
   it.each(["desktop", "mobile"] as const)(
-    "renders QuickSearchCard bento grid sizes and groups on %s",
+    "renders QuickSearchCard compact form with grouped or flat chips on %s",
     (platform) => {
-      for (const size of ["auto", ...CARD_GRID_SIZES] as const) {
-        const html = renderInProvider(platform, () => (
-          <QuickSearchCard
-            layout={size}
-            title="Quick search"
-            value="integral"
-            placeholder="Search topics..."
-            submitLabel="Find"
-            groups={[
-              {
-                id: "hot",
-                label: "Popular",
-                items: ["Limits", { value: "eigen", label: "Eigen" }],
-              },
-            ]}
-          />
-        ));
-        expect(html).toContain('data-slot="quick-search-card"');
-        expect(html).toContain(`data-layout="${size}"`);
-        expect(html).toContain("Quick search");
-        expect(html).toContain('value="integral"');
-        expect(html).toContain("Limits");
-        expect(html).toContain("Eigen");
+      const html = renderInProvider(platform, () => (
+        <QuickSearchCard
+          title="Quick search"
+          value="integral"
+          placeholder="Search topics..."
+          submitLabel="Find"
+          groups={[
+            {
+              id: "hot",
+              label: "Popular",
+              items: ["Limits", { value: "eigen", label: "Eigen" }],
+            },
+          ]}
+        />
+      ));
+      expect(html).toContain('data-slot="quick-search-card"');
+      expect(html).toContain("Quick search");
+      expect(html).toContain('value="integral"');
+      expect(html).toContain("Limits");
+      expect(html).toContain("Eigen");
+      expect(html).toContain("Find");
+      expect(html).not.toContain("Popular");
 
-        if (size === "1x1") {
-          expect(html).not.toContain(">Find<");
-          expect(html).not.toContain("Popular");
-        } else if (size === "1x2") {
-          expect(html).toContain("Find");
-          expect(html).not.toContain("Popular");
-        } else {
-          expect(html).toContain("Popular");
-          expect(html).toContain("Find");
-        }
-      }
-
-      const flatSizes: readonly CardGridSize[] = ["1x1", "2x1"];
-      for (const size of flatSizes) {
-        const flatHtml = renderInProvider(platform, () => (
-          <QuickSearchCard
-            layout={size}
-            defaultValue="series"
-            suggestions={["Taylor", "Fourier"]}
-            submitLabel={null}
-          />
-        ));
-        expect(flatHtml).toContain(`data-layout="${size}"`);
-        expect(flatHtml).toContain("Taylor");
-        expect(flatHtml).toContain("Fourier");
-      }
+      const flatHtml = renderInProvider(platform, () => (
+        <QuickSearchCard
+          surface="plain"
+          defaultValue="series"
+          suggestions={["Taylor", "Fourier"]}
+          submitLabel={null}
+        />
+      ));
+      expect(flatHtml).toContain('data-surface="plain"');
+      expect(flatHtml).toContain("Taylor");
+      expect(flatHtml).toContain("Fourier");
     },
   );
 
@@ -361,6 +542,143 @@ describe("first-screen data card SSR across desktop & mobile", () => {
       expect(staticHtml).toContain('data-slot="callout-card"');
       expect(staticHtml).toContain('data-surface="plain"');
       expect(staticHtml).not.toContain('data-interactive="true"');
+    },
+  );
+
+  it.each(["desktop", "mobile"] as const)(
+    "renders ActivityHeatmapCard, TrendCard, QuickNoteCard, and ChecklistCard on %s",
+    (platform) => {
+      const heatmapHtml = renderInProvider(platform, () => (
+        <ActivityHeatmapCard
+          title="Study activity"
+          summary="14d streak"
+          showLegend
+          legendLowLabel="Less"
+          legendHighLabel="More"
+          days={[
+            { date: "12-18", count: 0 },
+            { date: "12-19", count: 6 },
+            { date: "12-20", count: 14 },
+          ]}
+        />
+      ));
+      expect(heatmapHtml).toContain('data-slot="activity-heatmap-card"');
+      expect(heatmapHtml).toContain('data-layout="1x2"');
+      expect(heatmapHtml).toContain("grid-template-rows:repeat(7, 12px)");
+      expect(heatmapHtml).toContain("grid-template-columns:repeat(1, 12px)");
+      expect(heatmapHtml).toContain('role="grid"');
+
+      const fixedHtml = renderInProvider(platform, () => (
+        <ActivityHeatmapCard
+          title="Fixed cell"
+          cellSize={10}
+          days={[
+            { date: "12-19", count: 4 },
+            { date: "12-20", count: 8 },
+          ]}
+        />
+      ));
+      expect(fixedHtml).toContain("grid-template-rows:repeat(7, 10px)");
+      expect(fixedHtml).toContain("grid-template-columns:repeat(1, 10px)");
+      expect(fixedHtml).toContain("gap:3px");
+      expect(heatmapHtml).toContain('role="gridcell"');
+      expect(heatmapHtml).toContain("14d streak");
+      expect(heatmapHtml).toContain("st-heatmap-legend-dot");
+
+      for (const size of TREND_LAYOUTS) {
+        for (const kind of ["line", "bar"] as const) {
+          const trendHtml = renderInProvider(platform, () => (
+            <TrendCard
+              layout={size}
+              kind={kind}
+              title="Daily practice"
+              value={38}
+              unit="Qs"
+              delta="+22%"
+              caption="10-day avg"
+              points={[
+                { label: "12-18", value: 20 },
+                { label: "12-19", value: 28 },
+                { label: "12-20", value: 38 },
+              ]}
+            />
+          ));
+          expect(trendHtml).toContain('data-slot="trend-card"');
+          expect(trendHtml).toContain(`data-layout="${size}"`);
+          expect(trendHtml).toContain(`data-kind="${kind}"`);
+          expect(trendHtml).toContain('role="img"');
+          expect(trendHtml).not.toContain('preserveAspectRatio="none"');
+          expect(trendHtml).toContain("+22%");
+        }
+      }
+
+      const noteHtml = renderInProvider(platform, () => (
+        <QuickNoteCard title="Study memo" defaultValue="Check Taylor remainder" maxLength={120} />
+      ));
+      expect(noteHtml).toContain('data-slot="quick-note-card"');
+      expect(noteHtml).toContain("22/120");
+      expect(noteHtml).toContain("Check Taylor remainder");
+
+      const checklistHtml = renderInProvider(platform, () => (
+        <ChecklistCard
+          title="Today's goals"
+          items={[
+            { id: "1", label: "Limits drill", checked: true, meta: "15m" },
+            { id: "2", label: "Review mistakes", checked: false },
+          ]}
+          onToggleItem={() => {}}
+          onAddItem={() => {}}
+        />
+      ));
+      expect(checklistHtml).toContain('data-slot="checklist-card"');
+      expect(checklistHtml).toContain("1/2");
+      expect(checklistHtml).toContain('role="checkbox"');
+      expect(checklistHtml).toContain('aria-checked="true"');
+      expect(checklistHtml).toContain('aria-checked="false"');
+      expect(checklistHtml).toContain("st-checklist-add-input");
+      expect(checklistHtml).toContain("content-start auto-rows-max");
+      expect(checklistHtml).toContain("@[720px]/st-card:grid-cols-3");
+
+      const settingsHtml = renderInProvider(platform, () => (
+        <MetricCard
+          layout="1x1"
+          title="Countdown"
+          value={42}
+          onCardClick={() => {}}
+          cardClickAriaLabel="Open countdown settings"
+          headerAction={
+            <CardSettingsDialog
+              open
+              title="Countdown settings"
+              description="Configure target date"
+              doneLabel="Done"
+              onReset={() => {}}
+            >
+              <CardSettingsField label="Target date" inline>
+                <input type="date" value="2026-12-20" />
+              </CardSettingsField>
+            </CardSettingsDialog>
+          }
+        />
+      ));
+      expect(settingsHtml).toContain('data-interactive="true"');
+      expect(settingsHtml).toContain('role="button"');
+      expect(settingsHtml).toContain('aria-label="Open countdown settings"');
+      expect(settingsHtml).toContain("st-card-settings-trigger");
+      expect(settingsHtml).toContain("data-card-settings-trigger");
+      expect(settingsHtml).toContain("st-card-settings-dialog");
+      expect(settingsHtml).toContain("Countdown settings");
+      expect(settingsHtml).toContain('data-slot="card-settings-field"');
+      expect(settingsHtml).toContain("Target date");
+      expect(settingsHtml).toContain("Done");
+
+      const directClickDialogHtml = renderInProvider(platform, () => (
+        <CardSettingsDialog trigger={null} open title="Direct settings">
+          <span>Body</span>
+        </CardSettingsDialog>
+      ));
+      expect(directClickDialogHtml).not.toContain("data-card-settings-trigger");
+      expect(directClickDialogHtml).toContain("Direct settings");
     },
   );
 });
@@ -504,11 +822,10 @@ describe("card layout customizer pure helpers & SSR", () => {
     expect(customDialogHtml).not.toContain("st-dialog-close-icon");
   });
 
-  it("honors explicit columns={1} on 2x2 ActionListCard and forwards native aria attributes on CalloutCard", () => {
+  it("honors explicit columns={1} on ActionListCard and forwards native aria attributes on CalloutCard", () => {
     const html = renderInProvider("desktop", () => (
       <ActionListCard
-        title="Single Column 2x2"
-        layout="2x2"
+        title="Single Column"
         columns={1}
         items={[
           { id: "a", title: "First" },
@@ -519,17 +836,47 @@ describe("card layout customizer pure helpers & SSR", () => {
     expect(html).toContain("flex flex-col gap-1.5");
     expect(html).not.toContain("grid-cols-2");
 
-    const default2x2Html = renderInProvider("desktop", () => (
+    const defaultAutoHtml = renderInProvider("desktop", () => (
       <ActionListCard
-        title="Auto Grid 2x2"
-        layout="2x2"
+        title="Auto Grid"
         items={[
           { id: "a", title: "First" },
           { id: "b", title: "Second" },
         ]}
       />
     ));
-    expect(default2x2Html).toContain("grid-cols-2");
+    expect(defaultAutoHtml).toContain("grid-cols-2");
+
+    for (const singleColLayout of ["2x1", "3x1", "4x1", "5x1"] as const) {
+      const tallHtml = renderInProvider("desktop", () => (
+        <ActionListCard
+          title="Tall Single Column"
+          layout={singleColLayout}
+          items={[
+            { id: "a", title: "First" },
+            { id: "b", title: "Second" },
+          ]}
+        />
+      ));
+      expect(tallHtml).toContain(`data-layout="${singleColLayout}"`);
+      expect(tallHtml).toContain("flex flex-col gap-1.5");
+      expect(tallHtml).not.toContain("grid-cols-2");
+    }
+
+    for (const wideLayout of ["2x2", "3x2", "4x2"] as const) {
+      const wideHtml = renderInProvider("desktop", () => (
+        <ActionListCard
+          title="Wide Grid"
+          layout={wideLayout}
+          items={[
+            { id: "a", title: "First" },
+            { id: "b", title: "Second" },
+          ]}
+        />
+      ));
+      expect(wideHtml).toContain(`data-layout="${wideLayout}"`);
+      expect(wideHtml).toContain("@[440px]/st-card:grid-cols-2");
+    }
 
     const linkCalloutHtml = renderInProvider("desktop", () => (
       <CalloutCard
@@ -540,6 +887,7 @@ describe("card layout customizer pure helpers & SSR", () => {
       />
     ));
     expect(linkCalloutHtml).toContain('aria-label="Open menu link"');
+    expect(linkCalloutHtml).toContain("@container/st-card");
     expect(linkCalloutHtml).toContain('aria-haspopup="menu"');
 
     const btnCalloutHtml = renderInProvider("desktop", () => (

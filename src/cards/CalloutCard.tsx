@@ -67,7 +67,7 @@ export function CalloutCard(props: CalloutCardProps) {
       </Show>
       <span class="text-sm font-semibold text-st-foreground">{props.title}</span>
       <Show when={props.description !== undefined}>
-        <span class="max-w-xs text-xs leading-relaxed text-st-subtle-foreground">
+        <span class="max-w-xs text-xs leading-relaxed text-st-subtle-foreground @[380px]/st-card:max-w-md">
           {props.description}
         </span>
       </Show>
@@ -89,7 +89,11 @@ export function CalloutCard(props: CalloutCardProps) {
               {...rest}
               data-slot="callout-card"
               data-surface={surfaceMode()}
-              class={["st-callout-card", surfaceMode() === "card" ? "st-surface" : "", props.class]}
+              class={[
+                "@container/st-card st-callout-card",
+                surfaceMode() === "card" ? "st-surface" : "",
+                props.class,
+              ]}
             >
               {renderBody()}
             </section>
@@ -106,7 +110,7 @@ export function CalloutCard(props: CalloutCardProps) {
             data-surface={surfaceMode()}
             data-interactive="true"
             class={[
-              "st-plain-button st-callout-card",
+              "@container/st-card st-plain-button st-callout-card",
               surfaceMode() === "card" ? "st-surface" : "",
               props.class,
             ]}
@@ -128,7 +132,7 @@ export function CalloutCard(props: CalloutCardProps) {
         data-surface={surfaceMode()}
         data-interactive={props.disabled ? undefined : "true"}
         class={[
-          "st-plain-button st-callout-card",
+          "@container/st-card st-plain-button st-callout-card",
           surfaceMode() === "card" ? "st-surface" : "",
           props.class,
         ]}

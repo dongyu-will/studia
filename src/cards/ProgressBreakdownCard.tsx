@@ -2,7 +2,7 @@ import type { JSX } from "@solidjs/web";
 import { createMemo, For, omit, Show } from "solid-js";
 import { Button } from "../components/Button/Button";
 import { Meter, MeterIndicator, MeterTrack, type MeterTone } from "../components/Meter/Meter";
-import type { CardLayout } from "./cardGridSize";
+import { createCardBoxSize, mergeElementRefs } from "./cardContainerSize";
 
 export type ProgressSegmentTone = "accent" | "success" | "warning" | "destructive" | "neutral";
 
@@ -29,7 +29,10 @@ export interface ProgressBreakdownItem {
   onClick?: () => void;
 }
 
-export type ProgressBreakdownLayout = CardLayout;
+export const PROGRESS_BREAKDOWN_LAYOUTS = ["1x2", "2x2"] as const;
+export type ProgressBreakdownLayout =
+  | (typeof PROGRESS_BREAKDOWN_LAYOUTS)[number]
+  | (`${number}x${number}` & {});
 
 export interface ProgressBreakdownCardProps extends Omit<JSX.HTMLAttributes<HTMLElement>, "title"> {
   title: JSX.Element;
@@ -119,7 +122,10 @@ export function ProgressBreakdownCard(props: ProgressBreakdownCardProps) {
   );
 
   const surfaceMode = () => props.surface ?? "card";
-  const layoutMode = () => props.layout ?? "auto";
+  const layoutMode = (): ProgressBreakdownLayout => props.layout ?? "2x2";
+  const cardBox = createCardBoxSize();
+  const showBreakdown = () =>
+    cardBox.size().height > 0 ? cardBox.size().height >= 180 : layoutMode() === "2x2";
   const computedSegments = createMemo(() => computeProgressSegments(props.segments ?? []));
   const hasSegments = () => computedSegments().length > 0;
   const hasItems = () => (props.items?.length ?? 0) > 0;
@@ -131,8 +137,8 @@ export function ProgressBreakdownCard(props: ProgressBreakdownCardProps) {
     return segs.map((s) => `${s.label} ${s.value}`).join(", ");
   });
 
-  const renderHeader = (options?: { showSummary?: boolean; hideSummaryBelowSm?: boolean }) => (
-    <div class="flex items-center justify-between gap-2">
+  const renderHeader = () => (
+    <div class="flex shrink-0 items-center justify-between gap-2">
       <span class="flex min-w-0 items-center gap-1.5 text-sm font-semibold text-st-foreground">
         <Show when={props.icon !== undefined}>
           <span class="flex shrink-0 items-center text-st-accent-text" aria-hidden="true">
@@ -141,29 +147,41 @@ export function ProgressBreakdownCard(props: ProgressBreakdownCardProps) {
         </Show>
         <span class="truncate">{props.title}</span>
       </span>
-      <Show when={props.summary !== undefined && options?.showSummary !== false}>
-        <span
-          class={[
-            "shrink-0 truncate text-xs font-normal text-st-subtle-foreground tabular-nums",
-            options?.hideSummaryBelowSm ? "hidden @[220px]/st-card:inline" : "",
-          ]}
-        >
+      <Show when={props.summary !== undefined}>
+        <span class="shrink-0 truncate text-xs font-normal text-st-subtle-foreground tabular-nums">
           {props.summary}
         </span>
       </Show>
     </div>
   );
 
-  const renderLegend = () => (
+  const renderSegmentTiles = () => (
     <Show when={hasSegments()}>
-      <div class="flex flex-wrap items-center gap-x-3.5 gap-y-1 text-xs text-st-muted tabular-nums">
+      <div
+        class={[
+          "grid gap-1.5",
+          computedSegments().length >= 3
+            ? "grid-cols-3"
+            : computedSegments().length === 2
+              ? "grid-cols-2"
+              : "grid-cols-1",
+        ]}
+      >
         <For each={computedSegments()}>
           {(seg) => (
-            <span class="inline-flex items-center gap-1.5">
-              <span class="st-breakdown-dot" data-tone={seg.tone ?? "accent"} aria-hidden="true" />
-              <span>{seg.label}</span>
-              <strong class="font-semibold text-st-foreground">{seg.value}</strong>
-            </span>
+            <div class="st-metric-tile min-w-0 px-1.5 py-1 @[340px]/st-card:px-2 @[340px]/st-card:py-1.5 @[460px]/st-card:min-w-[5.25rem]">
+              <span class="inline-flex min-w-0 items-center gap-1 text-xs leading-tight text-st-subtle-foreground">
+                <span
+                  class="st-breakdown-dot"
+                  data-tone={seg.tone ?? "accent"}
+                  aria-hidden="true"
+                />
+                <span class="truncate">{seg.label}</span>
+              </span>
+              <span class="text-sm leading-tight font-semibold text-st-foreground tabular-nums">
+                {seg.value}
+              </span>
+            </div>
           )}
         </For>
       </div>
@@ -193,7 +211,7 @@ export function ProgressBreakdownCard(props: ProgressBreakdownCardProps) {
     const metaText = () =>
       item.meta ?? (item.max !== undefined ? `${item.value}/${item.max}` : undefined);
     const rowBody = (
-      <div class="flex w-full min-w-0 flex-col gap-1.5">
+      <div class="flex w-full min-w-0 flex-col gap-1">
         <div class="flex items-center justify-between gap-2 text-xs">
           <span class="flex min-w-0 items-center gap-1.5 font-medium text-st-foreground">
             <Show when={item.icon !== undefined}>
@@ -226,7 +244,10 @@ export function ProgressBreakdownCard(props: ProgressBreakdownCardProps) {
     );
 
     return (
-      <Show when={item.onClick !== undefined} fallback={<div class="py-0.5">{rowBody}</div>}>
+      <Show
+        when={item.onClick !== undefined}
+        fallback={<div class="flex items-center py-0.5">{rowBody}</div>}
+      >
         <Button
           unstyled
           type="button"
@@ -239,146 +260,62 @@ export function ProgressBreakdownCard(props: ProgressBreakdownCardProps) {
     );
   };
 
-  const renderBreakdownList = (scrollable = false) => (
-    <Show when={hasItems()}>
-      <div
-        class={[
-          "flex min-h-0 flex-col gap-2",
-          scrollable ? "flex-1 overflow-y-auto pr-0.5" : "justify-center",
-        ]}
-      >
-        <For each={props.items ?? []}>{(item) => renderItemRow(item)}</For>
-      </div>
-    </Show>
-  );
+  const itemsGridClass = () => {
+    const count = props.items?.length ?? 0;
+    if (count >= 4) {
+      return "grid min-h-0 flex-1 content-start auto-rows-max grid-cols-1 gap-1.5 overflow-y-auto pt-0.5 pr-0.5 @[420px]/st-card:grid-cols-2";
+    }
+    return "grid min-h-0 flex-1 content-center auto-rows-[minmax(max-content,4.75rem)] grid-cols-1 gap-1.5 overflow-y-auto pt-0.5 pr-0.5";
+  };
 
-  const is1x1 = () => layoutMode() === "1x1";
-  const is1x2 = () => layoutMode() === "1x2";
-  const is2x1 = () => layoutMode() === "2x1";
-  const is2x2 = () => layoutMode() === "2x2";
+  const showItems = () => showBreakdown() && hasItems();
+  const showFooter = () => showBreakdown() && props.footer !== undefined;
 
   return (
     <section
       {...rest}
+      ref={mergeElementRefs(rest.ref, cardBox.ref)}
       data-slot="progress-breakdown-card"
       data-surface={surfaceMode()}
       data-layout={layoutMode()}
       class={[
-        "@container/st-card st-home-card gap-3",
+        "@container/st-card st-home-card gap-1.5",
+        !showItems() && !showFooter() ? "justify-between" : "",
         surfaceMode() === "card" ? "st-surface" : "",
         props.class,
       ]}
     >
-      <Show
-        when={!is1x1()}
-        fallback={
-          <div class="flex min-h-0 flex-1 flex-col justify-between gap-2">
-            {renderHeader({ showSummary: false })}
-            <div class="flex min-w-0 flex-col gap-1">
-              <span class="text-[32px] leading-none font-semibold tracking-[-0.03em] text-st-foreground tabular-nums">
-                {props.value}
+      {renderHeader()}
+
+      <div class={["flex flex-col gap-1.5", !hasSegments() && !showItems() ? "my-auto" : ""]}>
+        <div class="flex flex-col gap-1.5 @[380px]/st-card:flex-row @[380px]/st-card:items-end @[380px]/st-card:justify-between @[380px]/st-card:gap-3">
+          <div class="flex min-w-0 items-baseline justify-between gap-2 @[380px]/st-card:flex-col @[380px]/st-card:items-start @[380px]/st-card:justify-end @[380px]/st-card:gap-0.5">
+            <span class="shrink-0 text-[24px] leading-none font-semibold tracking-[-0.03em] text-st-foreground tabular-nums @[260px]/st-card:text-[30px] @[440px]/st-card:text-[34px]">
+              {props.value}
+            </span>
+            <Show when={props.subtitle !== undefined}>
+              <span class="min-w-0 truncate text-xs font-medium text-st-subtle-foreground">
+                {props.subtitle}
               </span>
-              <Show when={props.subtitle !== undefined}>
-                <span class="truncate text-xs font-medium text-st-subtle-foreground">
-                  {props.subtitle}
-                </span>
-              </Show>
-            </div>
-            {renderDistributionBar()}
+            </Show>
           </div>
-        }
-      >
-        <Show
-          when={!is1x2()}
-          fallback={
-            <div class="flex min-h-0 flex-1 flex-col justify-between gap-2">
-              {renderHeader()}
-              <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-                <span class="shrink-0 text-[34px] leading-none font-semibold tracking-[-0.03em] text-st-foreground tabular-nums">
-                  {props.value}
-                </span>
-                {renderLegend()}
-              </div>
-              {renderDistributionBar()}
+          <Show when={hasSegments()}>
+            <div class="w-full min-w-0 @[380px]/st-card:w-auto @[380px]/st-card:max-w-[65%] @[380px]/st-card:shrink-0">
+              {renderSegmentTiles()}
             </div>
-          }
-        >
-          <div
-            class={[
-              "grid min-h-0 flex-1 gap-3.5",
-              is2x2() && hasItems()
-                ? "grid-cols-1 @[460px]/st-card:grid-cols-[minmax(0,0.95fr)_minmax(0,1.15fr)] @[460px]/st-card:items-stretch"
-                : layoutMode() === "auto" && hasItems()
-                  ? "grid-cols-1 @[520px]/st-card:grid-cols-[minmax(0,0.95fr)_minmax(0,1.15fr)] @[520px]/st-card:items-stretch"
-                  : "grid-cols-1",
-            ]}
-          >
-            <div
-              class={["flex min-h-0 flex-col gap-2.5", is2x1() ? "shrink-0" : "justify-between"]}
-            >
-              {renderHeader({ hideSummaryBelowSm: is2x1() })}
-
-              <div class="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
-                <span
-                  class={[
-                    "leading-none font-semibold tracking-[-0.03em] text-st-foreground tabular-nums",
-                    is2x1()
-                      ? "text-[34px]"
-                      : is2x2()
-                        ? "text-[38px] @[460px]/st-card:text-[44px]"
-                        : "text-[36px] @[420px]/st-card:text-[42px]",
-                  ]}
-                >
-                  {props.value}
-                </span>
-                <Show when={props.subtitle !== undefined}>
-                  <span class="text-xs font-medium text-st-subtle-foreground">
-                    {props.subtitle}
-                  </span>
-                </Show>
-              </div>
-
-              <Show when={is2x2() && hasSegments()} fallback={renderLegend()}>
-                <div
-                  class={[
-                    "grid gap-1.5",
-                    computedSegments().length >= 3
-                      ? "grid-cols-3"
-                      : computedSegments().length === 2
-                        ? "grid-cols-2"
-                        : "grid-cols-1",
-                  ]}
-                >
-                  <For each={computedSegments()}>
-                    {(seg) => (
-                      <div class="st-metric-tile px-2.5 py-2">
-                        <span class="inline-flex items-center gap-1 text-xs text-st-subtle-foreground">
-                          <span
-                            class="st-breakdown-dot"
-                            data-tone={seg.tone ?? "accent"}
-                            aria-hidden="true"
-                          />
-                          <span class="truncate">{seg.label}</span>
-                        </span>
-                        <span class="text-lg leading-none font-semibold text-st-foreground tabular-nums">
-                          {seg.value}
-                        </span>
-                      </div>
-                    )}
-                  </For>
-                </div>
-              </Show>
-
-              {renderDistributionBar()}
-            </div>
-
-            {renderBreakdownList(is2x1() || is2x2())}
-          </div>
-
-          <Show when={props.footer !== undefined}>
-            <div class="flex shrink-0 items-center justify-end">{props.footer}</div>
           </Show>
-        </Show>
+        </div>
+        {renderDistributionBar()}
+      </div>
+
+      <Show when={showItems()}>
+        <div class={itemsGridClass()}>
+          <For each={props.items ?? []}>{(item) => renderItemRow(item)}</For>
+        </div>
+      </Show>
+
+      <Show when={showFooter()}>
+        <div class="flex shrink-0 items-center justify-end">{props.footer}</div>
       </Show>
     </section>
   );
