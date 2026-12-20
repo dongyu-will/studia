@@ -24,8 +24,9 @@
     transition:
       background-color var(--st-motion-hover) var(--st-ease-state),
       border-color var(--st-motion-hover) var(--st-ease-state),
-      transform var(--st-motion-hover) var(--st-ease-state),
+      color var(--st-motion-hover) var(--st-ease-state),
       opacity var(--st-motion-hover) var(--st-ease-state),
+      transform var(--st-motion-hover) var(--st-ease-state),
       box-shadow var(--st-motion-hover) var(--st-ease-state);
   }
 
@@ -88,7 +89,9 @@
     border: 1px solid transparent;
     transition:
       background-color var(--st-motion-hover) var(--st-ease-state),
+      border-color var(--st-motion-hover) var(--st-ease-state),
       color var(--st-motion-hover) var(--st-ease-state),
+      opacity var(--st-motion-hover) var(--st-ease-state),
       transform var(--st-motion-hover) var(--st-ease-state),
       box-shadow var(--st-motion-hover) var(--st-ease-state);
   }
@@ -224,8 +227,9 @@
       [data-pending],
       :disabled
     ):active {
-    transform: scale(0.985);
+    transform: scale(var(--st-press-scale));
     transition-duration: var(--st-motion-press);
+    transition-timing-function: var(--st-ease-state);
   }
 
   :is(.st-button, .st-button-primary, .st-button-secondary, .st-button-ghost):is(

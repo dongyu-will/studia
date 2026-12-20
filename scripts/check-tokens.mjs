@@ -17,7 +17,7 @@ const cssFiles = collectCssFiles(STYLES_DIR);
 const violations = [];
 
 for (const file of cssFiles) {
-  const rel = relative(ROOT, file);
+  const rel = relative(ROOT, file).replaceAll("\\", "/");
   const allowHex = rel === "src/styles/tokens.css";
   const lines = readFileSync(file, "utf8").split("\n");
   let braceDepth = 0;

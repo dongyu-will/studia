@@ -249,10 +249,10 @@
     color: var(--st-subtle-foreground);
     cursor: pointer;
     transition:
-      background-color 120ms ease,
-      color 120ms ease,
-      box-shadow 120ms ease,
-      transform 100ms ease;
+      background-color var(--st-motion-hover) var(--st-ease-state),
+      color var(--st-motion-hover) var(--st-ease-state),
+      box-shadow var(--st-motion-hover) var(--st-ease-state),
+      transform var(--st-motion-hover) var(--st-ease-state);
   }
 
   @media (hover: hover) {
@@ -265,10 +265,13 @@
     }
   }
 
-  :where([data-slot="number-input-decrement"], [data-slot="number-input-increment"]):active:not(
-      [data-disabled]
-    ) {
-    transform: scale(0.94);
+  :where([data-slot="number-input-decrement"], [data-slot="number-input-increment"]):not(
+      [data-disabled],
+      :disabled
+    ):active {
+    transform: scale(var(--st-press-scale));
+    transition-duration: var(--st-motion-press);
+    transition-timing-function: var(--st-ease-state);
   }
 
   :where(
@@ -301,11 +304,36 @@
     box-shadow: none;
   }
 
+  /* Native @ui-sdk switch glide (Studia <Switch> manages its own spring thumb) */
+  [data-slot="switch"]:not(.st-switch) {
+    transition:
+      background-color var(--st-motion-state) var(--st-ease-state),
+      border-color var(--st-motion-state) var(--st-ease-state);
+  }
+
+  [data-slot="switch-thumb"]:not(.st-switch-thumb) {
+    translate: 0 0;
+    transition: background-color var(--st-motion-state) var(--st-ease-state);
+  }
+
+  [data-slot="switch-thumb"]:not(.st-switch-thumb)[data-checked] {
+    margin-inline-start: 0;
+    translate: calc(2rem - 0.75rem - 6px) 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    [data-slot="switch-thumb"]:not(.st-switch-thumb) {
+      transition:
+        translate var(--st-motion-state) var(--st-ease-enter),
+        background-color var(--st-motion-state) var(--st-ease-state);
+    }
+  }
+
   /* Collapsible, Progress, Meter, Separator, Slider */
   :where([data-slot="collapsible-panel"]) {
     height: var(--collapsible-panel-height);
     overflow: hidden;
-    transition: height 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    transition: height var(--st-motion-disclosure) var(--st-ease-disclosure);
   }
 
   :where([data-slot="collapsible-panel"]):is([data-starting-style], [data-ending-style]) {
@@ -328,7 +356,7 @@
   :where([data-slot="progress-indicator"]) {
     border-radius: 9999px;
     background-color: var(--st-accent-text);
-    transition: width 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    transition: width var(--st-motion-disclosure) var(--st-ease-disclosure);
   }
 
   :where([data-slot="meter"]) {
@@ -347,7 +375,7 @@
   :where([data-slot="meter-indicator"]) {
     border-radius: 9999px;
     background-color: var(--st-accent);
-    transition: width 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    transition: width var(--st-motion-disclosure) var(--st-ease-disclosure);
   }
 
   :where([data-slot="separator"]) {
@@ -516,6 +544,194 @@
   /* Floating overlays & menus */
   :where([data-slot="tooltip-content"]):is([data-ending-style], [data-closed]) {
     pointer-events: none;
+  }
+
+  /* Unified @ui-sdk overlay motion (zero-specificity so consumer modifiers override cleanly) */
+  :where([data-slot="dialog-backdrop"], [data-slot="alert-dialog-backdrop"]) {
+    transition: opacity var(--st-motion-enter) var(--st-ease-state);
+  }
+
+  :where([data-slot="dialog-backdrop"], [data-slot="alert-dialog-backdrop"]):where(
+    [data-starting-style]:not([data-motion-instant]),
+    [data-ending-style]
+  ) {
+    opacity: 0;
+  }
+
+  :where([data-slot="dialog-backdrop"], [data-slot="alert-dialog-backdrop"]):where(
+    [data-ending-style]
+  ) {
+    transition-duration: var(--st-motion-exit);
+    transition-timing-function: var(--st-ease-exit);
+  }
+
+  :where([data-slot="dialog-content"], [data-slot="alert-dialog-content"]):where(
+    :not(.st-mobile-dialog-sheet)
+  ) {
+    transform-origin: center;
+    transition: opacity var(--st-motion-state) var(--st-ease-state);
+  }
+
+  :where([data-slot="dialog-content"], [data-slot="alert-dialog-content"]):where(
+      :not(.st-mobile-dialog-sheet)
+    ):where([data-starting-style]:not([data-motion-instant]), [data-ending-style]) {
+    opacity: 0;
+  }
+
+  :where([data-slot="dialog-content"], [data-slot="alert-dialog-content"]):where(
+      :not(.st-mobile-dialog-sheet)
+    ):where([data-ending-style]) {
+    transition-duration: var(--st-motion-exit);
+    transition-timing-function: var(--st-ease-exit);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :where([data-slot="dialog-content"], [data-slot="alert-dialog-content"]):where(
+      :not(.st-mobile-dialog-sheet)
+    ) {
+      transition:
+        opacity var(--st-motion-enter) var(--st-ease-state),
+        scale var(--st-motion-slow) var(--st-ease-enter);
+    }
+
+    :where([data-slot="dialog-content"], [data-slot="alert-dialog-content"]):where(
+        :not(.st-mobile-dialog-sheet)
+      ):where([data-starting-style]:not([data-motion-instant])) {
+      scale: 0.98;
+    }
+
+    :where([data-slot="dialog-content"], [data-slot="alert-dialog-content"]):where(
+        :not(.st-mobile-dialog-sheet)
+      ):where([data-ending-style]) {
+      scale: 0.99;
+      transition-duration: var(--st-motion-exit);
+      transition-timing-function: var(--st-ease-exit);
+    }
+  }
+
+  :where(
+    [data-slot="popover-content"],
+    [data-slot="menu-content"],
+    [data-slot="trigger-menu-content"],
+    [data-slot="hover-card-content"],
+    [data-slot="autocomplete-content"],
+    [data-slot="combobox-content"],
+    [data-slot="select-content"],
+    [data-slot="date-picker-content"]
+  ):where(:not(.st-mobile-glass-menu, .st-trigger-menu)) {
+    transform-origin: var(--transform-origin, center);
+    transition: opacity var(--st-motion-state) var(--st-ease-state);
+  }
+
+  :where(
+      [data-slot="popover-content"],
+      [data-slot="menu-content"],
+      [data-slot="trigger-menu-content"],
+      [data-slot="hover-card-content"],
+      [data-slot="autocomplete-content"],
+      [data-slot="combobox-content"],
+      [data-slot="select-content"],
+      [data-slot="date-picker-content"]
+    ):where(:not(.st-mobile-glass-menu, .st-trigger-menu)):where(
+      [data-starting-style],
+      [data-ending-style]
+    ) {
+    opacity: 0;
+  }
+
+  :where(
+      [data-slot="popover-content"],
+      [data-slot="menu-content"],
+      [data-slot="trigger-menu-content"],
+      [data-slot="hover-card-content"],
+      [data-slot="autocomplete-content"],
+      [data-slot="combobox-content"],
+      [data-slot="select-content"],
+      [data-slot="date-picker-content"]
+    ):where(:not(.st-mobile-glass-menu, .st-trigger-menu)):where([data-ending-style]) {
+    transition-duration: var(--st-motion-exit);
+    transition-timing-function: var(--st-ease-exit);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :where(
+      [data-slot="popover-content"],
+      [data-slot="menu-content"],
+      [data-slot="trigger-menu-content"],
+      [data-slot="hover-card-content"],
+      [data-slot="autocomplete-content"],
+      [data-slot="combobox-content"],
+      [data-slot="select-content"],
+      [data-slot="date-picker-content"]
+    ):where(:not(.st-mobile-glass-menu, .st-trigger-menu)) {
+      transition:
+        opacity var(--st-motion-state) var(--st-ease-state),
+        scale var(--st-motion-enter) var(--st-ease-enter);
+    }
+
+    :where(
+        [data-slot="popover-content"],
+        [data-slot="menu-content"],
+        [data-slot="trigger-menu-content"],
+        [data-slot="hover-card-content"],
+        [data-slot="autocomplete-content"],
+        [data-slot="combobox-content"],
+        [data-slot="select-content"],
+        [data-slot="date-picker-content"]
+      ):where(:not(.st-mobile-glass-menu, .st-trigger-menu)):where([data-starting-style]) {
+      scale: 0.96;
+    }
+
+    :where(
+        [data-slot="popover-content"],
+        [data-slot="menu-content"],
+        [data-slot="trigger-menu-content"],
+        [data-slot="hover-card-content"],
+        [data-slot="autocomplete-content"],
+        [data-slot="combobox-content"],
+        [data-slot="select-content"],
+        [data-slot="date-picker-content"]
+      ):where(:not(.st-mobile-glass-menu, .st-trigger-menu)):where([data-ending-style]) {
+      scale: 0.98;
+      transition-duration: var(--st-motion-exit);
+      transition-timing-function: var(--st-ease-exit);
+    }
+  }
+
+  :where([data-slot="tooltip-content"]) {
+    transform-origin: var(--transform-origin, center);
+    transition: opacity var(--st-motion-state) var(--st-ease-state);
+  }
+
+  :where([data-slot="tooltip-content"]):where([data-instant]) {
+    transition: none;
+  }
+
+  :where([data-slot="tooltip-content"]):where([data-starting-style], [data-ending-style]) {
+    opacity: 0;
+  }
+
+  :where([data-slot="tooltip-content"]):where([data-ending-style]) {
+    transition-duration: 120ms;
+    transition-timing-function: var(--st-ease-exit);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :where([data-slot="tooltip-content"]) {
+      transition:
+        opacity var(--st-motion-state) var(--st-ease-state),
+        scale var(--st-motion-state) var(--st-ease-enter);
+    }
+
+    :where([data-slot="tooltip-content"]):where([data-starting-style]) {
+      scale: 0.96;
+    }
+
+    :where([data-slot="tooltip-content"]):where([data-ending-style]) {
+      scale: 0.98;
+      transition-duration: 120ms;
+      transition-timing-function: var(--st-ease-exit);
+    }
   }
 
   :where([data-slot="popover-content"]) {
@@ -798,7 +1014,8 @@
 
   @media (prefers-reduced-motion: reduce) {
     :where([data-slot="collapsible-panel"]),
-    :where([data-slot="progress-indicator"]) {
+    :where([data-slot="progress-indicator"]),
+    :where([data-slot="meter-indicator"]) {
       transition: none !important;
     }
   }

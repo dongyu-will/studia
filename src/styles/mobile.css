@@ -352,6 +352,32 @@
     max-width: none;
     max-height: 90dvh;
     border-radius: 1.625rem 1.625rem 0 0;
+    transition: opacity var(--st-motion-state) var(--st-ease-state);
+  }
+
+  [data-slot="dialog-content"].st-mobile-dialog-sheet:is(
+      [data-starting-style],
+      [data-ending-style]
+    ) {
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    [data-slot="dialog-content"].st-mobile-dialog-sheet {
+      transition:
+        opacity var(--st-motion-enter) var(--st-ease-state),
+        translate var(--st-motion-slow) var(--st-ease-enter);
+    }
+
+    [data-slot="dialog-content"].st-mobile-dialog-sheet[data-starting-style] {
+      translate: 0 24px;
+    }
+
+    [data-slot="dialog-content"].st-mobile-dialog-sheet[data-ending-style] {
+      translate: 0 16px;
+      transition-duration: var(--st-motion-exit);
+      transition-timing-function: var(--st-ease-exit);
+    }
   }
 
   [data-platform="mobile"]:has([data-slot="drawer-content"][data-open])

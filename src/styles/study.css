@@ -190,7 +190,7 @@
   [data-slot="radio"].st-option-item:not(:disabled, [data-disabled]):active,
   [data-slot="checkbox"].st-option-item:not(:disabled, [data-disabled]):active,
   .st-option-item:not(:disabled, [data-disabled]):active {
-    transform: scale(0.992);
+    transform: scale(var(--st-press-scale-surface));
   }
 
   [data-slot="radio"].st-option-item:is(:disabled, [data-disabled]),
@@ -434,7 +434,7 @@
 
   [data-slot="button"].st-review-reveal-btn:active,
   .st-review-reveal-btn:active {
-    transform: scale(0.985);
+    transform: scale(var(--st-press-scale));
   }
 
   .st-review-ratings {
@@ -481,7 +481,7 @@
   [data-slot="button"].st-review-mobile-rate-btn:active,
   .st-review-rate-btn:active,
   .st-review-mobile-rate-btn:active {
-    transform: scale(0.98);
+    transform: scale(var(--st-press-scale));
   }
 
   [data-slot="button"].st-review-rate-btn[data-tone="destructive"],
@@ -880,7 +880,7 @@
       border-color var(--st-motion-hover) var(--st-ease-state),
       color var(--st-motion-hover) var(--st-ease-state),
       box-shadow var(--st-motion-hover) var(--st-ease-state),
-      transform 120ms cubic-bezier(0.2, 0.8, 0.2, 1);
+      transform var(--st-motion-hover) var(--st-ease-state);
   }
 
   .st-mastery-pill-dot {
@@ -920,7 +920,7 @@
   }
 
   .st-mastery-pill:active:not(:disabled, [data-disabled]) {
-    transform: scale(0.97);
+    transform: scale(var(--st-press-scale));
   }
 
   .st-mastery-pill[data-suggested="true"] {

@@ -13,16 +13,35 @@
     overscroll-behavior: contain;
     border-radius: var(--st-panel-radius);
     outline: none;
-    transform-origin: var(--transform-origin);
-    transition:
-      opacity var(--st-motion-state) var(--st-ease-state),
-      transform var(--st-motion-enter) var(--st-ease-enter);
+    transform-origin: var(--transform-origin, center);
+    transition: opacity var(--st-motion-state) var(--st-ease-state);
   }
 
-  .st-popover-content[data-starting-style],
-  .st-popover-content[data-ending-style] {
+  .st-popover-content:is([data-starting-style], [data-ending-style]) {
     opacity: 0;
-    transform: scale(0.96);
+  }
+
+  .st-popover-content[data-ending-style] {
+    transition-duration: var(--st-motion-exit);
+    transition-timing-function: var(--st-ease-exit);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .st-popover-content {
+      transition:
+        opacity var(--st-motion-state) var(--st-ease-state),
+        scale var(--st-motion-enter) var(--st-ease-enter);
+    }
+
+    .st-popover-content[data-starting-style] {
+      scale: 0.96;
+    }
+
+    .st-popover-content[data-ending-style] {
+      scale: 0.98;
+      transition-duration: var(--st-motion-exit);
+      transition-timing-function: var(--st-ease-exit);
+    }
   }
 
   .st-popover-title {
@@ -42,12 +61,17 @@
 
   /* Dialog & Sheet Backdrop / Header / Footer */
   .st-dialog-backdrop {
-    transition: opacity var(--st-motion-state) var(--st-ease-state);
+    transition: opacity var(--st-motion-enter) var(--st-ease-state);
   }
 
-  .st-dialog-backdrop[data-starting-style],
+  .st-dialog-backdrop[data-starting-style]:not([data-motion-instant]),
   .st-dialog-backdrop[data-ending-style] {
     opacity: 0;
+  }
+
+  .st-dialog-backdrop[data-ending-style] {
+    transition-duration: var(--st-motion-exit);
+    transition-timing-function: var(--st-ease-exit);
   }
 
   .st-dialog-content {
@@ -67,19 +91,40 @@
     border-radius: var(--st-panel-radius);
     box-shadow: var(--st-dialog-shadow);
     outline: none;
-    transition:
-      opacity var(--st-motion-enter) var(--st-ease-state),
-      transform var(--st-motion-enter) var(--st-ease-enter);
+    transform-origin: center;
+    transition: opacity var(--st-motion-state) var(--st-ease-state);
   }
 
   .st-dialog-content::backdrop {
     background-color: var(--st-sheet-backdrop);
   }
 
-  .st-dialog-content[data-starting-style],
+  .st-dialog-content[data-starting-style]:not([data-motion-instant]),
   .st-dialog-content[data-ending-style] {
     opacity: 0;
-    transform: scale(0.96) translateY(4px);
+  }
+
+  .st-dialog-content[data-ending-style] {
+    transition-duration: var(--st-motion-exit);
+    transition-timing-function: var(--st-ease-exit);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .st-dialog-content {
+      transition:
+        opacity var(--st-motion-enter) var(--st-ease-state),
+        scale var(--st-motion-slow) var(--st-ease-enter);
+    }
+
+    .st-dialog-content[data-starting-style]:not([data-motion-instant]) {
+      scale: 0.98;
+    }
+
+    .st-dialog-content[data-ending-style] {
+      scale: 0.99;
+      transition-duration: var(--st-motion-exit);
+      transition-timing-function: var(--st-ease-exit);
+    }
   }
 
   .st-dialog-content[data-presentation="sheet"] {
@@ -99,16 +144,35 @@
     overscroll-behavior: contain;
     border-radius: var(--st-panel-radius);
     outline: none;
-    transform-origin: var(--transform-origin);
-    transition:
-      opacity var(--st-motion-state) var(--st-ease-state),
-      transform var(--st-motion-enter) var(--st-ease-enter);
+    transform-origin: var(--transform-origin, center);
+    transition: opacity var(--st-motion-state) var(--st-ease-state);
   }
 
-  .st-menu-content[data-starting-style],
-  .st-menu-content[data-ending-style] {
+  .st-menu-content:is([data-starting-style], [data-ending-style]) {
     opacity: 0;
-    transform: scale(0.96);
+  }
+
+  .st-menu-content[data-ending-style] {
+    transition-duration: var(--st-motion-exit);
+    transition-timing-function: var(--st-ease-exit);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .st-menu-content {
+      transition:
+        opacity var(--st-motion-state) var(--st-ease-state),
+        scale var(--st-motion-enter) var(--st-ease-enter);
+    }
+
+    .st-menu-content[data-starting-style] {
+      scale: 0.96;
+    }
+
+    .st-menu-content[data-ending-style] {
+      scale: 0.98;
+      transition-duration: var(--st-motion-exit);
+      transition-timing-function: var(--st-ease-exit);
+    }
   }
 
   .st-menu-item {
@@ -196,20 +260,39 @@
     font-size: var(--st-font-size-muted);
     font-weight: 500;
     line-height: 1.35;
-    transform-origin: var(--transform-origin);
-    transition:
-      opacity var(--st-motion-state) var(--st-ease-state),
-      transform var(--st-motion-state) var(--st-ease-enter);
+    transform-origin: var(--transform-origin, center);
+    transition: opacity var(--st-motion-state) var(--st-ease-state);
   }
 
   .st-tooltip-content[data-instant] {
     transition: none;
   }
 
-  .st-tooltip-content[data-starting-style],
-  .st-tooltip-content[data-ending-style] {
+  .st-tooltip-content:is([data-starting-style], [data-ending-style]) {
     opacity: 0;
-    transform: scale(0.95);
+  }
+
+  .st-tooltip-content[data-ending-style] {
+    transition-duration: 120ms;
+    transition-timing-function: var(--st-ease-exit);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .st-tooltip-content {
+      transition:
+        opacity var(--st-motion-state) var(--st-ease-state),
+        scale var(--st-motion-state) var(--st-ease-enter);
+    }
+
+    .st-tooltip-content[data-starting-style] {
+      scale: 0.96;
+    }
+
+    .st-tooltip-content[data-ending-style] {
+      scale: 0.98;
+      transition-duration: 120ms;
+      transition-timing-function: var(--st-ease-exit);
+    }
   }
 
   .st-tooltip-content:is([data-ending-style], [data-closed]) {

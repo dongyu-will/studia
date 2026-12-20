@@ -1,7 +1,8 @@
 :root[data-theme-switching],
-:root[data-theme-switching] * {
-  transition-duration: 0s !important;
-  transition-delay: 0s !important;
+:root[data-theme-switching] *,
+:root[data-theme-switching] *::before,
+:root[data-theme-switching] *::after {
+  transition: none !important;
 }
 
 @layer components {
@@ -9,7 +10,7 @@
   .st-surface-interactive {
     transition:
       box-shadow var(--st-motion-hover) var(--st-ease-state),
-      transform var(--st-motion-disclosure) var(--st-ease-disclosure),
+      transform var(--st-motion-hover) var(--st-ease-state),
       background-color var(--st-motion-hover) var(--st-ease-state);
   }
 
@@ -20,7 +21,7 @@
   }
 
   .st-surface-interactive:active:not(:disabled, [data-disabled]) {
-    transform: scale(0.992);
+    transform: scale(var(--st-press-scale-surface));
   }
 
   .st-floating {
@@ -154,7 +155,7 @@
   }
 
   .st-brand-toggle:active .st-brand-icon {
-    transform: scale(0.94);
+    transform: scale(var(--st-press-scale));
   }
 
   @media (hover: hover) {
@@ -635,7 +636,7 @@
     border-radius: 9999px;
     background-color: var(--st-accent-text);
     transition-property: left, width;
-    transition-duration: 160ms;
+    transition-duration: var(--st-motion-disclosure);
     transition-timing-function: var(--st-ease-disclosure);
   }
 

@@ -6,7 +6,7 @@ const ROOT_DIR = resolve(import.meta.dirname, "..");
 const STYLES_DIR = join(ROOT_DIR, "src/styles");
 
 function readStyle(name: string): string {
-  return readFileSync(join(STYLES_DIR, name), "utf8");
+  return readFileSync(join(STYLES_DIR, name), "utf8").replaceAll("\r\n", "\n");
 }
 
 function readStyleBundle(name: string): string {
@@ -184,7 +184,7 @@ describe("extracted stylesheet architecture & token integrity", () => {
   it("preserves CSS correctness invariants from review", () => {
     const materialsEntry = readStyle("materials.css");
     const componentCssFiles = collectCssFiles(join(STYLES_DIR, "components")).map((file) =>
-      file.slice(STYLES_DIR.length + 1),
+      file.slice(STYLES_DIR.length + 1).replaceAll("\\", "/"),
     );
     expect(componentCssFiles.length).toBeGreaterThan(0);
     for (const rel of componentCssFiles) {
@@ -267,5 +267,16 @@ describe("extracted stylesheet architecture & token integrity", () => {
     expect(readStyle("icons.css")).not.toMatch(/var\(\s*--st-[a-z0-9-]+\s*\)/);
 
     expect(materialsCss).toContain(".st-select-trigger:is(:focus-visible, [data-open])");
+    expect(tokensCss).toContain("--st-motion-slow: 300ms;");
+    expect(tokensCss).toContain("--st-press-scale: 0.96;");
+    expect(tokensCss).toContain("--st-press-scale-surface: 0.99;");
+    expect(surfacesCss).toContain(":root[data-theme-switching] *::before");
+    expect(surfacesCss).toContain(":root[data-theme-switching] *::after");
+    expect(materialsCss).toContain("[data-swipe-direction=");
+    expect(materialsCss).toContain("[data-motion-instant]");
+    expect(uiSdkCss).toContain('[data-slot="switch-thumb"]:not(.st-switch-thumb)');
+    expect(uiSdkCss).toMatch(
+      /@media \(prefers-reduced-motion: reduce\)[\s\S]*?:where\(\[data-slot="meter-indicator"\]\)/,
+    );
   });
 });

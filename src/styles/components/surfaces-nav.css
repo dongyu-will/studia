@@ -209,7 +209,7 @@
   }
 
   .st-tabbar-orb:active {
-    transform: scale(0.95);
+    transform: scale(var(--st-press-scale));
   }
 
   .st-tabbar-orb[data-active="true"] {

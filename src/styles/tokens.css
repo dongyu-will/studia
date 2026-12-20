@@ -418,16 +418,19 @@
   --st-glass-filter: blur(var(--st-glass-blur)) saturate(195%);
   --st-popover-filter: blur(var(--st-popover-blur)) saturate(165%);
   --st-popover-blur: 20px;
-  --st-motion-state: 130ms;
-  --st-motion-hover: 140ms;
-  --st-motion-press: 90ms;
+  --st-motion-state: 150ms;
+  --st-motion-hover: 150ms;
+  --st-motion-press: 150ms;
   --st-motion-disclosure: 240ms;
   --st-motion-enter: 240ms;
-  --st-motion-exit: 170ms;
+  --st-motion-slow: 300ms;
+  --st-motion-exit: 150ms;
   --st-ease-state: ease-out;
-  --st-ease-disclosure: cubic-bezier(0.22, 1, 0.36, 1);
-  --st-ease-enter: cubic-bezier(0.22, 1.08, 0.36, 1);
-  --st-ease-exit: ease-in;
+  --st-ease-disclosure: cubic-bezier(0.2, 0, 0, 1);
+  --st-ease-enter: cubic-bezier(0.2, 0, 0, 1);
+  --st-ease-exit: ease-out;
+  --st-press-scale: 0.96;
+  --st-press-scale-surface: 0.99;
   --st-kbd-display: inline-flex;
 }
 
@@ -552,12 +555,14 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  :root,
   [data-studia-root] {
-    --st-motion-state: 0ms;
-    --st-motion-hover: 0ms;
-    --st-motion-press: 0ms;
+    --st-motion-state: 150ms;
+    --st-motion-hover: 150ms;
+    --st-motion-press: 150ms;
     --st-motion-disclosure: 0ms;
-    --st-motion-enter: 0ms;
-    --st-motion-exit: 0ms;
+    --st-motion-enter: 150ms;
+    --st-motion-slow: 150ms;
+    --st-motion-exit: 150ms;
   }
 }
