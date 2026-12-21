@@ -28,7 +28,7 @@ export interface DialogCloseButtonProps {
   title?: string;
   shortcut?: string;
   icon?: JSX.Element;
-  class?: string;
+  class?: JSX.HTMLAttributes<HTMLButtonElement>["class"];
 }
 
 export function DialogCloseButton(props: DialogCloseButtonProps) {
@@ -40,7 +40,7 @@ export function DialogCloseButton(props: DialogCloseButtonProps) {
         <DialogClose
           {...tp}
           aria-label={props.label}
-          class={props.class ? `st-dialog-close-button ${props.class}` : "st-dialog-close-button"}
+          class={["st-dialog-close-button", props.class]}
         >
           <Show when={props.icon !== undefined} fallback={<DefaultCloseSvg />}>
             {props.icon}
@@ -75,7 +75,7 @@ export function DialogActionButton(props: DialogActionButtonProps) {
 export interface DialogCancelButtonProps {
   mobile?: boolean;
   children?: JSX.Element;
-  class?: string;
+  class?: JSX.HTMLAttributes<HTMLButtonElement>["class"];
 }
 
 export function DialogCancelButton(props: DialogCancelButtonProps) {
@@ -90,9 +90,7 @@ export function DialogCancelButton(props: DialogCancelButtonProps) {
           ? "st-button st-button-sm st-button-capsule st-focus-ring"
           : "st-button st-dialog-cancel-button st-focus-ring",
         props.class,
-      ]
-        .filter(Boolean)
-        .join(" ")}
+      ]}
     >
       {props.children ?? "Cancel"}
     </DialogClose>

@@ -749,6 +749,14 @@
     font-size: var(--st-font-size-muted);
   }
 
+  :where([data-slot="select-content"]) {
+    width: max-content;
+    max-width: var(--available-width, calc(100vw - 1rem));
+    padding: 0.25rem;
+    border-radius: 0.75rem;
+    font-size: var(--st-font-size-muted);
+  }
+
   :where(
     [data-slot="popover-content"],
     [data-slot="menu-content"],

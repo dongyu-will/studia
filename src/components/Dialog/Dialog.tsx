@@ -124,7 +124,7 @@ export interface DialogCloseProps extends Omit<
   "class" | "children"
 > {
   icon?: boolean;
-  class?: string;
+  class?: JSX.HTMLAttributes<HTMLButtonElement>["class"];
   children?: JSX.Element;
 }
 
@@ -134,10 +134,7 @@ export function DialogClose(props: DialogCloseProps) {
     <UiDialogClose
       {...rest}
       aria-label={props["aria-label"] ?? (props.icon ? "Close dialog" : undefined)}
-      class={() => {
-        const base = props.icon ? "st-dialog-close-icon st-focus-ring" : "st-focus-ring";
-        return props.class ? `${base} ${props.class}` : base;
-      }}
+      class={[props.icon ? "st-dialog-close-icon st-focus-ring" : "st-focus-ring", props.class]}
     >
       <Show when={props.children === undefined && props.icon} fallback={props.children}>
         <CloseIcon />

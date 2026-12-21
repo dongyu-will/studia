@@ -256,6 +256,7 @@ export {
   SelectGroupLabel,
   SelectItem,
   SelectLabel,
+  SelectList,
   SelectSeparator,
   SelectTrigger,
   SelectValue,

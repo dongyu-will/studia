@@ -52,6 +52,12 @@ describe("extracted stylesheet architecture & token integrity", () => {
   it("wires surfaces.css into core.css while keeping cards.css, ui-sdk.css, and mobile.css opt-in", () => {
     const coreCss = readStyle("core.css");
     expect(coreCss).toContain('@import "./surfaces.css";');
+    expect(coreCss.indexOf('@import "./surfaces.css";')).toBeGreaterThan(
+      coreCss.indexOf('@import "./controls.css";'),
+    );
+    expect(coreCss.indexOf('@import "./surfaces.css";')).toBeGreaterThan(
+      coreCss.indexOf('@import "./materials.css";'),
+    );
     expect(coreCss).not.toContain("cards.css");
     expect(coreCss).not.toContain("ui-sdk.css");
     expect(coreCss).not.toContain("mobile.css");
@@ -267,6 +273,21 @@ describe("extracted stylesheet architecture & token integrity", () => {
     expect(readStyle("icons.css")).not.toMatch(/var\(\s*--st-[a-z0-9-]+\s*\)/);
 
     expect(materialsCss).toContain(".st-select-trigger:is(:focus-visible, [data-open])");
+    expect(materialsCss).toContain(".st-select-item-label");
+    expect(materialsCss).toContain(".st-select-item-indicator");
+    expect(surfacesCss).toMatch(
+      /\.st-like-button\[data-pressed\][^}]*border-color:\s*transparent;/,
+    );
+    expect(surfacesCss).toContain(
+      '[data-slot="toggle"].st-like-button[data-size="xs"]:not([data-has-count="true"])',
+    );
+    expect(surfacesCss).toMatch(/\.st-range-select-content\s*\{[^}]*width:\s*max-content;/);
+    expect(surfacesCss).toMatch(
+      /\.st-group-picker-item\[data-slot="toggle"\]\s*\{[^}]*min-height:\s*0;/,
+    );
+    expect(uiSdkCss).toMatch(
+      /:where\(\[data-slot="select-content"\]\)\s*\{[^}]*width:\s*max-content;/,
+    );
     expect(tokensCss).toContain("--st-motion-slow: 300ms;");
     expect(tokensCss).toContain("--st-press-scale: 0.96;");
     expect(tokensCss).toContain("--st-press-scale-surface: 0.99;");

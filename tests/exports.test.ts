@@ -180,6 +180,7 @@ describe("studia-ui public core exports", () => {
       "./sheet",
       "./split-pane",
       "./segmented-control",
+      "./select",
       "./highlighted-text",
       "./rich-input",
       "./tooltip",

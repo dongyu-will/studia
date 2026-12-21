@@ -23,6 +23,12 @@ import {
   HoverCardTrigger,
   LikeButton,
   RangeSelect,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectList,
+  SelectTrigger,
+  SelectValue,
   StudiaProvider,
 } from "../src/index";
 
@@ -121,5 +127,42 @@ describe("extracted daguan-2.0 primitives", () => {
     expect(html).toContain("st-group-picker-custom");
     expect(html).toContain("Every");
     expect(html).toContain("items");
+  });
+
+  it("supports array classes on LikeButton/DialogParts and wraps SelectItem content", () => {
+    const html = renderInProvider("desktop", () => (
+      <div>
+        <LikeButton
+          liked
+          size="xs"
+          tooltip={false}
+          class={["custom-like-class", { "is-liked": true }]}
+        />
+        <Dialog open>
+          <DialogContent>
+            <DialogTitle>Edit</DialogTitle>
+            <DialogCloseButton label="Close" class={["custom-close-class"]} />
+            <DialogCancelButton class={["custom-cancel-class"]}>Cancel</DialogCancelButton>
+          </DialogContent>
+        </Dialog>
+        <Select open value="a">
+          <SelectTrigger aria-label="Pick">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectList>
+              <SelectItem value="a">Alpha</SelectItem>
+            </SelectList>
+          </SelectContent>
+        </Select>
+      </div>
+    ));
+
+    expect(html).toContain("custom-like-class");
+    expect(html).toContain("is-liked");
+    expect(html).toContain("custom-close-class");
+    expect(html).toContain("custom-cancel-class");
+    expect(html).toContain("st-select-item-label");
+    expect(html).toContain("st-select-item-indicator");
   });
 });

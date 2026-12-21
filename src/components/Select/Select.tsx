@@ -8,6 +8,7 @@ import {
   SelectItem as UiSelectItem,
   SelectItemIndicator as UiSelectItemIndicator,
   SelectLabel as UiSelectLabel,
+  SelectList as UiSelectList,
   SelectSeparator as UiSelectSeparator,
   SelectTrigger as UiSelectTrigger,
   SelectValue as UiSelectValue,
@@ -77,17 +78,12 @@ export function Select<T = string, Multiple extends boolean | undefined = false>
 }
 
 export interface SelectLabelProps extends Omit<Parameters<typeof UiSelectLabel>[0], "class"> {
-  class?: string;
+  class?: JSX.HTMLAttributes<HTMLDivElement>["class"];
 }
 
 export function SelectLabel(props: SelectLabelProps) {
   const rest = omit(props, "class");
-  return (
-    <UiSelectLabel
-      {...rest}
-      class={() => (props.class ? `st-select-label ${props.class}` : "st-select-label")}
-    />
-  );
+  return <UiSelectLabel {...rest} class={["st-select-label", props.class]} />;
 }
 
 export interface SelectTriggerProps extends Omit<
@@ -95,21 +91,14 @@ export interface SelectTriggerProps extends Omit<
   "class" | "children"
 > {
   hideIndicator?: boolean;
-  class?: string;
+  class?: JSX.HTMLAttributes<HTMLButtonElement>["class"];
   children?: JSX.Element | ((state: SelectTriggerState) => JSX.Element);
 }
 
 export function SelectTrigger(props: SelectTriggerProps) {
   const rest = omit(props, "hideIndicator", "class", "children");
   return (
-    <UiSelectTrigger
-      {...rest}
-      class={() =>
-        props.class
-          ? `st-select-trigger st-focus-ring ${props.class}`
-          : "st-select-trigger st-focus-ring"
-      }
-    >
+    <UiSelectTrigger {...rest} class={["st-select-trigger st-focus-ring", props.class]}>
       {(state) => (
         <>
           {typeof props.children === "function" ? props.children(state) : props.children}
@@ -123,24 +112,19 @@ export function SelectTrigger(props: SelectTriggerProps) {
 }
 
 export interface SelectValueProps extends Omit<Parameters<typeof UiSelectValue>[0], "class"> {
-  class?: string;
+  class?: JSX.HTMLAttributes<HTMLSpanElement>["class"];
 }
 
 export function SelectValue(props: SelectValueProps) {
   const rest = omit(props, "class");
-  return (
-    <UiSelectValue
-      {...rest}
-      class={() => (props.class ? `st-select-value ${props.class}` : "st-select-value")}
-    />
-  );
+  return <UiSelectValue {...rest} class={["st-select-value", props.class]} />;
 }
 
 export interface SelectContentProps extends Omit<
   Parameters<typeof UiSelectContent>[0],
   "class" | "children"
 > {
-  class?: string;
+  class?: JSX.HTMLAttributes<HTMLDivElement>["class"];
   children?: JSX.Element | ((state: SelectContentState) => JSX.Element);
 }
 
@@ -165,9 +149,7 @@ export function SelectContent(props: SelectContentProps) {
       {...rest}
       {...studia.scopeAttrs()}
       ref={composeRefs(props.ref as ((el: HTMLDivElement) => void) | undefined, glassRef)}
-      class={() =>
-        props.class ? `st-select-content st-popover ${props.class}` : "st-select-content st-popover"
-      }
+      class={["st-select-content st-popover", props.class]}
     >
       {(state) => (
         <>
@@ -186,24 +168,21 @@ export interface SelectItemProps<T = string> extends Omit<
   "class" | "children"
 > {
   hideIndicator?: boolean;
-  class?: string;
+  class?: JSX.HTMLAttributes<HTMLDivElement>["class"];
   children?: JSX.Element | ((state: SelectItemState) => JSX.Element);
 }
 
 export function SelectItem<T = string>(props: SelectItemProps<T>) {
   const rest = omit(props, "hideIndicator", "class", "children");
   return (
-    <UiSelectItem
-      {...rest}
-      class={() => (props.class ? `st-select-item ${props.class}` : "st-select-item")}
-    >
+    <UiSelectItem {...rest} class={["st-select-item", props.class]}>
       {(state) => (
         <>
-          <span>
+          <span class="st-select-item-label">
             {typeof props.children === "function" ? props.children(state) : props.children}
           </span>
           <Show when={!props.hideIndicator}>
-            <UiSelectItemIndicator>
+            <UiSelectItemIndicator class="st-select-item-indicator">
               <CheckIcon />
             </UiSelectItemIndicator>
           </Show>
@@ -217,34 +196,24 @@ export interface SelectGroupLabelProps extends Omit<
   Parameters<typeof UiSelectGroupLabel>[0],
   "class"
 > {
-  class?: string;
+  class?: JSX.HTMLAttributes<HTMLDivElement>["class"];
 }
 
 export function SelectGroupLabel(props: SelectGroupLabelProps) {
   const rest = omit(props, "class");
-  return (
-    <UiSelectGroupLabel
-      {...rest}
-      class={() => (props.class ? `st-select-group-label ${props.class}` : "st-select-group-label")}
-    />
-  );
+  return <UiSelectGroupLabel {...rest} class={["st-select-group-label", props.class]} />;
 }
 
 export interface SelectSeparatorProps extends Omit<
   Parameters<typeof UiSelectSeparator>[0],
   "class"
 > {
-  class?: string;
+  class?: JSX.HTMLAttributes<HTMLDivElement>["class"];
 }
 
 export function SelectSeparator(props: SelectSeparatorProps) {
   const rest = omit(props, "class");
-  return (
-    <UiSelectSeparator
-      {...rest}
-      class={() => (props.class ? `st-select-separator ${props.class}` : "st-select-separator")}
-    />
-  );
+  return <UiSelectSeparator {...rest} class={["st-select-separator", props.class]} />;
 }
 
 export {
@@ -252,6 +221,7 @@ export {
   resolveSelectPresentation,
   UiSelectClear as SelectClear,
   UiSelectGroup as SelectGroup,
+  UiSelectList as SelectList,
   type ListData,
   type SelectContentState,
   type SelectController,

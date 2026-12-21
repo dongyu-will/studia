@@ -83,10 +83,7 @@ export function LikeButton(props: LikeButtonProps) {
       aria-label={props["aria-label"] ?? currentLabel()}
       data-size={props.size ?? "sm"}
       data-has-count={hasCount() ? "true" : undefined}
-      class={() => {
-        const extra = typeof props.class === "string" ? props.class : "";
-        return extra ? `st-like-button st-focus-ring ${extra}` : "st-like-button st-focus-ring";
-      }}
+      class={["st-like-button st-focus-ring", props.class]}
     >
       {renderIcon()}
       <Show when={hasCount()}>
