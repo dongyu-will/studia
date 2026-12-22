@@ -11,6 +11,7 @@ export {
   resolveAdaptiveOptionColumns,
   setCachedOptionMinTwoColWidth,
   type OptionColumnsMode,
+  type OptionFallbackEstimateOptions,
   type OptionListMeasureOptions,
 } from "./optionLayout";
 export {

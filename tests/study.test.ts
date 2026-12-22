@@ -142,9 +142,62 @@ describe("resolveAdaptiveOptionColumns", () => {
     expect(estimateOptionTextWeight("a + b")).toBe(3);
     expect(estimateOptionTextWeight("中文选项")).toBeCloseTo(7.2);
     expect(estimateOptionTextWeight("line1\nline2")).toBe(Number.POSITIVE_INFINITY);
-    expect(estimateOptionTextWeight("\\begin{matrix}1&2\\\\3&4\\end{matrix}")).toBe(
+
+    // Compact matrices (<= 4x4, non-nested) estimate finite horizontal weight.
+    expect(estimateOptionTextWeight("\\begin{matrix}1&2\\\\3&4\\end{matrix}")).toBeCloseTo(5.2);
+    expect(
+      estimateOptionTextWeight("$\\begin{pmatrix}-4&0&0\\\\0&-4&0\\\\0&0&-4\\end{pmatrix}$"),
+    ).toBeCloseTo(12.9);
+    expect(
+      estimateOptionTextWeight("$\\begin{smallmatrix}1&2\\\\3&4\\end{smallmatrix}$"),
+    ).toBeCloseTo(3.9);
+    expect(
+      estimateOptionTextWeight("$\\begin{pmatrix}\n1 & 0 \\\\\n0 & 1\n\\end{pmatrix}$"),
+    ).toBeCloseTo(6.7);
+    expect(
+      estimateOptionFallbackMinTwoColPx([
+        "$\\begin{pmatrix}-4&0&0\\\\0&-4&0\\\\0&0&-4\\end{pmatrix}$",
+        "$\\begin{pmatrix}4&0&0\\\\0&4&0\\\\0&0&4\\end{pmatrix}$",
+      ]),
+    ).toBe(448);
+    expect(
+      estimateOptionFallbackMinTwoColPx([
+        "$\\begin{pmatrix}1&1&0&1\\\\1&2&1&3\\\\2&3&1&4\\end{pmatrix}$",
+        "$\\begin{pmatrix}1&1&0&1\\\\1&1&2&5\\\\1&1&1&3\\end{pmatrix}$",
+      ]),
+    ).toBe(448);
+    expect(
+      estimateOptionFallbackMinTwoColPx([
+        "$r\\begin{pmatrix}AX&A\\\\B&O\\end{pmatrix}=r\\begin{pmatrix}O&B\\\\A&YB\\end{pmatrix}=r(A)+r(B)$",
+        "$r\\begin{pmatrix}A&O\\\\B&B\\end{pmatrix}=r\\begin{pmatrix}A&A\\\\O&B\\end{pmatrix}=r(A)+r(B)$",
+      ]),
+    ).toBe(768);
+
+    // Oversized, nested, very wide, or non-matrix multiline LaTeX stay single-column (Infinity).
+    expect(estimateOptionTextWeight("\\begin{pmatrix}1\\\\2\\\\3\\\\4\\\\5\\end{pmatrix}")).toBe(
       Number.POSITIVE_INFINITY,
     );
+    expect(estimateOptionTextWeight("\\begin{pmatrix}1&2&3&4&5\\end{pmatrix}")).toBe(
+      Number.POSITIVE_INFINITY,
+    );
+    expect(
+      estimateOptionTextWeight(
+        "\\begin{pmatrix}\\begin{matrix}1&2\\\\3&4\\end{matrix}&0\\\\0&1\\end{pmatrix}",
+      ),
+    ).toBe(Number.POSITIVE_INFINITY);
+    expect(
+      estimateOptionFallbackMinTwoColPx([
+        `\\begin{pmatrix}${"x".repeat(25)}&${"y".repeat(25)}\\end{pmatrix}`,
+        "0",
+      ]),
+    ).toBe(Number.POSITIVE_INFINITY);
+    expect(estimateOptionTextWeight("\\begin{aligned}a&=b\\\\c&=d\\end{aligned}")).toBe(
+      Number.POSITIVE_INFINITY,
+    );
+    expect(estimateOptionTextWeight("\\begin{cases}1,&x>0\\\\0,&x\\le 0\\end{cases}")).toBe(
+      Number.POSITIVE_INFINITY,
+    );
+    expect(estimateOptionTextWeight("a \\\\ b")).toBe(Number.POSITIVE_INFINITY);
 
     expect(estimateOptionFallbackMinTwoColPx([])).toBe(Number.POSITIVE_INFINITY);
     expect(estimateOptionFallbackMinTwoColPx(["only one"])).toBe(Number.POSITIVE_INFINITY);
@@ -155,6 +208,31 @@ describe("resolveAdaptiveOptionColumns", () => {
     expect(estimateOptionFallbackMinTwoColPx(["x".repeat(42), "y".repeat(10)])).toBe(
       Number.POSITIVE_INFINITY,
     );
+
+    // fontScale option scales base px cleanly and ignores invalid scales.
+    expect(estimateOptionFallbackMinTwoColPx(["$f'(x)=0$", "$g'(x)=1$"], { fontScale: 1 })).toBe(
+      448,
+    );
+    expect(estimateOptionFallbackMinTwoColPx(["$f'(x)=0$", "$g'(x)=1$"], { fontScale: 1.12 })).toBe(
+      502,
+    );
+    expect(
+      estimateOptionFallbackMinTwoColPx(["x".repeat(20), "y".repeat(10)], { fontScale: 1.12 }),
+    ).toBe(717);
+    expect(
+      estimateOptionFallbackMinTwoColPx(["x".repeat(30), "y".repeat(10)], { fontScale: 1.12 }),
+    ).toBe(861);
+    expect(
+      estimateOptionFallbackMinTwoColPx(["x".repeat(38), "y".repeat(10)], { fontScale: 1.12 }),
+    ).toBe(1004);
+    expect(estimateOptionFallbackMinTwoColPx(["$f'(x)=0$", "$g'(x)=1$"], { fontScale: 0.9 })).toBe(
+      404,
+    );
+    for (const invalid of [0, -1, Number.NaN, Number.POSITIVE_INFINITY]) {
+      expect(
+        estimateOptionFallbackMinTwoColPx(["$f'(x)=0$", "$g'(x)=1$"], { fontScale: invalid }),
+      ).toBe(448);
+    }
   });
 });
 

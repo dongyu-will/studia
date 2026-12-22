@@ -10,6 +10,11 @@ export interface OptionListMeasureOptions {
   requireContentChildren?: boolean;
 }
 
+export interface OptionFallbackEstimateOptions {
+  /** Font/content scale multiplier (e.g., `1.12` for large reading mode). Defaults to `1`. */
+  fontScale?: number;
+}
+
 interface SavedInlineStyles {
   el: HTMLElement;
   flex: string;
@@ -20,9 +25,13 @@ interface SavedInlineStyles {
 }
 
 const MAX_OPTION_LAYOUT_CACHE = 800;
+const MAX_COMPACT_MATRIX_ROWS = 4;
+const MAX_COMPACT_MATRIX_COLS = 4;
 const measuredMinTwoColCache = new Map<string, number>();
 
 const CJK_CHAR_RE = /[\u4e00-\u9fff\u3000-\u303f\uff00-\uffef]/;
+const COMPACT_MATRIX_RE = /\\begin\{([pbvBV]?matrix|smallmatrix)\}([\s\S]*?)\\end\{\1\}/g;
+const MATRIX_ROW_SPLIT_RE = /\\\\(?:\s*\[[^\]]*\])?/;
 const MULTILINE_LATEX_RE =
   /\\begin\{(?:[pbvBV]?matrix|smallmatrix|d?cases|aligned?|array|gathered?|split)\}|\\\\/;
 const LATEX_NOISE_RE =
@@ -63,12 +72,8 @@ export function clearOptionLayoutCache(): void {
   measuredMinTwoColCache.clear();
 }
 
-/** Estimates domain-agnostic text/LaTeX display weight for an option label. */
-export function estimateOptionTextWeight(label: string): number {
-  if (label.includes("\n") || MULTILINE_LATEX_RE.test(label)) {
-    return Number.POSITIVE_INFINITY;
-  }
-  const cleaned = label
+function estimateInlineTextWeight(text: string): number {
+  const cleaned = text
     .replace(/[$}{}]/g, "")
     .replace(LATEX_NOISE_RE, "")
     .replace(LATEX_CMD_RE, "xx");
@@ -80,21 +85,78 @@ export function estimateOptionTextWeight(label: string): number {
   return weight;
 }
 
+function estimateCompactMatrixWeight(env: string, body: string): number {
+  if (body.includes("\\begin{")) {
+    return Number.POSITIVE_INFINITY;
+  }
+  const rows = body.trim().split(MATRIX_ROW_SPLIT_RE);
+  if (rows.length > 0 && rows[rows.length - 1].trim() === "") {
+    rows.pop();
+  }
+  if (rows.length === 0 || rows.length > MAX_COMPACT_MATRIX_ROWS) {
+    return Number.POSITIVE_INFINITY;
+  }
+  const colWeights: number[] = [];
+  for (const row of rows) {
+    const cells = row.split("&");
+    if (cells.length > MAX_COMPACT_MATRIX_COLS) {
+      return Number.POSITIVE_INFINITY;
+    }
+    for (let colIdx = 0; colIdx < cells.length; colIdx += 1) {
+      const cell = cells[colIdx];
+      if (MULTILINE_LATEX_RE.test(cell)) {
+        return Number.POSITIVE_INFINITY;
+      }
+      const w = Math.max(1, estimateInlineTextWeight(cell));
+      colWeights[colIdx] = Math.max(colWeights[colIdx] ?? 0, w);
+    }
+  }
+  const isSmall = env === "smallmatrix";
+  const delimiterWeight = env === "matrix" ? 1 : isSmall ? 1.5 : 2.5;
+  const colGapWeight = isSmall ? 1.2 : 2.2;
+  const scale = isSmall ? 0.75 : 1;
+  let colSum = 0;
+  for (const w of colWeights) colSum += w;
+  const inner = colSum + Math.max(0, colWeights.length - 1) * colGapWeight;
+  return delimiterWeight + inner * scale;
+}
+
+/** Estimates domain-agnostic text/LaTeX display weight for an option label. */
+export function estimateOptionTextWeight(label: string): number {
+  let matrixWeight = 0;
+  const remaining = label.replace(COMPACT_MATRIX_RE, (_match, env: string, body: string) => {
+    if (!Number.isFinite(matrixWeight)) return "";
+    matrixWeight += estimateCompactMatrixWeight(env, body);
+    return " ";
+  });
+  if (!Number.isFinite(matrixWeight)) {
+    return Number.POSITIVE_INFINITY;
+  }
+  if (remaining.includes("\n") || MULTILINE_LATEX_RE.test(remaining)) {
+    return Number.POSITIVE_INFINITY;
+  }
+  return matrixWeight + estimateInlineTextWeight(remaining);
+}
+
 /**
  * Estimates a conservative fallback minimum container width (px) for two-column rendering
  * from raw option labels, or `Infinity` when single-column layout should be used.
  */
-export function estimateOptionFallbackMinTwoColPx(labels: readonly string[]): number {
+export function estimateOptionFallbackMinTwoColPx(
+  labels: readonly string[],
+  options?: OptionFallbackEstimateOptions,
+): number {
   if (labels.length < 2) return Number.POSITIVE_INFINITY;
   let maxWeight = 0;
   for (const label of labels) {
     maxWeight = Math.max(maxWeight, estimateOptionTextWeight(label));
     if (maxWeight > 40) return Number.POSITIVE_INFINITY;
   }
-  if (maxWeight <= 16) return 448;
-  if (maxWeight <= 26) return 640;
-  if (maxWeight <= 34) return 768;
-  return 896;
+  const basePx = maxWeight <= 16 ? 448 : maxWeight <= 26 ? 640 : maxWeight <= 34 ? 768 : 896;
+  const rawScale = options?.fontScale;
+  const fontScale =
+    typeof rawScale === "number" && Number.isFinite(rawScale) && rawScale > 0 ? rawScale : 1;
+  return fontScale === 1 ? basePx : Math.ceil(basePx * fontScale);
 }
 
 /** Tracks web font readiness once so auto column measurement re-runs after fonts settle. */
