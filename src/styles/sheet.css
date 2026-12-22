@@ -141,7 +141,7 @@
 
   .st-sheet-content[data-side="bottom"] {
     max-width: 34rem;
-    height: fit-content;
+    height: auto;
     margin-inline: auto;
     padding-bottom: max(var(--st-space-lg), env(safe-area-inset-bottom));
     border-bottom: 0;
@@ -196,7 +196,7 @@
   }
   .st-sheet-body {
     min-height: 0;
-    flex: 1;
+    flex: 1 1 auto;
     overflow-y: auto;
     overscroll-behavior: contain;
     padding: 0.25rem 1.25rem calc(1rem + env(safe-area-inset-bottom));
@@ -210,7 +210,7 @@
 
   .st-sheet-content[data-side="top"] {
     max-width: 34rem;
-    height: fit-content;
+    height: auto;
     margin-inline: auto;
     border-top: 0;
     border-radius: 0 0 var(--st-panel-radius) var(--st-panel-radius);

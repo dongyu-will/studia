@@ -221,6 +221,9 @@ describe("extracted stylesheet architecture & token integrity", () => {
     const sheetCss = readStyle("sheet.css");
     expect(uiSdkCss).toContain("@media (prefers-reduced-transparency: reduce)");
     expect(sheetCss).toContain("@media (prefers-reduced-transparency: reduce)");
+    expect(sheetCss).toMatch(/\.st-sheet-body\s*\{[^}]*flex:\s*1\s+1\s+auto;/);
+    expect(sheetCss).toMatch(/\.st-sheet-content\[data-side="bottom"\]\s*\{[^}]*height:\s*auto;/);
+    expect(sheetCss).toMatch(/\.st-sheet-content\[data-side="top"\]\s*\{[^}]*height:\s*auto;/);
     expect(uiSdkCss).not.toContain('[value="confirm"]');
     expect(surfacesCss).not.toContain("135%");
     expect(surfacesCss).toContain(":where(.st-plain-button:not(.st-surface, .st-floating))");
