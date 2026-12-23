@@ -505,7 +505,10 @@ export function MobileSuiteExample() {
             subtitle={t("MobileSheet bottom drawer", "MobileSheet 底部抽屉")}
             bodyClass="text-xs text-st-muted"
           >
-            {t("Shared bottom sheet chrome with safe-area padding.", "带安全区内边距的底部抽屉壳。")}
+            {t(
+              "Shared bottom sheet chrome with safe-area padding.",
+              "带安全区内边距的底部抽屉壳。",
+            )}
           </MobileSheet>
 
           <MobileListGroup>
