@@ -103,6 +103,85 @@ function ChevronRightSvg() {
   );
 }
 
+function ActionListRowContent(props: { item: ActionListItem; interactive: boolean }) {
+  return (
+    <>
+      <span class="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span class="flex min-w-0 items-center justify-between gap-2">
+          <span class="flex min-w-0 items-center gap-2">
+            <Show when={props.item.icon !== undefined}>
+              <span class="flex shrink-0 items-center text-st-muted" aria-hidden="true">
+                {props.item.icon}
+              </span>
+            </Show>
+            <span class="truncate text-sm font-medium text-st-foreground">{props.item.title}</span>
+          </span>
+          <Show when={props.item.meta !== undefined}>
+            <span class="shrink-0 text-xs text-st-subtle-foreground tabular-nums">
+              {props.item.meta}
+            </span>
+          </Show>
+        </span>
+        <Show when={props.item.subtitle !== undefined}>
+          <span class="truncate text-xs text-st-muted">{props.item.subtitle}</span>
+        </Show>
+        <Show when={props.item.progress !== undefined}>
+          <Meter
+            value={computeItemPercent(props.item.progress ?? 0, props.item.progressMax)}
+            min={0}
+            max={100}
+            size="sm"
+            aria-label={props.item.title}
+          >
+            <MeterTrack>
+              <MeterIndicator />
+            </MeterTrack>
+          </Meter>
+        </Show>
+      </span>
+      <Show when={props.interactive}>
+        <ChevronRightSvg />
+      </Show>
+    </>
+  );
+}
+
+function ActionListRow(props: { item: ActionListItem }) {
+  return (
+    <Show
+      when={props.item.href !== undefined && !props.item.disabled}
+      fallback={
+        <Show
+          when={props.item.onClick !== undefined}
+          fallback={
+            <div class="st-home-row" data-static="true">
+              <ActionListRowContent item={props.item} interactive={false} />
+            </div>
+          }
+        >
+          <Button
+            unstyled
+            type="button"
+            disabled={props.item.disabled}
+            onClick={() => props.item.onClick?.()}
+            class="st-plain-button st-home-row"
+          >
+            <ActionListRowContent item={props.item} interactive={true} />
+          </Button>
+        </Show>
+      }
+    >
+      <a
+        href={props.item.href}
+        onClick={() => props.item.onClick?.()}
+        class="st-plain-button st-home-row"
+      >
+        <ActionListRowContent item={props.item} interactive={true} />
+      </a>
+    </Show>
+  );
+}
+
 export function ActionListCard(props: ActionListCardProps) {
   const rest = omit(
     props,
@@ -184,75 +263,6 @@ export function ActionListCard(props: ActionListCardProps) {
       >
         {props.actionLabel}
       </Button>
-    </Show>
-  );
-
-  const renderRowInner = (item: ActionListItem, interactive: boolean) => (
-    <>
-      <span class="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span class="flex min-w-0 items-center justify-between gap-2">
-          <span class="flex min-w-0 items-center gap-2">
-            <Show when={item.icon !== undefined}>
-              <span class="flex shrink-0 items-center text-st-muted" aria-hidden="true">
-                {item.icon}
-              </span>
-            </Show>
-            <span class="truncate text-sm font-medium text-st-foreground">{item.title}</span>
-          </span>
-          <Show when={item.meta !== undefined}>
-            <span class="shrink-0 text-xs text-st-subtle-foreground tabular-nums">{item.meta}</span>
-          </Show>
-        </span>
-        <Show when={item.subtitle !== undefined}>
-          <span class="truncate text-xs text-st-muted">{item.subtitle}</span>
-        </Show>
-        <Show when={item.progress !== undefined}>
-          <Meter
-            value={computeItemPercent(item.progress ?? 0, item.progressMax)}
-            min={0}
-            max={100}
-            size="sm"
-            aria-label={item.title}
-          >
-            <MeterTrack>
-              <MeterIndicator />
-            </MeterTrack>
-          </Meter>
-        </Show>
-      </span>
-      <Show when={interactive}>
-        <ChevronRightSvg />
-      </Show>
-    </>
-  );
-
-  const renderItem = (item: ActionListItem) => (
-    <Show
-      when={item.href !== undefined && !item.disabled}
-      fallback={
-        <Show
-          when={item.onClick !== undefined}
-          fallback={
-            <div class="st-home-row" data-static="true">
-              {renderRowInner(item, false)}
-            </div>
-          }
-        >
-          <Button
-            unstyled
-            type="button"
-            disabled={item.disabled}
-            onClick={() => item.onClick?.()}
-            class="st-plain-button st-home-row"
-          >
-            {renderRowInner(item, true)}
-          </Button>
-        </Show>
-      }
-    >
-      <a href={item.href} onClick={() => item.onClick?.()} class="st-plain-button st-home-row">
-        {renderRowInner(item, true)}
-      </a>
     </Show>
   );
 
@@ -349,7 +359,9 @@ export function ActionListCard(props: ActionListCardProps) {
             }
           >
             <div class={["min-h-0 flex-1 overflow-y-auto", gridClass()]}>
-              <For each={visibleItems()}>{(item) => renderItem(item)}</For>
+              <For each={visibleItems()} keyed={(item) => item.id}>
+                {(item) => <ActionListRow item={item()} />}
+              </For>
             </div>
           </Show>
         </Show>

@@ -103,24 +103,63 @@ export function BentoPlacedCard<TWidgetId extends string = string>(
   const [boxSize, setBoxSize] = createSignal<BentoWidgetBoxSize | undefined>(undefined);
 
   onSettled(() => {
-    if (typeof ResizeObserver === "undefined" || !widgetBodyEl) return;
+    if (!widgetBodyEl) return;
     let pendingFrame: number | undefined;
-    const ro = new ResizeObserver((entries) => {
-      if (pendingFrame !== undefined) cancelAnimationFrame(pendingFrame);
-      const rect = entries[0]?.contentRect;
-      if (!rect || rect.width <= 0 || rect.height <= 0) return;
-      const w = Math.round(rect.width);
-      const h = Math.round(rect.height);
-      // Switching to the compact label can resize the same grid row in WebKit.
-      pendingFrame = requestAnimationFrame(() => {
+    const cancelPending = () => {
+      if (pendingFrame !== undefined && typeof cancelAnimationFrame !== "undefined") {
+        cancelAnimationFrame(pendingFrame);
         pendingFrame = undefined;
-        setBoxSize((prev) => (prev?.w === w && prev.h === h ? prev : { w, h }));
-      });
-    });
-    ro.observe(widgetBodyEl);
+      }
+    };
+    const isHidden = () => typeof document !== "undefined" && document.visibilityState === "hidden";
+    const commitRect = (width: number, height: number) => {
+      if (width <= 0 || height <= 0 || isHidden()) return;
+      const w = Math.round(width);
+      const h = Math.round(height);
+      setBoxSize((prev) => (prev?.w === w && prev.h === h ? prev : { w, h }));
+    };
+    const measureBody = () => {
+      if (!widgetBodyEl || isHidden() || typeof getComputedStyle !== "function") return;
+      const style = getComputedStyle(widgetBodyEl);
+      const padX = (parseFloat(style.paddingLeft) || 0) + (parseFloat(style.paddingRight) || 0);
+      const padY = (parseFloat(style.paddingTop) || 0) + (parseFloat(style.paddingBottom) || 0);
+      commitRect(widgetBodyEl.clientWidth - padX, widgetBodyEl.clientHeight - padY);
+    };
+    const onVisibilityChange = () => {
+      if (isHidden()) {
+        cancelPending();
+        return;
+      }
+      measureBody();
+    };
+    measureBody();
+    if (typeof document !== "undefined" && typeof document.addEventListener === "function") {
+      document.addEventListener("visibilitychange", onVisibilityChange);
+    }
+    const ro =
+      typeof ResizeObserver !== "undefined"
+        ? new ResizeObserver((entries) => {
+            cancelPending();
+            if (isHidden()) return;
+            const rect = entries[0]?.contentRect;
+            if (!rect || rect.width <= 0 || rect.height <= 0) return;
+            const w = Math.round(rect.width);
+            const h = Math.round(rect.height);
+            // Switching to the compact label can resize the same grid row in WebKit.
+            pendingFrame = requestAnimationFrame(() => {
+              pendingFrame = undefined;
+              if (isHidden()) return;
+              setBoxSize((prev) => (prev?.w === w && prev.h === h ? prev : { w, h }));
+            });
+          })
+        : undefined;
+    ro?.observe(widgetBodyEl);
     return () => {
-      ro.disconnect();
-      if (pendingFrame !== undefined) cancelAnimationFrame(pendingFrame);
+      ro?.disconnect();
+      cancelPending();
+      if (typeof document !== "undefined" && typeof document.removeEventListener === "function") {
+        document.removeEventListener("visibilitychange", onVisibilityChange);
+      }
     };
   });
 

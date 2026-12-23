@@ -48,17 +48,31 @@ export function createCardBoxSize() {
   createEffect(el, (node) => {
     if (!node) return;
     const sync = () => {
+      if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
       const width = Math.floor(node.clientWidth);
       const height = Math.floor(node.clientHeight);
+      if (width <= 0 || height <= 0) return;
       setSize((prev) =>
         prev.width === width && prev.height === height ? prev : { width, height },
       );
     };
+    const onVisibilityChange = () => {
+      if (document.visibilityState === "visible") {
+        sync();
+      }
+    };
     sync();
-    if (typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(sync);
-    observer.observe(node);
-    return () => observer.disconnect();
+    if (typeof document !== "undefined" && typeof document.addEventListener === "function") {
+      document.addEventListener("visibilitychange", onVisibilityChange);
+    }
+    const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(sync) : undefined;
+    observer?.observe(node);
+    return () => {
+      observer?.disconnect();
+      if (typeof document !== "undefined" && typeof document.removeEventListener === "function") {
+        document.removeEventListener("visibilitychange", onVisibilityChange);
+      }
+    };
   });
 
   return {

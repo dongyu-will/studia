@@ -207,6 +207,29 @@ test.describe("extracted primitives and dashboard card customizer", () => {
       progress2x2Overflow.clientWidth + 2,
     );
 
+    // createCardBoxSize ignores hidden-tab resizes and resyncs when visibility returns.
+    const meters2x2 = await progressCard.locator('[data-slot="meter"]').count();
+    expect(meters2x2).toBeGreaterThan(0);
+    await page.evaluate(() => {
+      const win = window as Window & { __stHidden?: boolean };
+      win.__stHidden = true;
+      Object.defineProperty(document, "visibilityState", {
+        configurable: true,
+        get: () => (win.__stHidden ? "hidden" : "visible"),
+      });
+    });
+    await progressGroup.getByRole("radio", { name: "1×2" }).click();
+    await expect(progressCard).toHaveAttribute("data-layout", "1x2");
+    await page.waitForTimeout(100);
+    await expect(progressCard.locator('[data-slot="meter"]')).toHaveCount(meters2x2);
+    await page.evaluate(() => {
+      const win = window as Window & { __stHidden?: boolean };
+      win.__stHidden = false;
+      document.dispatchEvent(new Event("visibilitychange"));
+      Reflect.deleteProperty(document, "visibilityState");
+    });
+    await expect(progressCard.locator('[data-slot="meter"]')).toHaveCount(0);
+
     await page.goto("/#/components/metric-card");
     const metricSection = page.locator('[data-example-id="metric-card"]');
     await expect(metricSection).toHaveAttribute("data-example-platform", "desktop");
@@ -261,6 +284,46 @@ test.describe("extracted primitives and dashboard card customizer", () => {
       await actionGroup.getByRole("radio", { name: label }).click();
       await expect(actionCard).toHaveAttribute("data-layout", layout);
     }
+
+    await actionGroup.getByRole("radio", { name: "2×1" }).click();
+    await expect(actionCard).toHaveAttribute("data-layout", "2x1");
+    const firstActionRow = actionCard.locator(".st-home-row").first();
+    await expect(firstActionRow).toBeVisible();
+    await firstActionRow.evaluate((el) => {
+      (el as HTMLElement & { __stRowTag?: string }).__stRowTag = "kept";
+    });
+    for (const [label, layout] of [
+      ["2×2", "2x2"],
+      ["3×2", "3x2"],
+    ] as const) {
+      await actionGroup.getByRole("radio", { name: label }).click();
+      await expect(actionCard).toHaveAttribute("data-layout", layout);
+      const tag = await actionCard
+        .locator(".st-home-row")
+        .first()
+        .evaluate((el) => (el as HTMLElement & { __stRowTag?: string }).__stRowTag);
+      expect(tag).toBe("kept");
+    }
+
+    await page.goto("/#/components/checklist-card");
+    const checklistSection = page.locator('[data-example-id="checklist-card"]');
+    const firstCheck = checklistSection.locator('[role="checkbox"]').first();
+    await expect(firstCheck).toBeVisible();
+    const initialChecked = await firstCheck.getAttribute("aria-checked");
+    await firstCheck.evaluate((el) => {
+      (el as HTMLElement & { __stCheckTag?: string }).__stCheckTag = "kept";
+    });
+    await firstCheck.focus();
+    await firstCheck.press("Space");
+    await expect(firstCheck).toHaveAttribute(
+      "aria-checked",
+      initialChecked === "true" ? "false" : "true",
+    );
+    const checkState = await firstCheck.evaluate((el) => ({
+      tag: (el as HTMLElement & { __stCheckTag?: string }).__stCheckTag,
+      focused: document.activeElement === el,
+    }));
+    expect(checkState).toEqual({ tag: "kept", focused: true });
 
     await page.goto("/#/components/quick-search-card");
     const searchSection = page.locator('[data-example-id="quick-search-card"]');

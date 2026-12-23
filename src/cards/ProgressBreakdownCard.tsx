@@ -104,6 +104,61 @@ export function computeItemPercent(value: number, max?: number): number {
   return Math.max(0, Math.min(100, Math.round((value / max) * 100)));
 }
 
+function ProgressBreakdownRow(props: { item: ProgressBreakdownItem }) {
+  const percent = () => computeItemPercent(props.item.value, props.item.max);
+  const metaText = () =>
+    props.item.meta ??
+    (props.item.max !== undefined ? `${props.item.value}/${props.item.max}` : undefined);
+  const renderRowBody = () => (
+    <div class="flex w-full min-w-0 flex-col gap-1">
+      <div class="flex items-center justify-between gap-2 text-xs">
+        <span class="flex min-w-0 items-center gap-1.5 font-medium text-st-foreground">
+          <Show when={props.item.icon !== undefined}>
+            <span class="flex shrink-0 items-center text-st-muted" aria-hidden="true">
+              {props.item.icon}
+            </span>
+          </Show>
+          <span class="truncate">{props.item.label}</span>
+        </span>
+        <span class="shrink-0 text-st-subtle-foreground tabular-nums">
+          <strong class="font-semibold text-st-foreground">{percent()}%</strong>
+          <Show when={metaText() !== undefined}>
+            <span class="hidden @[200px]/st-card:inline"> · {metaText()}</span>
+          </Show>
+        </span>
+      </div>
+      <Meter
+        value={percent()}
+        min={0}
+        max={100}
+        size="sm"
+        tone={props.item.tone ?? "accent"}
+        aria-label={props.item.ariaLabel ?? props.item.label}
+      >
+        <MeterTrack>
+          <MeterIndicator />
+        </MeterTrack>
+      </Meter>
+    </div>
+  );
+
+  return (
+    <Show
+      when={props.item.onClick !== undefined}
+      fallback={<div class="flex items-center py-0.5">{renderRowBody()}</div>}
+    >
+      <Button
+        unstyled
+        type="button"
+        onClick={() => props.item.onClick?.()}
+        class="st-plain-button st-home-row"
+      >
+        {renderRowBody()}
+      </Button>
+    </Show>
+  );
+}
+
 export function ProgressBreakdownCard(props: ProgressBreakdownCardProps) {
   const rest = omit(
     props,
@@ -167,19 +222,19 @@ export function ProgressBreakdownCard(props: ProgressBreakdownCardProps) {
               : "grid-cols-1",
         ]}
       >
-        <For each={computedSegments()}>
+        <For each={computedSegments()} keyed={(seg) => seg.id}>
           {(seg) => (
             <div class="st-metric-tile min-w-0 px-1.5 py-1 @[340px]/st-card:px-2 @[340px]/st-card:py-1.5 @[460px]/st-card:min-w-[5.25rem]">
               <span class="inline-flex min-w-0 items-center gap-1 text-xs leading-tight text-st-subtle-foreground">
                 <span
                   class="st-breakdown-dot"
-                  data-tone={seg.tone ?? "accent"}
+                  data-tone={seg().tone ?? "accent"}
                   aria-hidden="true"
                 />
-                <span class="truncate">{seg.label}</span>
+                <span class="truncate">{seg().label}</span>
               </span>
               <span class="text-sm leading-tight font-semibold text-st-foreground tabular-nums">
-                {seg.value}
+                {seg().value}
               </span>
             </div>
           )}
@@ -191,13 +246,13 @@ export function ProgressBreakdownCard(props: ProgressBreakdownCardProps) {
   const renderDistributionBar = () => (
     <Show when={hasSegments()}>
       <div role="img" aria-label={distributionLabel()} class="st-breakdown-track shrink-0">
-        <For each={computedSegments()}>
+        <For each={computedSegments()} keyed={(seg) => seg.id}>
           {(seg) => (
-            <Show when={seg.percent > 0}>
+            <Show when={seg().percent > 0}>
               <div
-                style={{ width: `${seg.percent}%` }}
+                style={{ width: `${seg().percent}%` }}
                 class="st-breakdown-segment"
-                data-tone={seg.tone ?? "accent"}
+                data-tone={seg().tone ?? "accent"}
               />
             </Show>
           )}
@@ -205,60 +260,6 @@ export function ProgressBreakdownCard(props: ProgressBreakdownCardProps) {
       </div>
     </Show>
   );
-
-  const renderItemRow = (item: ProgressBreakdownItem) => {
-    const percent = () => computeItemPercent(item.value, item.max);
-    const metaText = () =>
-      item.meta ?? (item.max !== undefined ? `${item.value}/${item.max}` : undefined);
-    const rowBody = (
-      <div class="flex w-full min-w-0 flex-col gap-1">
-        <div class="flex items-center justify-between gap-2 text-xs">
-          <span class="flex min-w-0 items-center gap-1.5 font-medium text-st-foreground">
-            <Show when={item.icon !== undefined}>
-              <span class="flex shrink-0 items-center text-st-muted" aria-hidden="true">
-                {item.icon}
-              </span>
-            </Show>
-            <span class="truncate">{item.label}</span>
-          </span>
-          <span class="shrink-0 text-st-subtle-foreground tabular-nums">
-            <strong class="font-semibold text-st-foreground">{percent()}%</strong>
-            <Show when={metaText() !== undefined}>
-              <span class="hidden @[200px]/st-card:inline"> · {metaText()}</span>
-            </Show>
-          </span>
-        </div>
-        <Meter
-          value={percent()}
-          min={0}
-          max={100}
-          size="sm"
-          tone={item.tone ?? "accent"}
-          aria-label={item.ariaLabel ?? item.label}
-        >
-          <MeterTrack>
-            <MeterIndicator />
-          </MeterTrack>
-        </Meter>
-      </div>
-    );
-
-    return (
-      <Show
-        when={item.onClick !== undefined}
-        fallback={<div class="flex items-center py-0.5">{rowBody}</div>}
-      >
-        <Button
-          unstyled
-          type="button"
-          onClick={() => item.onClick?.()}
-          class="st-plain-button st-home-row"
-        >
-          {rowBody}
-        </Button>
-      </Show>
-    );
-  };
 
   const itemsGridClass = () => {
     const count = props.items?.length ?? 0;
@@ -310,7 +311,9 @@ export function ProgressBreakdownCard(props: ProgressBreakdownCardProps) {
 
       <Show when={showItems()}>
         <div class={itemsGridClass()}>
-          <For each={props.items ?? []}>{(item) => renderItemRow(item)}</For>
+          <For each={props.items ?? []} keyed={(item) => item.id}>
+            {(item) => <ProgressBreakdownRow item={item()} />}
+          </For>
         </div>
       </Show>
 

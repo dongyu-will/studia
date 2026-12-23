@@ -230,30 +230,32 @@ export function ChecklistCard(props: ChecklistCardProps) {
           }
         >
           <div role="group" class={["min-h-0 flex-1 overflow-y-auto", gridClass()]}>
-            <For each={props.items}>
+            <For each={props.items} keyed={(item) => item.id}>
               {(item) => (
                 <button
                   type="button"
                   role="checkbox"
-                  aria-checked={item.checked ? "true" : "false"}
-                  disabled={item.disabled}
-                  data-checked={item.checked ? "true" : undefined}
+                  aria-checked={item().checked ? "true" : "false"}
+                  disabled={item().disabled}
+                  data-checked={item().checked ? "true" : undefined}
                   onClick={() => {
-                    if (!item.disabled) {
-                      props.onToggleItem?.(item.id, !item.checked);
+                    if (!item().disabled) {
+                      props.onToggleItem?.(item().id, !item().checked);
                     }
                   }}
                   class="st-plain-button st-checklist-row"
                 >
-                  <span class="st-checklist-box" data-checked={item.checked ? "true" : undefined}>
-                    <Show when={item.checked}>
+                  <span class="st-checklist-box" data-checked={item().checked ? "true" : undefined}>
+                    <Show when={item().checked}>
                       <CheckMarkSvg />
                     </Show>
                   </span>
-                  <span class="st-checklist-label truncate text-sm font-medium">{item.label}</span>
-                  <Show when={item.meta !== undefined}>
+                  <span class="st-checklist-label truncate text-sm font-medium">
+                    {item().label}
+                  </span>
+                  <Show when={item().meta !== undefined}>
                     <span class="ml-auto shrink-0 text-xs text-st-subtle-foreground tabular-nums">
-                      {item.meta}
+                      {item().meta}
                     </span>
                   </Show>
                 </button>
