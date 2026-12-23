@@ -1,6 +1,14 @@
 import { createVirtualizer, type VirtualItem } from "@ui-sdk/core";
 import type { JSX } from "@solidjs/web";
-import { createEffect, createMemo, createSignal, For, onSettled } from "solid-js";
+import {
+  createEffect,
+  createMemo,
+  createSignal,
+  For,
+  onCleanup,
+  onSettled,
+  untrack,
+} from "solid-js";
 
 export type VirtualListAlign = NonNullable<
   Parameters<ReturnType<typeof createVirtualizer>["scrollToIndex"]>[1]
@@ -98,10 +106,10 @@ export function VirtualList<T>(props: VirtualListProps<T>) {
   let plainItemKeys: string[] = [];
   let plainKeepKeys: readonly string[] = [];
   let plainScrollMargin = 16;
+  let plainOverscan = 4;
   let plainScrollerEl: HTMLDivElement | undefined;
   let lastReportedKey = "";
-  let rafId = 0;
-  let microtaskScheduled = false;
+  let pendingTick: number | "microtask" | "disposed" | undefined;
   let refreshingInMemo = false;
 
   const virtualizer = createVirtualizer({
@@ -111,7 +119,9 @@ export function VirtualList<T>(props: VirtualListProps<T>) {
       return plainScrollMargin;
     },
     key: (idx) => plainItemKeys[idx] ?? String(idx),
-    overscan: props.overscan ?? 4,
+    get overscan() {
+      return plainOverscan;
+    },
     keep: () => {
       if (plainKeepKeys.length === 0) return [];
       const indices: number[] = [];
@@ -131,27 +141,31 @@ export function VirtualList<T>(props: VirtualListProps<T>) {
     props.onScrollStateChange({ scrolled, scrollbarWidth, element: el });
   };
 
-  const scheduleTick = () => {
-    if (refreshingInMemo) return;
-    if (typeof requestAnimationFrame === "undefined") {
-      if (microtaskScheduled) return;
-      microtaskScheduled = true;
-      queueMicrotask(() => {
-        microtaskScheduled = false;
-        setVirtualTick((t) => t + 1);
-        emitScrollState(plainScrollerEl);
-      });
-      return;
+  onCleanup(() => {
+    if (typeof pendingTick === "number" && typeof cancelAnimationFrame !== "undefined") {
+      cancelAnimationFrame(pendingTick);
     }
-    if (rafId) return;
-    rafId = requestAnimationFrame(() => {
-      rafId = 0;
-      setVirtualTick((t) => t + 1);
-      emitScrollState(plainScrollerEl);
-    });
+    pendingTick = "disposed";
+  });
+
+  const flushTick = () => {
+    if (pendingTick === "disposed") return;
+    pendingTick = undefined;
+    setVirtualTick((t) => t + 1);
+    untrack(() => emitScrollState(plainScrollerEl));
   };
 
-  props.onControllerReady?.({
+  const scheduleTick = () => {
+    if (refreshingInMemo || pendingTick !== undefined) return;
+    if (typeof requestAnimationFrame === "undefined") {
+      pendingTick = "microtask";
+      queueMicrotask(flushTick);
+      return;
+    }
+    pendingTick = requestAnimationFrame(flushTick);
+  };
+
+  const controller: VirtualListController = {
     scrollToIndex: (index, align) => {
       virtualizer.scrollToIndex(index, align ? { align } : undefined);
     },
@@ -166,7 +180,10 @@ export function VirtualList<T>(props: VirtualListProps<T>) {
       scheduleTick();
     },
     getElement: () => plainScrollerEl,
-  });
+  };
+
+  // Publish once during setup, including SSR, before the scroller is connected.
+  untrack(() => props.onControllerReady?.(controller));
 
   const vSnapshot = createMemo(() => {
     const list = props.items;
@@ -179,6 +196,7 @@ export function VirtualList<T>(props: VirtualListProps<T>) {
     plainItems = list;
     plainItemKeys = list.map((item, idx) => props.getKey(item, idx));
     plainScrollMargin = margin;
+    plainOverscan = props.overscan ?? 4;
     plainKeepKeys = keep;
 
     refreshingInMemo = true;
@@ -272,10 +290,6 @@ export function VirtualList<T>(props: VirtualListProps<T>) {
   );
 
   onSettled(() => () => {
-    if (rafId && typeof cancelAnimationFrame !== "undefined") {
-      cancelAnimationFrame(rafId);
-      rafId = 0;
-    }
     emitScrollState(undefined);
   });
 

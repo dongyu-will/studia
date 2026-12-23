@@ -195,7 +195,7 @@
     "dev": "vite",
     "build": "vite build",
     "typecheck": "tsc --noEmit",
-    "lint": "oxlint src playground tests && node scripts/check-tokens.mjs && node scripts/check-icons.mjs",
+    "lint": "oxlint --deny-warnings src playground tests && node scripts/check-tokens.mjs && node scripts/check-icons.mjs",
     "check:icons": "node scripts/check-icons.mjs",
     "format": "oxfmt src playground tests scripts oxlint.config.ts vite.config.ts vitest.config.ts playwright.config.ts",
     "format:check": "oxfmt --check src playground tests scripts oxlint.config.ts vite.config.ts vitest.config.ts playwright.config.ts",

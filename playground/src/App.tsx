@@ -263,19 +263,18 @@ export function App() {
     }
   }
 
+  const pageTitle = () => {
+    const sel = selection();
+    if (sel.kind === "overview") return t("Studia — Shared controls", "Studia — 通用控件");
+    if (sel.kind === "docs") return t("Docs · Studia", "使用文档 · Studia");
+    return `${sel.example.label()} · Studia`;
+  };
+
   createEffect(
-    () => [language(), selection()] as const,
-    ([lang, sel]) => {
+    () => ({ lang: language(), title: pageTitle() }),
+    ({ lang, title }) => {
       document.documentElement.lang = lang;
-      if (sel.kind === "overview") {
-        document.title = lang === "en" ? "Studia — Shared controls" : "Studia — 通用控件";
-        return;
-      }
-      if (sel.kind === "docs") {
-        document.title = lang === "en" ? "Docs · Studia" : "使用文档 · Studia";
-        return;
-      }
-      document.title = `${sel.example.label()} · Studia`;
+      document.title = title;
     },
   );
 

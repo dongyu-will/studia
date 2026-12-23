@@ -304,6 +304,23 @@ test.describe("extracted primitives and dashboard card customizer", () => {
     tracker.assertNoErrors();
   });
 
+  test("VirtualList controller scrolls to a distant row and back", async ({ page }) => {
+    const tracker = trackPageErrors(page);
+    await page.goto("/#/components/virtual-list");
+    const section = page.locator('[data-example-id="virtual-list"]');
+    const first = section.locator('[data-virtual-index="0"]');
+    const target = section.locator('[data-virtual-index="119"]');
+    await expect(first).toBeInViewport();
+    await expect(target).toHaveCount(0);
+    await section.getByRole("button", { name: "Jump to #120" }).click();
+    await expect(target).toBeInViewport();
+    await expect(first).toHaveCount(0);
+    await section.getByRole("button", { name: "Top", exact: true }).click();
+    await expect(first).toBeInViewport();
+    await expect(target).toHaveCount(0);
+    tracker.assertNoErrors();
+  });
+
   test("FilterPopover defaults to icon-only with tooltip and expands for active filters", async ({
     page,
   }) => {

@@ -132,13 +132,6 @@ export interface FilterPopoverProps {
   onReset?: () => void;
 }
 
-function FilterPopoverSurface(props: {
-  children: (open: () => boolean, setOpen: (next: boolean) => void) => JSX.Element;
-}) {
-  const [open, setOpen] = createSignal(false);
-  return props.children(open, setOpen);
-}
-
 export function FilterPopover(props: FilterPopoverProps) {
   const visibleSections = createMemo(() => resolveVisibleFilterSections(props.sections));
 
@@ -183,8 +176,9 @@ export function FilterPopover(props: FilterPopoverProps) {
 
   return (
     <Show when={visibleSections().length > 0 || Boolean(props.leading)}>
-      <FilterPopoverSurface>
-        {(open, setOpen) => (
+      {(_visible) => {
+        const [open, setOpen] = createSignal(false);
+        return (
           <div class="st-filter-popover">
             <Popover open={open()} onOpenChange={(next) => setOpen(next)}>
               <HintTooltip
@@ -329,8 +323,8 @@ export function FilterPopover(props: FilterPopoverProps) {
               />
             </Show>
           </div>
-        )}
-      </FilterPopoverSurface>
+        );
+      }}
     </Show>
   );
 }

@@ -74,11 +74,13 @@ test.describe("playground routing, lazy chunks, search, theme & language", () =>
 
     await page.getByRole("button", { name: "切换到中文" }).click();
     await expect(page.locator("html")).toHaveAttribute("lang", "zh-CN");
+    await expect(page).toHaveTitle("按钮 · Studia");
     await expect(page.getByRole("heading", { level: 1, name: "按钮" })).toBeVisible();
     await expect(page).toHaveURL(/#\/components\/buttons$/);
 
     await page.getByRole("button", { name: "Switch to English" }).click();
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await expect(page).toHaveTitle("Buttons · Studia");
     await expect(page.getByRole("heading", { level: 1, name: "Buttons" })).toBeVisible();
 
     tracker.assertNoErrors();
