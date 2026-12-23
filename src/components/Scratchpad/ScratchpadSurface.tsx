@@ -77,6 +77,7 @@ export interface ScratchpadSurfaceProps {
   penOnly?: boolean;
   resolveColor?: ScratchpadColorResolver;
   shortcutsEnabled?: boolean;
+  singleKeyShortcutsEnabled?: boolean;
   canTranslateStrokes?: (ids: ReadonlySet<string>) => boolean;
   onCommitStroke?: (stroke: ScratchpadStroke) => void;
   onEraseBegin?: () => void;
@@ -191,6 +192,8 @@ export function ScratchpadSurface(props: ScratchpadSurfaceProps) {
   const resolveColor = () => props.resolveColor ?? defaultResolveScratchpadColor;
   const pageHasInk = createMemo(() => hasInkStrokes(props.strokes));
   const shortcutsEnabled = () => props.shortcutsEnabled ?? isActive();
+  const singleKeyShortcutsEnabled = () =>
+    shortcutsEnabled() && (props.singleKeyShortcutsEnabled ?? true);
   const isPanMode = () => props.tool === "pan" || spaceHeld();
 
   const selectedStrokes = createMemo(() => {
@@ -822,6 +825,10 @@ export function ScratchpadSurface(props: ScratchpadSurfaceProps) {
     },
   );
 
+  createEffect(singleKeyShortcutsEnabled, (enabled) => {
+    if (!enabled) setSpaceHeld(false);
+  });
+
   // Temporary spacebar pan mode and Shift line-snap tracking while shortcuts are active
   createEffect(shortcutsEnabled, (enabled) => {
     if (!enabled || typeof window === "undefined") {
@@ -860,7 +867,15 @@ export function ScratchpadSurface(props: ScratchpadSurfaceProps) {
         clearSelection();
         return;
       }
-      if (event.code !== "Space" || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (
+        !singleKeyShortcutsEnabled() ||
+        event.code !== "Space" ||
+        event.ctrlKey ||
+        event.metaKey ||
+        event.altKey
+      ) {
+        return;
+      }
       if (isEditableElement(event.target)) return;
       event.preventDefault();
       if (!spaceHeld()) setSpaceHeld(true);
@@ -929,37 +944,37 @@ export function ScratchpadSurface(props: ScratchpadSurfaceProps) {
 
   useShortcut("p", () => props.onToolChange?.("pen"), {
     layer: () => containerEl,
-    when: shortcutsEnabled,
+    when: singleKeyShortcutsEnabled,
   });
 
   useShortcut("x", () => props.onToolChange?.("eraser"), {
     layer: () => containerEl,
-    when: shortcutsEnabled,
+    when: singleKeyShortcutsEnabled,
   });
 
   useShortcut("v", () => props.onToolChange?.("lasso"), {
     layer: () => containerEl,
-    when: shortcutsEnabled,
+    when: singleKeyShortcutsEnabled,
   });
 
   useShortcut("h", () => props.onToolChange?.("pan"), {
     layer: () => containerEl,
-    when: shortcutsEnabled,
+    when: singleKeyShortcutsEnabled,
   });
 
   useShortcut("=", () => handleZoomStep(1), {
     layer: () => containerEl,
-    when: shortcutsEnabled,
+    when: singleKeyShortcutsEnabled,
   });
 
   useShortcut("-", () => handleZoomStep(-1), {
     layer: () => containerEl,
-    when: shortcutsEnabled,
+    when: singleKeyShortcutsEnabled,
   });
 
   useShortcut("0", () => handleResetViewport(), {
     layer: () => containerEl,
-    when: shortcutsEnabled,
+    when: singleKeyShortcutsEnabled,
   });
 
   onCleanup(() => {

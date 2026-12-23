@@ -158,6 +158,36 @@ describe("Scratchpad core & surface", () => {
     expect(html).toContain("Write here");
   });
 
+  it("gates single-key tool/zoom shortcuts independently from mod+z/mod+shift+z/mod+y", async () => {
+    const html = renderToString(() => (
+      <ScratchpadSurface
+        strokes={[]}
+        tool="pen"
+        colorId="ink"
+        strokeSize={2.8}
+        shortcutsEnabled
+        singleKeyShortcutsEnabled={false}
+      />
+    ));
+    expect(html).toContain('data-scratchpad-layer="base"');
+
+    const { readFileSync } = await import("node:fs");
+    const { resolve } = await import("node:path");
+    const source = readFileSync(resolve("src/components/Scratchpad/ScratchpadSurface.tsx"), "utf8");
+    expect(source).toContain("singleKeyShortcutsEnabled?: boolean");
+    expect(source).toMatch(
+      /const singleKeyShortcutsEnabled\s*=\s*\(\)\s*=>\s*shortcutsEnabled\(\)\s*&&\s*\(props\.singleKeyShortcutsEnabled\s*\?\?\s*true\)/,
+    );
+    expect(source).toMatch(/!singleKeyShortcutsEnabled\(\)\s*\|\|\s*event\.code\s*!==\s*"Space"/);
+    expect(source).toMatch(/useShortcut\(\s*"mod\+z"[\s\S]*?when:\s*shortcutsEnabled/);
+    expect(source).toMatch(/useShortcut\(\s*"mod\+shift\+z"[\s\S]*?when:\s*shortcutsEnabled/);
+    expect(source).toMatch(/useShortcut\(\s*"mod\+y"[\s\S]*?when:\s*shortcutsEnabled/);
+    for (const key of ["p", "x", "v", "h", "=", "-", "0"]) {
+      const re = new RegExp(`useShortcut\\("${key}",[\\s\\S]*?when:\\s*singleKeyShortcutsEnabled`);
+      expect(source).toMatch(re);
+    }
+  });
+
   it("computes tight export bounds excluding eraser strokes and composites offscreen export options", () => {
     expect(computeScratchpadTightExportBounds([])).toBeNull();
     expect(
