@@ -182,6 +182,7 @@ export function ScratchpadSurface(props: ScratchpadSurfaceProps) {
   let lastRenderedState: {
     pageKey: string;
     theme: ScratchpadTheme;
+    colorFn: ScratchpadColorResolver;
     width: number;
     height: number;
     dpr: number;
@@ -338,9 +339,12 @@ export function ScratchpadSurface(props: ScratchpadSurfaceProps) {
 
   let liveFrame: number | undefined;
 
-  function syncCachedStrokes(next: readonly ScratchpadStroke[]) {
+  function syncCachedStrokes(
+    next: readonly ScratchpadStroke[],
+    immutable = Boolean(props.immutableStrokes),
+  ) {
     cachedStrokes = next;
-    if (!props.immutableStrokes) {
+    if (!immutable) {
       transientBoundsCache.clear();
     }
   }
@@ -355,8 +359,11 @@ export function ScratchpadSurface(props: ScratchpadSurfaceProps) {
     return cachedStrokes;
   }
 
-  function getStrokeBounds(stroke: ScratchpadStroke): ScratchpadBounds | null {
-    if (props.immutableStrokes) {
+  function getStrokeBounds(
+    stroke: ScratchpadStroke,
+    immutable = Boolean(props.immutableStrokes),
+  ): ScratchpadBounds | null {
+    if (immutable) {
       let entry = immutableGeometryCache.get(stroke);
       if (!entry) {
         entry = { bounds: computeStrokeBounds(stroke) };
@@ -372,8 +379,11 @@ export function ScratchpadSurface(props: ScratchpadSurfaceProps) {
     return bounds;
   }
 
-  function getStrokePath(stroke: ScratchpadStroke): Path2D | null {
-    if (!props.immutableStrokes) return null;
+  function getStrokePath(
+    stroke: ScratchpadStroke,
+    immutable = Boolean(props.immutableStrokes),
+  ): Path2D | null {
+    if (!immutable) return null;
     let entry = immutableGeometryCache.get(stroke);
     if (!entry) {
       entry = { bounds: computeStrokeBounds(stroke) };
@@ -566,6 +576,11 @@ export function ScratchpadSurface(props: ScratchpadSurfaceProps) {
     curTheme: ScratchpadTheme,
     vp: ScratchpadViewport = viewport(),
     excludeIds?: ReadonlySet<string>,
+    opts?: {
+      pageKey?: string;
+      colorFn?: ScratchpadColorResolver;
+      immutable?: boolean;
+    },
   ) {
     if (!baseCanvasEl || width <= 0 || height <= 0) return;
 
@@ -578,7 +593,9 @@ export function ScratchpadSurface(props: ScratchpadSurfaceProps) {
     const ctx = baseCanvasEl.getContext("2d");
     if (!ctx) return;
 
-    const colorFn = resolveColor();
+    const colorFn = opts?.colorFn ?? resolveColor();
+    const immutable = opts?.immutable ?? Boolean(props.immutableStrokes);
+    const resolvedPageKey = opts?.pageKey ?? props.pageKey ?? "";
     const safeZoom = Math.max(0.25, vp.zoom);
     const visMinX = -vp.x / vp.zoom;
     const visMinY = -vp.y / vp.zoom;
@@ -592,7 +609,7 @@ export function ScratchpadSurface(props: ScratchpadSurfaceProps) {
     for (const stroke of strokes) {
       if (excludeIds?.has(stroke.id)) continue;
       if (stroke.tool !== "eraser") {
-        const b = getStrokeBounds(stroke);
+        const b = getStrokeBounds(stroke, immutable);
         if (!b) continue;
         const pad = Math.max(1, stroke.size * 0.5) + 2 / safeZoom;
         if (
@@ -604,12 +621,13 @@ export function ScratchpadSurface(props: ScratchpadSurfaceProps) {
           continue;
         }
       }
-      drawSmoothStroke(ctx, stroke, curTheme, colorFn, getStrokePath(stroke));
+      drawSmoothStroke(ctx, stroke, curTheme, colorFn, getStrokePath(stroke, immutable));
     }
     ctx.restore();
     lastRenderedState = {
-      pageKey: props.pageKey ?? "",
+      pageKey: resolvedPageKey,
       theme: curTheme,
+      colorFn,
       width,
       height,
       dpr,
@@ -623,6 +641,8 @@ export function ScratchpadSurface(props: ScratchpadSurfaceProps) {
 
   function tryRenderBaseCanvasIncrementalErase(params: {
     pageKey: string;
+    immutableStrokes: boolean;
+    colorFn: ScratchpadColorResolver;
     width: number;
     height: number;
     dpr: number;
@@ -632,8 +652,19 @@ export function ScratchpadSurface(props: ScratchpadSurfaceProps) {
     excludeIds?: ReadonlySet<string>;
   }): boolean {
     const prevState = lastRenderedState;
-    if (!props.immutableStrokes || !baseCanvasEl || !prevState) return false;
-    const { pageKey, width, height, dpr, strokes: nextStrokes, curTheme, vp, excludeIds } = params;
+    const {
+      pageKey,
+      immutableStrokes,
+      colorFn,
+      width,
+      height,
+      dpr,
+      strokes: nextStrokes,
+      curTheme,
+      vp,
+      excludeIds,
+    } = params;
+    if (!immutableStrokes || !baseCanvasEl || !prevState) return false;
     if (width <= 0 || height <= 0) return false;
     const bitmapW = Math.round(width * dpr);
     const bitmapH = Math.round(height * dpr);
@@ -641,6 +672,7 @@ export function ScratchpadSurface(props: ScratchpadSurfaceProps) {
     if (
       prevState.pageKey !== pageKey ||
       prevState.theme !== curTheme ||
+      prevState.colorFn !== colorFn ||
       prevState.width !== width ||
       prevState.height !== height ||
       prevState.dpr !== dpr ||
@@ -685,7 +717,7 @@ export function ScratchpadSurface(props: ScratchpadSurfaceProps) {
     }> = [];
     let totalArea = 0;
     for (const stroke of removed) {
-      const b = getStrokeBounds(stroke);
+      const b = getStrokeBounds(stroke, immutableStrokes);
       if (!b) continue;
       const padWorld = Math.max(1, stroke.size * 0.5) + 3 / safeZoom;
       const px0 = Math.max(0, Math.floor((b.minX - padWorld) * scale + offsetX));
@@ -716,7 +748,6 @@ export function ScratchpadSurface(props: ScratchpadSurfaceProps) {
 
     const ctx = baseCanvasEl.getContext("2d");
     if (!ctx) return false;
-    const colorFn = resolveColor();
     ctx.save();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.beginPath();
@@ -729,7 +760,7 @@ export function ScratchpadSurface(props: ScratchpadSurfaceProps) {
     }
     setCanvasWorldTransform(ctx, dpr, vp);
     for (const stroke of nextStrokes) {
-      const b = getStrokeBounds(stroke);
+      const b = getStrokeBounds(stroke, immutableStrokes);
       if (!b) continue;
       const pad = Math.max(1, stroke.size * 0.5) + 2 / safeZoom;
       let overlaps = false;
@@ -745,7 +776,7 @@ export function ScratchpadSurface(props: ScratchpadSurfaceProps) {
         }
       }
       if (!overlaps) continue;
-      drawSmoothStroke(ctx, stroke, curTheme, colorFn, getStrokePath(stroke));
+      drawSmoothStroke(ctx, stroke, curTheme, colorFn, getStrokePath(stroke, immutableStrokes));
     }
     ctx.restore();
     lastRenderedState = { ...prevState, strokes: nextStrokes };
@@ -835,7 +866,7 @@ export function ScratchpadSurface(props: ScratchpadSurfaceProps) {
     props.onEraseStrokes?.(newlyHit);
   }
 
-  function cancelInProgressStrokeOrErase() {
+  function cancelInProgressStrokeOrErase(pageKeyOverride?: string) {
     resetLineSnapState();
     cancelEraseFrame();
     cancelEraserHoverFrame();
@@ -858,7 +889,15 @@ export function ScratchpadSurface(props: ScratchpadSurfaceProps) {
       lassoDraggingStrokes = [];
       setIsDraggingSelection(false);
       const { width, height } = canvasSize();
-      renderBaseCanvas(width, height, snapshot(props.strokes), theme(), viewport());
+      renderBaseCanvas(
+        width,
+        height,
+        snapshot(props.strokes),
+        theme(),
+        viewport(),
+        undefined,
+        pageKeyOverride !== undefined ? { pageKey: pageKeyOverride } : undefined,
+      );
       const bounds = selectionBounds();
       if (bounds) {
         renderLassoOverlay({ bounds });
@@ -939,7 +978,7 @@ export function ScratchpadSurface(props: ScratchpadSurfaceProps) {
       if (tempEraserPointerId !== null && tempEraserPointerId !== activePointerId) {
         safeReleasePointerCapture(tempEraserPointerId);
       }
-      cancelInProgressStrokeOrErase();
+      cancelInProgressStrokeOrErase(key);
       clearSelection("bitmap");
       touchGesture.reset();
       const target = key
@@ -955,6 +994,11 @@ export function ScratchpadSurface(props: ScratchpadSurfaceProps) {
   // Sync container size and non-passive wheel / Safari gesture listeners while active
   createEffect(isActive, (visible) => {
     if (!visible || !containerEl) {
+      cancelEraseFrame();
+      cancelEraserHoverFrame();
+      pendingErasePoints = [];
+      erasedInGestureIds.clear();
+      setIsErasing(false);
       setTempStylusEraser(false);
       setIsPanning(false);
       return;
@@ -1025,6 +1069,8 @@ export function ScratchpadSurface(props: ScratchpadSurfaceProps) {
       return {
         active: isActive(),
         pageKey: props.pageKey ?? "",
+        immutableStrokes: Boolean(props.immutableStrokes),
+        colorFn: resolveColor(),
         strokes: liveStrokes,
         strokesCount,
         lastId,
@@ -1043,7 +1089,7 @@ export function ScratchpadSurface(props: ScratchpadSurfaceProps) {
         return;
       }
       const nextStrokes = snapshot(state.strokes);
-      syncCachedStrokes(nextStrokes);
+      syncCachedStrokes(nextStrokes, state.immutableStrokes);
       const vp: ScratchpadViewport = { x: state.vpX, y: state.vpY, zoom: state.vpZoom };
       const dpr = getDpr();
       const key = `${state.pageKey}:${state.strokesCount}:${state.lastId}:${state.theme}:${state.width}:${state.height}:${state.vpX}:${state.vpY}:${state.vpZoom}`;
@@ -1053,6 +1099,7 @@ export function ScratchpadSurface(props: ScratchpadSurfaceProps) {
           lastRenderedState &&
           lastRenderedState.pageKey === state.pageKey &&
           lastRenderedState.theme === state.theme &&
+          lastRenderedState.colorFn === state.colorFn &&
           lastRenderedState.width === state.width &&
           lastRenderedState.height === state.height &&
           lastRenderedState.dpr === dpr &&
@@ -1072,6 +1119,8 @@ export function ScratchpadSurface(props: ScratchpadSurfaceProps) {
       if (
         tryRenderBaseCanvasIncrementalErase({
           pageKey: state.pageKey,
+          immutableStrokes: state.immutableStrokes,
+          colorFn: state.colorFn,
           width: state.width,
           height: state.height,
           dpr,
@@ -1083,7 +1132,11 @@ export function ScratchpadSurface(props: ScratchpadSurfaceProps) {
       ) {
         return;
       }
-      renderBaseCanvas(state.width, state.height, nextStrokes, state.theme, vp, state.excludeIds);
+      renderBaseCanvas(state.width, state.height, nextStrokes, state.theme, vp, state.excludeIds, {
+        pageKey: state.pageKey,
+        colorFn: state.colorFn,
+        immutable: state.immutableStrokes,
+      });
     },
   );
 
@@ -1469,6 +1522,11 @@ export function ScratchpadSurface(props: ScratchpadSurfaceProps) {
           theme(),
           viewport(),
           selectedStrokeIds(),
+          {
+            pageKey: props.pageKey ?? "",
+            colorFn: resolveColor(),
+            immutable: Boolean(props.immutableStrokes),
+          },
         );
         renderLassoOverlay({
           bounds: existingBounds,
@@ -1850,7 +1908,11 @@ export function ScratchpadSurface(props: ScratchpadSurfaceProps) {
           : false;
       if (!moved) {
         const { width, height } = canvasSize();
-        renderBaseCanvas(width, height, snapshot(props.strokes), theme(), viewport());
+        renderBaseCanvas(width, height, snapshot(props.strokes), theme(), viewport(), undefined, {
+          pageKey: props.pageKey ?? "",
+          colorFn: resolveColor(),
+          immutable: Boolean(props.immutableStrokes),
+        });
         const bounds = selectionBounds();
         if (bounds) {
           renderLassoOverlay({ bounds });
