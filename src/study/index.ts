@@ -1,6 +1,18 @@
 export { OptionItem, OptionList, type OptionItemProps, type OptionListProps } from "./OptionList";
 export {
+  OPTION_LONG_PRESS_MS,
+  OPTION_LONG_PRESS_MOVE_TOLERANCE_PX,
+  createOptionEliminateGesture,
+  type OptionEliminateClickEvent,
+  type OptionEliminateContextMenuEvent,
+  type OptionEliminateGesture,
+  type OptionEliminateGestureOptions,
+  type OptionEliminateItemHandlers,
+  type OptionEliminatePointerEvent,
+} from "./optionEliminateGesture";
+export {
   clearOptionLayoutCache,
+  createAdaptiveOptionColumns,
   ensureOptionLayoutFontsTracked,
   estimateOptionFallbackMinTwoColPx,
   estimateOptionTextWeight,
@@ -10,6 +22,8 @@ export {
   optionLayoutFontsVersion,
   resolveAdaptiveOptionColumns,
   setCachedOptionMinTwoColWidth,
+  type AdaptiveOptionColumnsOptions,
+  type AdaptiveOptionColumnsResult,
   type OptionColumnsMode,
   type OptionFallbackEstimateOptions,
   type OptionListMeasureOptions,

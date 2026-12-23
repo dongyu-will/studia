@@ -4,6 +4,7 @@ import {
   DocumentImageList,
   FileDropzone,
   FileDropzoneTrigger,
+  FilePickerTrigger,
   ImageLightbox,
   ImageThumbnailStrip,
   type MediaImageItem,
@@ -91,5 +92,40 @@ describe("studia-ui/media", () => {
     expect(html).toContain("data-disabled");
     expect(html).toContain("Page 1");
     expect(html).toContain("Add image");
+  });
+
+  it("renders FilePickerTrigger in button and controller-only modes and ImageThumbnailStrip slots", () => {
+    const html = renderToString(() => (
+      <StudiaProvider platform="desktop">
+        <FilePickerTrigger
+          accept="image/*"
+          capture="environment"
+          variant="secondary"
+          onFiles={() => {}}
+        >
+          Snap photo
+        </FilePickerTrigger>
+        <FilePickerTrigger accept=".md" onFiles={() => {}} />
+        <ImageThumbnailStrip
+          size="lg"
+          images={SAMPLE_IMAGES}
+          editable
+          onRemove={() => {}}
+          removeIcon={<span>REM</span>}
+          itemBadge={(item) => <span>{item.documentTone ? "BADGE" : ""}</span>}
+          itemAction={(item) => <button type="button">Crop {item.id}</button>}
+        />
+      </StudiaProvider>
+    ));
+
+    expect(html).toContain("st-file-picker-root");
+    expect(html).toContain("Snap photo");
+    expect(html).toContain('capture="environment"');
+    expect(html).toContain('accept=".md"');
+    expect(html).toContain("h-24 w-32");
+    expect(html).toContain("REM");
+    expect(html).toContain("BADGE");
+    expect(html).toContain("Crop 1");
+    expect(html).toContain("Crop 2");
   });
 });

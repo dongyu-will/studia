@@ -7,7 +7,6 @@ import type { JSX } from "@solidjs/web";
 import type { Accessor } from "solid-js";
 import {
   createContext,
-  createEffect,
   createMemo,
   createSignal,
   Match,
@@ -17,16 +16,7 @@ import {
   useContext,
 } from "solid-js";
 import { composeRefs } from "../optics";
-import {
-  ensureOptionLayoutFontsTracked,
-  getCachedOptionMinTwoColWidth,
-  isOptionLayoutFontsReady,
-  measureOptionListMinTwoColWidth,
-  optionLayoutFontsVersion,
-  resolveAdaptiveOptionColumns,
-  setCachedOptionMinTwoColWidth,
-  type OptionColumnsMode,
-} from "./optionLayout";
+import { createAdaptiveOptionColumns, type OptionColumnsMode } from "./optionLayout";
 import { resolveOptionStatus, type OptionSelectionMode, type OptionStatus } from "./state";
 
 interface OptionListContextValue {
@@ -163,19 +153,9 @@ export function OptionList(props: OptionListProps) {
   const [internalValue, setInternalValue] = createSignal<string[]>(
     props.defaultValue ? [...props.defaultValue] : [],
   );
-  const [containerWidth, setContainerWidth] = createSignal(0);
-  const [minTwoColWidth, setMinTwoColWidth] = createSignal<number | null>(null);
-  const [contentVersion, setContentVersion] = createSignal(0);
 
   const mode = createMemo<OptionSelectionMode>(() => props.mode ?? "single");
   const isAutoColumns = createMemo(() => props.columns === "auto");
-  const resolvedColumns = createMemo<1 | 2>(() =>
-    isAutoColumns()
-      ? resolveAdaptiveOptionColumns(containerWidth(), minTwoColWidth())
-      : props.columns === 2
-        ? 2
-        : 1,
-  );
   const selected = createMemo<readonly string[]>(() =>
     props.value !== undefined ? props.value : internalValue(),
   );
@@ -183,6 +163,24 @@ export function OptionList(props: OptionListProps) {
   const correctValues = createMemo(() => props.correctValues);
   const disabled = createMemo(() => Boolean(props.disabled));
   const deselectable = createMemo(() => Boolean(props.deselectable));
+
+  // Scope cached width thresholds by revealed state because revealed status labels
+  // swap out compact shortcut badges and widen option trailing chrome.
+  const effectiveCacheKey = createMemo(() => {
+    if (!props.cacheKey) return undefined;
+    return revealed() ? `${props.cacheKey}\0revealed` : props.cacheKey;
+  });
+
+  const adaptive = createAdaptiveOptionColumns({
+    enabled: isAutoColumns,
+    container: listEl,
+    cacheKey: effectiveCacheKey,
+    observeMutations: true,
+  });
+
+  const resolvedColumns = createMemo<1 | 2>(() =>
+    isAutoColumns() ? adaptive.columns() : props.columns === 2 ? 2 : 1,
+  );
 
   const commitValue = (next: string[]) => {
     if (disabled()) return;
@@ -231,125 +229,6 @@ export function OptionList(props: OptionListProps) {
       selectSingle(targetVal);
     }
   };
-
-  // Scope cached width thresholds by revealed state because revealed status labels
-  // swap out compact shortcut badges and widen option trailing chrome.
-  const effectiveCacheKey = createMemo(() => {
-    if (!props.cacheKey) return undefined;
-    return revealed() ? `${props.cacheKey}\0revealed` : props.cacheKey;
-  });
-
-  createEffect(
-    () => ({ auto: isAutoColumns(), el: listEl() }),
-    ({ auto, el }) => {
-      if (!auto || !el) {
-        setContainerWidth(0);
-        return;
-      }
-      ensureOptionLayoutFontsTracked();
-      const syncWidth = (rawWidth: number) => {
-        const next = Math.round(rawWidth);
-        setContainerWidth((prev) => (prev === next ? prev : next));
-      };
-      syncWidth(el.getBoundingClientRect().width);
-
-      let resizeObserver: ResizeObserver | undefined;
-      if (typeof ResizeObserver !== "undefined") {
-        resizeObserver = new ResizeObserver((entries) => {
-          for (const entry of entries) {
-            syncWidth(entry.contentRect.width);
-          }
-        });
-        resizeObserver.observe(el);
-      }
-
-      let mutationObserver: MutationObserver | undefined;
-      if (typeof MutationObserver !== "undefined") {
-        mutationObserver = new MutationObserver(() => {
-          setContentVersion((v) => v + 1);
-        });
-        mutationObserver.observe(el, {
-          childList: true,
-          subtree: true,
-          characterData: true,
-        });
-      }
-
-      return () => {
-        resizeObserver?.disconnect();
-        mutationObserver?.disconnect();
-      };
-    },
-  );
-
-  let prevCacheKey: string | undefined;
-  let prevContentGen = -1;
-  let prevFontGen = -1;
-
-  createEffect(
-    () => ({
-      auto: isAutoColumns(),
-      el: listEl(),
-      cacheKey: effectiveCacheKey(),
-      hasWidth: containerWidth() > 0,
-      fontGen: optionLayoutFontsVersion(),
-      contentGen: contentVersion(),
-    }),
-    ({ auto, el, cacheKey, hasWidth, fontGen, contentGen }) => {
-      if (!auto) {
-        prevCacheKey = undefined;
-        prevContentGen = -1;
-        prevFontGen = -1;
-        setMinTwoColWidth(null);
-        return;
-      }
-
-      const keyChanged = cacheKey !== prevCacheKey;
-      const domOrFontChanged =
-        !keyChanged && (contentGen !== prevContentGen || fontGen !== prevFontGen);
-      prevCacheKey = cacheKey;
-      prevContentGen = contentGen;
-      prevFontGen = fontGen;
-
-      if (cacheKey && !domOrFontChanged) {
-        const cached = getCachedOptionMinTwoColWidth(cacheKey);
-        if (cached !== undefined) {
-          setMinTwoColWidth(cached);
-          return;
-        }
-      }
-      if (keyChanged) {
-        setMinTwoColWidth(null);
-      }
-      if (!hasWidth || !el) return;
-
-      let cancelled = false;
-      let rafId = 0;
-
-      const applyMeasured = () => {
-        if (cancelled) return false;
-        const measured = measureOptionListMinTwoColWidth(el);
-        if (measured === null) return false;
-        if (cacheKey && isOptionLayoutFontsReady()) {
-          setCachedOptionMinTwoColWidth(cacheKey, measured);
-        }
-        setMinTwoColWidth(measured);
-        return true;
-      };
-
-      queueMicrotask(() => {
-        if (cancelled || applyMeasured()) return;
-        rafId = requestAnimationFrame(() => {
-          applyMeasured();
-        });
-      });
-
-      return () => {
-        cancelled = true;
-        if (rafId) cancelAnimationFrame(rafId);
-      };
-    },
-  );
 
   const rest = omit(
     props,

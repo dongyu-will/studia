@@ -1,13 +1,56 @@
 import type { JSX } from "@solidjs/web";
 import { createInlineEdit, definePrimitive } from "@ui-sdk/core";
 import { usePart, usePrimitive, type PartProps } from "@ui-sdk/solid/primitive";
-import { omit, Show } from "solid-js";
+import { createEffect, omit, onCleanup, Show, untrack } from "solid-js";
+
+export type InlineEditableTriggerMode = "default" | "manual";
+
+export interface InlineEditableStartOptions {
+  text?: string;
+}
+
+interface InlineEditableBinding {
+  start: (options?: InlineEditableStartOptions) => boolean;
+  commit: () => boolean;
+  cancel: () => void;
+  isEditing: () => boolean;
+}
+
+export interface InlineEditableController {
+  start: (options?: InlineEditableStartOptions) => boolean;
+  commit: () => boolean;
+  cancel: () => void;
+  isEditing: () => boolean;
+}
+
+const controllerBinders = new WeakMap<
+  InlineEditableController,
+  (binding: InlineEditableBinding | null, expected?: InlineEditableBinding) => void
+>();
+
+/** Creates a controller to start, commit, cancel, or inspect inline editing programmatically. */
+export function createInlineEditableController(): InlineEditableController {
+  let active: InlineEditableBinding | null = null;
+  const controller: InlineEditableController = {
+    start: (options) => active?.start(options) ?? false,
+    commit: () => active?.commit() ?? false,
+    cancel: () => active?.cancel(),
+    isEditing: () => active?.isEditing() ?? false,
+  };
+  controllerBinders.set(controller, (binding, expected) => {
+    if (binding === null && expected && active !== expected) return;
+    active = binding;
+  });
+  return controller;
+}
 
 export interface InlineEditableTextOptions {
   itemKey: string;
   value: string;
   disabled?: boolean;
+  manual?: boolean;
   onCommit: (nextValue: string) => boolean | void;
+  onEditingChange?: (editing: boolean) => void;
 }
 
 export interface InlineEditableTextState {
@@ -18,6 +61,9 @@ export interface InlineEditableTextProps {
   id: string;
   value: string;
   onCommit: (nextValue: string) => boolean | void;
+  controller?: InlineEditableController;
+  trigger?: InlineEditableTriggerMode;
+  onEditingChange?: (editing: boolean) => void;
   disabled?: boolean;
   ariaLabel?: string;
   editAriaLabel?: string;
@@ -33,7 +79,9 @@ const inlineEditablePrimitive = definePrimitive({
     itemKey: "string",
     value: "string",
     disabled: "boolean",
+    manual: "boolean",
     onCommit: "callback",
+    onEditingChange: "callback",
   },
   state: (_options: InlineEditableTextOptions): InlineEditableTextState => ({
     editing: null,
@@ -52,7 +100,25 @@ const inlineEditablePrimitive = definePrimitive({
     });
     const itemKey = () => context.options().itemKey;
     const disabled = () => Boolean(context.options().disabled);
-    return { edit, itemKey, disabled };
+    const manual = () => Boolean(context.options().manual);
+    let prevEditing = edit.editing(context.store.get()) === context.options().itemKey;
+    context.store.subscribe(() => {
+      const nextEditing = edit.editing(context.store.get()) === itemKey();
+      if (nextEditing === prevEditing) return;
+      prevEditing = nextEditing;
+      context.options().onEditingChange?.(nextEditing);
+    });
+    return {
+      edit,
+      itemKey,
+      disabled,
+      manual,
+      start: (opts?: InlineEditableStartOptions) =>
+        edit.start(itemKey(), { reason: "imperative", text: opts?.text }),
+      commit: () => edit.end("imperative"),
+      cancel: () => edit.cancel(),
+      isEditing: () => edit.editing(context.store.get()) === itemKey(),
+    };
   },
   slots: (slot) => ({
     root: slot({
@@ -62,14 +128,16 @@ const inlineEditablePrimitive = definePrimitive({
     }),
     display: slot({
       attrs: (_state, { api }) => ({
-        tabindex: api.disabled() ? undefined : "0",
+        tabindex: api.disabled() || api.manual() ? undefined : "0",
       }),
       on: {
         dblclick: (event, { api }) => {
+          if (api.manual()) return;
           event.stopPropagation();
           api.edit.dblclick(event, api.itemKey());
         },
         keydown: (event, { api }) => {
+          if (api.manual()) return;
           if (event.key === "F2" && api.edit.keydown(event, api.itemKey())) {
             event.preventDefault();
           }
@@ -98,15 +166,55 @@ const inlineEditablePrimitive = definePrimitive({
 });
 
 function InlineEditableRoot(
-  props: InlineEditableTextOptions & PartProps<"div", InlineEditableTextState>,
+  props: InlineEditableTextOptions & { controller?: InlineEditableController } & PartProps<
+      "div",
+      InlineEditableTextState
+    >,
 ) {
   const handle = usePrimitive(inlineEditablePrimitive, () => ({
     itemKey: props.itemKey,
     value: props.value,
     disabled: props.disabled,
+    manual: props.manual,
     onCommit: props.onCommit,
+    onEditingChange: props.onEditingChange,
   }));
-  const rest = omit(props, "itemKey", "value", "disabled", "onCommit");
+
+  const attachController = (ctrl: InlineEditableController | undefined) => {
+    if (!ctrl) return undefined;
+    const setter = controllerBinders.get(ctrl);
+    if (!setter) return undefined;
+    const binding: InlineEditableBinding = {
+      start: (opts) => handle.api.start(opts),
+      commit: () => handle.api.commit(),
+      cancel: () => handle.api.cancel(),
+      isEditing: () => handle.api.isEditing(),
+    };
+    setter(binding);
+    return () => setter(null, binding);
+  };
+
+  // Bind once synchronously (including SSR) and re-bind cleanly if the controller prop changes.
+  untrack(() => {
+    const initialCleanup = attachController(props.controller);
+    if (initialCleanup) onCleanup(initialCleanup);
+  });
+
+  createEffect(
+    () => props.controller,
+    (ctrl) => attachController(ctrl),
+  );
+
+  const rest = omit(
+    props,
+    "itemKey",
+    "value",
+    "disabled",
+    "manual",
+    "onCommit",
+    "onEditingChange",
+    "controller",
+  );
   return usePart(handle, "root", undefined, rest, "div");
 }
 
@@ -119,12 +227,16 @@ function InlineEditableInput(props: Omit<PartProps<"input", InlineEditableTextSt
 }
 
 export function InlineEditableText(props: InlineEditableTextProps) {
+  const isManual = () => props.trigger === "manual";
   return (
     <InlineEditableRoot
       itemKey={props.id}
       value={props.value}
       disabled={props.disabled}
+      manual={isManual()}
+      controller={props.controller}
       onCommit={props.onCommit}
+      onEditingChange={props.onEditingChange}
       class={props.class ?? "min-w-0 flex-1"}
     >
       {(state) => (
@@ -132,8 +244,11 @@ export function InlineEditableText(props: InlineEditableTextProps) {
           when={state.editing === props.id}
           fallback={
             <InlineEditableDisplay
-              aria-label={props.ariaLabel ?? props.value}
-              class={props.displayClass ?? "st-focus-ring block min-w-0 truncate rounded-sm"}
+              aria-label={isManual() ? props.ariaLabel : (props.ariaLabel ?? props.value)}
+              class={
+                props.displayClass ??
+                (isManual() ? "block min-w-0" : "st-focus-ring block min-w-0 truncate rounded-sm")
+              }
             >
               {props.renderDisplay ? props.renderDisplay() : props.value}
             </InlineEditableDisplay>

@@ -83,6 +83,7 @@ const EXPECTED_CORE_EXPORTS = [
   "FilterPopover",
   "filterBaselineOption",
   "resolveVisibleFilterSections",
+  "createInlineEditableController",
   "InlineEditableText",
   "HeatmapGrid",
   "HeatmapCell",

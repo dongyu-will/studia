@@ -96,4 +96,32 @@ test.describe("mobile WebKit sheet navigation and touch controls", () => {
 
     tracker.assertNoErrors();
   });
+
+  test("opens MobilePushDrawer, shifts stage outlet, and closes cleanly on Escape", async ({
+    page,
+  }) => {
+    const tracker = trackPageErrors(page);
+
+    await page.goto("/#/components/mobile-suite");
+    const section = page.locator('[data-example-id="mobile-suite"]');
+    const stage = section.locator(".st-mobile-push-stage");
+    await expect(stage).toBeVisible();
+
+    const trigger = section.getByRole("button", { name: "Open Push Drawer" });
+    await trigger.tap();
+
+    const drawer = page.getByRole("dialog", { name: "Navigation drawer" });
+    await expect(drawer).toBeVisible();
+    await expect
+      .poll(async () => stage.evaluate((el) => getComputedStyle(el).transform))
+      .not.toBe("none");
+
+    await page.keyboard.press("Escape");
+    await expect(drawer).toBeHidden();
+    await expect
+      .poll(async () => stage.evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m41))
+      .toBeLessThan(1);
+
+    tracker.assertNoErrors();
+  });
 });

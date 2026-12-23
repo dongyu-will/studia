@@ -13,6 +13,7 @@ import {
 import {
   FileDropzone,
   FileDropzoneTrigger,
+  FilePickerTrigger,
   ImageLightbox,
   ImageThumbnailStrip,
   type FileDropzoneRejectItem,
@@ -20,8 +21,10 @@ import {
 } from "studia-ui/media";
 import {
   FilterChipBar,
+  MobileDrawerHeader,
   MobileListGroup,
   MobileListRow,
+  MobilePushDrawer,
   MobileSearchPill,
   MobileSectionHeader,
   MobileSheet,
@@ -205,6 +208,14 @@ export function ShellPrimitivesExample() {
 export function MediaViewerExample() {
   const [lightboxOpen, setLightboxOpen] = createSignal(false);
   const [activeIndex, setActiveIndex] = createSignal(0);
+  const [extraImages, setExtraImages] = createSignal<MediaImageItem[]>([]);
+  const [lastBadgeAction, setLastBadgeAction] = createSignal<string | null>(null);
+  const objectUrls = new Set<string>();
+
+  onCleanup(() => {
+    for (const url of objectUrls) URL.revokeObjectURL(url);
+    objectUrls.clear();
+  });
 
   const images = createMemo<MediaImageItem[]>(() => [
     {
@@ -218,26 +229,81 @@ export function MediaViewerExample() {
       url: SAMPLE_CARD_B,
       name: t("Region decomposition diagram", "区间分解示意图"),
     },
+    ...extraImages(),
   ]);
+
+  const handleAddFiles = (files: File[]) => {
+    const added = files.map((file, i) => {
+      const url = URL.createObjectURL(file);
+      objectUrls.add(url);
+      return {
+        id: `picked-${Date.now()}-${i}`,
+        url,
+        name: file.name,
+      };
+    });
+    setExtraImages((prev) => [...prev, ...added]);
+  };
+
+  const handleRemoveImage = (id: string) => {
+    setExtraImages((prev) => {
+      const target = prev.find((item) => item.id === id);
+      if (target && objectUrls.delete(target.url)) {
+        URL.revokeObjectURL(target.url);
+      }
+      return prev.filter((item) => item.id !== id);
+    });
+  };
 
   return (
     <div class="flex flex-col gap-3">
-      <div class="flex items-center justify-between gap-2 text-xs text-st-muted">
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-st-muted">
         <span>
           {t(
-            "ImageThumbnailStrip + ImageLightbox — click any thumbnail to inspect",
-            "ImageThumbnailStrip + ImageLightbox — 点击缩略图打开全屏灯箱",
+            "ImageThumbnailStrip + FilePickerTrigger + ImageLightbox",
+            "ImageThumbnailStrip + FilePickerTrigger + ImageLightbox",
           )}
         </span>
+        <FilePickerTrigger variant="secondary" accept="image/*" multiple onFiles={handleAddFiles}>
+          {t("Add images", "添加图片")}
+        </FilePickerTrigger>
       </div>
 
       <ImageThumbnailStrip
+        size="lg"
         images={images()}
+        editable
+        onRemove={handleRemoveImage}
         onSelect={(idx) => {
           setActiveIndex(idx);
           setLightboxOpen(true);
         }}
+        itemBadge={(item) => (
+          <Show when={item.documentTone}>
+            <span class="pointer-events-none absolute bottom-1 left-1 rounded bg-black/65 px-1.5 py-0.5 text-[10px] font-medium text-white">
+              {t("Clean", "白底")}
+            </span>
+          </Show>
+        )}
+        itemAction={(item) => (
+          <Button
+            variant="ghost"
+            size="xs"
+            class="h-6 justify-center text-[11px]"
+            onClick={() => setLastBadgeAction(item.name ?? item.id)}
+          >
+            {t("Inspect", "检查")}
+          </Button>
+        )}
       />
+
+      <Show when={lastBadgeAction()}>
+        {(name) => (
+          <span role="status" class="text-xs text-st-muted">
+            {t("Selected action for", "已触发操作")}: {name()}
+          </span>
+        )}
+      </Show>
 
       <ImageLightbox
         open={lightboxOpen()}
@@ -317,6 +383,7 @@ export function MobileSuiteExample() {
   const [query, setQuery] = createSignal("");
   const [filter, setFilter] = createSignal<"all" | "pending" | "done">("all");
   const [sheetOpen, setSheetOpen] = createSignal(false);
+  const [pushDrawerOpen, setPushDrawerOpen] = createSignal(false);
 
   const rows = [
     { id: "1", title: () => t("Mean Value Theorem", "微分中值定理"), state: "pending" as const },
@@ -357,76 +424,108 @@ export function MobileSuiteExample() {
         </div>
       }
     >
-      <div class="flex flex-col gap-3">
-        <MobileSearchPill
-          value={query()}
-          onValueChange={setQuery}
-          placeholder={t("Search mobile list…", "搜索移动列表…")}
-          ariaLabel={t("Search mobile list", "搜索移动列表")}
-        />
+      <MobilePushDrawer
+        open={pushDrawerOpen()}
+        onOpenChange={setPushDrawerOpen}
+        ariaLabel={t("Navigation drawer", "导航抽屉")}
+        class="min-h-0!"
+        stageClass="min-h-0!"
+        drawer={
+          <div class="flex h-full flex-col gap-3 p-4">
+            <MobileDrawerHeader title={t("Lists", "我的题单")} count={rows.length} />
+            <MobileListGroup>
+              <For each={rows}>
+                {(row) => (
+                  <MobileListRow
+                    title={row.title()}
+                    chevron
+                    onClick={() => {
+                      setPushDrawerOpen(false);
+                      setActiveSubpage(row);
+                    }}
+                  />
+                )}
+              </For>
+            </MobileListGroup>
+          </div>
+        }
+      >
+        <div class="flex flex-col gap-3">
+          <MobileSearchPill
+            value={query()}
+            onValueChange={setQuery}
+            placeholder={t("Search mobile list…", "搜索移动列表…")}
+            ariaLabel={t("Search mobile list", "搜索移动列表")}
+          />
 
-        <FilterChipBar
-          ariaLabel={t("Filter rows", "筛选条目")}
-          deselectable={false}
-          items={[
-            {
-              id: "all",
-              label: t("All", "全部"),
-              active: filter() === "all",
-              onClick: () => setFilter("all"),
-            },
-            {
-              id: "pending",
-              label: t("Pending", "待练"),
-              active: filter() === "pending",
-              tone: "warning",
-              onClick: () => setFilter("pending"),
-            },
-            {
-              id: "done",
-              label: t("Done", "已完成"),
-              active: filter() === "done",
-              tone: "accent",
-              onClick: () => setFilter("done"),
-            },
-          ]}
-        />
+          <FilterChipBar
+            ariaLabel={t("Filter rows", "筛选条目")}
+            deselectable={false}
+            items={[
+              {
+                id: "all",
+                label: t("All", "全部"),
+                active: filter() === "all",
+                onClick: () => setFilter("all"),
+              },
+              {
+                id: "pending",
+                label: t("Pending", "待练"),
+                active: filter() === "pending",
+                tone: "warning",
+                onClick: () => setFilter("pending"),
+              },
+              {
+                id: "done",
+                label: t("Done", "已完成"),
+                active: filter() === "done",
+                tone: "accent",
+                onClick: () => setFilter("done"),
+              },
+            ]}
+          />
 
-        <div class="flex items-center justify-between gap-2">
-          <MobileSectionHeader title={t("Topics", "专题列表")} meta={filtered().length} />
-          <Button variant="ghost" size="xs" onClick={() => setSheetOpen(true)}>
-            {t("Open Sheet", "打开面板")}
-          </Button>
+          <div class="flex items-center justify-between gap-2">
+            <MobileSectionHeader title={t("Topics", "专题列表")} meta={filtered().length} />
+            <div class="flex items-center gap-1">
+              <Button variant="ghost" size="xs" onClick={() => setPushDrawerOpen(true)}>
+                {t("Open Push Drawer", "打开推拉抽屉")}
+              </Button>
+              <Button variant="ghost" size="xs" onClick={() => setSheetOpen(true)}>
+                {t("Open Sheet", "打开面板")}
+              </Button>
+            </div>
+          </div>
+
+          <MobileSheet
+            open={sheetOpen()}
+            onOpenChange={setSheetOpen}
+            ariaLabel={t("Topic sheet", "专题面板")}
+            title={t("Quick options", "快捷设置")}
+            subtitle={t("MobileSheet bottom drawer", "MobileSheet 底部抽屉")}
+            bodyClass="text-xs text-st-muted"
+          >
+            {t("Shared bottom sheet chrome with safe-area padding.", "带安全区内边距的底部抽屉壳。")}
+          </MobileSheet>
+
+          <MobileListGroup>
+            <For each={filtered()}>
+              {(row) => (
+                <MobileListRow
+                  title={row.title()}
+                  trailing={
+                    <span class="text-xs text-st-subtle-foreground">
+                      {row.state === "done" ? t("Done", "完成") : t("Active", "进行中")}
+                    </span>
+                  }
+                  chevron
+                  onClick={() => setActiveSubpage(row)}
+                />
+              )}
+            </For>
+          </MobileListGroup>
         </div>
-
-        <MobileSheet
-          open={sheetOpen()}
-          onOpenChange={setSheetOpen}
-          ariaLabel={t("Topic sheet", "专题面板")}
-          title={t("Quick options", "快捷设置")}
-          subtitle={t("MobileSheet bottom drawer", "MobileSheet 底部抽屉")}
-          bodyClass="text-xs text-st-muted"
-        >
-          {t("Shared bottom sheet chrome with safe-area padding.", "带安全区内边距的底部抽屉壳。")}
-        </MobileSheet>
-
-        <MobileListGroup>
-          <For each={filtered()}>
-            {(row) => (
-              <MobileListRow
-                title={row.title()}
-                trailing={
-                  <span class="text-xs text-st-subtle-foreground">
-                    {row.state === "done" ? t("Done", "完成") : t("Active", "进行中")}
-                  </span>
-                }
-                chevron
-                onClick={() => setActiveSubpage(row)}
-              />
-            )}
-          </For>
-        </MobileListGroup>
-      </div>
+      </MobilePushDrawer>
     </Show>
   );
 }

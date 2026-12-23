@@ -1,9 +1,10 @@
-import { createEffect, createSignal, For, onSettled, Show } from "solid-js";
+import { createEffect, createSignal, For, onCleanup, onSettled, Show } from "solid-js";
 import { Button, SegmentedControl, SegmentedControlItem, Switch } from "studia-ui";
 import { ListIcon, TimerIcon } from "studia-ui/icons";
 import { PgBadge } from "./PlaygroundPrimitives";
 import {
   AttemptBarcode,
+  createOptionEliminateGesture,
   InlineTimerControl,
   OptionItem,
   OptionList,
@@ -107,7 +108,18 @@ export function OptionListExample() {
   const [shortOptions, setShortOptions] = createSignal(false);
   const [selectOnArrow, setSelectOnArrow] = createSignal(true);
   const [selected, setSelected] = createSignal<string[]>(["b"]);
+  const [eliminated, setEliminated] = createSignal<string[]>([]);
   const [revealed, setRevealed] = createSignal(false);
+
+  const toggleEliminate = (id: string) => {
+    setEliminated((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+  };
+  const eliminateGesture = createOptionEliminateGesture({
+    canEliminate: () => !revealed(),
+    isEliminated: (id) => eliminated().includes(id),
+    onToggle: toggleEliminate,
+  });
+  onCleanup(() => eliminateGesture.cancel());
 
   const correctValues = () => (mode() === "single" ? ["a"] : ["a", "c"]);
 
@@ -226,20 +238,26 @@ export function OptionListExample() {
         correctValues={correctValues()}
       >
         <For each={options()}>
-          {(opt) => (
-            <OptionItem
-              value={opt.value}
-              label={opt.label}
-              shortcut={opt.shortcut}
-              statusLabels={{
-                correct: t("Correct", "正确"),
-                incorrect: t("Wrong", "错选"),
-                missed: t("Missed", "漏选"),
-              }}
-            >
-              {opt.text}
-            </OptionItem>
-          )}
+          {(opt) => {
+            const isEliminated = () => !revealed() && eliminated().includes(opt.value);
+            return (
+              <OptionItem
+                value={opt.value}
+                label={opt.label}
+                shortcut={opt.shortcut}
+                data-eliminated={isEliminated() ? "" : undefined}
+                class={isEliminated() ? "opacity-55 line-through" : undefined}
+                {...eliminateGesture.getItemProps(opt.value)}
+                statusLabels={{
+                  correct: t("Correct", "正确"),
+                  incorrect: t("Wrong", "错选"),
+                  missed: t("Missed", "漏选"),
+                }}
+              >
+                {opt.text}
+              </OptionItem>
+            );
+          }}
         </For>
       </OptionList>
 
@@ -248,6 +266,11 @@ export function OptionListExample() {
           {t("Selected", "已选")}:{" "}
           {selected().length > 0 ? selected().join(", ").toUpperCase() : t("None", "无")}
         </span>
+        <Show when={eliminated().length > 0 && !revealed()}>
+          <span>
+            · {t("Eliminated", "已排除")}: {eliminated().join(", ").toUpperCase()}
+          </span>
+        </Show>
         <Show when={revealed()}>
           <PgBadge tone="success">
             {t("Answer", "正确答案")}: {correctValues().join(", ").toUpperCase()}

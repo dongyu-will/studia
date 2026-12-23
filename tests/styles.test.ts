@@ -283,7 +283,7 @@ describe("extracted stylesheet architecture & token integrity", () => {
     expect(mobileCss).toContain(".st-mobile-sheet-surface");
     expect(mobileCss).toContain('[data-platform="mobile"][data-material="solid"]');
     expect(mobileCss).toContain(
-      '[data-platform="mobile"]:has([data-slot="drawer-content"][data-open])',
+      '[data-platform="mobile"]:has([data-slot="drawer-content"][data-side="bottom"][data-open])',
     );
     expect(surfacesCss).toContain(
       '[data-slot="dialog-content"].st-dialog-anchored[data-platform="desktop"]',

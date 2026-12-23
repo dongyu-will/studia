@@ -3,6 +3,7 @@ export {
   createFileDropzoneController,
   FileDropzone,
   FileDropzoneTrigger,
+  FilePickerTrigger,
   formatFileSize,
   type FileDropzoneChangeDetails,
   type FileDropzoneController,
@@ -15,6 +16,7 @@ export {
   type FileDropzoneTarget,
   type FileDropzoneTriggerProps,
   type FileDropzoneVariant,
+  type FilePickerTriggerProps,
 } from "./FileDropzone";
 export { ImageLightbox, type ImageLightboxLabels, type ImageLightboxProps } from "./ImageLightbox";
 export { ImageThumbnailStrip, type ImageThumbnailStripProps } from "./ImageThumbnailStrip";
