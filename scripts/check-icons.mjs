@@ -463,13 +463,21 @@ if (!iconBaseSrc.includes('viewBox="0 0 24 24"')) {
   violations.push('src/icons/IconBase.tsx: expected integer canvas viewBox="0 0 24 24"');
 }
 
-// 2. Check CSS crispness invariants
-const iconsCss = readFileSync(ICONS_CSS, "utf8");
-if (/\.st-ic-lum-root\s*\{[^}]*transform:\s*scale\(/s.test(iconsCss)) {
-  violations.push(
-    "src/styles/icons.css: avoid fractional transform: scale(...) on .st-ic-lum-root",
-  );
+// 2. Check CSS crispness invariants across icons.css and any imported icon sub-sheets
+function collectIconCssFiles(entryPath, seen = new Set()) {
+  if (seen.has(entryPath)) return [];
+  seen.add(entryPath);
+  const src = readFileSync(entryPath, "utf8");
+  const out = [{ path: entryPath, src }];
+  const baseDir = join(entryPath, "..");
+  for (const m of src.matchAll(/@import\s+"\.\/([^"]+\.css)"\s*;/g)) {
+    out.push(...collectIconCssFiles(join(baseDir, m[1]), seen));
+  }
+  return out;
 }
+
+const iconCssFiles = collectIconCssFiles(ICONS_CSS);
+const iconsCss = iconCssFiles.map((f) => f.src).join("\n");
 for (const selector of [
   ".st-ic-body",
   ".st-ic-tint",
@@ -484,27 +492,31 @@ for (const selector of [
     violations.push(`src/styles/icons.css: ${selector} must declare even stroke-width: 2;`);
   }
 }
-for (const swMatch of iconsCss.matchAll(/(?:^|[\s{;])stroke-width:\s*([^;}\n]+?)\s*;/g)) {
-  if (swMatch[1] !== "2") {
-    const lineNo = iconsCss.slice(0, swMatch.index).split("\n").length;
+for (const { path: cssPath, src: cssSrc } of iconCssFiles) {
+  const relCss = relative(ROOT, cssPath).replaceAll("\\", "/");
+  if (/\.st-ic-lum-root\s*\{[^}]*transform:\s*scale\(/s.test(cssSrc)) {
+    violations.push(`${relCss}: avoid fractional transform: scale(...) on .st-ic-lum-root`);
+  }
+  for (const swMatch of cssSrc.matchAll(/(?:^|[\s{;])stroke-width:\s*([^;}\n]+?)\s*;/g)) {
+    if (swMatch[1] !== "2") {
+      const lineNo = cssSrc.slice(0, swMatch.index).split("\n").length;
+      violations.push(`${relCss}:${lineNo}: expected uniform stroke-width: 2, got "${swMatch[1]}"`);
+    }
+  }
+  for (const soMatch of cssSrc.matchAll(/(?:^|[\s{;])stroke-opacity:\s*([^;}\n]+?)\s*;/g)) {
+    if (soMatch[1] !== "0" && soMatch[1] !== "1") {
+      const lineNo = cssSrc.slice(0, soMatch.index).split("\n").length;
+      violations.push(
+        `${relCss}:${lineNo}: use solid color-mix instead of stroke-opacity: ${soMatch[1]}`,
+      );
+    }
+  }
+  for (const bareVarMatch of cssSrc.matchAll(/var\(\s*(--st-[a-z0-9-]+)\s*\)/g)) {
+    const lineNo = cssSrc.slice(0, bareVarMatch.index).split("\n").length;
     violations.push(
-      `src/styles/icons.css:${lineNo}: expected uniform stroke-width: 2, got "${swMatch[1]}"`,
+      `${relCss}:${lineNo}: standalone icons.css must provide a fallback for var(${bareVarMatch[1]}, ...)`,
     );
   }
-}
-for (const soMatch of iconsCss.matchAll(/(?:^|[\s{;])stroke-opacity:\s*([^;}\n]+?)\s*;/g)) {
-  if (soMatch[1] !== "0" && soMatch[1] !== "1") {
-    const lineNo = iconsCss.slice(0, soMatch.index).split("\n").length;
-    violations.push(
-      `src/styles/icons.css:${lineNo}: use solid color-mix instead of stroke-opacity: ${soMatch[1]}`,
-    );
-  }
-}
-for (const bareVarMatch of iconsCss.matchAll(/var\(\s*(--st-[a-z0-9-]+)\s*\)/g)) {
-  const lineNo = iconsCss.slice(0, bareVarMatch.index).split("\n").length;
-  violations.push(
-    `src/styles/icons.css:${lineNo}: standalone icons.css must provide a fallback for var(${bareVarMatch[1]}, ...)`,
-  );
 }
 
 // 3. Audit all icon modules

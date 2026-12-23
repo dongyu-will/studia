@@ -9,9 +9,13 @@ function readStyle(name: string): string {
   return readFileSync(join(STYLES_DIR, name), "utf8").replaceAll("\r\n", "\n");
 }
 
-function readStyleBundle(name: string): string {
+function readStyleBundle(name: string, seen = new Set<string>()): string {
+  if (seen.has(name)) return "";
+  seen.add(name);
   const source = readStyle(name);
-  return source.replace(/@import\s+"\.\/([^"]+)";/g, (_match, rel: string) => readStyle(rel));
+  return source.replace(/@import\s+"\.\/([^"]+)";/g, (_match, rel: string) =>
+    readStyleBundle(rel, seen),
+  );
 }
 
 function collectCssFiles(dir: string, out: string[] = []): string[] {
@@ -93,8 +97,39 @@ describe("extracted stylesheet architecture & token integrity", () => {
     expect(layerIdx).toBeGreaterThan(propIdx);
   });
 
+  it("keeps shell.css minimal and splits surfaces.css and icons.css into ordered entries", () => {
+    expect(readStyle("shell.css").match(/^@import .+;$/gm)).toEqual([
+      '@import "./tokens.css";',
+      '@import "./theme.css";',
+      '@import "./base.css";',
+      '@import "./controls.css";',
+      '@import "./surfaces-shell.css";',
+    ]);
+    const shellCss = readStyle("shell.css");
+    for (const excluded of [
+      "materials.css",
+      "sheet.css",
+      "surfaces-widgets.css",
+      "cards.css",
+      "ui-sdk.css",
+      "mobile.css",
+    ]) {
+      expect(shellCss).not.toContain(excluded);
+    }
+    expect(readStyle("surfaces.css").match(/^@import .+;$/gm)).toEqual([
+      '@import "./surfaces-shell.css";',
+      '@import "./surfaces-widgets.css";',
+    ]);
+    expect(readStyle("icons.css").match(/^@import .+;$/gm)).toEqual([
+      '@import "./icons-base.css";',
+      '@import "./icons-motion.css";',
+    ]);
+    expect(readStyle("icons-base.css")).not.toMatch(/var\(\s*--st-[a-z0-9-]+\s*\)/);
+    expect(readStyle("icons-motion.css")).not.toMatch(/var\(\s*--st-[a-z0-9-]+\s*\)/);
+  });
+
   it("exposes expected extracted selectors across surfaces, ui-sdk, mobile, and study layers", () => {
-    const surfacesCss = readStyle("surfaces.css");
+    const surfacesCss = readStyleBundle("surfaces.css");
     for (const selector of [
       ".st-surface-interactive",
       ".st-floating",
@@ -223,7 +258,7 @@ describe("extracted stylesheet architecture & token integrity", () => {
     }
 
     const materialsCss = readStyleBundle("materials.css");
-    const surfacesCss = readStyle("surfaces.css");
+    const surfacesCss = readStyleBundle("surfaces.css");
     const uiSdkCss = readStyle("ui-sdk.css");
 
     expect(materialsCss).not.toMatch(/st-collapsible-panel\[data-open\][^}]*overflow:\s*visible/);
@@ -298,7 +333,7 @@ describe("extracted stylesheet architecture & token integrity", () => {
     expect(studyCss).toContain('.st-question-card[data-compact="true"]');
     expect(surfacesCss).toContain("min(94vw, 1440px)");
     expect(surfacesCss).toContain("max-height: 94dvh;");
-    expect(readStyle("icons.css")).not.toMatch(/var\(\s*--st-[a-z0-9-]+\s*\)/);
+    expect(readStyleBundle("icons.css")).not.toMatch(/var\(\s*--st-[a-z0-9-]+\s*\)/);
 
     expect(materialsCss).toContain(".st-select-trigger:is(:focus-visible, [data-open])");
     expect(materialsCss).toContain(".st-select-item-label");

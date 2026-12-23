@@ -1,0 +1,116 @@
+/* Studia Icons — Adaptive Duotone <-> Luminous Motion Layer */
+
+.st-icon {
+  display: inline-block;
+  width: var(--st-icon-size, 1.25rem);
+  height: var(--st-icon-size, 1.25rem);
+  flex-shrink: 0;
+  overflow: visible;
+  vertical-align: middle;
+}
+
+/* ---------- Shared layer primitives ---------- */
+.st-icon .st-ic-body {
+  fill: currentColor;
+  fill-opacity: 0.06;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition:
+    fill-opacity 220ms cubic-bezier(0.2, 0, 0, 1),
+    stroke-opacity 200ms ease,
+    transform 300ms cubic-bezier(0.22, 1.08, 0.36, 1);
+  transform-origin: center;
+}
+
+.st-icon .st-ic-tint {
+  fill: currentColor;
+  fill-opacity: 0.06;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition:
+    fill-opacity 220ms cubic-bezier(0.2, 0, 0, 1),
+    stroke-opacity 200ms ease,
+    transform 300ms cubic-bezier(0.22, 1.08, 0.36, 1);
+  transform-origin: center;
+}
+
+.st-icon[data-st-mode="duotone"][data-st-active="true"] :is(.st-ic-body, .st-ic-tint) {
+  fill-opacity: 0.14;
+}
+
+.st-icon .st-ic-detail {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition:
+    fill-opacity 220ms cubic-bezier(0.2, 0, 0, 1),
+    stroke-opacity 200ms ease,
+    transform 300ms cubic-bezier(0.22, 1.08, 0.36, 1);
+  transform-origin: center;
+}
+
+.st-icon .st-ic-cut {
+  fill: currentColor;
+  fill-opacity: 1;
+  transition:
+    fill 200ms ease,
+    fill-opacity 200ms ease,
+    transform 280ms cubic-bezier(0.22, 1.08, 0.36, 1);
+  transform-origin: center;
+}
+
+.st-icon .st-ic-cut-stroke {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-opacity: 1;
+  transition:
+    stroke 200ms ease,
+    stroke-width 200ms ease,
+    stroke-opacity 200ms ease;
+}
+
+.st-icon .st-ic-halo {
+  fill: currentColor;
+  fill-opacity: 0.06;
+  transition:
+    fill-opacity 220ms ease,
+    transform 300ms cubic-bezier(0.22, 1.08, 0.36, 1);
+  transform-origin: 12px 12px;
+}
+
+.st-icon .st-ic-stroke {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition:
+    stroke-width 200ms ease,
+    stroke-opacity 200ms ease;
+}
+
+.st-icon .st-ic-stroke-muted {
+  fill: none;
+  stroke: color-mix(in srgb, currentColor 52%, var(--st-surface, Canvas));
+  stroke-width: 2;
+  stroke-opacity: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition:
+    stroke 200ms ease,
+    stroke-width 200ms ease,
+    stroke-opacity 200ms ease;
+}
+
+.st-icon .st-ic-badge {
+  fill: currentColor;
+  fill-opacity: 0.05;
+  transition: fill-opacity 220ms ease;
+}
