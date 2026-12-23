@@ -1,7 +1,15 @@
 import type { JSX } from "@solidjs/web";
 import { usePrimitive } from "@ui-sdk/solid/primitive";
 import { useShortcut } from "@ui-sdk/solid/shortcuts";
-import { createEffect, createMemo, createSignal, onCleanup, Show, snapshot } from "solid-js";
+import {
+  $TRACK,
+  createEffect,
+  createMemo,
+  createSignal,
+  onCleanup,
+  Show,
+  snapshot,
+} from "solid-js";
 import { Button } from "../Button/Button";
 import {
   createTouchGestureController,
@@ -68,6 +76,8 @@ export interface ScratchpadSurfaceProps {
   active?: boolean;
   pageKey?: string;
   strokes: readonly ScratchpadStroke[];
+  /** Enable when edits replace whole strokes instead of mutating their points. */
+  immutableStrokes?: boolean;
   tool: ScratchpadTool;
   onToolChange?: (tool: ScratchpadTool) => void;
   colorId: string;
@@ -300,7 +310,16 @@ export function ScratchpadSurface(props: ScratchpadSurfaceProps) {
     }
   }
 
+  let liveFrame: number | undefined;
+
+  function cancelLiveFrame() {
+    if (liveFrame === undefined) return;
+    cancelAnimationFrame(liveFrame);
+    liveFrame = undefined;
+  }
+
   function resetLineSnapState() {
+    cancelLiveFrame();
     clearHoldSnapTimer();
     lineSnapMode = "none";
     holdAnchorScreen = null;
@@ -337,6 +356,7 @@ export function ScratchpadSurface(props: ScratchpadSurfaceProps) {
         : { mode: "magnetic", angleStepDeg: 45, toleranceDeg: 5 },
     );
     activeStroke.points = [start, snappedEnd];
+    cancelLiveFrame();
     renderLiveStroke(activeStroke, true);
   }
 
@@ -703,20 +723,25 @@ export function ScratchpadSurface(props: ScratchpadSurfaceProps) {
       const liveStrokes = props.strokes;
       const strokesCount = liveStrokes.length;
       const lastId = strokesCount > 0 ? (liveStrokes[strokesCount - 1]?.id ?? "") : "";
-      for (let i = 0; i < strokesCount; i += 1) {
-        const s = liveStrokes[i];
-        void s?.id;
-        void s?.points[0]?.x;
-        void s?.points[0]?.y;
+      if (props.immutableStrokes) {
+        // Track list edits, including replacements that preserve length and last id.
+        Reflect.get(liveStrokes, $TRACK);
+      } else {
+        for (let i = 0; i < strokesCount; i += 1) {
+          const s = liveStrokes[i];
+          void s?.id;
+          void s?.points[0]?.x;
+          void s?.points[0]?.y;
+        }
       }
-      const strokes = snapshot(liveStrokes);
+
       const size = canvasSize();
       const vp = viewport();
       const excludeIds = isDraggingSelection() ? selectedStrokeIds() : undefined;
       return {
         active: isActive(),
         pageKey: props.pageKey ?? "",
-        strokes,
+        strokes: liveStrokes,
         strokesCount,
         lastId,
         excludeIds,
@@ -737,7 +762,14 @@ export function ScratchpadSurface(props: ScratchpadSurfaceProps) {
         return;
       }
       justCommittedStrokeKey = null;
-      renderBaseCanvas(state.width, state.height, state.strokes, state.theme, vp, state.excludeIds);
+      renderBaseCanvas(
+        state.width,
+        state.height,
+        snapshot(state.strokes),
+        state.theme,
+        vp,
+        state.excludeIds,
+      );
     },
   );
 
@@ -785,7 +817,7 @@ export function ScratchpadSurface(props: ScratchpadSurfaceProps) {
   // Keep eraser hover cursor synced with tool / zoom / strokes
   createEffect(
     () => {
-      const liveStrokes = props.strokes;
+      const liveStrokes = eraserHoverVisible() ? props.strokes : [];
       return {
         tool: props.tool,
         tempEraser: tempStylusEraser(),
@@ -1312,8 +1344,13 @@ export function ScratchpadSurface(props: ScratchpadSurfaceProps) {
       return;
     }
 
-    if (added) {
-      renderLiveStroke(activeStroke, false);
+    if (added && liveFrame === undefined) {
+      liveFrame = requestAnimationFrame(() => {
+        liveFrame = undefined;
+        if (activeStroke && drawMode === "draw" && lineSnapMode === "none" && isActive()) {
+          renderLiveStroke(activeStroke);
+        }
+      });
     }
 
     const anchor = holdAnchorScreen;

@@ -608,6 +608,7 @@ export function ScratchpadExample() {
       <div class="relative flex h-64 overflow-hidden rounded-xl border border-st-separator">
         <ScratchpadSurface
           pageKey="playground-demo"
+          immutableStrokes
           strokes={strokes()}
           tool={tool()}
           onToolChange={setTool}
