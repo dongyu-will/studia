@@ -458,11 +458,17 @@
     max-width: none;
   }
 
-  .st-file-dropzone-camera-root[data-slot="file-input"] {
+  .st-file-dropzone-camera-root[data-slot="file-input"],
+  .st-file-picker-root[data-slot="file-input"] {
     display: inline-flex;
     width: auto;
     max-width: none;
     gap: 0;
+  }
+
+  .st-file-picker-root[data-slot="file-input"]
+    .st-file-dropzone-trigger[data-slot="file-input-trigger"] {
+    margin-top: 0;
   }
 
   .st-file-dropzone[data-slot="file-input-dropzone"] {

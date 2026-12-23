@@ -3,6 +3,7 @@ import { createSignal, For, Show } from "solid-js";
 import {
   Button,
   clearBrowserSelection,
+  createInlineEditableController,
   createSelectionAnchor,
   createSharedTooltip,
   createSplitPaneController,
@@ -123,12 +124,17 @@ export function InlineEditableExample() {
     { id: "deck-1", name: "Calculus — Limits & Continuity" },
     { id: "deck-2", name: "Linear Algebra — Eigenvalues" },
   ]);
+  const [manualTitle, setManualTitle] = createSignal("Probability — Bayes Rule");
+  const manualEdit = createInlineEditableController();
   const [lastCommitted, setLastCommitted] = createSignal<string | null>(null);
 
   return (
     <div class="flex flex-col gap-2.5">
       <span class="text-xs text-st-muted">
-        {t("Double-click or press F2 to rename inline.", "双击或聚焦后按 F2 行内重命名。")}
+        {t(
+          "Double-click, press F2, or trigger rename via controller.",
+          "双击、聚焦按 F2，或通过控制器按钮触发重命名。",
+        )}
       </span>
       <div class="flex flex-col gap-1.5">
         <For each={titles()}>
@@ -152,6 +158,22 @@ export function InlineEditableExample() {
             </div>
           )}
         </For>
+        <div class="flex items-center justify-between gap-2 rounded-lg border border-st-separator bg-st-background px-3 py-2 text-xs font-medium text-st-foreground">
+          <InlineEditableText
+            id="deck-manual"
+            trigger="manual"
+            controller={manualEdit}
+            value={manualTitle()}
+            editAriaLabel={t("Edit manual title", "重命名手动触发项")}
+            onCommit={(next) => {
+              setManualTitle(next);
+              setLastCommitted(next);
+            }}
+          />
+          <Button variant="secondary" size="xs" onClick={() => manualEdit.start()}>
+            {t("Rename", "重命名")}
+          </Button>
+        </div>
       </div>
       <Show when={lastCommitted()}>
         {(committed) => (

@@ -35,6 +35,35 @@ test.describe("extracted primitives and dashboard card customizer", () => {
     tracker.assertNoErrors();
   });
 
+  test("InlineEditableText controller starts editing and CommandDialog syncs controlled query", async ({
+    page,
+  }) => {
+    const tracker = trackPageErrors(page);
+
+    await page.goto("/#/components/inline-editable");
+    const inlineSection = page.locator('[data-example-id="inline-editable"]');
+    await inlineSection.getByRole("button", { name: "Rename" }).click();
+    const manualInput = inlineSection.getByRole("textbox", { name: "Edit manual title" });
+    await expect(manualInput).toBeFocused();
+    await manualInput.fill("Conditional Probability");
+    await page.keyboard.press("Enter");
+    await expect(inlineSection.getByRole("status")).toContainText(
+      "Renamed to: Conditional Probability",
+    );
+
+    await page.goto("/#/components/avatar-hover-command");
+    const cmdSection = page.locator('[data-example-id="avatar-hover-command"]');
+    await cmdSection.getByRole("button", { name: "Open command palette" }).click();
+    const cmdInput = page.getByRole("combobox", { name: "Search commands" });
+    await cmdInput.fill("cards");
+    await expect(page.getByRole("dialog").getByText("Query: cards")).toBeVisible();
+    await page.getByRole("dialog").getByRole("button", { name: "Clear" }).click();
+    await expect(cmdInput).toHaveValue("");
+    await page.keyboard.press("Escape");
+
+    tracker.assertNoErrors();
+  });
+
   test("HeatmapGrid supports 2D roving keyboard navigation", async ({ page }) => {
     const tracker = trackPageErrors(page);
 

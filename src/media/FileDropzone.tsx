@@ -105,6 +105,76 @@ export function FileDropzoneTrigger(props: FileDropzoneTriggerProps) {
   );
 }
 
+export type FilePickerTriggerProps = Omit<
+  FileInputOptions,
+  "value" | "defaultValue" | "onValueChange"
+> & {
+  /** Transient callback invoked with newly accepted files; underlying FileInput resets immediately. */
+  onFiles: (files: File[], details: FileInputValueChangeDetails) => void;
+  /** Optional Studia button appearance preset. Omit for bare trigger styling. */
+  variant?: "primary" | "secondary" | "ghost";
+  /** Classes applied to the outer `FileInput` wrapper (defaults to compact inline root). */
+  rootClass?: JSX.ClassValue;
+  /** Classes applied to the `FileInputTrigger` button. */
+  class?: FileDropzoneTriggerProps["class"];
+  style?: JSX.CSSProperties | string;
+  "aria-label"?: string;
+  title?: string;
+  onClick?: FileDropzoneTriggerProps["onClick"];
+  render?: FileDropzoneTriggerProps["render"];
+  /** Omit both `children` and `render` for controller-driven hidden pickers. */
+  children?: JSX.Element;
+};
+
+/**
+ * Transient file picker composed on `@ui-sdk/solid/file-input`.
+ * Always resets its controlled value to `[]` via `details.cancel()` so repeated
+ * picks of the same file still trigger `onFiles`.
+ */
+export function FilePickerTrigger(props: FilePickerTriggerProps) {
+  return (
+    <FileInput
+      accept={props.accept}
+      multiple={props.multiple}
+      maxFiles={props.maxFiles}
+      maxSize={props.maxSize}
+      minSize={props.minSize}
+      capture={props.capture}
+      directory={props.directory}
+      validate={props.validate}
+      disabled={props.disabled}
+      required={props.required}
+      name={props.name}
+      form={props.form}
+      announcement={props.announcement}
+      debug={props.debug}
+      controller={props.controller}
+      value={[]}
+      onValueChange={(_next, details) => {
+        const added = [...details.added];
+        details.cancel();
+        if (added.length > 0) props.onFiles(added, details);
+      }}
+      onReject={props.onReject}
+      class={() => ["st-file-picker-root", props.rootClass]}
+    >
+      <Show when={props.children !== undefined || props.render !== undefined}>
+        <FileDropzoneTrigger
+          variant={props.variant}
+          class={props.class}
+          style={props.style}
+          aria-label={props["aria-label"]}
+          title={props.title}
+          onClick={props.onClick}
+          render={props.render}
+        >
+          {props.children}
+        </FileDropzoneTrigger>
+      </Show>
+    </FileInput>
+  );
+}
+
 export type FileDropzoneProps = Omit<FileInputOptions, "capture"> & {
   /** Transient capture callback invoked with newly accepted files. */
   onFiles?: (files: File[], details: FileInputValueChangeDetails) => void;
@@ -185,18 +255,16 @@ export function FileDropzone(props: FileDropzoneProps) {
         </FileDropzoneTrigger>
         <Show when={props.capture}>
           {(captureMode) => (
-            <FileInput
+            <FilePickerTrigger
               accept={props.accept}
               capture={captureMode()}
               maxSize={props.maxSize}
               minSize={props.minSize}
               validate={props.validate}
               disabled={props.disabled}
-              value={[]}
-              onValueChange={(_next, details) => {
-                const added = [...details.added];
-                details.cancel();
-                if (added.length === 0) return;
+              variant="secondary"
+              rootClass="st-file-dropzone-camera-root"
+              onFiles={(added, details) => {
                 if (props.onFiles) {
                   props.onFiles(added, details);
                 } else {
@@ -204,13 +272,10 @@ export function FileDropzone(props: FileDropzoneProps) {
                 }
               }}
               onReject={props.onReject}
-              class="st-file-dropzone-camera-root"
             >
-              <FileDropzoneTrigger variant="secondary">
-                {props.captureIcon === undefined ? <CameraIconSvg /> : props.captureIcon}
-                <span>{props.captureLabel ?? "Take photo"}</span>
-              </FileDropzoneTrigger>
-            </FileInput>
+              {props.captureIcon === undefined ? <CameraIconSvg /> : props.captureIcon}
+              <span>{props.captureLabel ?? "Take photo"}</span>
+            </FilePickerTrigger>
           )}
         </Show>
       </div>

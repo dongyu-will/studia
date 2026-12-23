@@ -2,8 +2,13 @@ import { renderToString } from "@solidjs/web";
 import { describe, expect, it } from "vitest";
 import {
   clearBrowserSelection,
+  CommandDialog,
+  CommandEmpty,
+  CommandItem,
+  CommandList,
   computeRectsBounds,
   CopyButton,
+  createInlineEditableController,
   createSharedTooltip,
   ExpandableSearch,
   filterBaselineOption,
@@ -375,6 +380,12 @@ describe("extracted primitives pure logic & SSR", () => {
       <div>
         <InlineEditableText id="row-enabled" value="Enabled" onCommit={() => {}} />
         <InlineEditableText id="row-disabled" value="Disabled" disabled onCommit={() => {}} />
+        <InlineEditableText
+          id="row-manual"
+          trigger="manual"
+          value="Manual Row"
+          onCommit={() => {}}
+        />
         <HeatmapGrid rows={1} cols={2} aria-label="Disabled skip grid">
           <HeatmapCell id="d-0-0" row={0} col={0} disabled>
             0
@@ -393,6 +404,36 @@ describe("extracted primitives pure logic & SSR", () => {
 
     expect(html).toMatch(/tabindex="0"[^>]*>Enabled</);
     expect(html).not.toMatch(/tabindex="0"[^>]*>Disabled</);
+    expect(html).not.toMatch(/tabindex="0"[^>]*>Manual Row</);
+    expect(html).not.toMatch(/aria-label="Manual Row"/);
+
+    const ctrl = createInlineEditableController();
+    expect(ctrl.isEditing()).toBe(false);
+    expect(ctrl.start()).toBe(false);
+    expect(ctrl.commit()).toBe(false);
+    const cmdHtml = renderInProvider(() => (
+      <CommandDialog
+        open
+        onOpenChange={() => {}}
+        query="calc"
+        onQueryChange={() => {}}
+        anchored={false}
+        instant
+        commandClass="custom-cmd"
+        headerClass="custom-header"
+        inputClass="custom-input"
+      >
+        <CommandEmpty>None</CommandEmpty>
+        <CommandList>
+          <CommandItem value="calculus">Calculus</CommandItem>
+        </CommandList>
+      </CommandDialog>
+    ));
+    expect(cmdHtml).toContain("data-motion-instant");
+    expect(cmdHtml).not.toContain("st-dialog-anchored");
+    expect(cmdHtml).toContain("custom-cmd");
+    expect(cmdHtml).toContain("custom-header");
+    expect(cmdHtml).toContain("custom-input");
     expect(html).toContain('tabindex="-1" disabled>0<');
     expect(html).toContain('tabindex="0">1<');
     expect(html).toContain("touch-action:none");

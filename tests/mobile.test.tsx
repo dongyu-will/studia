@@ -9,6 +9,8 @@ import {
   MobileGlassSurface,
   MobileListGroup,
   MobileListRow,
+  MobilePushDrawer,
+  MobilePushDrawerOutlet,
   MobileSearchPill,
   MobileSectionHeader,
   MobileSheet,
@@ -118,5 +120,31 @@ describe("studia-ui/mobile", () => {
     expect(html).toContain("Settings");
     expect(html).toContain("Appearance &amp; exam target");
     expect(html).toContain("Sheet content");
+  });
+
+  it("renders MobilePushDrawer and MobilePushDrawerOutlet with left side and accessible title", () => {
+    const html = renderToString(() => (
+      <StudiaProvider platform="mobile">
+        <MobilePushDrawer
+          open
+          onOpenChange={() => {}}
+          ariaLabel="Navigation drawer"
+          drawer={<nav>Drawer links</nav>}
+        >
+          <div>Stage content</div>
+          <MobilePushDrawerOutlet class="custom-outlet">Floating header</MobilePushDrawerOutlet>
+        </MobilePushDrawer>
+      </StudiaProvider>
+    ));
+
+    expect(html).toContain("st-mobile-shell-viewport");
+    expect(html).toContain("st-mobile-push-drawer");
+    expect(html).toContain("st-mobile-push-stage");
+    expect(html).toContain('data-side="left"');
+    expect(html).toContain("Navigation drawer");
+    expect(html).toContain("Drawer links");
+    expect(html).toContain("Stage content");
+    expect(html).toContain("custom-outlet");
+    expect(html).toContain("Floating header");
   });
 });

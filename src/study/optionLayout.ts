@@ -1,4 +1,4 @@
-import { createSignal } from "solid-js";
+import { createEffect, createMemo, createSignal, type Accessor } from "solid-js";
 
 export type OptionColumnsMode = 1 | 2 | "auto";
 
@@ -275,4 +275,179 @@ export function measureOptionListMinTwoColWidth(
 
   if (maxContentPx <= 0) return null;
   return Math.ceil(2 * (maxContentPx + optionChromePx + 12) + gridGap);
+}
+
+export interface AdaptiveOptionColumnsOptions {
+  enabled: Accessor<boolean>;
+  container: Accessor<HTMLElement | undefined>;
+  cacheKey?: Accessor<string | undefined>;
+  resolveListElement?: (container: HTMLElement) => HTMLElement | null;
+  measureOptions?: OptionListMeasureOptions;
+  observeMutations?: boolean;
+  readExternalCache?: (key: string) => number | undefined;
+  writeExternalCache?: (key: string, width: number) => void;
+}
+
+export interface AdaptiveOptionColumnsResult {
+  containerWidth: Accessor<number>;
+  minTwoColWidth: Accessor<number | null>;
+  columns: Accessor<1 | 2>;
+}
+
+/**
+ * Observes container width, optional DOM mutations, and web font readiness to compute
+ * whether an option list can safely render in 2 columns without wrapping or overflow.
+ */
+export function createAdaptiveOptionColumns(
+  options: AdaptiveOptionColumnsOptions,
+): AdaptiveOptionColumnsResult {
+  const [containerWidth, setContainerWidth] = createSignal(0);
+  const [measuredState, setMeasuredState] = createSignal<{
+    key: string | undefined;
+    width: number;
+  } | null>(null);
+  const [contentVersion, setContentVersion] = createSignal(0);
+
+  const minTwoColWidth = createMemo<number | null>(() => {
+    if (!options.enabled()) return null;
+    const key = options.cacheKey?.();
+    const measured = measuredState();
+    if (measured && measured.key === key) return measured.width;
+    if (key) {
+      const memCached = getCachedOptionMinTwoColWidth(key);
+      if (memCached !== undefined) return memCached;
+      const extCached = options.readExternalCache?.(key);
+      if (extCached !== undefined) return extCached;
+    }
+    return null;
+  });
+
+  const columns = createMemo<1 | 2>(() =>
+    options.enabled() ? resolveAdaptiveOptionColumns(containerWidth(), minTwoColWidth()) : 1,
+  );
+
+  createEffect(
+    () => ({ auto: options.enabled(), el: options.container() }),
+    ({ auto, el }) => {
+      if (!auto || !el) {
+        setContainerWidth(0);
+        return;
+      }
+      ensureOptionLayoutFontsTracked();
+      const syncWidth = (rawWidth: number) => {
+        const next = Math.round(rawWidth);
+        setContainerWidth((prev) => (prev === next ? prev : next));
+      };
+      syncWidth(el.getBoundingClientRect().width);
+
+      let resizeObserver: ResizeObserver | undefined;
+      if (typeof ResizeObserver !== "undefined") {
+        resizeObserver = new ResizeObserver((entries) => {
+          for (const entry of entries) {
+            syncWidth(entry.contentRect.width);
+          }
+        });
+        resizeObserver.observe(el);
+      }
+
+      let mutationObserver: MutationObserver | undefined;
+      if (options.observeMutations && typeof MutationObserver !== "undefined") {
+        mutationObserver = new MutationObserver(() => {
+          setContentVersion((v) => v + 1);
+        });
+        mutationObserver.observe(el, {
+          childList: true,
+          subtree: true,
+          characterData: true,
+        });
+      }
+
+      return () => {
+        resizeObserver?.disconnect();
+        mutationObserver?.disconnect();
+      };
+    },
+  );
+
+  let prevCacheKey: string | undefined;
+  let prevContentGen = -1;
+  let prevFontGen = -1;
+
+  createEffect(
+    () => ({
+      auto: options.enabled(),
+      el: options.container(),
+      cacheKey: options.cacheKey?.(),
+      hasWidth: containerWidth() > 0,
+      fontGen: optionLayoutFontsVersion(),
+      contentGen: contentVersion(),
+    }),
+    ({ auto, el, cacheKey, hasWidth, fontGen, contentGen }) => {
+      if (!auto) {
+        prevCacheKey = undefined;
+        prevContentGen = -1;
+        prevFontGen = -1;
+        setMeasuredState(null);
+        return;
+      }
+
+      const keyChanged = cacheKey !== prevCacheKey;
+      const domOrFontChanged =
+        !keyChanged && (contentGen !== prevContentGen || fontGen !== prevFontGen);
+      prevCacheKey = cacheKey;
+      prevContentGen = contentGen;
+      prevFontGen = fontGen;
+
+      if (cacheKey && !domOrFontChanged && isOptionLayoutFontsReady()) {
+        const cached = getCachedOptionMinTwoColWidth(cacheKey);
+        if (cached !== undefined) {
+          setMeasuredState((prev) =>
+            prev && prev.key === cacheKey && prev.width === cached
+              ? prev
+              : { key: cacheKey, width: cached },
+          );
+          return;
+        }
+      }
+      if (keyChanged) {
+        setMeasuredState(null);
+      }
+      if (!hasWidth || !el) return;
+
+      let cancelled = false;
+      let rafId = 0;
+
+      const applyMeasured = () => {
+        if (cancelled) return false;
+        const target = options.resolveListElement ? options.resolveListElement(el) : el;
+        if (!target) return false;
+        const measured = measureOptionListMinTwoColWidth(target, options.measureOptions);
+        if (measured === null) return false;
+        setMeasuredState((prev) =>
+          prev && prev.key === cacheKey && prev.width === measured
+            ? prev
+            : { key: cacheKey, width: measured },
+        );
+        if (cacheKey && isOptionLayoutFontsReady()) {
+          setCachedOptionMinTwoColWidth(cacheKey, measured);
+          options.writeExternalCache?.(cacheKey, measured);
+        }
+        return true;
+      };
+
+      queueMicrotask(() => {
+        if (cancelled || applyMeasured()) return;
+        rafId = requestAnimationFrame(() => {
+          applyMeasured();
+        });
+      });
+
+      return () => {
+        cancelled = true;
+        if (rafId) cancelAnimationFrame(rafId);
+      };
+    },
+  );
+
+  return { containerWidth, minTwoColWidth, columns };
 }

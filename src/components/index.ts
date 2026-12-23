@@ -503,10 +503,14 @@ export {
   type FilterSection,
 } from "./FilterPopover/FilterPopover";
 export {
+  createInlineEditableController,
   InlineEditableText,
+  type InlineEditableController,
+  type InlineEditableStartOptions,
   type InlineEditableTextOptions,
   type InlineEditableTextProps,
   type InlineEditableTextState,
+  type InlineEditableTriggerMode,
 } from "./InlineEditableText/InlineEditableText";
 export {
   HeatmapCell,

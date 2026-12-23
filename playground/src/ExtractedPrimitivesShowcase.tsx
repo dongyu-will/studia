@@ -41,6 +41,7 @@ const YEAR_OPTIONS = Array.from({ length: 10 }, (_, idx) => {
 
 export function AvatarHoverCommandExample() {
   const [paletteOpen, setPaletteOpen] = createSignal(false);
+  const [paletteQuery, setPaletteQuery] = createSignal("");
   const [lastCmd, setLastCmd] = createSignal<string | null>(null);
 
   return (
@@ -108,13 +109,36 @@ export function AvatarHoverCommandExample() {
 
       <CommandDialog
         open={paletteOpen()}
-        onOpenChange={setPaletteOpen}
+        onOpenChange={(next) => {
+          setPaletteOpen(next);
+          if (next) setPaletteQuery("");
+        }}
+        query={paletteQuery()}
+        onQueryChange={setPaletteQuery}
+        headerActions={
+          <Show when={paletteQuery().length > 0}>
+            <Button variant="ghost" size="xs" onClick={() => setPaletteQuery("")}>
+              {t("Clear", "清空")}
+            </Button>
+          </Show>
+        }
         title={t("Command palette", "命令面板")}
         placeholder={t("Type a command or search…", "输入命令或搜索…")}
         inputAriaLabel={t("Search commands", "搜索命令")}
         onAction={(value) => setLastCmd(value)}
         footer={
-          <span>{t("↑↓ navigate · Enter run · Esc close", "↑↓ 选择 · Enter 执行 · Esc 关闭")}</span>
+          <div class="flex w-full items-center justify-between gap-2">
+            <span>
+              {t("↑↓ navigate · Enter run · Esc close", "↑↓ 选择 · Enter 执行 · Esc 关闭")}
+            </span>
+            <Show when={paletteQuery()}>
+              {(q) => (
+                <span role="status" class="tabular-nums text-st-muted">
+                  {t("Query", "关键词")}: {q()}
+                </span>
+              )}
+            </Show>
+          </div>
         }
       >
         <CommandEmpty>{t("No matching commands.", "没有匹配的命令。")}</CommandEmpty>

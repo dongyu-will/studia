@@ -127,6 +127,14 @@ export interface CommandDialogProps {
   closeOnAction?: boolean;
   controller?: CommandController;
   filter?: CommandProps["filter"];
+  query?: string;
+  defaultQuery?: string;
+  onQueryChange?: CommandProps["onQueryChange"];
+  anchored?: boolean;
+  instant?: boolean;
+  commandClass?: string;
+  headerClass?: string;
+  inputClass?: string;
   class?: string;
   children?: JSX.Element;
 }
@@ -134,9 +142,10 @@ export interface CommandDialogProps {
 export function CommandDialog(props: CommandDialogProps) {
   return (
     <Dialog open={props.open} onOpenChange={(next) => props.onOpenChange(next)}>
-      <DialogBackdrop />
+      <DialogBackdrop data-motion-instant={props.instant ? "" : undefined} />
       <DialogContent
-        anchored
+        anchored={props.anchored ?? true}
+        data-motion-instant={props.instant ? "" : undefined}
         class={
           props.class ? `st-command-dialog-content ${props.class}` : "st-command-dialog-content"
         }
@@ -145,6 +154,10 @@ export function CommandDialog(props: CommandDialogProps) {
         <Command
           controller={props.controller}
           filter={props.filter}
+          query={props.query}
+          defaultQuery={props.defaultQuery}
+          onQueryChange={props.onQueryChange}
+          class={props.commandClass}
           onAction={(value, details) => {
             props.onAction?.(value, details);
             if (props.closeOnAction !== false && !details.event?.defaultPrevented) {
@@ -152,7 +165,13 @@ export function CommandDialog(props: CommandDialogProps) {
             }
           }}
         >
-          <div class="st-command-dialog-header">
+          <div
+            class={
+              props.headerClass
+                ? `st-command-dialog-header ${props.headerClass}`
+                : "st-command-dialog-header"
+            }
+          >
             <Show when={props.searchIcon !== null}>
               <Show when={props.searchIcon !== undefined} fallback={<DefaultSearchIcon />}>
                 <span class="st-command-search-icon" aria-hidden="true">
@@ -163,6 +182,7 @@ export function CommandDialog(props: CommandDialogProps) {
             <CommandInput
               aria-label={props.inputAriaLabel ?? "Search commands"}
               placeholder={props.placeholder ?? "Type a command or search…"}
+              class={props.inputClass}
             />
             <Show when={props.headerActions !== undefined}>
               <div class="st-command-dialog-header-actions">{props.headerActions}</div>
