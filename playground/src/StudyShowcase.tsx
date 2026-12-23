@@ -1,6 +1,6 @@
 import { createEffect, createSignal, For, onCleanup, onSettled, Show } from "solid-js";
 import { Button, SegmentedControl, SegmentedControlItem, Switch } from "studia-ui";
-import { ListIcon, TimerIcon } from "studia-ui/icons";
+import { ListIcon, PauseIcon, PlayIcon, RotateCcwIcon, TimerIcon } from "studia-ui/icons";
 import { PgBadge } from "./PlaygroundPrimitives";
 import {
   AttemptBarcode,
@@ -454,6 +454,9 @@ export function StudyTimerBarcodeExample() {
                 class="size-3.5 text-st-accent-text"
               />
             }
+            playIcon={<PlayIcon variant="duotone" class="size-3 shrink-0" />}
+            pauseIcon={<PauseIcon variant="duotone" class="size-3 shrink-0" />}
+            resetIcon={<RotateCcwIcon variant="duotone" class="size-3 shrink-0" />}
             onTogglePause={() => setPaused((p) => !p)}
             onReset={() => {
               setPaused(true);

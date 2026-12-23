@@ -5,6 +5,9 @@ import { AttemptBarcode, InlineTimerControl } from "../src/study";
 
 describe("InlineTimerControl & AttemptBarcode SSR", () => {
   it("renders paused/running/reset states and custom slots in InlineTimerControl", () => {
+    const buttonTexts = (html: string) =>
+      [...html.matchAll(/<button\b[^>]*>([\s\S]*?)<\/button>/g)].map((m) => m[1]);
+
     const startHtml = renderToString(() => (
       <StudiaProvider platform="desktop">
         <InlineTimerControl elapsedSec={0} paused onTogglePause={() => {}} onReset={() => {}} />
@@ -12,8 +15,21 @@ describe("InlineTimerControl & AttemptBarcode SSR", () => {
     ));
     expect(startHtml).toContain("data-study-timer");
     expect(startHtml).toContain("00:00");
-    expect(startHtml).toContain("开始");
-    expect(startHtml).not.toContain("清零");
+    expect(startHtml).toContain('data-icon-only="true"');
+    expect(startHtml).toContain('aria-label="开始计时"');
+    expect(startHtml).not.toContain('aria-label="重置本次计时"');
+    expect(startHtml).toContain('role="tooltip"');
+    expect(buttonTexts(startHtml).join(" ")).not.toMatch(/开始|暂停|清零/);
+
+    const pausedWithElapsedHtml = renderToString(() => (
+      <StudiaProvider platform="desktop">
+        <InlineTimerControl elapsedSec={42} paused onTogglePause={() => {}} onReset={() => {}} />
+      </StudiaProvider>
+    ));
+    expect(pausedWithElapsedHtml).toContain("00:42");
+    expect(pausedWithElapsedHtml).toContain('aria-label="继续计时"');
+    expect(pausedWithElapsedHtml).toContain('aria-label="重置本次计时"');
+    expect(buttonTexts(pausedWithElapsedHtml).join(" ")).not.toMatch(/继续|暂停|清零/);
 
     const runningHtml = renderToString(() => (
       <StudiaProvider platform="desktop">
@@ -27,8 +43,28 @@ describe("InlineTimerControl & AttemptBarcode SSR", () => {
       </StudiaProvider>
     ));
     expect(runningHtml).toContain("02:05");
-    expect(runningHtml).toContain("暂停");
-    expect(runningHtml).toContain("清零");
+    expect(runningHtml).toContain('aria-label="暂停计时"');
+    expect(runningHtml).toContain('aria-label="重置本次计时"');
+    expect(buttonTexts(runningHtml).join(" ")).not.toMatch(/暂停|清零/);
+    expect(runningHtml).toContain("<span>暂停</span>");
+    expect(runningHtml).toContain("<span>清零</span>");
+
+    const customIconsHtml = renderToString(() => (
+      <StudiaProvider platform="desktop">
+        <InlineTimerControl
+          elapsedSec={10}
+          paused
+          playIcon={<span data-custom-play="" />}
+          pauseIcon={<span data-custom-pause="" />}
+          resetIcon={<span data-custom-reset="" />}
+          onTogglePause={() => {}}
+          onReset={() => {}}
+        />
+      </StudiaProvider>
+    ));
+    expect(customIconsHtml).toContain("data-custom-play");
+    expect(customIconsHtml).not.toContain("data-custom-pause");
+    expect(customIconsHtml).toContain("data-custom-reset");
   });
 
   it("renders AttemptBarcode with interval ticks, tones, and guard bars", () => {

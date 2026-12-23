@@ -1,6 +1,7 @@
 import type { JSX } from "@solidjs/web";
 import { Show } from "solid-js";
 import { Button } from "../components/Button/Button";
+import { HintTooltip } from "../components/Tooltip/Tooltip";
 
 export interface InlineTimerControlLabels {
   pause?: string;
@@ -20,6 +21,9 @@ export interface InlineTimerControlProps {
   onReset: () => void;
   compact?: boolean;
   icon?: JSX.Element;
+  playIcon?: JSX.Element;
+  pauseIcon?: JSX.Element;
+  resetIcon?: JSX.Element;
   labels?: InlineTimerControlLabels;
   class?: string;
 }
@@ -53,6 +57,53 @@ function DefaultTimerIcon(props: { paused: boolean }) {
   );
 }
 
+function DefaultPlayIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      class="size-3 shrink-0"
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      stroke="none"
+    >
+      <path d="M7 5.25a1.25 1.25 0 0 1 1.9-.1l.13.08 10.5 6.75a1.25 1.25 0 0 1 0 2.1l-10.5 6.75A1.25 1.25 0 0 1 7 19.75V5.25Z" />
+    </svg>
+  );
+}
+
+function DefaultPauseIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      class="size-3 shrink-0"
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      stroke="none"
+    >
+      <rect x="6" y="4.5" width="4.5" height="15" rx="1.5" />
+      <rect x="13.5" y="4.5" width="4.5" height="15" rx="1.5" />
+    </svg>
+  );
+}
+
+function DefaultResetIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      class="size-3 shrink-0"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    >
+      <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+      <path d="M3 3v5h5" />
+    </svg>
+  );
+}
+
 export function InlineTimerControl(props: InlineTimerControlProps) {
   const toggleLabel = () => {
     if (!props.paused) return props.labels?.pause ?? "暂停";
@@ -72,7 +123,7 @@ export function InlineTimerControl(props: InlineTimerControlProps) {
     <div
       data-study-timer=""
       class={[
-        "inline-flex shrink-0 items-center gap-1 rounded-lg bg-st-surface-subtle px-2 text-xs",
+        "inline-flex shrink-0 items-center gap-1 rounded-lg bg-st-surface-subtle pl-2 pr-1 text-xs",
         props.compact ? "h-6.5" : "h-7",
         props.class ?? "",
       ]}
@@ -83,26 +134,44 @@ export function InlineTimerControl(props: InlineTimerControlProps) {
       <span class="tabular-nums font-medium text-st-foreground">
         {formatElapsedClock(props.elapsedSec)}
       </span>
-      <Button
-        variant="ghost"
-        size="xs"
-        aria-label={toggleAriaLabel()}
-        onClick={() => props.onTogglePause()}
-        class="h-5 px-1 text-[10.5px] text-st-muted hover:text-st-foreground"
-      >
-        {toggleLabel()}
-      </Button>
-      <Show when={props.elapsedSec > 0}>
-        <Button
-          variant="ghost"
-          size="xs"
-          aria-label={props.labels?.resetAriaLabel ?? "重置本次计时"}
-          onClick={() => props.onReset()}
-          class="h-5 px-1 text-xs text-st-subtle-foreground hover:text-st-foreground"
-        >
-          {props.labels?.reset ?? "清零"}
-        </Button>
-      </Show>
+      <div class="flex items-center gap-0.5">
+        <HintTooltip
+          label={toggleLabel()}
+          onPress={() => props.onTogglePause()}
+          render={(tp) => (
+            <Button
+              {...tp}
+              variant="ghost"
+              size="xs"
+              iconOnly
+              aria-label={toggleAriaLabel()}
+              class="size-5! shrink-0 rounded-md! p-0! text-st-muted hover:text-st-foreground [@media(pointer:coarse)]:size-6!"
+            >
+              <Show when={!props.paused} fallback={props.playIcon ?? <DefaultPlayIcon />}>
+                {props.pauseIcon ?? <DefaultPauseIcon />}
+              </Show>
+            </Button>
+          )}
+        />
+        <Show when={props.elapsedSec > 0}>
+          <HintTooltip
+            label={props.labels?.reset ?? "清零"}
+            onPress={() => props.onReset()}
+            render={(tp) => (
+              <Button
+                {...tp}
+                variant="ghost"
+                size="xs"
+                iconOnly
+                aria-label={props.labels?.resetAriaLabel ?? "重置本次计时"}
+                class="size-5! shrink-0 rounded-md! p-0! text-st-subtle-foreground hover:text-st-foreground [@media(pointer:coarse)]:size-6!"
+              >
+                {props.resetIcon ?? <DefaultResetIcon />}
+              </Button>
+            )}
+          />
+        </Show>
+      </div>
     </div>
   );
 }
