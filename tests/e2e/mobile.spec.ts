@@ -2,6 +2,20 @@ import { expect, test } from "@playwright/test";
 import { trackPageErrors } from "./helpers";
 
 test.describe("mobile WebKit sheet navigation and touch controls", () => {
+  test("Bento edit mode switches narrow cards to labels without resize errors", async ({
+    page,
+  }) => {
+    const tracker = trackPageErrors(page);
+    await page.goto("/#/components/bento-grid-editor");
+    const countdown = page.locator("[data-widget-body]").filter({ hasText: "Countdown" });
+    await expect(countdown).toContainText("Target date milestone");
+    await page.getByRole("button", { name: "Customize Grid" }).tap();
+    await expect(countdown).toHaveText("Countdown");
+    await page.getByRole("button", { name: "Done" }).tap();
+    await expect(countdown).toContainText("Target date milestone");
+    tracker.assertNoErrors();
+  });
+
   test("opens directory bottom sheet, navigates to a component, and closes cleanly", async ({
     page,
   }) => {

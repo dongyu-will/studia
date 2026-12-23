@@ -1,0 +1,568 @@
+import type { JSX } from "@solidjs/web";
+import { For, Repeat, Show, createMemo, createSignal, onSettled } from "solid-js";
+import { Button } from "../components/Button/Button";
+import { Popover, PopoverContent, PopoverTrigger } from "../components/Popover/Popover";
+import { SurfaceCard } from "../components/Shell/SurfaceCard";
+import { HintTooltip, nonButtonTooltipProps } from "../components/Tooltip/Tooltip";
+import type { BentoGridItem, BentoWidgetSpec } from "./bentoGridMath";
+import type { BentoGridEditorController } from "./createBentoGridEditor";
+
+export interface BentoWidgetBoxSize {
+  w: number;
+  h: number;
+}
+
+export interface BentoGridCanvasLabels {
+  editHint?: (label: string) => string;
+  removeLabel?: (label: string) => string;
+  configureLabel?: (label: string) => string;
+  moveUpLabel?: (label: string) => string;
+  moveDownLabel?: (label: string) => string;
+  resizeTooltip?: string;
+}
+
+function DefaultCloseIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      class="size-3 shrink-0"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2.2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    >
+      <path d="M18 6 6 18" />
+      <path d="m6 6 12 12" />
+    </svg>
+  );
+}
+
+function DefaultSettingsIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      class="size-3.5 shrink-0"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    >
+      <circle cx="12" cy="12" r="3" />
+      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" />
+    </svg>
+  );
+}
+
+function DefaultArrowIcon(props: { dir: "up" | "down" }) {
+  return (
+    <svg
+      aria-hidden="true"
+      class="size-3 shrink-0"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    >
+      <Show when={props.dir === "up"} fallback={<path d="M12 5v14m0 0 6-6m-6 6-6-6" />}>
+        <path d="M12 19V5m0 0-6 6m6-6 6 6" />
+      </Show>
+    </svg>
+  );
+}
+
+export interface BentoPlacedCardProps<TWidgetId extends string = string> {
+  item: BentoGridItem<TWidgetId>;
+  label: string;
+  editor: BentoGridEditorController<TWidgetId>;
+  originalItems: readonly BentoGridItem<TWidgetId>[];
+  onRemove: (instanceId: string) => void;
+  onNudge?: (instanceId: string, dx: number, dy: number) => boolean;
+  onReorder?: (instanceId: string, dir: -1 | 1) => void;
+  renderWidget: (
+    item: BentoGridItem<TWidgetId>,
+    size: BentoWidgetBoxSize | undefined,
+  ) => JSX.Element;
+  renderSettings?: (item: BentoGridItem<TWidgetId>, close: () => void) => JSX.Element;
+  hasSettings?: boolean;
+  labels?: BentoGridCanvasLabels;
+}
+
+/** Single placed widget card inside `BentoGridCanvas` with drag, resize, settings popover, and keyboard controls. */
+export function BentoPlacedCard<TWidgetId extends string = string>(
+  props: BentoPlacedCardProps<TWidgetId>,
+) {
+  let cardEl: HTMLDivElement | undefined;
+  let widgetBodyEl: HTMLDivElement | undefined;
+  const [settingsOpen, setSettingsOpen] = createSignal(false);
+  const [boxSize, setBoxSize] = createSignal<BentoWidgetBoxSize | undefined>(undefined);
+
+  onSettled(() => {
+    if (typeof ResizeObserver === "undefined" || !widgetBodyEl) return;
+    let pendingFrame: number | undefined;
+    const ro = new ResizeObserver((entries) => {
+      if (pendingFrame !== undefined) cancelAnimationFrame(pendingFrame);
+      const rect = entries[0]?.contentRect;
+      if (!rect || rect.width <= 0 || rect.height <= 0) return;
+      const w = Math.round(rect.width);
+      const h = Math.round(rect.height);
+      // Switching to the compact label can resize the same grid row in WebKit.
+      pendingFrame = requestAnimationFrame(() => {
+        pendingFrame = undefined;
+        setBoxSize((prev) => (prev?.w === w && prev.h === h ? prev : { w, h }));
+      });
+    });
+    ro.observe(widgetBodyEl);
+    return () => {
+      ro.disconnect();
+      if (pendingFrame !== undefined) cancelAnimationFrame(pendingFrame);
+    };
+  });
+
+  const isSelected = () =>
+    props.editor.editMode() && props.editor.selectedInstanceId() === props.item.instanceId;
+  const isInteracting = () => Boolean(props.editor.activeInteraction());
+  const isDraggingThis = () =>
+    props.editor.activeInteraction()?.instanceId === props.item.instanceId;
+
+  const orderIdx = createMemo(() =>
+    props.editor.orderedDisplayedItems().findIndex((x) => x.instanceId === props.item.instanceId),
+  );
+  const isFirstInOrder = () => orderIdx() <= 0;
+  const isLastInOrder = () => {
+    const idx = orderIdx();
+    return idx < 0 || idx >= props.editor.orderedDisplayedItems().length - 1;
+  };
+
+  const isPreviewMoved = () => {
+    if (props.editor.previewItems() === null) return false;
+    const orig = props.originalItems.find((i) => i.instanceId === props.item.instanceId);
+    return (
+      !orig ||
+      orig.col !== props.item.col ||
+      orig.row !== props.item.row ||
+      orig.colSpan !== props.item.colSpan ||
+      orig.rowSpan !== props.item.rowSpan
+    );
+  };
+
+  const responsiveColSpanClass = () => {
+    const narrow = props.item.colSpan >= 2 ? "@[460px]:col-span-2" : "@[460px]:col-span-1";
+    const medium =
+      props.item.colSpan >= 3 || (props.item.colSpan === 2 && props.item.rowSpan === 1)
+        ? "@[660px]:col-span-2"
+        : "@[660px]:col-span-1";
+    return `${narrow} ${medium}`;
+  };
+
+  const responsiveRowHeightClass = () => {
+    if (props.item.rowSpan === 1) return "h-[144px]";
+    if (props.item.rowSpan === 2) return "h-[276px]";
+    if (props.item.rowSpan === 3) return "h-[396px]";
+    return "h-[516px]";
+  };
+
+  const removeText = () => props.labels?.removeLabel?.(props.label) ?? `移出 ${props.label}`;
+  const configText = () => props.labels?.configureLabel?.(props.label) ?? `配置 ${props.label}`;
+  const moveUpText = () => props.labels?.moveUpLabel?.(props.label) ?? `上移 ${props.label}`;
+  const moveDownText = () => props.labels?.moveDownLabel?.(props.label) ?? `下移 ${props.label}`;
+
+  return (
+    <div
+      ref={(el) => {
+        cardEl = el;
+      }}
+      data-selected={isSelected() ? "true" : undefined}
+      tabindex={props.editor.editMode() ? 0 : undefined}
+      aria-label={
+        props.editor.editMode()
+          ? (props.labels?.editHint?.(props.label) ?? `${props.label}，方向键微调，Delete 移出`)
+          : undefined
+      }
+      onFocus={() => {
+        if (props.editor.editMode()) props.editor.setSelectedInstanceId(props.item.instanceId);
+      }}
+      onKeyDown={(e: KeyboardEvent) => {
+        if (!props.editor.editMode() || e.target !== e.currentTarget) return;
+        if (e.key === "Escape") {
+          e.preventDefault();
+          props.editor.setSelectedInstanceId(null);
+          return;
+        }
+        if (e.key === "Delete" || e.key === "Backspace") {
+          e.preventDefault();
+          if (props.editor.selectedInstanceId() === props.item.instanceId) {
+            props.editor.setSelectedInstanceId(null);
+          }
+          props.onRemove(props.item.instanceId);
+          return;
+        }
+        if (!props.onNudge) return;
+        const moved =
+          e.key === "ArrowLeft"
+            ? props.onNudge(props.item.instanceId, -1, 0)
+            : e.key === "ArrowRight"
+              ? props.onNudge(props.item.instanceId, 1, 0)
+              : e.key === "ArrowUp"
+                ? props.onNudge(props.item.instanceId, 0, -1)
+                : e.key === "ArrowDown"
+                  ? props.onNudge(props.item.instanceId, 0, 1)
+                  : null;
+        if (moved !== null) {
+          e.preventDefault();
+          if (moved) props.editor.focusSelectedCard();
+        }
+      }}
+      style={{
+        "--st-grid-row": `${props.item.row + 1} / span ${props.item.rowSpan}`,
+        "--st-grid-col": `${props.item.col + 1} / span ${props.item.colSpan}`,
+      }}
+      class={[
+        "st-bento-cell group/card relative flex min-w-0 flex-col transition-opacity focus-visible:outline-none",
+        props.editor.editMode()
+          ? "min-h-0 [grid-row:var(--st-grid-row)] [grid-column:var(--st-grid-col)]"
+          : [
+              responsiveRowHeightClass(),
+              responsiveColSpanClass(),
+              "@[720px]:h-auto @[720px]:min-h-0 @[720px]:[grid-row:var(--st-grid-row)] @[720px]:[grid-column:var(--st-grid-col)]",
+            ],
+        props.editor.editMode() ? "hover:z-30 focus-within:z-30" : "",
+        isSelected() ? "z-30" : "",
+        isDraggingThis() ? "opacity-45 ring-2 ring-st-focus/40 rounded-2xl" : "",
+        isPreviewMoved() && !isDraggingThis() ? "z-10" : "",
+      ]}
+    >
+      <SurfaceCard
+        padded="none"
+        radius="2xl"
+        class={[
+          "@container/widget relative flex h-full min-h-0 flex-col overflow-hidden transition-colors",
+          props.editor.editMode()
+            ? isSelected()
+              ? "border-solid! border-st-focus! ring-2 ring-st-focus/25"
+              : "border-dashed! border-st-border-strong hover:border-st-focus/75"
+            : "",
+        ]}
+      >
+        <div
+          ref={(el) => {
+            widgetBodyEl = el;
+          }}
+          data-widget-body=""
+          onClick={(e: MouseEvent) => {
+            if (!props.editor.editMode()) return;
+            e.stopPropagation();
+            const willSelect = props.editor.selectedInstanceId() !== props.item.instanceId;
+            props.editor.setSelectedInstanceId(willSelect ? props.item.instanceId : null);
+            if (willSelect) {
+              cardEl?.focus({ preventScroll: true });
+            }
+          }}
+          onPointerDown={(e: PointerEvent) => props.editor.startCardMove(e, props.item)}
+          class={[
+            "flex min-h-0 flex-1 flex-col",
+            props.item.colSpan >= 2 ? "p-4" : "p-3.5 @max-[238px]/widget:p-3",
+            props.editor.editMode()
+              ? [
+                  "cursor-grab select-none active:cursor-grabbing [&>*]:pointer-events-none",
+                  isSelected() ? "touch-none" : "touch-pan-y",
+                ]
+              : "",
+          ]}
+        >
+          <Show
+            when={!props.editor.editMode() || (boxSize()?.w ?? Infinity) >= 150}
+            fallback={
+              <div class="flex h-full items-center justify-center text-center text-xs font-medium text-st-foreground">
+                {props.label}
+              </div>
+            }
+          >
+            {props.renderWidget(props.item, boxSize())}
+          </Show>
+        </div>
+      </SurfaceCard>
+
+      <Show when={props.editor.editMode()}>
+        <HintTooltip
+          label={removeText()}
+          disabled={isInteracting()}
+          onPress={(e: MouseEvent) => {
+            e.stopPropagation();
+            if (props.editor.selectedInstanceId() === props.item.instanceId) {
+              props.editor.setSelectedInstanceId(null);
+            }
+            props.onRemove(props.item.instanceId);
+          }}
+          render={(tp) => (
+            <Button
+              {...tp}
+              type="button"
+              data-edit-remove=""
+              aria-label={removeText()}
+              onPointerDown={(e: PointerEvent) => e.stopPropagation()}
+              class={[
+                "st-plain-button absolute! -top-1.5 -left-1.5 z-30 inline-flex! size-5.5 items-center! justify-center! rounded-full! border border-st-border-strong bg-st-surface-elevated! p-0! text-xs leading-none text-st-muted shadow-sm transition-[background-color,border-color,color,opacity] duration-150 ease-out hover:border-st-destructive-border! hover:bg-st-destructive-bg! hover:text-st-destructive-text! [@media(pointer:coarse)]:size-9",
+                isInteracting()
+                  ? "pointer-events-none opacity-0"
+                  : "opacity-95 group-hover/card:opacity-100",
+              ]}
+            >
+              <DefaultCloseIcon />
+            </Button>
+          )}
+        />
+
+        <Show when={props.hasSettings && props.renderSettings}>
+          <Popover open={settingsOpen()} onOpenChange={setSettingsOpen}>
+            <PopoverTrigger
+              aria-label={configText()}
+              onPointerDown={(e: PointerEvent) => e.stopPropagation()}
+              class={[
+                "st-plain-button absolute! -top-1.5 -right-1.5 z-30 inline-flex! size-5.5 cursor-pointer items-center! justify-center! rounded-full! border border-st-border-strong bg-st-surface-elevated! p-0! text-st-muted shadow-sm transition-[background-color,border-color,color,opacity] hover:border-st-focus! hover:bg-st-accent-bg! hover:text-st-accent-text! [@media(pointer:coarse)]:size-9",
+                props.item.colSpan > 1
+                  ? "@max-[720px]:right-16 [@media(pointer:coarse)]:@max-[720px]:right-22"
+                  : "",
+                isInteracting()
+                  ? "pointer-events-none opacity-0"
+                  : "opacity-95 group-hover/card:opacity-100",
+              ]}
+            >
+              <DefaultSettingsIcon />
+            </PopoverTrigger>
+            <PopoverContent
+              side="bottom"
+              align="end"
+              sideOffset={8}
+              class="st-floating w-64 rounded-2xl p-3"
+            >
+              {props.renderSettings?.(props.item, () => setSettingsOpen(false))}
+            </PopoverContent>
+          </Popover>
+        </Show>
+
+        <Show when={props.item.colSpan > 1 && props.onReorder}>
+          <div
+            data-tablet-reorder=""
+            onPointerDown={(e: PointerEvent) => e.stopPropagation()}
+            class={[
+              "absolute -top-2 right-1.5 z-30 flex items-center gap-1 @[720px]:hidden",
+              isInteracting() ? "pointer-events-none opacity-0" : "opacity-100",
+            ]}
+          >
+            <Button
+              variant="secondary"
+              size="xs"
+              iconOnly
+              disabled={isFirstInOrder()}
+              aria-label={moveUpText()}
+              onClick={(e: MouseEvent) => {
+                e.stopPropagation();
+                props.onReorder?.(props.item.instanceId, -1);
+              }}
+              class="size-6 rounded-full! border border-st-border-strong bg-st-surface-elevated! p-0! shadow-sm [@media(pointer:coarse)]:size-9"
+            >
+              <DefaultArrowIcon dir="up" />
+            </Button>
+            <Button
+              variant="secondary"
+              size="xs"
+              iconOnly
+              disabled={isLastInOrder()}
+              aria-label={moveDownText()}
+              onClick={(e: MouseEvent) => {
+                e.stopPropagation();
+                props.onReorder?.(props.item.instanceId, 1);
+              }}
+              class="size-6 rounded-full! border border-st-border-strong bg-st-surface-elevated! p-0! shadow-sm [@media(pointer:coarse)]:size-9"
+            >
+              <DefaultArrowIcon dir="down" />
+            </Button>
+          </div>
+        </Show>
+
+        <HintTooltip
+          label={props.labels?.resizeTooltip ?? "拖动调整卡片宽高"}
+          disabled={isInteracting()}
+          onPress={(e: MouseEvent) => e.stopPropagation()}
+          render={(tp) => (
+            <div
+              {...nonButtonTooltipProps(tp)}
+              data-edit-resize=""
+              role="presentation"
+              onPointerDown={(e: PointerEvent) => props.editor.startCardResize(e, props.item)}
+              class={[
+                "absolute -right-1.5 -bottom-1.5 z-30 flex size-5.5 touch-none cursor-nwse-resize items-center justify-center rounded-full border border-st-border-strong bg-st-surface-elevated text-st-muted shadow-sm transition-[background-color,border-color,color,opacity] duration-150 ease-out hover:border-st-focus hover:bg-st-accent-bg hover:text-st-accent-text [@media(pointer:coarse)]:size-9",
+                isInteracting()
+                  ? "pointer-events-none opacity-0"
+                  : "opacity-95 group-hover/card:opacity-100",
+              ]}
+            >
+              <svg
+                viewBox="0 0 10 10"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.4"
+                stroke-linecap="round"
+                class="size-2.5 [@media(pointer:coarse)]:size-3"
+                aria-hidden="true"
+              >
+                <path d="M8.5 3.5L3.5 8.5M8.5 7L7 8.5" />
+              </svg>
+            </div>
+          )}
+        />
+      </Show>
+    </div>
+  );
+}
+
+export interface BentoGridCanvasProps<TWidgetId extends string = string> {
+  editor: BentoGridEditorController<TWidgetId>;
+  widgets: Record<TWidgetId, BentoWidgetSpec<TWidgetId>>;
+  originalItems: readonly BentoGridItem<TWidgetId>[];
+  cols?: number;
+  rowHeightCss?: string;
+  onRemove: (instanceId: string) => void;
+  onNudge?: (instanceId: string, dx: number, dy: number) => boolean;
+  onReorder?: (instanceId: string, dir: -1 | 1) => void;
+  renderWidget: (
+    item: BentoGridItem<TWidgetId>,
+    size: BentoWidgetBoxSize | undefined,
+  ) => JSX.Element;
+  renderSettings?: (item: BentoGridItem<TWidgetId>, close: () => void) => JSX.Element;
+  hasSettings?: (widgetId: TWidgetId) => boolean;
+  labels?: BentoGridCanvasLabels;
+  emptyFallback?: JSX.Element;
+  class?: string;
+}
+
+/** Responsive 4-column Apple-widget Bento canvas with dashed edit slots, ghost preview, and drag-add capsule. */
+export function BentoGridCanvas<TWidgetId extends string = string>(
+  props: BentoGridCanvasProps<TWidgetId>,
+) {
+  const cols = () => props.cols ?? 4;
+
+  return (
+    <>
+      <Show
+        when={props.editor.displayedItems().length > 0 || props.editor.editMode()}
+        fallback={props.emptyFallback}
+      >
+        <div
+          ref={(el) => {
+            props.editor.setGridCanvasEl(el);
+          }}
+          onClick={(e: MouseEvent) => {
+            if (props.editor.editMode() && e.target === e.currentTarget) {
+              props.editor.setSelectedInstanceId(null);
+            }
+          }}
+          style={{
+            "--st-bento-row":
+              props.rowHeightCss ?? "clamp(124px, calc((100dvh - 156px) / 5), 156px)",
+          }}
+          class={[
+            "st-bento-grid relative grid gap-3.5",
+            props.editor.editMode()
+              ? "grid-cols-4 auto-rows-[var(--st-bento-row)]"
+              : "grid-cols-1 @[460px]:grid-cols-2 @[720px]:grid-cols-4 @[720px]:auto-rows-[var(--st-bento-row)]",
+            props.class ?? "",
+          ]}
+        >
+          <Show when={props.editor.editMode()}>
+            <Repeat count={cols() * props.editor.canvasRows()}>
+              {(idx) => (
+                <div
+                  style={{
+                    "--st-grid-row": `${Math.floor(idx / cols()) + 1}`,
+                    "--st-grid-col": `${(idx % cols()) + 1}`,
+                  }}
+                  class="pointer-events-none min-h-0 rounded-2xl border border-dashed border-st-separator/75 bg-st-surface-subtle/20 [grid-row:var(--st-grid-row)] [grid-column:var(--st-grid-col)]"
+                />
+              )}
+            </Repeat>
+          </Show>
+
+          <For each={props.editor.orderedDisplayedItems()} keyed={(item) => item.instanceId}>
+            {(item) => (
+              <BentoPlacedCard
+                item={item()}
+                label={props.widgets[item().widgetId]?.label ?? item().widgetId}
+                editor={props.editor}
+                originalItems={props.originalItems}
+                onRemove={props.onRemove}
+                onNudge={props.onNudge}
+                onReorder={props.onReorder}
+                renderWidget={props.renderWidget}
+                renderSettings={props.renderSettings}
+                hasSettings={props.hasSettings?.(item().widgetId)}
+                labels={props.labels}
+              />
+            )}
+          </For>
+
+          <Show when={props.editor.editMode() && props.editor.ghostRect()}>
+            {(ghost) => (
+              <div
+                style={{
+                  "--st-grid-row": `${ghost().row + 1} / span ${ghost().rowSpan}`,
+                  "--st-grid-col": `${ghost().col + 1} / span ${ghost().colSpan}`,
+                }}
+                class={[
+                  "pointer-events-none relative z-20 rounded-2xl border-2 [grid-row:var(--st-grid-row)] [grid-column:var(--st-grid-col)]",
+                  ghost().valid
+                    ? "border-st-focus bg-st-accent-bg/45"
+                    : "border-st-destructive-border bg-st-destructive-bg/50",
+                ]}
+              >
+                <span
+                  class={[
+                    "absolute right-2 bottom-2 rounded-md px-1.5 py-0.5 tabular-nums text-[10.5px] font-semibold shadow-xs",
+                    ghost().valid
+                      ? "bg-st-surface-elevated/90 text-st-accent-text"
+                      : "bg-st-surface-elevated/90 text-st-destructive-text",
+                  ]}
+                >
+                  {ghost().colSpan}×{ghost().rowSpan}
+                </span>
+              </div>
+            )}
+          </Show>
+        </div>
+      </Show>
+
+      <Show
+        when={
+          props.editor.activeInteraction()?.kind === "add" && props.editor.pointerPos()
+            ? {
+                widgetId: props.editor.activeInteraction()!.widgetId,
+                pos: props.editor.pointerPos()!,
+              }
+            : null
+        }
+      >
+        {(floating) => (
+          <div
+            style={{
+              left: `${floating().pos.x + 12}px`,
+              top: `${floating().pos.y + 12}px`,
+            }}
+            class="st-floating pointer-events-none fixed z-50 inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1 text-xs font-medium text-st-foreground ring-1 ring-st-focus/50"
+          >
+            <span>{props.widgets[floating().widgetId]?.label ?? floating().widgetId}</span>
+            <span class="tabular-nums text-[10.5px] text-st-accent-text">
+              {props.widgets[floating().widgetId]?.defaultW}×
+              {props.widgets[floating().widgetId]?.defaultH}
+            </span>
+          </div>
+        )}
+      </Show>
+    </>
+  );
+}

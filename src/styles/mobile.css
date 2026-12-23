@@ -382,6 +382,11 @@
     }
   }
 
+  .st-toast-region-mobile[data-side="bottom"] {
+    bottom: var(--st-mobile-toast-bottom, calc(84px + env(safe-area-inset-bottom, 0px)));
+    margin-bottom: 0;
+  }
+
   [data-platform="mobile"]:has([data-slot="drawer-content"][data-open])
     :is(
       [data-slot="toast-region"],

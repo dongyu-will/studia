@@ -47,6 +47,7 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    margin-inline-start: 0;
     width: var(--st-switch-thumb-width);
     height: var(--st-switch-thumb-height);
     border-radius: var(--st-capsule-radius);
@@ -62,6 +63,7 @@
   }
 
   .st-switch-thumb[data-checked] {
+    margin-inline-start: 0;
     transform: translate3d(
         calc(var(--st-switch-width) - var(--st-switch-thumb-width) - var(--st-switch-pad) * 2),
         0,

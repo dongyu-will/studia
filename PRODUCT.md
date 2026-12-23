@@ -17,6 +17,7 @@ Studia 是面向 **SolidJS 2** 的基础组件与学习工具组件库，包名 
 | `studia-ui/button` | 操作按钮、图标按钮、加载状态和尺寸。自定义表面可用 `unstyled` 保留 SDK 操作语义 |
 | `studia-ui/segmented-control` | 组合式分段选择及等宽可拖动的 `SegmentedOptions`，可显示各选项的 `count` |
 | `studia-ui/sheet` | 自适应侧栏和底部面板，可选两档停靠 |
+| `studia-ui/toast` | 用同一个 `toaster` 连接 `AppToastHost` 和 `createToastFeedback`，每个队列挂载一个通知区域。用 `notifyUndo` 提供撤销操作，切换账号时调用 `resetAccountNotices()` |
 | `studia-ui/split-pane` | 自适应可拖拽分栏（`SplitPane`、`SplitPanePanel`、`SplitPaneHandle`、`createSplitPaneController`、`splitPaneStorageKey`），支持双击复位、键盘微调与移动端单栏降级 |
 | `studia-ui/optics/math` | 供测试和独立计算使用的折射与弹簧函数 |
 | `studia-ui/provider` | 独立使用主题、平台与作用域配置 |
@@ -31,15 +32,15 @@ Studia 是面向 **SolidJS 2** 的基础组件与学习工具组件库，包名 
 | `studia-ui/graph-canvas` | 支持平移、缩放与节点忽略的画布原语 `GraphCanvas` |
 | `studia-ui/selection-floating-toolbar` | 文本选区锚定悬浮工具栏 `SelectionFloatingToolbar` 与 `createSelectionAnchor` |
 | `studia-ui/optics` | 按需使用折射与弹簧工具 |
-| `studia-ui/cards` | 首屏与看板扩展模块（10 个数据卡片：`ProgressBreakdownCard`、`MetricCard`、`ActionListCard`、`QuickSearchCard`、`CalloutCard`、`PomodoroCard`、`ActivityHeatmapCard`、`TrendCard`、`QuickNoteCard`、`ChecklistCard`，以及 4 槽位自定义布局器 `CardLayoutCustomizer` 与 Bento 网格编排 `createBentoGridEditor` / `BentoWidgetDock`） |
+| `studia-ui/cards` | 首屏与看板扩展模块（10 个数据卡片：`ProgressBreakdownCard`、`MetricCard`、`ActionListCard`、`QuickSearchCard`、`CalloutCard`、`PomodoroCard`、`ActivityHeatmapCard`、`TrendCard`、`QuickNoteCard`、`ChecklistCard`，以及 4 槽位自定义布局器 `CardLayoutCustomizer`）。将 `createBentoGridEditor` 返回的控制器传给 `BentoGridCanvas` 和 `BentoWidgetDock`，通过 `renderWidget` 填充 `BentoPlacedCard` |
 | `studia-ui/cards.css` | `studia-ui/cards` 所需的卡片、行按钮、分布条、占位卡与布局编辑器扩展样式 |
 | `studia-ui/study` | 学习工具组件（`QuestionCard`、`OptionList`、`ReviewBar`、`InlineTimerControl`、`AttemptBarcode`）及纯状态辅助函数 |
-| `studia-ui/shell` | 通用页面壳层与状态反馈原语（`PageHeader`、`SurfaceCard`、`StatusDot`、`EmptyState`、`ErrorBoundaryFallback`） |
+| `studia-ui/shell` | 通用页面壳层与状态反馈原语（`PageHeader`、`SurfaceCard`、`StatusDot`、`EmptyState`、`ErrorBoundaryFallback`）。用 `SidebarShell` 和 `SidebarNavItem` 组合可折叠导航，在 `SettingsDialogShell` 的 `renderPanel` 中用 `SettingSection` 和 `SettingRow` 组织可搜索的设置项 |
 | `studia-ui/media` | 媒体上传与预览原语（`FileDropzone`、`FileDropzoneTrigger`、`ImageLightbox`、`ImageThumbnailStrip`、`DocumentImageList`） |
 | `studia-ui/file-dropzone` | 独立导出拖拽与剪贴板粘贴上传区（`FileDropzone`、`FileDropzoneTrigger`、`createFileDropzoneController`、`formatFileSize`） |
 | `studia-ui/document-cropper` | 四点透视裁切与文档黑白/增白处理弹窗 `DocumentImageCropper`（纯算法子入口：`studia-ui/document-cropper/processor`） |
 | `studia-ui/virtual-list` | 基于 `@ui-sdk/core` `createVirtualizer` 的动态行高虚拟滚动容器 `VirtualList` 与 `VirtualListController` |
-| `studia-ui/mobile` | 移动端液态玻璃与列表交互套件（`MobileGlass`、`MobileList`、`MobileSubpage`、`MobileSearchPill`、`MobileTriggerMenu`、`FilterChipBar`） |
+| `studia-ui/mobile` | 移动端液态玻璃与列表交互套件（`MobileGlass`、`MobileList`、`MobileSubpage`、`MobileSearchPill`、`MobileTriggerMenu`、`FilterChipBar`）。`MobileSheet` 通过 `open` 和 `onOpenChange` 控制底部面板，传入 `ariaLabel` 指定可访问名称 |
 | `studia-ui/icons` | 109 个双态（`duotone` / `luminous`）与微动效图标组件及 `StudiaIcon` 注册表 |
 | `studia-ui/icons.css` | `studia-ui/icons` 所需的双态过渡、加载与微动效样式 |
 | `studia-ui/core.css` | 通用组件所需的变量、Tailwind 映射、基础样式、打磨表面（`surfaces.css`）与材质 |
@@ -58,7 +59,7 @@ Studia 是面向 **SolidJS 2** 的基础组件与学习工具组件库，包名 
 | `platform` | `auto` | `desktop` 或 `mobile` 可直接指定布局，切换时保留已输入的值和选中状态 |
 | `appearance` | `system` | `light` 或 `dark` |
 | `material` | `solid` | 仅 `solid`（实色）与 `glass`（玻璃）。控件形状和交互尺寸跟随 `platform` |
-| `accent` | `blue` | `amber`、`orange`、`red`、`green`、`graphite` |
+| `accent` | `blue` | `teal`、`amber`、`orange`、`red`、`green`、`graphite` |
 | `optics` | 允许增强 | 仅在支持的浏览器和 `glass` 下生效，传 `false` 关闭折射 |
 
 - 自动布局依据视口与主指针。宽度小于 768px，或宽度为 768–1023px 且主指针为粗指针时使用移动布局，其余使用桌面布局。服务端默认采用桌面布局，允许传入 `defaultPlatform`。有固定断点的宿主应显式传入 `platform`。

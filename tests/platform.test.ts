@@ -1,5 +1,6 @@
 import { describe, expect, expectTypeOf, it } from "vitest";
 import {
+  ACCENT_MODES,
   buildStudiaScopeAttrs,
   resolveAccent,
   resolveMaterial,
@@ -83,7 +84,9 @@ describe("resolveMaterial", () => {
 
 describe("resolveAccent", () => {
   it("defaults to blue and honors explicit presets", () => {
+    expect(ACCENT_MODES).toContain("teal");
     expect(resolveAccent(undefined)).toBe("blue");
+    expect(resolveAccent("teal")).toBe("teal");
     expect(resolveAccent("amber")).toBe("amber");
     expect(resolveAccent("graphite")).toBe("graphite");
   });

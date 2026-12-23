@@ -11,6 +11,7 @@ import {
   MobileListRow,
   MobileSearchPill,
   MobileSectionHeader,
+  MobileSheet,
   MobileSubpage,
   MobileTabBar,
   MobileTriggerMenu,
@@ -94,5 +95,28 @@ describe("studia-ui/mobile", () => {
     expect(html).toContain("st-scroll-fade-x");
     expect(html).toContain("All");
     expect(html).toContain("Due");
+  });
+
+  it("renders MobileSheet with title, subtitle, and scroll body", () => {
+    const html = renderToString(() => (
+      <StudiaProvider platform="mobile">
+        <MobileSheet
+          open
+          onOpenChange={() => {}}
+          ariaLabel="Quick settings"
+          title="Settings"
+          subtitle="Appearance & exam target"
+          expandable
+        >
+          <div>Sheet content</div>
+        </MobileSheet>
+      </StudiaProvider>
+    ));
+
+    expect(html).toContain("st-mobile-sheet-surface");
+    expect(html).toContain("st-sheet-inset");
+    expect(html).toContain("Settings");
+    expect(html).toContain("Appearance &amp; exam target");
+    expect(html).toContain("Sheet content");
   });
 });

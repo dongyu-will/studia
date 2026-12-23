@@ -1,7 +1,17 @@
 import { createMemo, createSignal, For, onCleanup, Show } from "solid-js";
 import { Button, Dialog, DialogBackdrop, DialogContent } from "studia-ui";
 import { DocumentImageCropper } from "studia-ui/document-cropper";
-import { EmptyState, PageHeader, StatusDot, SurfaceCard } from "studia-ui/shell";
+import {
+  EmptyState,
+  PageHeader,
+  SettingRow,
+  SettingSection,
+  SettingsDialogShell,
+  SidebarNavItem,
+  SidebarShell,
+  StatusDot,
+  SurfaceCard,
+} from "studia-ui/shell";
 import {
   FileDropzone,
   FileDropzoneTrigger,
@@ -16,6 +26,7 @@ import {
   MobileListRow,
   MobileSearchPill,
   MobileSectionHeader,
+  MobileSheet,
   MobileSubpage,
 } from "studia-ui/mobile";
 import { VirtualList, type VirtualListController } from "studia-ui/virtual-list";
@@ -35,6 +46,8 @@ const SAMPLE_CARD_B =
 
 export function ShellPrimitivesExample() {
   const [compactEmpty, setCompactEmpty] = createSignal(false);
+  const [rail, setRail] = createSignal(false);
+  const [settingsOpen, setSettingsOpen] = createSignal(false);
 
   return (
     <div class="flex flex-col gap-3">
@@ -44,14 +57,83 @@ export function ShellPrimitivesExample() {
           chapter={t("Workspace", "工作区")}
           subtitle={t("Shared desktop & mobile chrome", "双端共享页头")}
           actions={
-            <Button variant="secondary" size="xs" onClick={() => setCompactEmpty((v) => !v)}>
-              {compactEmpty()
-                ? t("Default EmptyState", "标准空状态")
-                : t("Compact EmptyState", "紧凑空状态")}
-            </Button>
+            <div class="flex items-center gap-1.5">
+              <Button variant="secondary" size="xs" onClick={() => setSettingsOpen(true)}>
+                {t("Settings Shell", "设置弹窗壳")}
+              </Button>
+              <Button variant="secondary" size="xs" onClick={() => setCompactEmpty((v) => !v)}>
+                {compactEmpty()
+                  ? t("Default EmptyState", "标准空状态")
+                  : t("Compact EmptyState", "紧凑空状态")}
+              </Button>
+            </div>
           }
         />
       </div>
+
+      <div class="flex min-h-48 overflow-hidden rounded-2xl border border-st-separator bg-st-background">
+        <SidebarShell
+          collapsed={rail()}
+          onCollapsedChange={setRail}
+          brand={<span class="text-xs font-semibold">S</span>}
+          title="Studia"
+          class="md:static! md:my-2! md:h-auto!"
+        >
+          <SidebarNavItem
+            label={t("Home", "学习首页")}
+            rail={rail()}
+            active
+            icon={<span class="text-xs">H</span>}
+          />
+          <SidebarNavItem
+            label={t("Review", "智能复习")}
+            rail={rail()}
+            badgeCount={8}
+            icon={<span class="text-xs">R</span>}
+          />
+        </SidebarShell>
+        <div class="flex flex-1 items-center justify-center p-4 text-xs text-st-muted">
+          {t("Collapsible rail sidebar shell", "可折叠 Rail 浮动侧栏壳")}
+        </div>
+      </div>
+
+      <SettingsDialogShell
+        open={settingsOpen()}
+        onOpenChange={setSettingsOpen}
+        items={[
+          { id: "general", label: t("General", "常规"), tone: "blue", icon: () => <span>G</span> },
+          {
+            id: "appearance",
+            label: t("Appearance", "外观"),
+            tone: "indigo",
+            icon: () => <span>A</span>,
+          },
+        ]}
+        searchEntries={[
+          {
+            id: "compact",
+            tab: "appearance",
+            section: t("Display", "显示"),
+            title: t("Compact EmptyState", "紧凑空状态"),
+            description: t("Toggle compact empty state card", "切换紧凑空状态卡片"),
+            keywords: ["empty", "compact"],
+          },
+        ]}
+        renderPanel={(tab) => (
+          <SettingSection
+            title={tab === "general" ? t("Workspace", "工作区") : t("Display", "显示")}
+          >
+            <SettingRow
+              title={t("Compact EmptyState", "紧凑空状态")}
+              control={
+                <Button variant="secondary" size="xs" onClick={() => setCompactEmpty((v) => !v)}>
+                  {compactEmpty() ? t("On", "开") : t("Off", "关")}
+                </Button>
+              }
+            />
+          </SettingSection>
+        )}
+      />
 
       <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <SurfaceCard padded="md" class="flex flex-col gap-3">
@@ -207,6 +289,7 @@ export function MobileSuiteExample() {
   const [query, setQuery] = createSignal("");
   const [filter, setFilter] = createSignal<"all" | "pending" | "done">("all");
   const [activeSubpage, setActiveSubpage] = createSignal<string | null>(null);
+  const [sheetOpen, setSheetOpen] = createSignal(false);
 
   const rows = [
     { id: "1", title: t("Mean Value Theorem", "微分中值定理"), state: "pending" as const },
@@ -281,7 +364,27 @@ export function MobileSuiteExample() {
           ]}
         />
 
-        <MobileSectionHeader title={t("Topics", "专题列表")} meta={filtered().length} />
+        <div class="flex items-center justify-between gap-2">
+          <MobileSectionHeader title={t("Topics", "专题列表")} meta={filtered().length} />
+          <Button variant="ghost" size="xs" onClick={() => setSheetOpen(true)}>
+            {t("Open Sheet", "打开面板")}
+          </Button>
+        </div>
+
+        <MobileSheet
+          open={sheetOpen()}
+          onOpenChange={setSheetOpen}
+          ariaLabel={t("Topic sheet", "专题面板")}
+          title={t("Quick options", "快捷设置")}
+          subtitle={t("MobileSheet bottom drawer", "MobileSheet 底部抽屉")}
+        >
+          <div class="py-2 text-xs text-st-muted">
+            {t(
+              "Shared bottom sheet chrome with safe-area padding.",
+              "带安全区内边距的底部抽屉壳。",
+            )}
+          </div>
+        </MobileSheet>
 
         <MobileListGroup>
           <For each={filtered()}>

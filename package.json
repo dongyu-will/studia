@@ -67,6 +67,10 @@
       "types": "./src/components/Select/Select.tsx",
       "default": "./src/components/Select/Select.tsx"
     },
+    "./toast": {
+      "types": "./src/components/Toast/Toast.tsx",
+      "default": "./src/components/Toast/Toast.tsx"
+    },
     "./sheet": {
       "types": "./src/components/Sheet/Sheet.tsx",
       "default": "./src/components/Sheet/Sheet.tsx"

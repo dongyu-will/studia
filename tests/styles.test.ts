@@ -24,6 +24,7 @@ function collectCssFiles(dir: string, out: string[] = []): string[] {
 }
 
 const RUNTIME_OR_OPTIONAL_ST_VARS = new Set([
+  "--st-bento-row",
   "--st-button-filter",
   "--st-button-gap",
   "--st-button-px",
@@ -35,6 +36,8 @@ const RUNTIME_OR_OPTIONAL_ST_VARS = new Set([
   "--st-dialog-top",
   "--st-drawer-progress",
   "--st-glass-backdrop",
+  "--st-grid-col",
+  "--st-grid-row",
   "--st-icon-size",
   "--st-mobile-glass-panel-tint",
   "--st-pill-radius",
@@ -46,6 +49,9 @@ const RUNTIME_OR_OPTIONAL_ST_VARS = new Set([
   "--st-segmented-gap",
   "--st-segmented-highlight",
   "--st-segmented-px",
+  "--st-sidebar-panel-width",
+  "--st-sidebar-visual-width",
+  "--st-sidebar-width",
 ]);
 
 describe("extracted stylesheet architecture & token integrity", () => {
@@ -78,6 +84,8 @@ describe("extracted stylesheet architecture & token integrity", () => {
       ".st-floating",
       ".st-plain-button",
       ".st-nav-item",
+      ".st-sidebar-floating",
+      ".st-settings-nav-tabs",
       ".st-app-icon",
       ".st-brand-toggle",
       ".st-header-frost",
@@ -115,6 +123,7 @@ describe("extracted stylesheet architecture & token integrity", () => {
       ".st-card-slot-zone",
       ".st-card-field-chip",
       ".st-card-hidden-tray",
+      ".st-bento-grid",
     ]) {
       expect(cardsCss).toContain(selector);
     }
@@ -301,6 +310,22 @@ describe("extracted stylesheet architecture & token integrity", () => {
     expect(uiSdkCss).toContain('[data-slot="switch-thumb"]:not(.st-switch-thumb)');
     expect(uiSdkCss).toMatch(
       /@media \(prefers-reduced-motion: reduce\)[\s\S]*?:where\(\[data-slot="meter-indicator"\]\)/,
+    );
+    expect(materialsCss).toMatch(
+      /\.st-toast-region\[data-align="center"\]\s*\{[^}]*translate:\s*-50%\s+0;/,
+    );
+    expect(materialsCss).not.toMatch(
+      /\.st-toast-region\[data-align="center"\]\s*\{[^}]*transform:\s*translateX\(-50%\)/,
+    );
+    expect(readStyle("cards.css")).toMatch(/\.st-home-card\s*\{[^}]*height:\s*100%;/);
+    expect(materialsCss).toMatch(
+      /\.st-switch-thumb\[data-checked\]\s*\{[^}]*margin-inline-start:\s*0;/,
+    );
+    expect(surfacesCss).toMatch(
+      /\[data-slot="carousel"\]\.st-lightbox-carousel\s*\{[^}]*max-width:\s*none;/,
+    );
+    expect(mobileCss).toMatch(
+      /\.st-toast-region-mobile\[data-side="bottom"\]\s*\{[^}]*var\(--st-mobile-toast-bottom/,
     );
   });
 });

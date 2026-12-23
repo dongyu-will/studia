@@ -356,7 +356,9 @@ export {
   type TabBarProps,
 } from "./TabBar/TabBar";
 export {
+  AppToastHost,
   createToaster,
+  createToastFeedback,
   resolveToastPlacement,
   toast,
   Toast,
@@ -366,6 +368,10 @@ export {
   ToastProgress,
   ToastRegion,
   ToastTitle,
+  type AppToastHostProps,
+  type ToastFeedbackController,
+  type ToastFeedbackKind,
+  type ToastFeedbackOptions,
   type ToastActionData,
   type ToastActionDetails,
   type ToastActionProps,

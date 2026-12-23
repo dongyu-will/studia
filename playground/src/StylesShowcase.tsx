@@ -1,7 +1,9 @@
-import { createSignal, For, Show } from "solid-js";
+import { createMemo, createSignal, For, onCleanup, Show } from "solid-js";
 import {
+  AppToastHost,
   Button,
   createToaster,
+  createToastFeedback,
   Dialog,
   DialogBackdrop,
   DialogClose,
@@ -27,8 +29,6 @@ import {
 } from "studia-ui";
 import { AiIcon, BellIcon, HomeIcon, KnowledgeIcon, SearchIcon, StarIcon } from "studia-ui/icons";
 import { t } from "./language";
-
-const demoToaster = createToaster({ duration: 3200 });
 
 export function ExpandableSearchExample() {
   const [expanded, setExpanded] = createSignal(false);
@@ -225,6 +225,16 @@ export function CanvasPaperExample() {
 }
 
 export function ToastsExample() {
+  const demoToaster = createToaster({ duration: 3200 });
+  const hudToaster = createToaster();
+  const demoFeedback = createMemo(() =>
+    createToastFeedback({ toaster: hudToaster, undoLabel: t("Undo", "撤销") }),
+  );
+  onCleanup(() => {
+    demoToaster.dismiss();
+    hudToaster.dismiss();
+  });
+
   return (
     <div class="flex flex-col gap-3">
       <ToastRegion
@@ -272,6 +282,8 @@ export function ToastsExample() {
         )}
       </ToastRegion>
 
+      <AppToastHost toaster={hudToaster} ariaLabel={t("HUD notifications", "悬浮通知")} />
+
       <div class="flex flex-wrap items-center gap-2">
         <Button
           size="sm"
@@ -302,6 +314,20 @@ export function ToastsExample() {
           }
         >
           {t("Inverted toast", "倒色 Toast")}
+        </Button>
+        <Button
+          size="sm"
+          variant="tinted"
+          onClick={() => {
+            const feedback = demoFeedback();
+            feedback.notifyUndo(t("Removed sample card", "已移出示例卡片"), () =>
+              feedback.notify(t("Restored sample card", "已恢复示例卡片"), {
+                type: "info",
+              }),
+            );
+          }}
+        >
+          {t("Undo toast", "撤销 Toast")}
         </Button>
       </div>
     </div>

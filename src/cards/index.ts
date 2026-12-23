@@ -85,6 +85,14 @@ export {
   type CreateBentoGridEditorOptions,
 } from "./createBentoGridEditor";
 export {
+  BentoGridCanvas,
+  BentoPlacedCard,
+  type BentoGridCanvasLabels,
+  type BentoGridCanvasProps,
+  type BentoPlacedCardProps,
+  type BentoWidgetBoxSize,
+} from "./BentoGridCanvas";
+export {
   BentoWidgetDock,
   type BentoWidgetCategory,
   type BentoWidgetDockLabels,

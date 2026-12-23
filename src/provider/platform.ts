@@ -7,10 +7,11 @@ export type ResolvedTheme = "light" | "dark";
 export type MaterialMode = "solid" | "glass";
 export type ResolvedMaterial = MaterialMode;
 
-export type AccentMode = "blue" | "amber" | "orange" | "red" | "green" | "graphite";
+export type AccentMode = "blue" | "teal" | "amber" | "orange" | "red" | "green" | "graphite";
 
 export const ACCENT_MODES: readonly AccentMode[] = [
   "blue",
+  "teal",
   "amber",
   "orange",
   "red",

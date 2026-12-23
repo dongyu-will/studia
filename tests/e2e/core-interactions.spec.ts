@@ -2,6 +2,19 @@ import { expect, test } from "@playwright/test";
 import { trackPageErrors } from "./helpers";
 
 test.describe("core interactive components", () => {
+  test("Undo toast shows one actionable notice and restores the sample card", async ({ page }) => {
+    const tracker = trackPageErrors(page);
+    await page.goto("/#/components/toasts");
+    await page.getByRole("button", { name: "Undo toast" }).click();
+    const notices = page.locator('[data-slot="toast"]');
+    const removed = notices.filter({ hasText: "Removed sample card" });
+    await expect(removed).toHaveCount(1);
+    await removed.getByRole("button", { name: "Undo", exact: true }).click();
+    await expect(notices.filter({ hasText: "Restored sample card" })).toHaveCount(1);
+    await expect(removed).toHaveCount(0);
+    tracker.assertNoErrors();
+  });
+
   test("SegmentedControl keyboard navigation updates SegmentedOptions counts and stage platform", async ({
     page,
   }) => {

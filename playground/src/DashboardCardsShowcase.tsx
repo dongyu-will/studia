@@ -15,6 +15,7 @@ import {
   ActionListCard,
   ACTIVITY_HEATMAP_LAYOUTS,
   ActivityHeatmapCard,
+  BentoGridCanvas,
   BentoWidgetDock,
   CalloutCard,
   CardLayoutCustomizer,
@@ -2087,53 +2088,29 @@ export function BentoGridEditorExample() {
         </div>
       </Show>
 
-      <div
-        ref={editor.setGridCanvasEl}
-        class="relative grid grid-cols-4 gap-3 rounded-2xl border border-dashed border-st-separator bg-st-surface-subtle/35 p-3"
-        style={{
-          "grid-template-rows": `repeat(${editor.canvasRows()}, minmax(68px, auto))`,
-        }}
-      >
-        <For each={editor.orderedDisplayedItems()}>
-          {(item) => {
+      <div class="@container">
+        <BentoGridCanvas
+          editor={editor}
+          widgets={DEMO_WIDGETS}
+          originalItems={items()}
+          cols={4}
+          rowHeightCss="minmax(88px, auto)"
+          onRemove={removeItem}
+          onNudge={(instanceId, dx, dy) => {
+            const next = nudgeBentoItem(items(), instanceId, dx, dy, DEMO_GRID_CONFIG);
+            if (!next) return false;
+            setItems(next);
+            return true;
+          }}
+          onReorder={(instanceId, dir) => {
+            const next = reorderBentoItem(items(), instanceId, dir, DEMO_GRID_CONFIG);
+            if (next) setItems(next);
+          }}
+          renderWidget={(item) => {
             const spec = () => DEMO_WIDGETS[item.widgetId];
-            const isSelected = () => editor.selectedInstanceId() === item.instanceId;
             return (
-              <div
-                tabindex={editor.editMode() ? 0 : undefined}
-                data-selected={isSelected() ? "true" : undefined}
-                onClick={() => {
-                  if (editor.editMode()) editor.setSelectedInstanceId(item.instanceId);
-                }}
-                onPointerDown={(e) => {
-                  if (editor.editMode()) editor.startCardMove(e, item);
-                }}
-                style={{
-                  "grid-column": `${item.col + 1} / span ${item.colSpan}`,
-                  "grid-row": `${item.row + 1} / span ${item.rowSpan}`,
-                }}
-                class={[
-                  "st-surface flex flex-col justify-between rounded-xl p-3 transition-colors",
-                  editor.editMode() ? "cursor-grab select-none active:cursor-grabbing" : "",
-                  isSelected() ? "ring-2 ring-st-accent" : "",
-                ]}
-              >
-                <div class="flex items-start justify-between gap-2">
-                  <span class="text-xs font-semibold text-st-foreground">{spec().label}</span>
-                  <Show when={editor.editMode()}>
-                    <button
-                      type="button"
-                      onPointerDown={(e) => e.stopPropagation()}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        removeItem(item.instanceId);
-                      }}
-                      class="rounded-md px-1.5 py-0.5 text-[11px] text-st-destructive-text hover:bg-st-surface-hover"
-                    >
-                      ×
-                    </button>
-                  </Show>
-                </div>
+              <div class="flex h-full flex-col justify-between">
+                <span class="text-xs font-semibold text-st-foreground">{spec().label}</span>
                 <div class="flex items-center justify-between text-[11px] text-st-subtle-foreground tabular-nums">
                   <span>{spec().description}</span>
                   <span>
@@ -2143,7 +2120,7 @@ export function BentoGridEditorExample() {
               </div>
             );
           }}
-        </For>
+        />
       </div>
     </div>
   );

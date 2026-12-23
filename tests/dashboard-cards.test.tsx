@@ -5,6 +5,7 @@ import {
   ActionListCard,
   ACTIVITY_HEATMAP_LAYOUTS,
   ActivityHeatmapCard,
+  BentoGridCanvas,
   BentoWidgetDock,
   buildActivityHeatmapMatrix,
   canAddBentoWidget,
@@ -1164,5 +1165,40 @@ describe("Bento grid math, editor controller, and BentoWidgetDock SSR", () => {
     expect(html).toContain("data-bento-widget-dock");
     expect(html).toContain("Widgets (2)");
     expect(html).toContain("<svg");
+  });
+
+  it("renders BentoGridCanvas and BentoPlacedCard in view and edit modes", () => {
+    const current: BentoGridItem<WidgetId>[] = [
+      { instanceId: "stats", widgetId: "stats", col: 0, row: 0, colSpan: 2, rowSpan: 2 },
+    ];
+    const renderCanvas = (startEdit: boolean) =>
+      renderInProvider("desktop", () => {
+        const editor = createBentoGridEditor<WidgetId>({
+          items: () => current,
+          onCommit: () => {},
+          widgets,
+        });
+        if (startEdit) editor.enterEditMode();
+        return (
+          <BentoGridCanvas
+            editor={editor}
+            widgets={widgets}
+            originalItems={current}
+            onRemove={() => {}}
+            onNudge={() => true}
+            onReorder={() => {}}
+            renderWidget={(item) => <span>Widget:{item.instanceId}</span>}
+          />
+        );
+      });
+
+    const viewHtml = renderCanvas(false);
+    expect(viewHtml).toContain("st-bento-grid");
+    expect(viewHtml).toContain("Widget:stats");
+    expect(viewHtml).not.toContain("data-edit-remove");
+
+    const editHtml = renderCanvas(true);
+    expect(editHtml).toContain("data-edit-remove");
+    expect(editHtml).toContain("data-edit-resize");
   });
 });

@@ -219,10 +219,10 @@ export function ImageLightbox(props: ImageLightboxProps) {
               props.onIndexChange(nextPage - 1);
             }
           }}
-          class="relative flex min-h-[320px] flex-1 flex-col overflow-hidden bg-black/45"
+          class="st-lightbox-carousel relative flex min-h-[320px] w-full max-w-none! flex-1 flex-col gap-0! overflow-hidden bg-black/45"
         >
-          <CarouselViewport class="min-h-0 flex-1">
-            <CarouselContent class="h-full">
+          <CarouselViewport class="flex min-h-0 w-full flex-1">
+            <CarouselContent class="h-full w-full gap-0!">
               <For each={props.images}>
                 {(img, idx) => {
                   const alt = () => img.name ?? props.title ?? "Preview image";

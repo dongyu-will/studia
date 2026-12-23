@@ -5,6 +5,7 @@
     container-name: st-card;
     display: flex;
     flex-direction: column;
+    height: 100%;
     min-height: 0;
   }
 
@@ -992,6 +993,15 @@
   [data-platform="mobile"] .st-checklist-add-input {
     height: var(--st-control-height-sm, 2.25rem);
     font-size: 0.8125rem;
+  }
+
+  /* Bento grid canvas (`BentoGridCanvas` / `BentoPlacedCard`) */
+  .st-bento-grid {
+    --st-bento-row: clamp(124px, calc((100dvh - 156px) / 5), 156px);
+  }
+
+  .st-bento-cell {
+    min-width: 0;
   }
 
   /* Card settings dialog (`CardSettingsDialog`) */

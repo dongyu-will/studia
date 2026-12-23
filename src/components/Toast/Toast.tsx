@@ -282,6 +282,13 @@ export function ToastProgress(props: ToastProgressProps) {
   );
 }
 
+export { AppToastHost, type AppToastHostProps } from "./AppToast";
+export {
+  createToastFeedback,
+  type ToastFeedbackController,
+  type ToastFeedbackKind,
+  type ToastFeedbackOptions,
+} from "./toastFeedback";
 export {
   createToaster,
   resolveToastPlacement,

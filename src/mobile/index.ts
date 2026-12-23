@@ -23,5 +23,6 @@ export {
   type MobileListRowProps,
 } from "./MobileList";
 export { MobileSearchPill, type MobileSearchPillProps } from "./MobileSearchPill";
+export { MobileSheet, type MobileSheetProps } from "./MobileSheet";
 export { MobileSubpage, type MobileSubpageProps } from "./MobileSubpage";
 export { MobileTriggerMenu, type MobileTriggerMenuProps } from "./MobileTriggerMenu";
