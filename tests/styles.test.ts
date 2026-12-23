@@ -55,6 +55,22 @@ const RUNTIME_OR_OPTIONAL_ST_VARS = new Set([
 ]);
 
 describe("extracted stylesheet architecture & token integrity", () => {
+  it("bundles Studia layers without global SDK slot skins and preserves the core + study entry", () => {
+    const tailwind = readStyle("tailwind.css");
+    expect(tailwind.match(/^@import .+;$/gm)).toEqual([
+      '@import "./core.css";',
+      '@import "./mobile.css";',
+      '@import "./cards.css";',
+      '@import "./study.css";',
+      '@import "./icons.css" layer(components);',
+    ]);
+    expect(tailwind).toContain('@source "../**/*.{ts,tsx}";');
+    expect(readStyle("index.css").match(/^@import .+;$/gm)).toEqual([
+      '@import "./core.css";',
+      '@import "./study.css";',
+    ]);
+  });
+
   it("wires surfaces.css into core.css while keeping cards.css, ui-sdk.css, and mobile.css opt-in", () => {
     const coreCss = readStyle("core.css");
     expect(coreCss).toContain('@import "./surfaces.css";');

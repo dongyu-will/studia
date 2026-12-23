@@ -1,0 +1,7 @@
+@import "./core.css";
+@import "./mobile.css";
+@import "./cards.css";
+@import "./study.css";
+@import "./icons.css" layer(components);
+
+@source "../**/*.{ts,tsx}";

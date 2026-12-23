@@ -6,10 +6,7 @@ export function trackPageErrors(page: Page) {
     errors.push(`pageerror: ${error.message}`);
   });
   page.on("console", (msg) => {
-    if (
-      msg.type() === "error" ||
-      (msg.type() === "warning" && msg.text().includes("[STRICT_READ_UNTRACKED]"))
-    ) {
+    if (msg.type() === "error" || msg.type() === "warning") {
       errors.push(`console.${msg.type()}: ${msg.text()}`);
     }
   });

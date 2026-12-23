@@ -28,7 +28,8 @@ export interface BentoWidgetDockProps<
   TCategory extends string = string,
 > {
   editor: BentoGridEditorController<TWidgetId>;
-  widgets: readonly BentoWidgetSpec<TWidgetId>[];
+  /** Override the editor's widget list to customize the catalog order or subset. */
+  widgets?: readonly BentoWidgetSpec<TWidgetId>[];
   categories?: readonly BentoWidgetCategory<TCategory>[];
   canAddWidget?: (widgetId: TWidgetId) => boolean;
   onAddWidget?: (widgetId: TWidgetId) => boolean;
@@ -83,10 +84,11 @@ export function BentoWidgetDock<
   TCategory extends string = string,
 >(props: BentoWidgetDockProps<TWidgetId, TCategory>) {
   const [galleryOpen, setGalleryOpen] = createSignal(false);
+  const widgets = () => props.widgets ?? props.editor.widgetList;
 
   const visibleCategories = createMemo(() =>
     (props.categories ?? []).filter((cat) =>
-      props.widgets.some((widget) => widget.category === cat.id),
+      widgets().some((widget) => widget.category === cat.id),
     ),
   );
 
@@ -104,8 +106,8 @@ export function BentoWidgetDock<
 
   const filteredWidgets = createMemo(() => {
     const cat = activeCategory();
-    if (!cat) return props.widgets;
-    return props.widgets.filter((widget) => widget.category === cat);
+    if (!cat) return widgets();
+    return widgets().filter((widget) => widget.category === cat);
   });
 
   function checkCanAdd(id: TWidgetId): boolean {

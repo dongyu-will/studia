@@ -185,6 +185,7 @@
     "./ui-sdk.css": "./src/styles/ui-sdk.css",
     "./mobile.css": "./src/styles/mobile.css",
     "./styles.css": "./src/styles/index.css",
+    "./tailwind.css": "./src/styles/tailwind.css",
     "./base.css": "./src/styles/base.css",
     "./study.css": "./src/styles/study.css",
     "./cards.css": "./src/styles/cards.css",

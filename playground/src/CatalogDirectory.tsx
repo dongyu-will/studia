@@ -1,5 +1,5 @@
 import type { JSX } from "@solidjs/web";
-import { createEffect, createSignal, createUniqueId, For, Show } from "solid-js";
+import { createEffect, createMemo, createSignal, createUniqueId, For, Show } from "solid-js";
 import {
   Button,
   SegmentedControl,
@@ -46,13 +46,23 @@ export const DOC_SECTIONS: readonly DocSectionMeta[] = [
   },
   {
     id: "styles",
-    label: () => t("Stylesheet layers", "2. 样式分层与按需导入"),
-    keywords: ["css", "tailwind", "core.css", "cards.css", "study.css", "样式"],
+    label: () => t("Stylesheet setup", "2. 样式接入"),
+    keywords: ["css", "tailwind.css", "core.css", "cards.css", "study.css", "样式", "按需"],
   },
   {
     id: "provider",
-    label: () => t("Platform & theming", "3. 双端适配与主题作用域"),
-    keywords: ["StudiaProvider", "theme", "platform", "accent", "optics", "主题", "作用域"],
+    label: () => t("App examples", "3. 复制示例运行"),
+    keywords: [
+      "StudiaProvider",
+      "theme",
+      "platform",
+      "SettingsDialogShell",
+      "MobileSheet",
+      "BentoGridCanvas",
+      "示例",
+      "复制",
+      "主题",
+    ],
   },
   {
     id: "entrypoints",
@@ -707,12 +717,13 @@ const categories = [
         label: () => t("Bento grid editor", "Bento 网格编排"),
         subtitle: () =>
           t(
-            "4-column Bento grid controller and floating widget dock without card displacement.",
-            "4 列 Bento 网格布局控制器与浮层组件库，支持零挤压碰撞换位。",
+            "One editor shares widgets, columns and editing actions across the canvas and dock.",
+            "画布与组件库共用一个编辑器，统一管理卡片、列数和编辑操作。",
           ),
         platform: "desktop",
         keywords: [
           "createBentoGridEditor",
+          "BentoGridCanvas",
           "BentoWidgetDock",
           "bento",
           "grid",
@@ -1171,14 +1182,13 @@ function DirectoryItems(props: {
   section: DirectorySection;
   onSelect: (selection: CatalogSelection) => void;
 }) {
-  const [expandedGroups, setExpandedGroups] = createSignal<ReadonlySet<string>>(new Set());
-
-  createEffect(
-    () => (props.selection.kind === "component" ? props.selection.category.id : undefined),
-    (activeId) => {
-      setExpandedGroups(activeId ? new Set<string>([activeId]) : new Set<string>());
-    },
+  const activeGroup = createMemo(() =>
+    props.selection.kind === "component" ? props.selection.category.id : undefined,
   );
+  const [expandedGroups, setExpandedGroups] = createSignal<ReadonlySet<string>>(() => {
+    const id = activeGroup();
+    return new Set(id ? [id] : []);
+  });
 
   const toggleGroup = (categoryId: string) => {
     setExpandedGroups((prev) => {
@@ -1378,7 +1388,7 @@ export function CategoryPicker(props: DirectoryProps) {
   ];
 
   return (
-    <div class="lg:hidden min-w-0">
+    <div class="lg:hidden min-w-0 max-w-36">
       <Sheet
         side="bottom"
         open={open()}
@@ -1410,9 +1420,9 @@ export function CategoryPicker(props: DirectoryProps) {
       >
         <SheetTrigger
           render={(p) => (
-            <Button {...p} variant="secondary" size="sm" class="max-w-36 gap-1.5 px-2.5">
+            <Button {...p} variant="secondary" size="sm" class="w-full gap-1.5 px-2.5">
               <ListIcon size={15} />
-              <span class="truncate text-xs font-medium">{triggerLabel()}</span>
+              <span class="truncate text-xs font-medium max-[420px]:sr-only">{triggerLabel()}</span>
             </Button>
           )}
         />

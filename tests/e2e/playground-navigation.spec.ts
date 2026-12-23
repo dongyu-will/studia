@@ -2,6 +2,47 @@ import { expect, test } from "@playwright/test";
 import { trackPageErrors } from "./helpers";
 
 test.describe("playground routing, lazy chunks, search, theme & language", () => {
+  test("copies the selected setup and app without mixing snippets", async ({ page }) => {
+    const tracker = trackPageErrors(page);
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, "clipboard", {
+        value: {
+          async writeText(code: string) {
+            document.body.dataset.copied = code;
+          },
+        },
+      });
+    });
+    await page.goto("/#/docs");
+    const install = page.locator("#doc-install");
+    await expect(install.locator("pre").first()).toContainText("file:../studia");
+    await install.getByRole("radio", { name: "GitHub" }).click();
+    await expect(install.locator("pre").first()).toContainText("github:dongyu-will/studia");
+    const styles = page.locator("#doc-styles");
+    await expect(styles.locator("pre")).toContainText("studia-ui/tailwind.css");
+    await expect(styles.locator("pre")).not.toContainText("@source");
+    await styles.getByRole("radio", { name: "Core + cards" }).click();
+    await expect(styles.locator("pre")).toContainText("@source");
+    await expect(styles.locator("pre")).not.toContainText("studia-ui/tailwind.css");
+    const app = page.locator("#doc-provider");
+    await expect(app.locator("pre")).toContainText("SettingsDialogShell");
+    await app.getByRole("radio", { name: "Mobile" }).click();
+    await expect(app.locator("pre")).toContainText("MobileSheet");
+    await expect(app.locator("pre")).not.toContainText("Bento");
+    await app.getByRole("radio", { name: "Bento" }).click();
+    await expect(app.locator("pre")).toContainText("createBentoGridEditor");
+    await app.getByRole("button", { name: "Copy code snippet" }).click();
+    await expect(page.locator("body")).toHaveAttribute(
+      "data-copied",
+      await app.locator("code").innerText(),
+    );
+    await page.getByRole("button", { name: "切换到中文" }).click();
+    await expect(app.getByRole("radio", { name: "桌面看板" })).toBeChecked();
+    await expect(install.getByRole("radio", { name: "GitHub" })).toBeChecked();
+    await expect(styles.getByRole("radio", { name: "按需引入" })).toBeChecked();
+    tracker.assertNoErrors();
+  });
+
   test("navigates across lazy-loaded top-level sections without runtime errors", async ({
     page,
   }) => {

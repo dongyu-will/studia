@@ -136,20 +136,20 @@ export function SegmentedOptions<T extends string, Item extends Segment<T> = Seg
       class={props.class}
       indicatorTrack={track}
     >
-      <For each={props.options}>
+      <For each={props.options} keyed={(item) => item.value}>
         {(item, index) => (
           <SegmentedControlItem
-            value={item.value}
+            value={item().value}
             data-preview={track.visualActiveIndex() === index() ? "true" : undefined}
             class={props.itemClass}
           >
             {props.renderLabel ? (
-              props.renderLabel(item)
+              props.renderLabel(item())
             ) : (
               <>
-                <span class="st-segmented-label">{item.label}</span>
-                <Show when={item.count !== undefined}>
-                  <span class="st-segmented-count">{item.count}</span>
+                <span class="st-segmented-label">{item().label}</span>
+                <Show when={item().count !== undefined}>
+                  <span class="st-segmented-count">{item().count}</span>
                 </Show>
               </>
             )}

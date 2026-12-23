@@ -1,5 +1,12 @@
-import { For } from "solid-js";
-import { Button, CopyButton } from "studia-ui";
+import { createSignal, For } from "solid-js";
+import { Button, CopyButton, SegmentedOptions } from "studia-ui";
+import { githubInstall, localInstall, tailwindInstall } from "./quickstart/install";
+import viteConfig from "./quickstart/vite.config.ts?raw";
+import appCss from "./quickstart/app.css?raw";
+import modularCss from "./quickstart/modular.css?raw";
+import settingsCode from "./quickstart/Settings.tsx?raw";
+import mobileCode from "./quickstart/Mobile.tsx?raw";
+import dashboardCode from "./quickstart/Dashboard.tsx?raw";
 import { PgBadge } from "./PlaygroundPrimitives";
 import {
   CATALOG_CATEGORIES,
@@ -30,7 +37,7 @@ export interface DocsShowcaseProps {
 
 function CodeBlock(props: { label?: string; code: string }) {
   return (
-    <div class="overflow-hidden rounded-xl border border-st-separator bg-st-surface">
+    <div class="min-w-0 overflow-hidden rounded-xl border border-st-separator bg-st-surface">
       <div class="flex items-center justify-between gap-2 border-b border-st-separator bg-st-surface-subtle/50 px-3.5 py-2 text-xs">
         <span class="font-mono text-st-muted">{props.label ?? "code"}</span>
         <CopyButton
@@ -49,57 +56,25 @@ function CodeBlock(props: { label?: string; code: string }) {
   );
 }
 
-const INSTALL_SNIPPET = `# Install from GitHub or a local checkout
-pnpm add github:dongyu-will/studia
-# Or local link:
-pnpm add file:../studia`;
-
-const VITE_SNIPPET = `import solid from "@solidjs/vite-plugin";
-import tailwindcss from "@tailwindcss/vite";
-import { defineConfig } from "vite";
-
-export default defineConfig({
-  plugins: [solid(), tailwindcss()],
-  optimizeDeps: {
-    // Keep single @ui-sdk/core instance & TSX source unbundled in dev
-    exclude: ["@ui-sdk/core", "studia-ui"],
-  },
-});`;
-
-const CSS_SNIPPET = `@import "@ui-sdk/core/layer.css";
-@import "tailwindcss";
-@source "../node_modules/studia-ui/src";
-
-/* Core tokens, interactive surfaces & base component styles */
-@import "studia-ui/core.css";
-
-/* Opt-in extension & platform layers */
-@import "studia-ui/ui-sdk.css";   /* optional: bare @ui-sdk/solid styling */
-@import "studia-ui/mobile.css";   /* optional: mobile glass, loupes, morph menu */
-@import "studia-ui/cards.css";    /* optional: studia-ui/cards dashboard & customizer */
-@import "studia-ui/study.css";    /* optional: studia-ui/study question & review UI */
-@import "studia-ui/icons.css";    /* optional: studia-ui/icons luminous & motion CSS */`;
-
-const PROVIDER_SNIPPET = `import { StudiaProvider, Button } from "studia-ui";
-import { MetricCard, ProgressBreakdownCard } from "studia-ui/cards";
-
-export function App() {
-  return (
-    <StudiaProvider
-      platform="auto"
-      appearance="system"
-      material="solid"
-      accent="blue"
-      optics
-    >
-      <ProgressBreakdownCard title="Mastery" value="72%" items={[]} />
-      <MetricCard title="Streak" value="14" unit="days" />
-      <Button variant="primary">Continue</Button>
-    </StudiaProvider>
-  );
-}`;
-
 export function DocsShowcase(props: DocsShowcaseProps) {
+  const [source, setSource] = createSignal<"local" | "github">("local");
+  const [styles, setStyles] = createSignal<"all" | "modular">("all");
+  const examples = { settings: settingsCode, mobile: mobileCode, dashboard: dashboardCode };
+  const [example, setExample] = createSignal<keyof typeof examples>("settings");
+  const instructions = () => ({
+    settings: t(
+      "The same rows render the settings panel and power search. Search for 密度 and press Enter to focus the switch.",
+      "同一份 rows 生成设置面板和搜索索引。试着搜索“密度”，按回车可直接聚焦开关。",
+    ),
+    mobile: t(
+      "MobileSheet keeps the heading fixed and the body scrollable. Mount AppToastHost once inside the provider.",
+      "MobileSheet 自带固定标题、滚动区和安全区。用 bodyClass 调整内容布局，在 Provider 内挂载一次 AppToastHost。",
+    ),
+    dashboard: t(
+      "Use this editor on a desktop. Add notes from the dock, then move a note with the arrow keys or remove it with Delete. Mobile views can render cards directly.",
+      "桌面端从组件库添加便签，方向键微调，Delete 删除。画布和组件库共用编辑器，移动端可直接展示卡片。",
+    ),
+  });
   const openEntrypoint = (target: { categoryId: string; exampleId?: string }) => {
     if (target.exampleId) {
       const exampleMatch = findExampleById(target.exampleId);
@@ -120,6 +95,13 @@ export function DocsShowcase(props: DocsShowcaseProps) {
 
   const cssLayers = () => [
     {
+      path: "studia-ui/tailwind.css",
+      desc: t(
+        "Includes core, mobile, cards, study and icons. Tailwind scans the package automatically.",
+        "自动扫描包内源码，包含 core、mobile、cards、study 和 icons 五层样式。",
+      ),
+    },
+    {
       path: "studia-ui/core.css",
       desc: t(
         "Design tokens, light/dark themes, surfaces, sticky header frost, and all 35 core primitive styles.",
@@ -129,8 +111,8 @@ export function DocsShowcase(props: DocsShowcaseProps) {
     {
       path: "studia-ui/cards.css",
       desc: t(
-        "Opt-in styles for ProgressBreakdownCard, MetricCard, ActionListCard, QuickSearchCard, CalloutCard, and CardLayoutCustomizer.",
-        "数据卡片扩展模块按需样式（首屏 KPI 卡、行动列表、速搜、占位引导与 4 槽位题卡排版器）。",
+        "Dashboard cards, CardLayoutCustomizer and the Bento grid editor.",
+        "看板数据卡、4 槽位布局器与 Bento 网格编辑器。",
       ),
     },
     {
@@ -157,8 +139,8 @@ export function DocsShowcase(props: DocsShowcaseProps) {
     {
       path: "studia-ui/ui-sdk.css",
       desc: t(
-        "Opt-in slot skin for generic @ui-sdk/solid primitives (Checkbox, Accordion, Tabs, Command, DatePicker, etc.).",
-        "按需引入的 @ui-sdk/solid 通用槽位皮肤（可直接搭配 Checkbox、Accordion、Tabs、Command 等无头原语使用）。",
+        "Optional skin for bare @ui-sdk/solid controls. Load @ui-sdk/core/web.css in layer(components) before this skin.",
+        "直接使用 @ui-sdk/solid 原语时按需添加。在这层皮肤前用 layer(components) 引入 @ui-sdk/core/web.css。",
       ),
     },
     {
@@ -192,8 +174,8 @@ export function DocsShowcase(props: DocsShowcaseProps) {
       entry: "studia-ui/cards",
       categoryId: "cards",
       summary: t(
-        "5 dashboard card templates, 4-slot CardLayoutCustomizer, plus Bento grid math & BentoWidgetDock.",
-        "5 个首屏数据卡片、4 槽位题卡编排器及 Bento 网格编排器与组件库（需配合 studia-ui/cards.css）。",
+        "10 dashboard cards, CardLayoutCustomizer and a shared editor for BentoGridCanvas and BentoWidgetDock.",
+        "10 个首屏数据卡片、4 槽位布局器，以及画布和组件库共用的 Bento 编辑器。",
       ),
     },
     {
@@ -209,8 +191,17 @@ export function DocsShowcase(props: DocsShowcaseProps) {
       categoryId: "app-shell-media",
       exampleId: "shell-primitives",
       summary: t(
-        "PageHeader, SurfaceCard, StatusDot, EmptyState, and ErrorBoundaryFallback shell primitives.",
-        "页头、内容表面卡、状态点、空状态与错误边界降级壳层原语。",
+        "PageHeader, SurfaceCard, SidebarShell, searchable SettingsDialogShell and status feedback.",
+        "页头、内容卡片、可折叠侧栏、支持搜索的设置弹窗与状态反馈。",
+      ),
+    },
+    {
+      entry: "studia-ui/toast",
+      categoryId: "overlays",
+      exampleId: "toasts",
+      summary: t(
+        "AppToastHost, toast and createToastFeedback for notifications and undo actions.",
+        "AppToastHost、toast 和 createToastFeedback 提供自适应通知与撤销操作。",
       ),
     },
     {
@@ -253,8 +244,8 @@ export function DocsShowcase(props: DocsShowcaseProps) {
       categoryId: "mobile-suite",
       exampleId: "mobile-suite",
       summary: t(
-        "MobileGlass, MobileList, MobileSubpage, MobileSearchPill, MobileTriggerMenu, and FilterChipBar.",
-        "移动端液态玻璃、分组列表、滑入子页、搜索胶囊、变形菜单与筛选条。",
+        "MobileSheet, MobileGlass, MobileList, MobileSubpage, MobileSearchPill, MobileTriggerMenu and FilterChipBar.",
+        "移动端底部面板、液态玻璃、分组列表、滑入子页、搜索胶囊、变形菜单与筛选条。",
       ),
     },
     {
@@ -283,7 +274,7 @@ export function DocsShowcase(props: DocsShowcaseProps) {
           <span>{t("Documentation", "使用文档")}</span>
           <span aria-hidden="true">/</span>
           <PgBadge variant="outline" size="sm">
-            v0.1.0 · MIT
+            TSX · MIT
           </PgBadge>
         </div>
         <h1 class="text-2xl font-semibold tracking-[-0.02em] text-st-foreground sm:text-[26px]">
@@ -305,15 +296,27 @@ export function DocsShowcase(props: DocsShowcaseProps) {
           </h2>
           <p class="mt-1 text-xs leading-relaxed text-st-muted">
             {t(
-              "Requires solid-js ^2.0, @solidjs/web ^2.0, matching @ui-sdk/core + @ui-sdk/solid, and Tailwind CSS 4. Keep a single @ui-sdk/core runtime instance.",
-              "宿主要求使用 solid-js 2.x、@solidjs/web 2.x、兼容版本 @ui-sdk/core + @ui-sdk/solid（测试基线 0.1.0-beta.25）及 Tailwind CSS 4。",
+              "Start with a SolidJS 2 Vite app using @solidjs/web 2 and @solidjs/vite-plugin. Use jsx: preserve and jsxImportSource: @solidjs/web. The local option expects Studia in ../studia. Use a Git revision that includes these APIs.",
+              "从已有的 SolidJS 2 + Vite 项目开始，使用 @solidjs/web 2 和 @solidjs/vite-plugin。TS 配置为 jsx: preserve、jsxImportSource: @solidjs/web。本地接入假设仓库位于 ../studia，Git 接入需选择已包含这些 API 的版本。",
             )}
           </p>
         </div>
 
         <div class="pg-stage flex flex-col gap-3 rounded-2xl border border-st-separator p-4 sm:p-5">
-          <CodeBlock label="shell" code={INSTALL_SNIPPET} />
-          <CodeBlock label="vite.config.ts" code={VITE_SNIPPET} />
+          <SegmentedOptions
+            aria-label={t("Package source", "安装来源")}
+            options={[
+              { value: "local", label: t("Local checkout", "本地仓库") },
+              { value: "github", label: "GitHub" },
+            ]}
+            value={source()}
+            onValueChange={setSource}
+          />
+          <CodeBlock
+            label="shell"
+            code={`${source() === "local" ? localInstall : githubInstall}\n${tailwindInstall}`}
+          />
+          <CodeBlock label="vite.config.ts" code={viteConfig} />
         </div>
       </section>
 
@@ -321,28 +324,42 @@ export function DocsShowcase(props: DocsShowcaseProps) {
       <section id="doc-styles" class="flex flex-col gap-4 scroll-mt-18">
         <div>
           <h2 class="text-base font-semibold tracking-[-0.015em] text-st-foreground sm:text-[17px]">
-            {t("2. Stylesheet layers", "2. 样式分层与按需导入")}
+            {t("2. Choose one stylesheet setup", "2. 选择一种样式接入方式")}
           </h2>
           <p class="mt-1 text-xs leading-relaxed text-st-muted">
             {t(
-              "Scan studia-ui/src with Tailwind @source and opt into only the extension stylesheets your app needs.",
-              "在主样式文件中通过 @source 扫描源码，并按实际使用的模块引入对应 CSS 层，避免冗余体积。",
+              "Use the full entry for all examples. For a smaller build, the modular example loads only core and cards. Adjust its @source path relative to your CSS file.",
+              "下方示例均可使用完整入口。按需示例只加载核心和卡片，请相对 CSS 文件调整 @source 路径，并补充所需模块。",
             )}
           </p>
         </div>
 
         <div class="pg-stage flex flex-col gap-4 rounded-2xl border border-st-separator p-4 sm:p-5">
-          <CodeBlock label="app.css" code={CSS_SNIPPET} />
-          <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-            <For each={cssLayers()}>
-              {(layer) => (
-                <div class="rounded-xl border border-st-separator bg-st-surface p-3.5">
-                  <div class="font-mono text-xs font-medium text-st-foreground">{layer.path}</div>
-                  <p class="mt-1 text-xs leading-relaxed text-st-muted">{layer.desc}</p>
-                </div>
-              )}
-            </For>
-          </div>
+          <SegmentedOptions
+            aria-label={t("Stylesheet setup", "样式接入")}
+            options={[
+              { value: "all", label: t("All Studia styles", "完整入口") },
+              { value: "modular", label: t("Core + cards", "按需引入") },
+            ]}
+            value={styles()}
+            onValueChange={setStyles}
+          />
+          <CodeBlock label="src/app.css" code={styles() === "all" ? appCss : modularCss} />
+          <details>
+            <summary class="cursor-pointer text-sm font-medium text-st-foreground">
+              {t("Stylesheet reference", "查看各层样式说明")}
+            </summary>
+            <div class="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+              <For each={cssLayers()}>
+                {(layer) => (
+                  <div class="rounded-xl border border-st-separator bg-st-surface p-3.5">
+                    <div class="font-mono text-xs font-medium text-st-foreground">{layer.path}</div>
+                    <p class="mt-1 text-xs leading-relaxed text-st-muted">{layer.desc}</p>
+                  </div>
+                )}
+              </For>
+            </div>
+          </details>
         </div>
       </section>
 
@@ -350,18 +367,29 @@ export function DocsShowcase(props: DocsShowcaseProps) {
       <section id="doc-provider" class="flex flex-col gap-4 scroll-mt-18">
         <div>
           <h2 class="text-base font-semibold tracking-[-0.015em] text-st-foreground sm:text-[17px]">
-            {t("3. Platform & scoped theming", "3. 双端适配与主题作用域")}
+            {t("3. Try an example", "3. 复制示例运行")}
           </h2>
           <p class="mt-1 text-xs leading-relaxed text-st-muted">
             {t(
-              "Wrap your app (or nested regions) in <StudiaProvider>. Portaled Dialogs, Sheets, Popovers, and Menus inherit data-platform, data-theme, data-material, data-accent, and data-optics automatically.",
-              "使用 <StudiaProvider> 管理作用域（支持局部嵌套覆盖）。Dialog、Sheet、Popover、Menu 等弹层 Portal 会自动继承作用域属性。",
+              "Paste one example into src/App.tsx. StudiaProvider shares platform and theme settings with portaled overlays.",
+              "任选一个示例粘贴到 src/App.tsx。StudiaProvider 会将平台与主题设置同步给弹层。",
             )}
           </p>
         </div>
 
         <div class="pg-stage flex flex-col gap-3 rounded-2xl border border-st-separator p-4 sm:p-5">
-          <CodeBlock label="App.tsx" code={PROVIDER_SNIPPET} />
+          <SegmentedOptions
+            aria-label={t("App example", "接入示例")}
+            options={[
+              { value: "settings", label: t("Settings", "设置弹窗") },
+              { value: "mobile", label: t("Mobile", "移动面板") },
+              { value: "dashboard", label: t("Bento", "桌面看板") },
+            ]}
+            value={example()}
+            onValueChange={setExample}
+          />
+          <p class="text-xs leading-relaxed text-st-muted">{instructions()[example()]}</p>
+          <CodeBlock label="src/App.tsx" code={examples[example()]} />
         </div>
       </section>
 
@@ -384,7 +412,9 @@ export function DocsShowcase(props: DocsShowcaseProps) {
             {(item) => (
               <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-st-separator bg-st-surface p-3.5">
                 <div class="min-w-0 flex-1">
-                  <div class="font-mono text-xs font-semibold text-st-foreground">{item.entry}</div>
+                  <div class="break-all font-mono text-xs font-semibold text-st-foreground">
+                    {item.entry}
+                  </div>
                   <p class="mt-1 text-xs leading-relaxed text-st-muted">{item.summary}</p>
                 </div>
                 <Button

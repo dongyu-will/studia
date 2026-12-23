@@ -424,11 +424,12 @@ export function BentoPlacedCard<TWidgetId extends string = string>(
 
 export interface BentoGridCanvasProps<TWidgetId extends string = string> {
   editor: BentoGridEditorController<TWidgetId>;
-  widgets: Record<TWidgetId, BentoWidgetSpec<TWidgetId>>;
-  originalItems: readonly BentoGridItem<TWidgetId>[];
+  widgets?: Record<TWidgetId, BentoWidgetSpec<TWidgetId>>;
+  originalItems?: readonly BentoGridItem<TWidgetId>[];
+  /** Defaults to the editor's column count. */
   cols?: number;
   rowHeightCss?: string;
-  onRemove: (instanceId: string) => void;
+  onRemove?: (instanceId: string) => void;
   onNudge?: (instanceId: string, dx: number, dy: number) => boolean;
   onReorder?: (instanceId: string, dir: -1 | 1) => void;
   renderWidget: (
@@ -442,11 +443,12 @@ export interface BentoGridCanvasProps<TWidgetId extends string = string> {
   class?: string;
 }
 
-/** Responsive 4-column Apple-widget Bento canvas with dashed edit slots, ghost preview, and drag-add capsule. */
+/** The editor supplies the grid geometry, registry and actions unless explicitly overridden. */
 export function BentoGridCanvas<TWidgetId extends string = string>(
   props: BentoGridCanvasProps<TWidgetId>,
 ) {
-  const cols = () => props.cols ?? 4;
+  const cols = () => props.cols ?? props.editor.cols;
+  const widgets = () => props.widgets ?? props.editor.widgets;
 
   return (
     <>
@@ -464,14 +466,19 @@ export function BentoGridCanvas<TWidgetId extends string = string>(
             }
           }}
           style={{
+            "--st-bento-cols": cols(),
+            gap: `${props.editor.gapPx}px`,
             "--st-bento-row":
               props.rowHeightCss ?? "clamp(124px, calc((100dvh - 156px) / 5), 156px)",
           }}
           class={[
-            "st-bento-grid relative grid gap-3.5",
+            "st-bento-grid relative grid",
             props.editor.editMode()
-              ? "grid-cols-4 auto-rows-[var(--st-bento-row)]"
-              : "grid-cols-1 @[460px]:grid-cols-2 @[720px]:grid-cols-4 @[720px]:auto-rows-[var(--st-bento-row)]",
+              ? "grid-cols-[repeat(var(--st-bento-cols),minmax(0,1fr))] auto-rows-[var(--st-bento-row)]"
+              : [
+                  "grid-cols-1 @[720px]:grid-cols-[repeat(var(--st-bento-cols),minmax(0,1fr))] @[720px]:auto-rows-[var(--st-bento-row)]",
+                  cols() > 1 && "@[460px]:grid-cols-2",
+                ],
             props.class ?? "",
           ]}
         >
@@ -493,12 +500,12 @@ export function BentoGridCanvas<TWidgetId extends string = string>(
             {(item) => (
               <BentoPlacedCard
                 item={item()}
-                label={props.widgets[item().widgetId]?.label ?? item().widgetId}
+                label={widgets()[item().widgetId]?.label ?? item().widgetId}
                 editor={props.editor}
-                originalItems={props.originalItems}
-                onRemove={props.onRemove}
-                onNudge={props.onNudge}
-                onReorder={props.onReorder}
+                originalItems={props.originalItems ?? props.editor.items()}
+                onRemove={props.onRemove ?? props.editor.removeWidget}
+                onNudge={props.onNudge ?? props.editor.nudgeWidget}
+                onReorder={props.onReorder ?? props.editor.reorderWidget}
                 renderWidget={props.renderWidget}
                 renderSettings={props.renderSettings}
                 hasSettings={props.hasSettings?.(item().widgetId)}
@@ -555,10 +562,9 @@ export function BentoGridCanvas<TWidgetId extends string = string>(
             }}
             class="st-floating pointer-events-none fixed z-50 inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1 text-xs font-medium text-st-foreground ring-1 ring-st-focus/50"
           >
-            <span>{props.widgets[floating().widgetId]?.label ?? floating().widgetId}</span>
+            <span>{widgets()[floating().widgetId]?.label ?? floating().widgetId}</span>
             <span class="tabular-nums text-[10.5px] text-st-accent-text">
-              {props.widgets[floating().widgetId]?.defaultW}×
-              {props.widgets[floating().widgetId]?.defaultH}
+              {widgets()[floating().widgetId]?.defaultW}×{widgets()[floating().widgetId]?.defaultH}
             </span>
           </div>
         )}

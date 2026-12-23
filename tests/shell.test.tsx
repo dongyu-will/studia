@@ -1,5 +1,5 @@
 import { renderToString } from "@solidjs/web";
-import { describe, expect, it } from "vitest";
+import { describe, expect, expectTypeOf, it } from "vitest";
 import {
   EmptyState,
   ErrorBoundaryFallback,
@@ -8,6 +8,8 @@ import {
   SettingRow,
   SettingSection,
   SettingsDialogShell,
+  type SettingsDialogShellProps,
+  type SettingsPanelItem,
   SidebarNavItem,
   SidebarShell,
   StatusDot,
@@ -109,5 +111,62 @@ describe("studia-ui/shell", () => {
     expect(html).toContain("st-settings-nav-tabs");
     expect(html).toContain('data-settings-section="Schedule"');
     expect(html).toContain('data-settings-row="Exam date"');
+  });
+
+  it("renders searchable sections and distinct same-title rows from a single declaration", () => {
+    const items: SettingsPanelItem<"workspace">[] = [
+      {
+        id: "workspace",
+        label: "Workspace",
+        sections: [
+          {
+            title: "Display",
+            description: "Choose how much to show",
+            rows: [
+              {
+                title: "Compact",
+                keywords: ["density"],
+                renderControl: () => <button type="button">Sidebar</button>,
+              },
+              {
+                title: "Compact",
+                description: "Use a smaller card",
+                renderControl: () => <button type="button">Cards</button>,
+              },
+            ],
+          },
+        ],
+      },
+    ];
+
+    const html = renderToString(() => (
+      <StudiaProvider>
+        <SettingsDialogShell
+          open
+          onOpenChange={() => {}}
+          items={items}
+          searchAriaLabel="Search preferences"
+        />
+      </StudiaProvider>
+    ));
+    expect(html).toContain('aria-label="Search preferences"');
+    expect(html).toContain('data-settings-tab="workspace"');
+    expect(html).toContain("Choose how much to show");
+    expect(html).toContain("Use a smaller card");
+    expect(html).toContain(">Sidebar</button>");
+    expect(html).toContain(">Cards</button>");
+    expect(html.match(/data-settings-row="Compact"/g)).toHaveLength(2);
+    const ids = Array.from(html.matchAll(/data-settings-entry="([^"]+)"/g), (m) => m[1]);
+    expect(new Set(ids).size).toBe(2);
+    expect(html).not.toContain("st-settings-nav-icon");
+  });
+
+  it("keeps panel declarations and custom rendering mutually exclusive", () => {
+    const items = [{ id: "general", label: "General", icon: () => <span>G</span>, sections: [] }];
+    const shell = { open: true, onOpenChange: () => {}, items };
+    const mixed = { ...shell, renderPanel: () => <div /> };
+    const duplicateIndex = { ...shell, searchEntries: [] };
+    expectTypeOf(mixed).not.toExtend<SettingsDialogShellProps>();
+    expectTypeOf(duplicateIndex).not.toExtend<SettingsDialogShellProps>();
   });
 });

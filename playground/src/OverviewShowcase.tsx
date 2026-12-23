@@ -21,6 +21,7 @@ import {
 } from "./CatalogDirectory";
 import { ExampleStage } from "./ExampleStage";
 import { t } from "./language";
+import { githubInstall } from "./quickstart/install";
 
 const FIGRA_REPO_URL = "https://github.com/dongyu-will/figra";
 const FIGRA_PLAYGROUND_URL = "https://dongyu-will.github.io/figra/";
@@ -225,7 +226,7 @@ export function OverviewShowcase(props: OverviewShowcaseProps) {
       title: t("Modular domain extensions", "解耦的领域扩展子入口"),
       desc: t(
         "Adopt 35 core primitives standalone or add studia-ui/cards, studia-ui/study, and zero-dep studia-ui/icons.",
-        "35 个精选核心原语之外，按需挂载数据卡、学习组件或 54 枚零依赖双态图标。",
+        "35 个精选核心原语之外，可按需使用数据卡、学习组件或零依赖双态图标。",
       ),
     },
     {
@@ -246,7 +247,7 @@ export function OverviewShowcase(props: OverviewShowcaseProps) {
             Open Source · MIT
           </PgBadge>
           <PgBadge variant="outline" size="sm">
-            v0.1.0
+            TSX
           </PgBadge>
           <span class="font-mono text-st-subtle-foreground">
             SolidJS 2 · @ui-sdk/solid · Tailwind 4
@@ -262,8 +263,8 @@ export function OverviewShowcase(props: OverviewShowcaseProps) {
 
         <p class="max-w-2xl text-sm leading-relaxed text-st-muted sm:text-[15px]">
           {t(
-            "35 curated adaptive & optical primitives paired with domain-agnostic dashboard cards, study tools, 54 feature icons, and progressive SVG glass — shipped as strict TSX + Tailwind CSS 4 tokens.",
-            "聚焦 35 个打磨完备的交互原语与光学双端标杆件，结合可按需引入的看板数据卡、学习工具、54 枚零依赖功能图标与渐进式 SVG 液态玻璃。",
+            "35 adaptive primitives, dashboard cards, study tools, 109 feature icons and progressive SVG glass for SolidJS 2 and Tailwind CSS 4.",
+            "提供 35 个双端交互原语，以及可按需引入的看板数据卡、学习工具、109 枚零依赖功能图标与渐进式 SVG 液态玻璃。",
           )}
         </p>
 
@@ -281,11 +282,11 @@ export function OverviewShowcase(props: OverviewShowcaseProps) {
         </div>
 
         <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-st-separator bg-st-surface px-3.5 py-2 text-xs">
-          <code class="min-w-0 truncate font-mono text-st-foreground">
-            pnpm add github:dongyu-will/studia
+          <code class="min-w-0 flex-1 break-words font-mono text-st-foreground">
+            {githubInstall}
           </code>
           <CopyButton
-            value="pnpm add github:dongyu-will/studia"
+            value={githubInstall}
             variant="ghost"
             size="xs"
             label={t("Copy", "复制")}

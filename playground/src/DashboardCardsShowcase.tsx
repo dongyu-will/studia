@@ -28,19 +28,16 @@ import {
   createPomodoroTimer,
   DEFAULT_POMODORO_PRESETS,
   MetricCard,
-  nudgeBentoItem,
   parseActionListLayout,
   PomodoroCard,
   ProgressBreakdownCard,
   QuickNoteCard,
   QuickSearchCard,
-  reorderBentoItem,
   TrendCard,
   type ActionListLayout,
   type ActivityHeatmapDay,
   type ActivityHeatmapLayout,
   type ActivityHeatmapTone,
-  type BentoGridConfig,
   type BentoGridItem,
   type BentoWidgetCategory,
   type BentoWidgetSpec,
@@ -1964,20 +1961,6 @@ const DEMO_WIDGETS: Record<DemoWidgetId, BentoWidgetSpec<DemoWidgetId>> = {
   },
 };
 
-const DEMO_WIDGET_LIST: readonly BentoWidgetSpec<DemoWidgetId>[] = [
-  DEMO_WIDGETS.progress,
-  DEMO_WIDGETS.countdown,
-  DEMO_WIDGETS.focus,
-  DEMO_WIDGETS.note,
-];
-
-const DEMO_GRID_CONFIG: BentoGridConfig<DemoWidgetId> = {
-  cols: 4,
-  maxRows: 6,
-  minEditRows: 3,
-  widgets: DEMO_WIDGETS,
-};
-
 const INITIAL_BENTO_ITEMS: readonly BentoGridItem<DemoWidgetId>[] = [
   { instanceId: "progress", widgetId: "progress", col: 0, row: 0, colSpan: 2, rowSpan: 2 },
   { instanceId: "countdown", widgetId: "countdown", col: 2, row: 0, colSpan: 1, rowSpan: 1 },
@@ -1988,7 +1971,7 @@ export function BentoGridEditorExample() {
 
   const editor = createBentoGridEditor<DemoWidgetId>({
     items,
-    onCommit: (next) => setItems(next),
+    onCommit: setItems,
     widgets: DEMO_WIDGETS,
     cols: 4,
     maxRows: 6,
@@ -2000,27 +1983,6 @@ export function BentoGridEditorExample() {
     { id: "overview", label: t("Overview", "概览") },
     { id: "tools", label: t("Tools", "工具") },
   ]);
-
-  function moveSelected(dir: -1 | 1) {
-    const id = editor.selectedInstanceId();
-    if (!id) return;
-    const next = reorderBentoItem(items(), id, dir, DEMO_GRID_CONFIG);
-    if (next) setItems(next);
-  }
-
-  function nudgeSelected(dCol: number, dRow: number) {
-    const id = editor.selectedInstanceId();
-    if (!id) return;
-    const next = nudgeBentoItem(items(), id, dCol, dRow, DEMO_GRID_CONFIG);
-    if (next) setItems(next);
-  }
-
-  function removeItem(instanceId: string) {
-    setItems((prev) => prev.filter((item) => item.instanceId !== instanceId));
-    if (editor.selectedInstanceId() === instanceId) {
-      editor.setSelectedInstanceId(null);
-    }
-  }
 
   return (
     <div class="flex flex-col gap-3">
@@ -2036,13 +1998,14 @@ export function BentoGridEditorExample() {
           <Show when={editor.editMode()}>
             <BentoWidgetDock
               editor={editor}
-              widgets={DEMO_WIDGET_LIST}
               categories={categories()}
               labels={{
                 triggerLabel: t("Widgets", "组件库"),
                 triggerAriaLabel: t("Open widget dock", "打开组件库"),
                 addButton: t("+ Add", "+ 添加"),
                 addedButton: t("Added", "已添加"),
+                addWidgetAriaLabel: (label) => t(`Add ${label}`, `添加 ${label}`),
+                addedWidgetAriaLabel: (label) => t(`Added ${label}`, `已添加 ${label}`),
                 allowMultipleBadge: t("Multi", "可多放"),
                 noSpaceNotice: t("Canvas full — remove or shrink a card", "画布暂无空位"),
               }}
@@ -2069,43 +2032,31 @@ export function BentoGridEditorExample() {
       </div>
 
       <Show when={editor.editMode() && editor.selectedInstanceId()}>
-        <div class="flex flex-wrap items-center gap-1.5 rounded-xl border border-st-separator bg-st-surface-subtle/70 px-3 py-1.5 text-xs">
-          <span class="text-st-muted">
-            {t("Selected:", "已选卡片：")} <strong>{editor.selectedInstanceId()}</strong>
-          </span>
-          <Button variant="ghost" size="xs" onClick={() => nudgeSelected(-1, 0)}>
-            ←
-          </Button>
-          <Button variant="ghost" size="xs" onClick={() => nudgeSelected(1, 0)}>
-            →
-          </Button>
-          <Button variant="ghost" size="xs" onClick={() => moveSelected(-1)}>
-            {t("Earlier", "前移")}
-          </Button>
-          <Button variant="ghost" size="xs" onClick={() => moveSelected(1)}>
-            {t("Later", "后移")}
-          </Button>
-        </div>
+        {(selected) => (
+          <div class="flex flex-wrap items-center gap-1.5 rounded-xl border border-st-separator bg-st-surface-subtle/70 px-3 py-1.5 text-xs">
+            <span class="text-st-muted">
+              {t("Selected:", "已选卡片：")} <strong>{selected()}</strong>
+            </span>
+            <Button variant="ghost" size="xs" onClick={() => editor.nudgeWidget(selected(), -1, 0)}>
+              ←
+            </Button>
+            <Button variant="ghost" size="xs" onClick={() => editor.nudgeWidget(selected(), 1, 0)}>
+              →
+            </Button>
+            <Button variant="ghost" size="xs" onClick={() => editor.reorderWidget(selected(), -1)}>
+              {t("Earlier", "前移")}
+            </Button>
+            <Button variant="ghost" size="xs" onClick={() => editor.reorderWidget(selected(), 1)}>
+              {t("Later", "后移")}
+            </Button>
+          </div>
+        )}
       </Show>
 
       <div class="@container">
         <BentoGridCanvas
           editor={editor}
-          widgets={DEMO_WIDGETS}
-          originalItems={items()}
-          cols={4}
           rowHeightCss="minmax(88px, auto)"
-          onRemove={removeItem}
-          onNudge={(instanceId, dx, dy) => {
-            const next = nudgeBentoItem(items(), instanceId, dx, dy, DEMO_GRID_CONFIG);
-            if (!next) return false;
-            setItems(next);
-            return true;
-          }}
-          onReorder={(instanceId, dir) => {
-            const next = reorderBentoItem(items(), instanceId, dir, DEMO_GRID_CONFIG);
-            if (next) setItems(next);
-          }}
           renderWidget={(item) => {
             const spec = () => DEMO_WIDGETS[item.widgetId];
             return (

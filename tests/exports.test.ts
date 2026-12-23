@@ -214,6 +214,7 @@ describe("studia-ui public core exports", () => {
       "./optics/math",
       "./provider",
       "./styles.css",
+      "./tailwind.css",
       "./base.css",
       "./study.css",
       "./tokens.css",

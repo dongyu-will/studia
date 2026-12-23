@@ -32,23 +32,24 @@ Studia 是面向 **SolidJS 2** 的基础组件与学习工具组件库，包名 
 | `studia-ui/graph-canvas` | 支持平移、缩放与节点忽略的画布原语 `GraphCanvas` |
 | `studia-ui/selection-floating-toolbar` | 文本选区锚定悬浮工具栏 `SelectionFloatingToolbar` 与 `createSelectionAnchor` |
 | `studia-ui/optics` | 按需使用折射与弹簧工具 |
-| `studia-ui/cards` | 首屏与看板扩展模块（10 个数据卡片：`ProgressBreakdownCard`、`MetricCard`、`ActionListCard`、`QuickSearchCard`、`CalloutCard`、`PomodoroCard`、`ActivityHeatmapCard`、`TrendCard`、`QuickNoteCard`、`ChecklistCard`，以及 4 槽位自定义布局器 `CardLayoutCustomizer`）。将 `createBentoGridEditor` 返回的控制器传给 `BentoGridCanvas` 和 `BentoWidgetDock`，通过 `renderWidget` 填充 `BentoPlacedCard` |
+| `studia-ui/cards` | 首屏与看板扩展模块（10 个数据卡片：`ProgressBreakdownCard`、`MetricCard`、`ActionListCard`、`QuickSearchCard`、`CalloutCard`、`PomodoroCard`、`ActivityHeatmapCard`、`TrendCard`、`QuickNoteCard`、`ChecklistCard`，以及 4 槽位自定义布局器 `CardLayoutCustomizer`）。移动首页可直接展示卡片。桌面编排由 `createBentoGridEditor` 为 `BentoGridCanvas` 和 `BentoWidgetDock` 提供卡片清单、列数、间距和增删移动操作。宿主提供 `renderWidget` 并通过 `items` 和 `onCommit` 管理布局，独立编辑页可传 `initialEditMode` |
 | `studia-ui/cards.css` | `studia-ui/cards` 所需的卡片、行按钮、分布条、占位卡与布局编辑器扩展样式 |
 | `studia-ui/study` | 学习工具组件（`QuestionCard`、`OptionList`、`ReviewBar`、`InlineTimerControl`、`AttemptBarcode`）及纯状态辅助函数 |
-| `studia-ui/shell` | 通用页面壳层与状态反馈原语（`PageHeader`、`SurfaceCard`、`StatusDot`、`EmptyState`、`ErrorBoundaryFallback`）。用 `SidebarShell` 和 `SidebarNavItem` 组合可折叠导航，在 `SettingsDialogShell` 的 `renderPanel` 中用 `SettingSection` 和 `SettingRow` 组织可搜索的设置项 |
+| `studia-ui/shell` | 通用页面壳层与状态反馈原语（`PageHeader`、`SurfaceCard`、`StatusDot`、`EmptyState`、`ErrorBoundaryFallback`）。用 `SidebarShell` 和 `SidebarNavItem` 组合可折叠导航。`SettingsDialogShell` 从 `items` 中的 `sections` 和 `rows` 同时生成面板和搜索索引。自定义面板沿用 `renderPanel` 和可选的 `searchEntries`，同名行可用 `SettingRow.searchId` 对应搜索项 ID |
 | `studia-ui/media` | 媒体上传与预览原语（`FileDropzone`、`FileDropzoneTrigger`、`ImageLightbox`、`ImageThumbnailStrip`、`DocumentImageList`） |
 | `studia-ui/file-dropzone` | 独立导出拖拽与剪贴板粘贴上传区（`FileDropzone`、`FileDropzoneTrigger`、`createFileDropzoneController`、`formatFileSize`） |
 | `studia-ui/document-cropper` | 四点透视裁切与文档黑白/增白处理弹窗 `DocumentImageCropper`（纯算法子入口：`studia-ui/document-cropper/processor`） |
 | `studia-ui/virtual-list` | 基于 `@ui-sdk/core` `createVirtualizer` 的动态行高虚拟滚动容器 `VirtualList` 与 `VirtualListController` |
-| `studia-ui/mobile` | 移动端液态玻璃与列表交互套件（`MobileGlass`、`MobileList`、`MobileSubpage`、`MobileSearchPill`、`MobileTriggerMenu`、`FilterChipBar`）。`MobileSheet` 通过 `open` 和 `onOpenChange` 控制底部面板，传入 `ariaLabel` 指定可访问名称 |
+| `studia-ui/mobile` | 移动端液态玻璃与列表交互套件（`MobileGlass`、`MobileList`、`MobileSubpage`、`MobileSearchPill`、`MobileTriggerMenu`、`FilterChipBar`）。`MobileSheet` 通过 `open` 和 `onOpenChange` 控制底部面板，传入 `ariaLabel` 指定可访问名称，`bodyClass` 可直接调整安全区内的滚动内容布局 |
 | `studia-ui/icons` | 109 个双态（`duotone` / `luminous`）与微动效图标组件及 `StudiaIcon` 注册表 |
 | `studia-ui/icons.css` | `studia-ui/icons` 所需的双态过渡、加载与微动效样式 |
+| `studia-ui/tailwind.css` | Tailwind 4 推荐入口，自动扫描包内源码，包含核心、移动、数据卡片、学习与图标样式。宿主在 Tailwind 之前引入 `@ui-sdk/core/layer.css`，在 Tailwind 之后引入此入口。直接使用 SDK 原语时按需添加 SDK 皮肤 |
 | `studia-ui/core.css` | 通用组件所需的变量、Tailwind 映射、基础样式、打磨表面（`surfaces.css`）与材质 |
 | `studia-ui/surfaces.css` | 独立导出交互表面、导航项、磨砂页头、滚动条、输入容器、倒色 Toast、锚定弹窗与底纹样式（已包含在 `core.css` 中） |
 | `studia-ui/ui-sdk.css` | 按需引入的 `@ui-sdk/solid` 通用槽位皮肤（需配合 `@ui-sdk/core/web.css` 使用，含数字步进器、命令面板、下拉菜单与命令式 `confirm()`） |
 | `studia-ui/mobile.css` | 按需引入的移动端液态玻璃、触发器变形菜单、搜索胶囊、边缘推入抽屉与安全区工具类 |
 | `studia-ui/study.css` | 叠加在通用样式上的学习扩展样式（题卡、选项、解析、复习栏、批注高亮与掌握度胶囊） |
-| `studia-ui/styles.css` | 兼容现有项目的完整样式，包含通用和学习两部分 |
+| `studia-ui/styles.css` | 兼容现有项目的组合入口，仅包含通用和学习两部分 |
 
 接入示例见 [README](README.md)。保留 `tokens.css`、`theme.css`、`base.css` 供需要自行组合样式的项目使用。
 

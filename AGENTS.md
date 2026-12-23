@@ -46,7 +46,7 @@ Studia（`studia-ui`）是面向 SolidJS 2 的基础组件与学习工具组件�
 ```text
 src/
   components/       # 35 个精选通用原语及 Shell / DocumentCropper / VirtualList 独立子入口
-  cards/            # studia-ui/cards 5 个数据卡片模板 + 4 槽位编排器 + Bento 网格编排器
+  cards/            # studia-ui/cards 10 个数据卡片模板 + 4 槽位编排器 + Bento 网格编排器
   study/            # studia-ui/study 题卡、选项、复习栏、计时器、条形码与状态辅助函数
   media/            # studia-ui/media 拖拽粘贴上传区、图片灯箱、缩略图条带与文档图像列表
   mobile/           # studia-ui/mobile 移动端液态玻璃、列表、搜索胶囊、筛选条与子页面
@@ -63,7 +63,7 @@ DESIGN.md
 PRODUCT.md
 ```
 
-- 样式交付分两阶段推进：第一阶段面向当前 Solid 2 + Tailwind 4 宿主项目，通过 `@source` 扫描组件源码并导入 `studia-ui/core.css`，按需叠加 `studia-ui/icons.css`、`studia-ui/ui-sdk.css`、`studia-ui/mobile.css` 或完整入口 `studia-ui/styles.css`；第二阶段（对外正式发布前）提供不依赖 Tailwind 的预编译独立 `styles.css`（隔离前缀、不注入全局 Preflight，且限制默认规则作用域）。
+- 当前 Solid 2 + Tailwind 4 宿主优先使用 `studia-ui/tailwind.css` 自动扫描包内源码。按需组合时使用 `@source`、`studia-ui/core.css` 和各模块样式。`studia-ui/styles.css` 保留核心和学习样式的组合。对外正式发布前提供不依赖 Tailwind 的预编译独立样式（隔离前缀、不注入全局 Preflight，且限制默认规则作用域）。
 - `src/optics/` 为轻量级渐进增强引擎（零外部依赖的 SVG `feDisplacementMap` 折射与阻尼弹簧物理），仅在受支持浏览器且 `optics` 开启时作用于标志性交互控件，不引入 WebGL 或第三方动画库，不支持时自动无损退回纯 CSS 玻璃。
 - 实际兼容性验证后才对外发布。
 

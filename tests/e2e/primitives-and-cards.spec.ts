@@ -92,8 +92,7 @@ test.describe("extracted primitives and dashboard card customizer", () => {
 
     const presetGroup = section.getByRole("group", { name: /layout presets|presets/i }).first();
     const presets = presetGroup.locator("button");
-    const presetCount = await presets.count();
-    expect(presetCount).toBeGreaterThanOrEqual(2);
+    await expect(presets.nth(1)).toBeVisible();
 
     await presets.nth(1).click();
     await expect(presets.nth(1)).toHaveAttribute("aria-pressed", "true");
@@ -104,6 +103,26 @@ test.describe("extracted primitives and dashboard card customizer", () => {
 
     await expect(presets.nth(0)).toHaveAttribute("aria-pressed", "true");
 
+    tracker.assertNoErrors();
+  });
+
+  test("Bento canvas and dock share default keyboard and add actions", async ({ page }) => {
+    const tracker = trackPageErrors(page);
+    await page.goto("/#/components/bento-grid-editor");
+    await page.getByRole("button", { name: "Customize Grid" }).click();
+    const card = page.locator(".st-bento-cell").filter({ hasText: "Countdown" });
+    await expect(card).toHaveCSS("grid-column-start", "3");
+    await card.press("ArrowRight");
+    await expect(card).toHaveCSS("grid-column-start", "4");
+    await card.press("Delete");
+    await expect(card).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Earlier" })).toHaveCount(0);
+    await page.getByRole("button", { name: "Open widget dock" }).click();
+    await page.getByRole("button", { name: "Add Countdown" }).click();
+    await expect(card).toHaveCSS("grid-column-start", "3");
+    await page.keyboard.press("Escape");
+    await page.getByRole("button", { name: "Done" }).click();
+    await expect(card).not.toHaveAttribute("tabindex");
     tracker.assertNoErrors();
   });
 

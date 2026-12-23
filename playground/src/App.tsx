@@ -50,7 +50,8 @@ function LanguageSwitch() {
       aria-label={t("切换到中文", "Switch to English")}
       onClick={toggleLanguage}
     >
-      {t("中文", "English")}
+      <span class="max-[380px]:hidden">{t("中文", "English")}</span>
+      <span class="min-[380px]:hidden">{t("中文", "EN")}</span>
     </Button>
   );
 }
@@ -107,8 +108,8 @@ function AppHeader(props: AppHeaderProps) {
 
   return (
     <header class="pg-app-header sticky top-0 z-30 border-b border-st-separator">
-      <div class="mx-auto flex h-14 max-w-[90rem] items-center justify-between gap-2 px-3 sm:px-6">
-        <div class="flex min-w-0 items-center gap-1.5 sm:gap-2.5">
+      <div class="mx-auto flex h-14 max-w-[90rem] items-center justify-between gap-1 px-2 min-[380px]:gap-2 min-[380px]:px-3 sm:px-6">
+        <div class="flex min-w-0 items-center gap-1 sm:gap-2.5">
           <CategoryPicker selection={props.selection} onSelect={props.onSelect} />
           <a
             href={selectionToHash({ kind: "overview" })}
@@ -117,7 +118,7 @@ function AppHeader(props: AppHeaderProps) {
               event.preventDefault();
               props.onSelect({ kind: "overview" });
             }}
-            class="st-focus-ring inline-flex shrink-0 items-center gap-2 rounded-lg px-1.5 py-1 text-base font-semibold tracking-tight text-st-foreground no-underline"
+            class="st-focus-ring inline-flex shrink-0 items-center gap-2 rounded-lg min-[380px]:px-1.5 py-1 text-base font-semibold tracking-tight text-st-foreground no-underline"
           >
             <span>Studia</span>
             <span class="hidden sm:inline-flex rounded-full bg-st-surface-subtle px-1.5 py-0.5 font-mono text-[11px] font-medium text-st-subtle-foreground">
@@ -153,7 +154,7 @@ function AppHeader(props: AppHeaderProps) {
           </nav>
         </div>
 
-        <div class="flex shrink-0 items-center gap-1.5 sm:gap-2">
+        <div class="flex shrink-0 items-center gap-1 min-[380px]:gap-1.5 sm:gap-2">
           {/* Global Cmd+K search trigger */}
           <Button
             variant="secondary"
@@ -164,7 +165,7 @@ function AppHeader(props: AppHeaderProps) {
           >
             <SearchIcon size={14} />
             <span class="hidden lg:inline text-xs">{t("Search…", "搜索…")}</span>
-            <PgKbd size="sm" class="hidden lg:inline-flex">
+            <PgKbd size="sm" class="max-lg:hidden">
               ⌘K
             </PgKbd>
           </Button>

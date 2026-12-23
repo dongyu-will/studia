@@ -24,6 +24,27 @@ export interface SettingsNavItem<TTabId extends string = string> {
   indicator?: () => JSX.Element | undefined;
 }
 
+export interface SettingsPanelRow {
+  title: string;
+  description?: string;
+  keywords?: readonly string[];
+  renderControl: () => JSX.Element;
+}
+
+export interface SettingsPanelSection {
+  title: string;
+  description?: string;
+  rows: readonly SettingsPanelRow[];
+}
+
+export interface SettingsPanelItem<TTabId extends string = string> extends Omit<
+  SettingsNavItem<TTabId>,
+  "icon"
+> {
+  icon?: () => JSX.Element;
+  sections: readonly SettingsPanelSection[];
+}
+
 export interface SettingsSearchEntry<TTabId extends string = string> {
   id: string;
   tab: TTabId;
@@ -60,6 +81,8 @@ export function SettingSection(props: SettingSectionProps) {
 }
 
 export interface SettingRowProps {
+  /** Match a custom search entry by id when multiple rows have the same title. */
+  searchId?: string;
   title: string;
   description?: string;
   badge?: JSX.Element;
@@ -70,7 +93,11 @@ export interface SettingRowProps {
 /** Single row inside a `SettingSection` with title, description, trailing control, and optional footer. */
 export function SettingRow(props: SettingRowProps) {
   return (
-    <div class="flex flex-col gap-2.5 px-4 py-3" data-settings-row={props.title}>
+    <div
+      class="flex flex-col gap-2.5 px-4 py-3"
+      data-settings-row={props.title}
+      data-settings-entry={props.searchId}
+    >
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="min-w-0 flex-1">
           <div class="flex items-center gap-2">
@@ -86,6 +113,50 @@ export function SettingRow(props: SettingRowProps) {
         <div class="flex shrink-0 items-center gap-2">{props.control}</div>
       </div>
       <Show when={props.footer}>{props.footer}</Show>
+    </div>
+  );
+}
+
+function panelEntryId(tab: string, section: number, row: number): string {
+  return `${tab}:${section}:${row}`;
+}
+
+function panelSearchEntries<TTabId extends string>(
+  items: readonly SettingsPanelItem<TTabId>[],
+): SettingsSearchEntry<TTabId>[] {
+  return items.flatMap((item) =>
+    item.sections.flatMap((section, sectionIndex) =>
+      section.rows.map((row, rowIndex) => ({
+        id: panelEntryId(item.id, sectionIndex, rowIndex),
+        tab: item.id,
+        section: section.title,
+        title: row.title,
+        description: row.description ?? "",
+        keywords: [item.label, section.description ?? "", ...(row.keywords ?? [])],
+      })),
+    ),
+  );
+}
+
+function SettingsPanel(props: { tab: string; sections: readonly SettingsPanelSection[] }) {
+  return (
+    <div class="flex flex-col gap-5">
+      <For each={props.sections}>
+        {(section, sectionIndex) => (
+          <SettingSection title={section.title} description={section.description}>
+            <For each={section.rows}>
+              {(row, rowIndex) => (
+                <SettingRow
+                  searchId={panelEntryId(props.tab, sectionIndex(), rowIndex())}
+                  title={row.title}
+                  description={row.description}
+                  control={row.renderControl()}
+                />
+              )}
+            </For>
+          </SettingSection>
+        )}
+      </For>
     </div>
   );
 }
@@ -158,13 +229,11 @@ function escapeSelectorAttr(value: string): string {
   return value.replaceAll("\\", "\\\\").replaceAll('"', '\\"');
 }
 
-export interface SettingsDialogShellProps<TTabId extends string = string> {
+interface SettingsDialogBaseProps<TTabId extends string> {
   open: boolean;
   onOpenChange: (next: boolean) => void;
   title?: string;
   initialTab?: TTabId;
-  items: readonly SettingsNavItem<TTabId>[];
-  searchEntries?: readonly SettingsSearchEntry<TTabId>[];
   searchPlaceholder?: string;
   searchAriaLabel?: string;
   clearSearchAriaLabel?: string;
@@ -173,15 +242,29 @@ export interface SettingsDialogShellProps<TTabId extends string = string> {
   emptySearchLabel?: (query: string) => string;
   clearSearchLabel?: string;
   resultCountLabel?: (count: number) => string;
-  renderPanel: (tabId: TTabId) => JSX.Element;
   class?: string;
 }
+
+export type SettingsDialogShellProps<TTabId extends string = string> =
+  SettingsDialogBaseProps<TTabId> &
+    (
+      | {
+          items: readonly SettingsPanelItem<TTabId>[];
+          renderPanel?: never;
+          searchEntries?: never;
+        }
+      | {
+          items: readonly (SettingsNavItem<TTabId> & { sections?: never })[];
+          renderPanel: (tabId: TTabId) => JSX.Element;
+          searchEntries?: readonly SettingsSearchEntry<TTabId>[];
+        }
+    );
 
 /** Multi-pane macOS System Settings dialog shell with sidebar icon navigation and searchable row jump. */
 export function SettingsDialogShell<TTabId extends string = string>(
   props: SettingsDialogShellProps<TTabId>,
 ) {
-  const defaultTab = () => props.initialTab ?? props.items[0]?.id;
+  const defaultTab = createMemo(() => props.initialTab ?? props.items[0]?.id);
   const [activeTab, setActiveTab] = createSignal<TTabId>((prev) =>
     props.open ? (defaultTab() ?? prev) : (prev ?? defaultTab()),
   );
@@ -194,12 +277,15 @@ export function SettingsDialogShell<TTabId extends string = string>(
   let highlightTimerId: ReturnType<typeof setTimeout> | undefined;
 
   const isSearching = () => searchQuery().trim().length > 0;
+  const searchEntries = createMemo(() =>
+    props.renderPanel ? (props.searchEntries ?? []) : panelSearchEntries(props.items),
+  );
   const searchMatches = createMemo(() =>
-    filterSettingsSearchEntries(props.searchEntries ?? [], searchQuery()),
+    filterSettingsSearchEntries(searchEntries(), searchQuery()),
   );
 
   const navById = createMemo(() => {
-    const map = new Map<TTabId, SettingsNavItem<TTabId>>();
+    const map = new Map<TTabId, SettingsNavItem<TTabId> | SettingsPanelItem<TTabId>>();
     for (const item of props.items) {
       map.set(item.id, item);
     }
@@ -258,13 +344,27 @@ export function SettingsDialogShell<TTabId extends string = string>(
     if (typeof window === "undefined") return;
     pendingFrameId = window.requestAnimationFrame(() => {
       pendingFrameId = undefined;
+      if (
+        !props.open ||
+        activeTab() !== entry.tab ||
+        isSearching() ||
+        !searchEntries().includes(entry)
+      )
+        return;
+      const panel = detailScrollRef?.querySelector<HTMLElement>(
+        `[data-settings-tab="${escapeSelectorAttr(entry.tab)}"]`,
+      );
+      if (!panel) return;
+      const section = panel.querySelector<HTMLElement>(
+        `[data-settings-section="${escapeSelectorAttr(entry.section)}"]`,
+      );
+      const rowSelector = `[data-settings-row="${escapeSelectorAttr(entry.title)}"]`;
       const target =
-        detailScrollRef?.querySelector<HTMLElement>(
-          `[data-settings-row="${escapeSelectorAttr(entry.title)}"]`,
+        panel.querySelector<HTMLElement>(
+          `[data-settings-entry="${escapeSelectorAttr(entry.id)}"]`,
         ) ??
-        detailScrollRef?.querySelector<HTMLElement>(
-          `[data-settings-section="${escapeSelectorAttr(entry.section)}"]`,
-        );
+        (section ?? panel).querySelector<HTMLElement>(rowSelector) ??
+        section;
       if (!target) return;
       target.scrollIntoView({ behavior: getScrollBehavior(), block: "nearest" });
       target.setAttribute("data-highlighted", "true");
@@ -310,13 +410,13 @@ export function SettingsDialogShell<TTabId extends string = string>(
             if (next) {
               setSearchQuery("");
               clearSectionHighlight();
-              setActiveTab(() => next as TTabId);
+              setActiveTab(() => next);
             }
           }}
           class="st-settings-nav-tabs flex min-h-0 flex-1 flex-col sm:flex-row"
         >
           <aside class="flex w-full shrink-0 flex-col border-b border-st-separator bg-st-background sm:w-[232px] sm:border-r sm:border-b-0">
-            <Show when={(props.searchEntries?.length ?? 0) > 0}>
+            <Show when={searchEntries().length > 0}>
               <div class="px-3 pt-3.5 pb-2.5">
                 <InputGroup class="st-settings-sidebar-search w-full gap-1.5">
                   <DefaultSearchIcon />
@@ -352,7 +452,7 @@ export function SettingsDialogShell<TTabId extends string = string>(
               aria-label={props.navAriaLabel ?? "设置分类"}
               class={[
                 "flex min-h-0 flex-1 flex-row gap-1 overflow-x-auto overscroll-contain px-2.5 pb-2.5 sm:flex-col sm:overflow-y-auto sm:px-2.5 sm:pb-3",
-                (props.searchEntries?.length ?? 0) === 0 ? "pt-3" : "",
+                searchEntries().length === 0 ? "pt-3" : "",
               ]}
             >
               <For each={props.items}>
@@ -377,12 +477,16 @@ export function SettingsDialogShell<TTabId extends string = string>(
                       ]}
                     >
                       <span class="flex min-w-0 items-center gap-2.5">
-                        <span
-                          class="st-settings-nav-icon flex size-6 shrink-0 items-center justify-center rounded-lg"
-                          data-tone={showAccentPill() && tone() === "accent" ? "on-accent" : tone()}
-                        >
-                          {item.icon()}
-                        </span>
+                        <Show when={item.icon}>
+                          <span
+                            class="st-settings-nav-icon flex size-6 shrink-0 items-center justify-center rounded-lg"
+                            data-tone={
+                              showAccentPill() && tone() === "accent" ? "on-accent" : tone()
+                            }
+                          >
+                            {item.icon?.()}
+                          </span>
+                        </Show>
                         <span
                           class={[
                             "truncate text-sm leading-tight",
@@ -447,12 +551,14 @@ export function SettingsDialogShell<TTabId extends string = string>(
                             class="st-plain-button flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-st-surface-hover/55"
                             onClick={() => jumpToSearchEntry(entry)}
                           >
-                            <span
-                              class="st-settings-nav-icon flex size-6 shrink-0 items-center justify-center rounded-lg"
-                              data-tone={navItem()?.tone ?? "accent"}
-                            >
-                              {navItem()?.icon()}
-                            </span>
+                            <Show when={navItem()?.icon}>
+                              <span
+                                class="st-settings-nav-icon flex size-6 shrink-0 items-center justify-center rounded-lg"
+                                data-tone={navItem()?.tone ?? "accent"}
+                              >
+                                {navItem()?.icon?.()}
+                              </span>
+                            </Show>
                             <div class="min-w-0 flex-1">
                               <div class="flex flex-wrap items-baseline gap-2">
                                 <span class="text-sm font-medium text-st-foreground">
@@ -462,9 +568,11 @@ export function SettingsDialogShell<TTabId extends string = string>(
                                   {navItem()?.label ?? entry.tab} · {entry.section}
                                 </span>
                               </div>
-                              <p class="mt-0.5 truncate text-xs text-st-subtle-foreground">
-                                {entry.description}
-                              </p>
+                              <Show when={entry.description}>
+                                <p class="mt-0.5 truncate text-xs text-st-subtle-foreground">
+                                  {entry.description}
+                                </p>
+                              </Show>
                             </div>
                             <DefaultChevronRightIcon />
                           </Button>
@@ -477,7 +585,13 @@ export function SettingsDialogShell<TTabId extends string = string>(
 
               <div class={isSearching() ? "hidden" : undefined}>
                 <For each={props.items}>
-                  {(item) => <TabsPanel value={item.id}>{props.renderPanel(item.id)}</TabsPanel>}
+                  {(item) => (
+                    <TabsPanel value={item.id} data-settings-tab={item.id}>
+                      <Show when={item.sections} fallback={props.renderPanel?.(item.id)}>
+                        {(sections) => <SettingsPanel tab={item.id} sections={sections()} />}
+                      </Show>
+                    </TabsPanel>
+                  )}
                 </For>
               </div>
             </div>

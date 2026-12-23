@@ -19,6 +19,8 @@ export interface MobileSheetProps {
   handleAriaLabel?: string;
   finalFocus?: () => HTMLElement | undefined;
   class?: string;
+  /** Additional classes for the scrollable content below the fixed heading. */
+  bodyClass?: JSX.HTMLAttributes<HTMLDivElement>["class"];
   children: JSX.Element;
 }
 
@@ -63,7 +65,7 @@ export function MobileSheet(props: MobileSheetProps) {
           {props.titleAction}
         </div>
 
-        <div class="st-sheet-body">{props.children}</div>
+        <div class={["st-sheet-body", props.bodyClass]}>{props.children}</div>
       </SheetContent>
     </Sheet>
   );

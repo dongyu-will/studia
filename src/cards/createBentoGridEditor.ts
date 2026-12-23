@@ -6,6 +6,8 @@ import {
   clampBentoResizeToFreeSpace,
   computeBentoGridRowCount,
   findFirstAvailableBentoSlot,
+  nudgeBentoItem,
+  reorderBentoItem,
   resolveBentoGridPlacement,
   resolveBentoWidgetConfig,
   type BentoGridConfig,
@@ -61,6 +63,8 @@ export interface CreateBentoGridEditorOptions<TWidgetId extends string = string>
   onCommit: (next: BentoGridItem<TWidgetId>[]) => void;
   widgets: Record<TWidgetId, BentoWidgetSpec<TWidgetId>>;
   widgetIds?: readonly TWidgetId[];
+  /** Start in edit mode for a dedicated layout editor, including during SSR. */
+  initialEditMode?: boolean;
   cols?: number;
   maxRows?: number;
   minEditRows?: number;
@@ -94,6 +98,9 @@ export function createBentoGridEditor<TWidgetId extends string = string>(
   options: CreateBentoGridEditorOptions<TWidgetId>,
 ) {
   const cols = options.cols ?? 4;
+  if (!Number.isSafeInteger(cols) || cols < 1) {
+    throw new RangeError("createBentoGridEditor: cols must be a positive integer");
+  }
   const maxRows = options.maxRows ?? 12;
   const minEditRows = options.minEditRows ?? 4;
   const rowUnitPx = options.rowUnitPx ?? 150;
@@ -107,8 +114,9 @@ export function createBentoGridEditor<TWidgetId extends string = string>(
     widgets: options.widgets,
   };
   const widgetIds = options.widgetIds ?? (Object.keys(options.widgets) as TWidgetId[]);
+  const widgetList = widgetIds.map((id) => options.widgets[id]);
 
-  const [editMode, setEditMode] = createSignal(false);
+  const [editMode, setEditMode] = createSignal(options.initialEditMode ?? false);
   const [selectedInstanceId, setSelectedInstanceId] = createSignal<string | null>(null);
   const [activeInteraction, setActiveInteraction] =
     createSignal<BentoPointerInteraction<TWidgetId> | null>(null);
@@ -507,6 +515,17 @@ export function createBentoGridEditor<TWidgetId extends string = string>(
     });
   }
 
+  function commit(next: BentoGridItem<TWidgetId>[] | null): boolean {
+    if (!next) return false;
+    if (stopActiveDrag) clearInteraction();
+    const selected = selectedInstanceId();
+    if (selected !== null && !next.some((item) => item.instanceId === selected)) {
+      setSelectedInstanceId(null);
+    }
+    options.onCommit(next);
+    return true;
+  }
+
   function addWidget(widgetId: TWidgetId): boolean {
     const current = options.items();
     if (!canAddBentoWidget(current, widgetId, options.widgets)) return false;
@@ -518,12 +537,29 @@ export function createBentoGridEditor<TWidgetId extends string = string>(
       gridConfig,
       itemConfig,
     );
-    if (!placed) return false;
-    options.onCommit([...current, placed]);
-    return true;
+    return commit(placed ? [...current, placed] : null);
+  }
+
+  function removeWidget(instanceId: string): boolean {
+    const current = options.items();
+    const next = current.filter((item) => item.instanceId !== instanceId);
+    return commit(next.length === current.length ? null : next);
+  }
+
+  function nudgeWidget(instanceId: string, dx: number, dy: number): boolean {
+    return commit(nudgeBentoItem(options.items(), instanceId, dx, dy, gridConfig));
+  }
+
+  function reorderWidget(instanceId: string, dir: -1 | 1): boolean {
+    return commit(reorderBentoItem(options.items(), instanceId, dir, gridConfig));
   }
 
   return {
+    items: options.items,
+    widgets: options.widgets,
+    widgetList,
+    cols,
+    gapPx,
     editMode,
     selectedInstanceId,
     setSelectedInstanceId,
@@ -541,6 +577,9 @@ export function createBentoGridEditor<TWidgetId extends string = string>(
     addableWidgetIds,
     canAddWidget,
     addWidget,
+    removeWidget,
+    nudgeWidget,
+    reorderWidget,
     enterEditMode,
     toggleEditMode,
     focusSelectedCard,

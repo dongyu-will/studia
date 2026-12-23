@@ -1,11 +1,9 @@
 import { createMemo, createSignal, For, onCleanup, Show } from "solid-js";
-import { Button, Dialog, DialogBackdrop, DialogContent } from "studia-ui";
+import { Button, Dialog, DialogBackdrop, DialogContent, Switch } from "studia-ui";
 import { DocumentImageCropper } from "studia-ui/document-cropper";
 import {
   EmptyState,
   PageHeader,
-  SettingRow,
-  SettingSection,
   SettingsDialogShell,
   SidebarNavItem,
   SidebarShell,
@@ -100,39 +98,69 @@ export function ShellPrimitivesExample() {
       <SettingsDialogShell
         open={settingsOpen()}
         onOpenChange={setSettingsOpen}
+        title={t("Settings", "设置")}
+        navAriaLabel={t("Settings categories", "设置分类")}
+        searchPlaceholder={t("Search settings", "搜索设置")}
+        searchAriaLabel={t("Search settings", "搜索设置")}
+        clearSearchAriaLabel={t("Clear search", "清空搜索")}
+        searchResultsTitle={t("Search results", "搜索结果")}
+        emptySearchLabel={(query) =>
+          t(`No settings match “${query}”`, `未找到与「${query}」相关的设置`)
+        }
+        clearSearchLabel={t("Clear search", "清空搜索")}
+        resultCountLabel={(count) => t(`${count} found`, `共 ${count} 项`)}
         items={[
-          { id: "general", label: t("General", "常规"), tone: "blue", icon: () => <span>G</span> },
+          {
+            id: "general",
+            label: t("General", "常规"),
+            sections: [
+              {
+                title: t("Sidebar", "侧栏"),
+                rows: [
+                  {
+                    title: t("Compact layout", "紧凑布局"),
+                    description: t("Show only navigation icons.", "仅显示导航图标。"),
+                    keywords: ["rail", "折叠"],
+                    renderControl: () => (
+                      <Switch
+                        aria-label={t("Compact sidebar", "紧凑侧栏")}
+                        checked={rail()}
+                        onCheckedChange={setRail}
+                      />
+                    ),
+                  },
+                ],
+              },
+            ],
+          },
           {
             id: "appearance",
             label: t("Appearance", "外观"),
-            tone: "indigo",
-            icon: () => <span>A</span>,
+            sections: [
+              {
+                title: t("Empty state", "空状态"),
+                rows: [
+                  {
+                    title: t("Compact layout", "紧凑布局"),
+                    get description() {
+                      return compactEmpty()
+                        ? t("Compact card enabled.", "已启用紧凑卡片。")
+                        : t("Use a smaller empty state card.", "缩小空状态卡片。");
+                    },
+                    keywords: ["density", "密度"],
+                    renderControl: () => (
+                      <Switch
+                        aria-label={t("Compact empty state", "紧凑空状态")}
+                        checked={compactEmpty()}
+                        onCheckedChange={setCompactEmpty}
+                      />
+                    ),
+                  },
+                ],
+              },
+            ],
           },
         ]}
-        searchEntries={[
-          {
-            id: "compact",
-            tab: "appearance",
-            section: t("Display", "显示"),
-            title: t("Compact EmptyState", "紧凑空状态"),
-            description: t("Toggle compact empty state card", "切换紧凑空状态卡片"),
-            keywords: ["empty", "compact"],
-          },
-        ]}
-        renderPanel={(tab) => (
-          <SettingSection
-            title={tab === "general" ? t("Workspace", "工作区") : t("Display", "显示")}
-          >
-            <SettingRow
-              title={t("Compact EmptyState", "紧凑空状态")}
-              control={
-                <Button variant="secondary" size="xs" onClick={() => setCompactEmpty((v) => !v)}>
-                  {compactEmpty() ? t("On", "开") : t("Off", "关")}
-                </Button>
-              }
-            />
-          </SettingSection>
-        )}
       />
 
       <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -288,24 +316,24 @@ export function VirtualListExample() {
 export function MobileSuiteExample() {
   const [query, setQuery] = createSignal("");
   const [filter, setFilter] = createSignal<"all" | "pending" | "done">("all");
-  const [activeSubpage, setActiveSubpage] = createSignal<string | null>(null);
   const [sheetOpen, setSheetOpen] = createSignal(false);
 
   const rows = [
-    { id: "1", title: t("Mean Value Theorem", "微分中值定理"), state: "pending" as const },
+    { id: "1", title: () => t("Mean Value Theorem", "微分中值定理"), state: "pending" as const },
     {
       id: "2",
-      title: t("Eigenvalues & Diagonalization", "特征值与相似对角化"),
+      title: () => t("Eigenvalues & Diagonalization", "特征值与相似对角化"),
       state: "done" as const,
     },
-    { id: "3", title: t("Bayes Rule Practice", "贝叶斯公式专项"), state: "pending" as const },
+    { id: "3", title: () => t("Bayes Rule Practice", "贝叶斯公式专项"), state: "pending" as const },
   ];
+  const [activeSubpage, setActiveSubpage] = createSignal<(typeof rows)[number] | null>(null);
 
   const filtered = createMemo(() =>
     rows.filter((r) => {
       if (filter() !== "all" && r.state !== filter()) return false;
       const q = query().trim().toLowerCase();
-      return !q || r.title.toLowerCase().includes(q);
+      return !q || r.title().toLowerCase().includes(q);
     }),
   );
 
@@ -315,7 +343,7 @@ export function MobileSuiteExample() {
       fallback={
         <div class="h-80 overflow-hidden rounded-2xl border border-st-separator">
           <MobileSubpage
-            title={activeSubpage() ?? ""}
+            title={activeSubpage()?.title() ?? ""}
             backLabel={t("Back", "返回")}
             onBack={() => setActiveSubpage(null)}
           >
@@ -377,27 +405,23 @@ export function MobileSuiteExample() {
           ariaLabel={t("Topic sheet", "专题面板")}
           title={t("Quick options", "快捷设置")}
           subtitle={t("MobileSheet bottom drawer", "MobileSheet 底部抽屉")}
+          bodyClass="text-xs text-st-muted"
         >
-          <div class="py-2 text-xs text-st-muted">
-            {t(
-              "Shared bottom sheet chrome with safe-area padding.",
-              "带安全区内边距的底部抽屉壳。",
-            )}
-          </div>
+          {t("Shared bottom sheet chrome with safe-area padding.", "带安全区内边距的底部抽屉壳。")}
         </MobileSheet>
 
         <MobileListGroup>
           <For each={filtered()}>
             {(row) => (
               <MobileListRow
-                title={row.title}
+                title={row.title()}
                 trailing={
                   <span class="text-xs text-st-subtle-foreground">
                     {row.state === "done" ? t("Done", "完成") : t("Active", "进行中")}
                   </span>
                 }
                 chevron
-                onClick={() => setActiveSubpage(row.title)}
+                onClick={() => setActiveSubpage(row)}
               />
             )}
           </For>

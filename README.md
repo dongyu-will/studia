@@ -1,30 +1,218 @@
 # Studia — UI and study tools for Solid
 
-Studia provides 27 curated adaptive & optical UI primitives along with dedicated dashboard cards, study tools, and feature icons for SolidJS 2. Generic headless primitives (`Checkbox`, `Accordion`, `Tabs`, `Command`, `DatePicker`, etc.) can be used directly from `@ui-sdk/solid` with `studia-ui/ui-sdk.css`. Use the same API for compact desktop controls and touch-friendly mobile layouts, and choose a theme, an accent color and a surface material for each part of your app.
+Studia provides 35 adaptive UI primitives along with dedicated dashboard cards, study tools, and feature icons for SolidJS 2. Generic headless primitives (`Checkbox`, `Accordion`, `Tabs`, `Command`, `DatePicker`, etc.) can be used directly from `@ui-sdk/solid` with `studia-ui/ui-sdk.css`. Use the same API for compact desktop controls and touch-friendly mobile layouts, and choose a theme, an accent color and a surface material for each part of your app.
 
 [Playground](https://dongyu-will.github.io/studia/) · [Component exports](src/components/index.ts) · [Design guidelines](DESIGN.md)
 
 ## Quick start
 
-Use SolidJS 2, `@solidjs/web` 2, matching versions of `@ui-sdk/core` and `@ui-sdk/solid` (tested with 0.1.0-beta.25), and Tailwind CSS 4. This package ships TSX source. In a Solid Vite project, install a local checkout with `pnpm add file:../studia` and exclude `@ui-sdk/core` and `studia-ui` from Vite dependency prebundling.
+Start in an existing Vite app with `solid-js` 2, `@solidjs/web` 2 and `@solidjs/vite-plugin`. Studia ships TSX source. Use `"jsx": "preserve"`, `"jsxImportSource": "@solidjs/web"` and `"moduleResolution": "bundler"` in your TypeScript config.
 
-In your stylesheet, adjust the source path relative to the CSS file.
+### 1. Install
+
+For a local checkout next to the host app, run these commands from the host directory.
+
+```sh
+pnpm add file:../studia @ui-sdk/core@0.1.0-beta.26 @ui-sdk/solid@0.1.0-beta.26
+pnpm add -D tailwindcss@4 @tailwindcss/vite@4
+```
+
+For a GitHub revision containing these APIs, replace the first command with the following. Pin your chosen commit in the host lockfile. Keep a single copy of `@ui-sdk/core` and match the two SDK versions.
+
+```sh
+pnpm add github:dongyu-will/studia @ui-sdk/core@0.1.0-beta.26 @ui-sdk/solid@0.1.0-beta.26
+```
+
+Merge the plugins and source handling into `vite.config.ts`. The SSR setting lets Vite compile TSX dependencies for Node.
+
+```ts
+import solid from "@solidjs/vite-plugin";
+import tailwindcss from "@tailwindcss/vite";
+import { defineConfig } from "vite";
+
+export default defineConfig({
+  plugins: [solid(), tailwindcss()],
+  optimizeDeps: { exclude: ["@ui-sdk/core", "studia-ui"] },
+  ssr: { noExternal: ["studia-ui", "@ui-sdk/solid"] },
+});
+```
+
+### 2. Add styles
+
+Use this as `src/app.css` for all examples below. The order preserves the SDK layer and loads Tailwind once. The Studia entry scans its own sources and includes core, mobile, cards, study and icons. Put host overrides for `--st-*` after the imports.
 
 ```css
 @import "@ui-sdk/core/layer.css";
 @import "tailwindcss";
-@source "../node_modules/studia-ui/src";
-/* Include @ui-sdk/core/web.css when styling bare @ui-sdk/solid overlays with ui-sdk.css */
-@import "@ui-sdk/core/web.css" layer(components);
-@import "studia-ui/core.css";
-/* Optional add-on layers */
-@import "studia-ui/ui-sdk.css";
-@import "studia-ui/mobile.css";
-@import "studia-ui/study.css";
-@import "studia-ui/cards.css";
+@import "studia-ui/tailwind.css";
 ```
 
-Import host tokens after `core.css` to override `--st-*` defaults. `core.css` already includes `surfaces.css` (interactive surfaces, frosted sticky header `.st-header-frost`, scrollbars, recessed composers `.st-composer`, inverted floating toast `.st-toast-inverted`, and anchored dialogs `<DialogContent anchored>`). Add `studia-ui/ui-sdk.css` (paired with `@ui-sdk/core/web.css`) when styling bare `@ui-sdk/solid` primitives directly with `--st-*` tokens, `studia-ui/mobile.css` for mobile liquid glass surfaces (`.st-mobile-glass`), sliding loupes (`.st-loupe`), and trigger-to-menu morphing (`.st-trigger-menu`), `studia-ui/study.css` for study cards and inline reading annotations, and `studia-ui/cards.css` for dashboard data cards and the card layout customizer. SDK triggers can reuse `st-button-primary`, `st-button-secondary` or `st-button-ghost` without changing their layout. For a full-width bottom sheet, put `st-sheet-inset` on `SheetContent`, then use `st-sheet-heading` and `st-sheet-body` for the fixed header and scrollable content. The body includes bottom safe-area padding.
+[Modular CSS and optional SDK skins](#modular-css) are available for hosts that need individual layers.
+
+### 3. Copy one example into `src/App.tsx`
+
+Each example exports a default component for your existing Solid entry. Keep one stylesheet import and one top-level `StudiaProvider` when combining them.
+
+#### Searchable settings
+
+Define each setting once. The dialog builds the panel and search index from the same rows. Search for **密度** and press Enter to focus the switch.
+
+```tsx
+import { createSignal } from "solid-js";
+import { Button, StudiaProvider, Switch } from "studia-ui";
+import { SettingsDialogShell } from "studia-ui/shell";
+import "./app.css";
+
+export default function App() {
+  const [open, setOpen] = createSignal(false);
+  const [compact, setCompact] = createSignal(false);
+  const rows = [
+    {
+      title: "紧凑模式",
+      keywords: ["密度"],
+      renderControl: () => (
+        <Switch aria-label="紧凑模式" checked={compact()} onCheckedChange={setCompact} />
+      ),
+    },
+  ];
+
+  return (
+    <StudiaProvider>
+      <Button onClick={() => setOpen(true)}>打开设置</Button>
+      <SettingsDialogShell
+        open={open()}
+        onOpenChange={setOpen}
+        items={[{ id: "general", label: "常规", sections: [{ title: "显示", rows }] }]}
+      />
+    </StudiaProvider>
+  );
+}
+```
+
+For custom content, keep `items` with `renderPanel` and optional `searchEntries`. Use `SettingRow searchId` matching the entry ID to distinguish identically named rows in one section. Keep the two configuration modes separate.
+
+#### Mobile sheet and toast
+
+`MobileSheet` handles the grabber, heading, scrolling and safe-area padding. Apply layout classes to the scrollable region with `bodyClass`. Mount `AppToastHost` once inside your provider.
+
+```tsx
+import { createSignal } from "solid-js";
+import { Button, StudiaProvider } from "studia-ui";
+import { MobileSheet } from "studia-ui/mobile";
+import { AppToastHost, toast } from "studia-ui/toast";
+import "./app.css";
+
+export default function App() {
+  const [open, setOpen] = createSignal(false);
+  const [sort, setSort] = createSignal("最近更新");
+
+  function choose(label: string) {
+    setSort(label);
+    setOpen(false);
+    toast.success(`已按${label}排序`);
+  }
+
+  return (
+    <StudiaProvider>
+      <Button onClick={() => setOpen(true)}>排序 · {sort()}</Button>
+      <MobileSheet
+        open={open()}
+        onOpenChange={setOpen}
+        ariaLabel="选择排序"
+        title="选择排序"
+        bodyClass="grid gap-2"
+      >
+        <Button onClick={() => choose("最近更新")}>最近更新</Button>
+        <Button onClick={() => choose("创建时间")}>创建时间</Button>
+      </MobileSheet>
+      <AppToastHost />
+    </StudiaProvider>
+  );
+}
+```
+
+#### Desktop dashboard
+
+Open the widget dock and add a note. Focus its card to nudge it with arrow keys or remove it with Delete. Render ordinary cards directly in mobile views.
+
+```tsx
+import { createSignal } from "solid-js";
+import { StudiaProvider } from "studia-ui";
+import {
+  BentoGridCanvas,
+  BentoWidgetDock,
+  createBentoGridEditor,
+  type BentoGridItem,
+} from "studia-ui/cards";
+import "./app.css";
+
+export default function App() {
+  const [items, setItems] = createSignal<BentoGridItem<"note">[]>([]);
+  const editor = createBentoGridEditor({
+    items,
+    onCommit: setItems,
+    initialEditMode: true,
+    cols: 3,
+    widgets: {
+      note: {
+        id: "note",
+        label: "便签",
+        allowMultiple: true,
+        defaultW: 1,
+        defaultH: 1,
+        minW: 1,
+        minH: 1,
+        maxW: 3,
+        maxH: 2,
+      },
+    },
+  });
+
+  return (
+    <StudiaProvider>
+      <BentoWidgetDock editor={editor} />
+      <BentoGridCanvas
+        editor={editor}
+        renderWidget={(item) => <strong>{item.instanceId}</strong>}
+      />
+    </StudiaProvider>
+  );
+}
+```
+
+The editor supplies the registry, layout, column count, gaps and editing actions to both components. Persist the next array in `onCommit`. Use `editor.nudgeWidget`, `editor.reorderWidget` and `editor.removeWidget` for extra controls. Explicit canvas callbacks and a custom dock list remain supported.
+
+For a dashboard with a read-only view, omit `initialEditMode`, put the canvas inside a Tailwind `@container`, and use `editor.toggleEditMode` to switch modes. Show the dock only when `editor.editMode()` is true.
+
+## Modular CSS
+
+For a smaller build, replace the full `src/app.css` above with the layers your host uses. This example loads core and cards. Adjust `@source` relative to the stylesheet.
+
+```css
+@import "@ui-sdk/core/layer.css";
+@import "tailwindcss";
+@import "studia-ui/core.css";
+@import "studia-ui/cards.css";
+@source "../node_modules/studia-ui/src";
+```
+
+| Entry | Includes |
+| --- | --- |
+| `studia-ui/core.css` | Tokens, themes, controls, sheet, materials and surfaces, including `.st-header-frost`, `.st-composer` and `.st-toast-inverted` |
+| `studia-ui/mobile.css` | Mobile glass, sliding loupes and trigger menus |
+| `studia-ui/cards.css` | Dashboard cards and layout editors |
+| `studia-ui/study.css` | Study cards and reading annotations |
+| `studia-ui/icons.css` | Luminous and animated feature icons |
+| `studia-ui/styles.css` | Existing combined entry for core and study only |
+
+If you also use bare `@ui-sdk/solid` controls, append these optional imports in order. The SDK rules target shared slots and can change control dimensions. SDK triggers can use `st-button-primary`, `st-button-secondary` or `st-button-ghost`.
+
+```css
+@import "@ui-sdk/core/web.css" layer(components);
+@import "studia-ui/ui-sdk.css";
+```
+
+## Search highlighting
 
 ```tsx
 import { createSignal } from "solid-js";
@@ -61,7 +249,7 @@ export function SearchExample() {
 
 ## Dashboard cards
 
-Import `studia-ui/cards.css` after `studia-ui/core.css` (not bundled in `studia-ui/styles.css`). The `studia-ui/cards` entry provides overview and home-screen card templates (`ProgressBreakdownCard`, `MetricCard`, `ActionListCard`, `QuickSearchCard`, `CalloutCard`) plus the 4-slot layout editor (`CardLayoutCustomizer`, `CardLayoutCustomizerDialog`).
+Use `studia-ui/cards` to render individual cards on desktop or mobile. The module includes ten templates, the four-slot `CardLayoutCustomizer` and the [desktop grid editor](#desktop-dashboard). The full Tailwind entry includes all card styles. For modular builds, add `studia-ui/cards.css` after `studia-ui/core.css`.
 
 ```tsx
 import { MetricCard, ProgressBreakdownCard } from "studia-ui/cards";
@@ -85,7 +273,7 @@ export function OverviewCardsExample() {
 
 ## Study tools
 
-Import `studia-ui/study.css` after `studia-ui/core.css`, or use `studia-ui/styles.css` for both. The `studia-ui/study` entry provides question cards, choices and review actions. Your app supplies content and scheduling.
+The full Tailwind entry includes study styles. For modular builds, import `studia-ui/study.css` after `studia-ui/core.css`, or use `studia-ui/styles.css` for both. The `studia-ui/study` entry provides question cards, choices and review actions. Your app supplies content and scheduling.
 
 ```tsx
 import { createSignal } from "solid-js";

@@ -1,0 +1,5 @@
+@import "@ui-sdk/core/layer.css";
+@import "tailwindcss";
+@import "studia-ui/core.css";
+@import "studia-ui/cards.css";
+@source "../node_modules/studia-ui/src";

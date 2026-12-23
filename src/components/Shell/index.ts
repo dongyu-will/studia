@@ -11,6 +11,9 @@ export {
   type SettingsDialogShellProps,
   type SettingsNavItem,
   type SettingsNavTone,
+  type SettingsPanelItem,
+  type SettingsPanelRow,
+  type SettingsPanelSection,
   type SettingsSearchEntry,
 } from "./SettingsDialogShell";
 export {

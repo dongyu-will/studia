@@ -1136,6 +1136,70 @@ describe("Bento grid math, editor controller, and BentoWidgetDock SSR", () => {
     expect(nudged!.find((i) => i.instanceId === "timer")?.col).toBe(3);
   });
 
+  it("commits only successful editing actions against the latest controlled items", () => {
+    let current: BentoGridItem<WidgetId>[] = [];
+    let commits = 0;
+    renderInProvider("desktop", () => {
+      const editor = createBentoGridEditor<WidgetId>({
+        items: () => current,
+        onCommit(next) {
+          commits++;
+          current = next;
+        },
+        widgets,
+        cols: 3,
+      });
+      expect(editor.addWidget("stats")).toBe(true);
+      expect(editor.addWidget("timer")).toBe(true);
+      expect(editor.addWidget("timer")).toBe(false);
+      expect(editor.nudgeWidget("timer", 1, 0)).toBe(false);
+      expect(editor.nudgeWidget("timer", 0, 1)).toBe(true);
+      expect(editor.items().find((item) => item.instanceId === "timer")?.row).toBe(1);
+      expect(editor.reorderWidget("timer", -1)).toBe(true);
+      expect(editor.reorderWidget("timer", -1)).toBe(false);
+      expect(editor.removeWidget("timer")).toBe(true);
+      expect(editor.removeWidget("timer")).toBe(false);
+      expect(commits).toBe(5);
+      expect(current).toMatchObject([{ widgetId: "stats", config: { showPercent: true } }]);
+      return null;
+    });
+  });
+
+  it("shares the controlled layout, widget order and grid geometry with the canvas and dock", () => {
+    const html = renderInProvider("desktop", () => {
+      const editor = createBentoGridEditor<WidgetId>({
+        items: () => [
+          { instanceId: "stats", widgetId: "stats", col: 0, row: 0, colSpan: 2, rowSpan: 2 },
+        ],
+        onCommit() {},
+        widgets,
+        widgetIds: ["timer", "stats"],
+        cols: 3,
+        initialEditMode: true,
+        gapPx: 8,
+      });
+      expect(editor.widgetList).toEqual([widgets.timer, widgets.stats]);
+      return (
+        <>
+          <BentoGridCanvas editor={editor} renderWidget={(item) => <span>{item.widgetId}</span>} />
+          <BentoWidgetDock editor={editor} labels={{ triggerLabel: "Widgets" }} />
+        </>
+      );
+    });
+    expect(html).toMatch(/--st-bento-cols:\s*3/);
+    expect(html).toMatch(/gap:\s*8px/);
+    expect(html).toContain("Stats");
+    expect(html).toContain("Widgets (1)");
+  });
+
+  it("rejects a non-positive or fractional column count before computing any slots", () => {
+    for (const cols of [0, -1, 1.5, Infinity]) {
+      expect(() =>
+        createBentoGridEditor({ items: () => [], widgets, onCommit() {}, cols }),
+      ).toThrow("cols must be a positive integer");
+    }
+  });
+
   it("renders BentoWidgetDock with custom labels & default SVG icons", () => {
     const categories: readonly BentoWidgetCategory<"overview" | "tools">[] = [
       { id: "overview", label: "Overview" },
@@ -1177,8 +1241,8 @@ describe("Bento grid math, editor controller, and BentoWidgetDock SSR", () => {
           items: () => current,
           onCommit: () => {},
           widgets,
+          initialEditMode: startEdit,
         });
-        if (startEdit) editor.enterEditMode();
         return (
           <BentoGridCanvas
             editor={editor}

@@ -115,8 +115,28 @@ describe("studia-ui/mobile", () => {
 
     expect(html).toContain("st-mobile-sheet-surface");
     expect(html).toContain("st-sheet-inset");
+    expect(html).toContain('class="st-sheet-body"');
     expect(html).toContain("Settings");
     expect(html).toContain("Appearance &amp; exam target");
     expect(html).toContain("Sheet content");
+  });
+
+  it("applies MobileSheet body classes to the scroll container independently of the surface", () => {
+    const html = renderToString(() => (
+      <StudiaProvider platform="mobile">
+        <MobileSheet
+          open
+          onOpenChange={() => {}}
+          ariaLabel="Topics"
+          class="topic-sheet"
+          bodyClass={["flex flex-col", { "gap-2": true, hidden: false }]}
+        >
+          <span>Topic list</span>
+        </MobileSheet>
+      </StudiaProvider>
+    ));
+
+    expect(html).toContain("st-mobile-sheet-surface st-sheet-inset topic-sheet");
+    expect(html).toContain('class="st-sheet-body flex flex-col gap-2"');
   });
 });
