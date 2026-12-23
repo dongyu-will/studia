@@ -149,7 +149,9 @@ export interface OptionListProps extends Omit<
 }
 
 export function OptionList(props: OptionListProps) {
-  const [listEl, setListEl] = createSignal<HTMLDivElement | undefined>(undefined);
+  const [listEl, setListEl] = createSignal<HTMLDivElement | undefined>(undefined, {
+    ownedWrite: true,
+  });
   const [internalValue, setInternalValue] = createSignal<string[]>(
     props.defaultValue ? [...props.defaultValue] : [],
   );

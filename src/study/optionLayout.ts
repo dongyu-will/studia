@@ -42,6 +42,25 @@ const [optionLayoutFontsVersion, setOptionLayoutFontsVersion] = createSignal(0);
 let fontsReady = typeof document === "undefined" || document.fonts?.status === "loaded";
 let fontTrackerAttached = false;
 
+type WidthListener = (width: number) => void;
+const containerWidthListeners = new WeakMap<Element, WidthListener>();
+let sharedContainerResizeObserver: ResizeObserver | undefined;
+let sharedContainerResizeObserverCtor: typeof ResizeObserver | undefined;
+
+function getSharedContainerResizeObserver(): ResizeObserver | undefined {
+  if (typeof ResizeObserver === "undefined") return undefined;
+  if (!sharedContainerResizeObserver || sharedContainerResizeObserverCtor !== ResizeObserver) {
+    sharedContainerResizeObserverCtor = ResizeObserver;
+    sharedContainerResizeObserver = new ResizeObserver((entries) => {
+      for (const entry of entries) {
+        const listener = containerWidthListeners.get(entry.target);
+        listener?.(entry.contentRect.width);
+      }
+    });
+  }
+  return sharedContainerResizeObserver;
+}
+
 export { optionLayoutFontsVersion };
 
 /** Reads a cached minimum two-column width threshold and refreshes LRU recency. */
@@ -330,7 +349,7 @@ export function createAdaptiveOptionColumns(
     () => ({ auto: options.enabled(), el: options.container() }),
     ({ auto, el }) => {
       if (!auto || !el) {
-        setContainerWidth(0);
+        setContainerWidth((prev) => (prev === 0 ? prev : 0));
         return;
       }
       ensureOptionLayoutFontsTracked();
@@ -338,16 +357,13 @@ export function createAdaptiveOptionColumns(
         const next = Math.round(rawWidth);
         setContainerWidth((prev) => (prev === next ? prev : next));
       };
-      syncWidth(el.getBoundingClientRect().width);
 
-      let resizeObserver: ResizeObserver | undefined;
-      if (typeof ResizeObserver !== "undefined") {
-        resizeObserver = new ResizeObserver((entries) => {
-          for (const entry of entries) {
-            syncWidth(entry.contentRect.width);
-          }
-        });
-        resizeObserver.observe(el);
+      const ro = getSharedContainerResizeObserver();
+      if (ro) {
+        containerWidthListeners.set(el, syncWidth);
+        ro.observe(el);
+      } else {
+        syncWidth(el.getBoundingClientRect().width);
       }
 
       let mutationObserver: MutationObserver | undefined;
@@ -363,7 +379,10 @@ export function createAdaptiveOptionColumns(
       }
 
       return () => {
-        resizeObserver?.disconnect();
+        if (ro) {
+          containerWidthListeners.delete(el);
+          ro.unobserve(el);
+        }
         mutationObserver?.disconnect();
       };
     },
@@ -387,7 +406,7 @@ export function createAdaptiveOptionColumns(
         prevCacheKey = undefined;
         prevContentGen = -1;
         prevFontGen = -1;
-        setMeasuredState(null);
+        setMeasuredState((prev) => (prev === null ? prev : null));
         return;
       }
 
@@ -399,23 +418,21 @@ export function createAdaptiveOptionColumns(
       prevFontGen = fontGen;
 
       if (cacheKey && !domOrFontChanged && isOptionLayoutFontsReady()) {
-        const cached = getCachedOptionMinTwoColWidth(cacheKey);
-        if (cached !== undefined) {
-          setMeasuredState((prev) =>
-            prev && prev.key === cacheKey && prev.width === cached
-              ? prev
-              : { key: cacheKey, width: cached },
-          );
-          return;
+        let cached = getCachedOptionMinTwoColWidth(cacheKey);
+        if (cached === undefined) {
+          const extCached = options.readExternalCache?.(cacheKey);
+          if (extCached !== undefined) {
+            setCachedOptionMinTwoColWidth(cacheKey, extCached);
+            cached = extCached;
+          }
         }
-      }
-      if (keyChanged) {
-        setMeasuredState(null);
+        if (cached !== undefined) return;
       }
       if (!hasWidth || !el) return;
 
       let cancelled = false;
       let rafId = 0;
+      let retryRafId = 0;
 
       const applyMeasured = () => {
         if (cancelled) return false;
@@ -435,16 +452,23 @@ export function createAdaptiveOptionColumns(
         return true;
       };
 
-      queueMicrotask(() => {
-        if (cancelled || applyMeasured()) return;
+      if (typeof requestAnimationFrame === "function") {
         rafId = requestAnimationFrame(() => {
+          if (cancelled || applyMeasured()) return;
+          retryRafId = requestAnimationFrame(() => {
+            applyMeasured();
+          });
+        });
+      } else {
+        queueMicrotask(() => {
           applyMeasured();
         });
-      });
+      }
 
       return () => {
         cancelled = true;
         if (rafId) cancelAnimationFrame(rafId);
+        if (retryRafId) cancelAnimationFrame(retryRafId);
       };
     },
   );
