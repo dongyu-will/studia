@@ -346,7 +346,7 @@ pnpm test:e2e  # Playwright browser regression tests (Chromium, WebKit, and mobi
 
 ## Scratchpad rendering
 
-For long handwriting sessions, set `immutableStrokes` on `ScratchpadSurface` from `studia-ui/scratchpad` when each edit replaces the affected stroke or the entire list. Solid store arrays can still use push and splice. Leave this option off if you mutate point coordinates in place. Freehand previews coalesce movement within a frame. Pen-up commits the sampled stroke immediately, even before the next frame.
+For long handwriting sessions, set `immutableStrokes` on `ScratchpadSurface` from `studia-ui/scratchpad` when each edit replaces the affected stroke or the entire list. Solid store arrays can still use push and splice. Leave this option off if you mutate point coordinates in place. Freehand previews and eraser hover/sweeps coalesce movement within a frame, hit-testing uses cached stroke bounds without walking reactive proxies, and erase-only edits clip redraws to the affected regions. Pen-up commits the sampled stroke immediately, and pointer-up flushes pending erase points even before the next frame.
 
 ## License
 

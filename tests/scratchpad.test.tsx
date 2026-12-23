@@ -4,10 +4,13 @@ import {
   computePaperBackgroundStyle,
   computeScratchpadExportBounds,
   computeScratchpadTightExportBounds,
+  computeStrokeBounds,
   computeStrokesBounds,
   createTouchGestureController,
   defaultResolveScratchpadColor,
+  distSqSegmentToSegment,
   findHitStrokes,
+  findHitStrokesAlongPath,
   findStrokesInLasso,
   hasInkStrokes,
   isLikelyPalmContact,
@@ -22,6 +25,7 @@ import {
   shouldSuppressCanvasContextMenu,
   snapLineEndpoint,
   stepZoomScale,
+  strokeHitsPoint,
   type ScratchpadStroke,
 } from "../src/components/Scratchpad";
 
@@ -138,6 +142,88 @@ describe("Scratchpad core & surface", () => {
     const exp = computeScratchpadExportBounds(strokes, 400, 360);
     expect(exp.width).toBeGreaterThanOrEqual(400);
     expect(exp.height).toBeGreaterThanOrEqual(360);
+  });
+
+  it("computes stroke bounds, exact segment distances, and culled path hits", () => {
+    expect(computeStrokeBounds({ id: "empty", colorId: "ink", size: 2, points: [] })).toBeNull();
+    const horizontal: ScratchpadStroke = {
+      id: "h",
+      colorId: "ink",
+      size: 4,
+      points: [
+        { x: 10, y: 50 },
+        { x: 90, y: 50 },
+      ],
+    };
+    const dot: ScratchpadStroke = {
+      id: "dot",
+      colorId: "ink",
+      size: 2,
+      points: [{ x: 150, y: 50 }],
+    };
+    const far: ScratchpadStroke = {
+      id: "far",
+      colorId: "ink",
+      size: 2,
+      points: [
+        { x: 400, y: 400 },
+        { x: 450, y: 420 },
+      ],
+    };
+    const eraserStroke: ScratchpadStroke = {
+      id: "e",
+      tool: "eraser",
+      colorId: "ink",
+      size: 16,
+      points: [
+        { x: 0, y: 50 },
+        { x: 100, y: 50 },
+      ],
+    };
+
+    const hBounds = computeStrokeBounds(horizontal);
+    expect(hBounds).toEqual({ minX: 10, minY: 50, maxX: 90, maxY: 50 });
+    expect(strokeHitsPoint(horizontal, 50, 58, 10, hBounds)).toBe(true);
+    expect(strokeHitsPoint(horizontal, 50, 80, 10, hBounds)).toBe(false);
+
+    // Crossing, parallel, collinear overlap, endpoint touch, and zero-length segments
+    expect(distSqSegmentToSegment(0, 0, 10, 10, 0, 10, 10, 0)).toBe(0);
+    expect(distSqSegmentToSegment(0, 0, 10, 0, 0, 3, 10, 3)).toBe(9);
+    expect(distSqSegmentToSegment(0, 0, 10, 0, 5, 0, 15, 0)).toBe(0);
+    expect(distSqSegmentToSegment(0, 0, 10, 0, 5, 0, 5, 8)).toBe(0);
+    expect(distSqSegmentToSegment(2, 2, 2, 2, 5, 2, 5, 2)).toBe(9);
+    expect(distSqSegmentToSegment(0, 0, 0, 0, 0, 0, 10, 0)).toBe(0);
+
+    const boundsMap = new Map<ScratchpadStroke, ReturnType<typeof computeStrokeBounds>>();
+    for (const s of [horizontal, dot, far, eraserStroke]) {
+      boundsMap.set(s, computeStrokeBounds(s));
+    }
+
+    const sweep = [
+      { x: 50, y: 10 },
+      { x: 50, y: 90 },
+      { x: 152, y: 50 },
+    ];
+    expect(
+      findHitStrokesAlongPath([horizontal, dot, far, eraserStroke], sweep, 4, {
+        getStrokeBounds: (s) => boundsMap.get(s) ?? null,
+      }).map((s) => s.id),
+    ).toEqual(["h", "dot"]);
+
+    expect(
+      findHitStrokesAlongPath([horizontal, dot, far], sweep, 4, {
+        excludeIds: new Set(["h"]),
+        getStrokeBounds: (s) => boundsMap.get(s) ?? null,
+      }).map((s) => s.id),
+    ).toEqual(["dot"]);
+
+    expect(
+      findHitStrokesAlongPath([horizontal, dot], [{ x: 150, y: 50 }], 4, {
+        getStrokeBounds: (s) => boundsMap.get(s) ?? null,
+      }).map((s) => s.id),
+    ).toEqual(["dot"]);
+
+    expect(findHitStrokesAlongPath([horizontal], [], 10)).toEqual([]);
   });
 
   it("renders ScratchpadSurface during SSR with expected canvas layers", () => {

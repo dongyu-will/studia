@@ -26,12 +26,15 @@ import {
   snapLineEndpoint,
 } from "./lineSnap";
 import {
+  buildStrokePath2D,
+  computeStrokeBounds,
   drawEraserCursorPreview,
   drawLassoOverlay,
   drawLiveStrokeWithEndpoints,
   drawSmoothStroke,
   ensureCanvasBitmap,
   findHitStrokes,
+  findHitStrokesAlongPath,
   setCanvasWorldTransform,
 } from "./render";
 import {
@@ -164,11 +167,34 @@ export function ScratchpadSurface(props: ScratchpadSurfaceProps) {
   const [isPanning, setIsPanning] = createSignal(false);
   const [isStylusDrawing, setIsStylusDrawing] = createSignal(false);
   const [tempStylusEraser, setTempStylusEraser] = createSignal(false);
+  const [isErasing, setIsErasing] = createSignal(false);
   const [selectedStrokeIds, setSelectedStrokeIds] = createSignal<ReadonlySet<string>>(new Set());
   const [isDraggingSelection, setIsDraggingSelection] = createSignal(false);
   const [hoveringSelection, setHoveringSelection] = createSignal(false);
 
   const pageViewports = new Map<string, ScratchpadViewport>();
+  let cachedStrokes: readonly ScratchpadStroke[] = [];
+  const immutableGeometryCache = new WeakMap<
+    ScratchpadStroke,
+    { bounds: ScratchpadBounds | null; path?: Path2D | null }
+  >();
+  const transientBoundsCache = new Map<ScratchpadStroke, ScratchpadBounds | null>();
+  let lastRenderedState: {
+    pageKey: string;
+    theme: ScratchpadTheme;
+    width: number;
+    height: number;
+    dpr: number;
+    vpX: number;
+    vpY: number;
+    vpZoom: number;
+    excludeIds: ReadonlySet<string> | undefined;
+    strokes: readonly ScratchpadStroke[];
+  } | null = null;
+  const erasedInGestureIds = new Set<string>();
+  let pendingErasePoints: ScratchpadPoint[] = [];
+  let eraseFrame: number | undefined;
+  let eraserHoverFrame: number | undefined;
 
   let containerEl: HTMLDivElement | undefined;
   let baseCanvasEl: HTMLCanvasElement | undefined;
@@ -312,10 +338,86 @@ export function ScratchpadSurface(props: ScratchpadSurfaceProps) {
 
   let liveFrame: number | undefined;
 
+  function syncCachedStrokes(next: readonly ScratchpadStroke[]) {
+    cachedStrokes = next;
+    if (!props.immutableStrokes) {
+      transientBoundsCache.clear();
+    }
+  }
+
+  function getPlainStrokes(): readonly ScratchpadStroke[] {
+    const live = props.strokes;
+    const len = live.length;
+    const lastId = len > 0 ? (live[len - 1]?.id ?? "") : "";
+    if (cachedStrokes.length !== len || (len > 0 && cachedStrokes[len - 1]?.id !== lastId)) {
+      syncCachedStrokes(snapshot(live));
+    }
+    return cachedStrokes;
+  }
+
+  function getStrokeBounds(stroke: ScratchpadStroke): ScratchpadBounds | null {
+    if (props.immutableStrokes) {
+      let entry = immutableGeometryCache.get(stroke);
+      if (!entry) {
+        entry = { bounds: computeStrokeBounds(stroke) };
+        immutableGeometryCache.set(stroke, entry);
+      }
+      return entry.bounds;
+    }
+    if (transientBoundsCache.has(stroke)) {
+      return transientBoundsCache.get(stroke) ?? null;
+    }
+    const bounds = computeStrokeBounds(stroke);
+    transientBoundsCache.set(stroke, bounds);
+    return bounds;
+  }
+
+  function getStrokePath(stroke: ScratchpadStroke): Path2D | null {
+    if (!props.immutableStrokes) return null;
+    let entry = immutableGeometryCache.get(stroke);
+    if (!entry) {
+      entry = { bounds: computeStrokeBounds(stroke) };
+      immutableGeometryCache.set(stroke, entry);
+    }
+    if (entry.path === undefined) {
+      entry.path = buildStrokePath2D(stroke.points);
+    }
+    return entry.path;
+  }
+
   function cancelLiveFrame() {
     if (liveFrame === undefined) return;
     cancelAnimationFrame(liveFrame);
     liveFrame = undefined;
+  }
+
+  function cancelEraseFrame() {
+    if (eraseFrame === undefined) return;
+    cancelAnimationFrame(eraseFrame);
+    eraseFrame = undefined;
+  }
+
+  function cancelEraserHoverFrame() {
+    if (eraserHoverFrame === undefined) return;
+    cancelAnimationFrame(eraserHoverFrame);
+    eraserHoverFrame = undefined;
+  }
+
+  function scheduleEraserHoverRender() {
+    if (eraserHoverFrame !== undefined) return;
+    eraserHoverFrame = requestAnimationFrame(() => {
+      eraserHoverFrame = undefined;
+      if (
+        !isActive() ||
+        drawMode !== "idle" ||
+        isErasing() ||
+        !eraserHoverVisible() ||
+        !lastEraserHoverScreenPt
+      ) {
+        return;
+      }
+      renderEraserHover(lastEraserHoverScreenPt.x, lastEraserHoverScreenPt.y, true);
+    });
   }
 
   function resetLineSnapState() {
@@ -398,9 +500,10 @@ export function ScratchpadSurface(props: ScratchpadSurfaceProps) {
       height: size.height,
       dpr: getDpr(),
       viewport: overrides?.vp ?? viewport(),
-      strokes: overrides?.strokes ?? props.strokes,
+      strokes: overrides?.strokes ?? getPlainStrokes(),
       theme: overrides?.theme ?? theme(),
       highlightTargets,
+      getStrokeBounds,
     });
   }
 
@@ -476,15 +579,177 @@ export function ScratchpadSurface(props: ScratchpadSurfaceProps) {
     if (!ctx) return;
 
     const colorFn = resolveColor();
+    const safeZoom = Math.max(0.25, vp.zoom);
+    const visMinX = -vp.x / vp.zoom;
+    const visMinY = -vp.y / vp.zoom;
+    const visMaxX = (width - vp.x) / vp.zoom;
+    const visMaxY = (height - vp.y) / vp.zoom;
+
     ctx.save();
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, width, height);
     setCanvasWorldTransform(ctx, dpr, vp);
     for (const stroke of strokes) {
       if (excludeIds?.has(stroke.id)) continue;
-      drawSmoothStroke(ctx, stroke, curTheme, colorFn);
+      if (stroke.tool !== "eraser") {
+        const b = getStrokeBounds(stroke);
+        if (!b) continue;
+        const pad = Math.max(1, stroke.size * 0.5) + 2 / safeZoom;
+        if (
+          b.maxX + pad < visMinX ||
+          b.minX - pad > visMaxX ||
+          b.maxY + pad < visMinY ||
+          b.minY - pad > visMaxY
+        ) {
+          continue;
+        }
+      }
+      drawSmoothStroke(ctx, stroke, curTheme, colorFn, getStrokePath(stroke));
     }
     ctx.restore();
+    lastRenderedState = {
+      pageKey: props.pageKey ?? "",
+      theme: curTheme,
+      width,
+      height,
+      dpr,
+      vpX: vp.x,
+      vpY: vp.y,
+      vpZoom: vp.zoom,
+      excludeIds,
+      strokes,
+    };
+  }
+
+  function tryRenderBaseCanvasIncrementalErase(params: {
+    pageKey: string;
+    width: number;
+    height: number;
+    dpr: number;
+    strokes: readonly ScratchpadStroke[];
+    curTheme: ScratchpadTheme;
+    vp: ScratchpadViewport;
+    excludeIds?: ReadonlySet<string>;
+  }): boolean {
+    const prevState = lastRenderedState;
+    if (!props.immutableStrokes || !baseCanvasEl || !prevState) return false;
+    const { pageKey, width, height, dpr, strokes: nextStrokes, curTheme, vp, excludeIds } = params;
+    if (width <= 0 || height <= 0) return false;
+    const bitmapW = Math.round(width * dpr);
+    const bitmapH = Math.round(height * dpr);
+    if (baseCanvasEl.width !== bitmapW || baseCanvasEl.height !== bitmapH) return false;
+    if (
+      prevState.pageKey !== pageKey ||
+      prevState.theme !== curTheme ||
+      prevState.width !== width ||
+      prevState.height !== height ||
+      prevState.dpr !== dpr ||
+      prevState.vpX !== vp.x ||
+      prevState.vpY !== vp.y ||
+      prevState.vpZoom !== vp.zoom ||
+      prevState.excludeIds !== undefined ||
+      excludeIds !== undefined
+    ) {
+      return false;
+    }
+
+    const prev = prevState.strokes;
+    if (nextStrokes.length >= prev.length) return false;
+    let j = 0;
+    const removed: ScratchpadStroke[] = [];
+    for (let i = 0; i < prev.length; i += 1) {
+      const p = prev[i];
+      if (p.tool === "eraser") return false;
+      if (j < nextStrokes.length && nextStrokes[j] === p) {
+        j += 1;
+      } else {
+        removed.push(p);
+        if (removed.length > 32) return false;
+      }
+    }
+    if (j !== nextStrokes.length || removed.length === 0) return false;
+
+    const safeZoom = Math.max(0.25, vp.zoom);
+    const scale = dpr * vp.zoom;
+    const offsetX = dpr * vp.x;
+    const offsetY = dpr * vp.y;
+    const dirtyPixelRects: Array<{
+      x: number;
+      y: number;
+      w: number;
+      h: number;
+      minX: number;
+      minY: number;
+      maxX: number;
+      maxY: number;
+    }> = [];
+    let totalArea = 0;
+    for (const stroke of removed) {
+      const b = getStrokeBounds(stroke);
+      if (!b) continue;
+      const padWorld = Math.max(1, stroke.size * 0.5) + 3 / safeZoom;
+      const px0 = Math.max(0, Math.floor((b.minX - padWorld) * scale + offsetX));
+      const py0 = Math.max(0, Math.floor((b.minY - padWorld) * scale + offsetY));
+      const px1 = Math.min(bitmapW, Math.ceil((b.maxX + padWorld) * scale + offsetX));
+      const py1 = Math.min(bitmapH, Math.ceil((b.maxY + padWorld) * scale + offsetY));
+      if (px1 <= px0 || py1 <= py0) continue;
+      const w = px1 - px0;
+      const h = py1 - py0;
+      totalArea += w * h;
+      if (totalArea > bitmapW * bitmapH * 0.6) return false;
+      dirtyPixelRects.push({
+        x: px0,
+        y: py0,
+        w,
+        h,
+        minX: (px0 - offsetX) / scale,
+        minY: (py0 - offsetY) / scale,
+        maxX: (px1 - offsetX) / scale,
+        maxY: (py1 - offsetY) / scale,
+      });
+    }
+
+    if (dirtyPixelRects.length === 0) {
+      lastRenderedState = { ...prevState, strokes: nextStrokes };
+      return true;
+    }
+
+    const ctx = baseCanvasEl.getContext("2d");
+    if (!ctx) return false;
+    const colorFn = resolveColor();
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.beginPath();
+    for (const r of dirtyPixelRects) {
+      ctx.rect(r.x, r.y, r.w, r.h);
+    }
+    ctx.clip();
+    for (const r of dirtyPixelRects) {
+      ctx.clearRect(r.x, r.y, r.w, r.h);
+    }
+    setCanvasWorldTransform(ctx, dpr, vp);
+    for (const stroke of nextStrokes) {
+      const b = getStrokeBounds(stroke);
+      if (!b) continue;
+      const pad = Math.max(1, stroke.size * 0.5) + 2 / safeZoom;
+      let overlaps = false;
+      for (const r of dirtyPixelRects) {
+        if (
+          b.maxX + pad >= r.minX &&
+          b.minX - pad <= r.maxX &&
+          b.maxY + pad >= r.minY &&
+          b.minY - pad <= r.maxY
+        ) {
+          overlaps = true;
+          break;
+        }
+      }
+      if (!overlaps) continue;
+      drawSmoothStroke(ctx, stroke, curTheme, colorFn, getStrokePath(stroke));
+    }
+    ctx.restore();
+    lastRenderedState = { ...prevState, strokes: nextStrokes };
+    return true;
   }
 
   function appendStrokeToBaseCanvas(stroke: ScratchpadStroke) {
@@ -497,8 +762,24 @@ export function ScratchpadSurface(props: ScratchpadSurfaceProps) {
     if (!ctx) return;
     ctx.save();
     setCanvasWorldTransform(ctx, dpr, viewport());
-    drawSmoothStroke(ctx, stroke, theme(), resolveColor());
+    drawSmoothStroke(ctx, stroke, theme(), resolveColor(), getStrokePath(stroke));
     ctx.restore();
+  }
+
+  function pointFromCoordinatesWithRect(
+    clientX: number,
+    clientY: number,
+    pressure: number,
+    pointerType: string | undefined,
+    rect: DOMRect,
+    vp: ScratchpadViewport,
+  ): ScratchpadPoint {
+    const storePressure = pointerType === "pen" && pressure > 0;
+    return {
+      x: Math.round(((clientX - rect.left - vp.x) / vp.zoom) * 10) / 10,
+      y: Math.round(((clientY - rect.top - vp.y) / vp.zoom) * 10) / 10,
+      p: storePressure ? Math.round(pressure * 100) / 100 : undefined,
+    };
   }
 
   function pointFromCoordinates(
@@ -536,32 +817,35 @@ export function ScratchpadSurface(props: ScratchpadSurfaceProps) {
     }
   }
 
-  function eraseAtPoint(worldX: number, worldY: number) {
+  function flushPendingErase() {
+    if (pendingErasePoints.length === 0) return;
+    const path = pendingErasePoints;
+    pendingErasePoints = [];
     const hitRadius = 14 / viewport().zoom;
-    const hitStrokes = findHitStrokes(props.strokes, worldX, worldY, hitRadius);
-    if (hitStrokes.length > 0) {
-      props.onEraseStrokes?.(new Set(hitStrokes.map((stroke) => stroke.id)));
+    const hitStrokes = findHitStrokesAlongPath(getPlainStrokes(), path, hitRadius, {
+      excludeIds: erasedInGestureIds,
+      getStrokeBounds,
+    });
+    if (hitStrokes.length === 0) return;
+    const newlyHit = new Set<string>();
+    for (const stroke of hitStrokes) {
+      erasedInGestureIds.add(stroke.id);
+      newlyHit.add(stroke.id);
     }
-  }
-
-  function eraseAlongSegment(ax: number, ay: number, bx: number, by: number) {
-    const dx = bx - ax;
-    const dy = by - ay;
-    const dist = Math.hypot(dx, dy);
-    const stepSize = Math.max(2, 8 / viewport().zoom);
-    const steps = Math.max(1, Math.ceil(dist / stepSize));
-    for (let i = 1; i <= steps; i += 1) {
-      const t = i / steps;
-      eraseAtPoint(ax + dx * t, ay + dy * t);
-    }
+    props.onEraseStrokes?.(newlyHit);
   }
 
   function cancelInProgressStrokeOrErase() {
     resetLineSnapState();
+    cancelEraseFrame();
+    cancelEraserHoverFrame();
     if (drawMode === "draw") {
       activeStroke = null;
       clearLiveCanvas();
     } else if (drawMode === "erase-stroke") {
+      pendingErasePoints = [];
+      erasedInGestureIds.clear();
+      setIsErasing(false);
       lastErasePt = null;
       clearLiveCanvas();
       props.onEraseCancel?.();
@@ -754,22 +1038,52 @@ export function ScratchpadSurface(props: ScratchpadSurfaceProps) {
       };
     },
     (state) => {
-      if (!state.active) return;
+      if (!state.active) {
+        lastRenderedState = null;
+        return;
+      }
+      const nextStrokes = snapshot(state.strokes);
+      syncCachedStrokes(nextStrokes);
       const vp: ScratchpadViewport = { x: state.vpX, y: state.vpY, zoom: state.vpZoom };
+      const dpr = getDpr();
       const key = `${state.pageKey}:${state.strokesCount}:${state.lastId}:${state.theme}:${state.width}:${state.height}:${state.vpX}:${state.vpY}:${state.vpZoom}`;
       if (justCommittedStrokeKey === key) {
         justCommittedStrokeKey = null;
+        if (
+          lastRenderedState &&
+          lastRenderedState.pageKey === state.pageKey &&
+          lastRenderedState.theme === state.theme &&
+          lastRenderedState.width === state.width &&
+          lastRenderedState.height === state.height &&
+          lastRenderedState.dpr === dpr &&
+          lastRenderedState.vpX === state.vpX &&
+          lastRenderedState.vpY === state.vpY &&
+          lastRenderedState.vpZoom === state.vpZoom &&
+          lastRenderedState.excludeIds === undefined &&
+          state.excludeIds === undefined
+        ) {
+          lastRenderedState = { ...lastRenderedState, strokes: nextStrokes };
+        } else {
+          lastRenderedState = null;
+        }
         return;
       }
       justCommittedStrokeKey = null;
-      renderBaseCanvas(
-        state.width,
-        state.height,
-        snapshot(state.strokes),
-        state.theme,
-        vp,
-        state.excludeIds,
-      );
+      if (
+        tryRenderBaseCanvasIncrementalErase({
+          pageKey: state.pageKey,
+          width: state.width,
+          height: state.height,
+          dpr,
+          strokes: nextStrokes,
+          curTheme: state.theme,
+          vp,
+          excludeIds: state.excludeIds,
+        })
+      ) {
+        return;
+      }
+      renderBaseCanvas(state.width, state.height, nextStrokes, state.theme, vp, state.excludeIds);
     },
   );
 
@@ -817,22 +1131,35 @@ export function ScratchpadSurface(props: ScratchpadSurfaceProps) {
   // Keep eraser hover cursor synced with tool / zoom / strokes
   createEffect(
     () => {
-      const liveStrokes = eraserHoverVisible() ? props.strokes : [];
+      const hoverVisible = eraserHoverVisible();
+      const erasing = isErasing();
+      const hoverActive = hoverVisible && !erasing;
+      const liveStrokes = hoverActive ? props.strokes : null;
+      let strokesLen = 0;
+      let lastStrokeId = "";
+      if (liveStrokes) {
+        strokesLen = liveStrokes.length;
+        lastStrokeId = strokesLen > 0 ? (liveStrokes[strokesLen - 1]?.id ?? "") : "";
+        if (props.immutableStrokes) {
+          Reflect.get(liveStrokes, $TRACK);
+        }
+      }
       return {
         tool: props.tool,
         tempEraser: tempStylusEraser(),
         panning: isPanMode() || isPanning(),
         size: canvasSize(),
-        hoverVisible: eraserHoverVisible(),
-        strokes: snapshot(liveStrokes),
-        strokesCount: liveStrokes.length,
-        lastStrokeId: liveStrokes[liveStrokes.length - 1]?.id ?? "",
+        hoverVisible,
+        erasing,
+        strokesLen,
+        lastStrokeId,
         vp: viewport(),
         theme: theme(),
       };
     },
-    ({ tool, tempEraser, panning, size, hoverVisible, strokes, vp, theme: curTheme }) => {
+    ({ tool, tempEraser, panning, size, hoverVisible, erasing, vp, theme: curTheme }) => {
       if (((tool !== "eraser" && !tempEraser) || panning) && drawMode === "idle") {
+        cancelEraserHoverFrame();
         const hadPreview = lastEraserHoverScreenPt !== null || hoverVisible;
         lastEraserHoverScreenPt = null;
         setEraserHoverVisible(false);
@@ -846,13 +1173,8 @@ export function ScratchpadSurface(props: ScratchpadSurfaceProps) {
         }
         return;
       }
-      if (hoverVisible && drawMode === "idle" && lastEraserHoverScreenPt) {
-        renderEraserHover(lastEraserHoverScreenPt.x, lastEraserHoverScreenPt.y, true, {
-          strokes,
-          size,
-          vp,
-          theme: curTheme,
-        });
+      if (hoverVisible && !erasing && drawMode === "idle" && lastEraserHoverScreenPt) {
+        scheduleEraserHoverRender();
       }
     },
   );
@@ -1011,6 +1333,8 @@ export function ScratchpadSurface(props: ScratchpadSurfaceProps) {
 
   onCleanup(() => {
     resetLineSnapState();
+    cancelEraseFrame();
+    cancelEraserHoverFrame();
     touchGesture.reset();
   });
 
@@ -1108,14 +1432,19 @@ export function ScratchpadSurface(props: ScratchpadSurfaceProps) {
     }
 
     if (effectiveTool === "eraser") {
+      cancelEraseFrame();
+      cancelEraserHoverFrame();
       drawMode = "erase-stroke";
+      setIsErasing(true);
+      erasedInGestureIds.clear();
+      pendingErasePoints = [pt];
       lastErasePt = pt;
       props.onEraseBegin?.();
-      eraseAtPoint(pt.x, pt.y);
+      flushPendingErase();
       lastEraserHoverScreenPt = event.pointerType !== "touch" ? screenPt : null;
       setEraserHoverVisible(event.pointerType !== "touch");
       if (event.pointerType !== "touch") {
-        renderEraserHover(screenPt.x, screenPt.y);
+        renderEraserHover(screenPt.x, screenPt.y, false);
       }
       return;
     }
@@ -1221,8 +1550,9 @@ export function ScratchpadSurface(props: ScratchpadSurfaceProps) {
       if (showHoverEraser) {
         lastEraserHoverScreenPt = screenPt;
         setEraserHoverVisible(true);
-        renderEraserHover(screenPt.x, screenPt.y);
+        scheduleEraserHoverRender();
       } else if (eraserHoverVisible() && drawMode === "idle") {
+        cancelEraserHoverFrame();
         lastEraserHoverScreenPt = null;
         setEraserHoverVisible(false);
         const bounds = props.tool === "lasso" ? selectionBounds() : null;
@@ -1242,29 +1572,55 @@ export function ScratchpadSurface(props: ScratchpadSurfaceProps) {
     const coalesced =
       typeof event.getCoalescedEvents === "function" ? event.getCoalescedEvents() : [event];
     const events = coalesced.length > 0 ? coalesced : [event];
+    const vp = viewport();
 
     if (drawMode === "erase-stroke") {
+      if (pendingErasePoints.length === 0 && lastErasePt) {
+        pendingErasePoints.push(lastErasePt);
+      }
       for (const ev of events) {
-        const pt = pointFromCoordinates(ev.clientX, ev.clientY, ev.pressure, ev.pointerType);
-        if (lastErasePt) {
-          eraseAlongSegment(lastErasePt.x, lastErasePt.y, pt.x, pt.y);
-        } else {
-          eraseAtPoint(pt.x, pt.y);
+        const pt = pointFromCoordinatesWithRect(
+          ev.clientX,
+          ev.clientY,
+          ev.pressure,
+          ev.pointerType,
+          rect,
+          vp,
+        );
+        const prev = pendingErasePoints[pendingErasePoints.length - 1];
+        if (!prev || prev.x !== pt.x || prev.y !== pt.y) {
+          pendingErasePoints.push(pt);
         }
         lastErasePt = pt;
       }
       if (event.pointerType !== "touch") {
-        renderEraserHover(screenPt.x, screenPt.y);
+        lastEraserHoverScreenPt = screenPt;
+      }
+      if (eraseFrame === undefined) {
+        eraseFrame = requestAnimationFrame(() => {
+          eraseFrame = undefined;
+          if (drawMode !== "erase-stroke" || !isActive()) return;
+          flushPendingErase();
+          if (lastEraserHoverScreenPt && eraserHoverVisible()) {
+            renderEraserHover(lastEraserHoverScreenPt.x, lastEraserHoverScreenPt.y, false);
+          }
+        });
       }
       return;
     }
 
     if (drawMode === "lasso-select") {
-      const vp = viewport();
       const minDistSq = 4 / (vp.zoom * vp.zoom);
       let added = false;
       for (const ev of events) {
-        const pt = pointFromCoordinates(ev.clientX, ev.clientY, ev.pressure, ev.pointerType);
+        const pt = pointFromCoordinatesWithRect(
+          ev.clientX,
+          ev.clientY,
+          ev.pressure,
+          ev.pointerType,
+          rect,
+          vp,
+        );
         const prev = lassoPoints[lassoPoints.length - 1];
         if (!prev || (pt.x - prev.x) ** 2 + (pt.y - prev.y) ** 2 >= minDistSq) {
           lassoPoints.push(pt);
@@ -1280,11 +1636,13 @@ export function ScratchpadSurface(props: ScratchpadSurfaceProps) {
     if (drawMode === "lasso-drag") {
       if (!lassoDragStartWorld) return;
       const lastEv = events[events.length - 1];
-      const pt = pointFromCoordinates(
+      const pt = pointFromCoordinatesWithRect(
         lastEv.clientX,
         lastEv.clientY,
         lastEv.pressure,
         lastEv.pointerType,
+        rect,
+        vp,
       );
       lassoDragDelta = {
         dx: pt.x - lassoDragStartWorld.x,
@@ -1303,11 +1661,13 @@ export function ScratchpadSurface(props: ScratchpadSurfaceProps) {
 
     if (lineSnapMode === "shift" || lineSnapMode === "hold") {
       const lastEv = events[events.length - 1];
-      const pt = pointFromCoordinates(
+      const pt = pointFromCoordinatesWithRect(
         lastEv.clientX,
         lastEv.clientY,
         lastEv.pressure,
         lastEv.pointerType,
+        rect,
+        vp,
       );
       lastDrawWorldPt = pt;
       const shiftActive = event.shiftKey || shiftHeld;
@@ -1320,12 +1680,18 @@ export function ScratchpadSurface(props: ScratchpadSurfaceProps) {
       return;
     }
 
-    const vp = viewport();
     const scaleSq = vp.zoom * vp.zoom;
     const minDistSq = 1.5 / scaleSq;
     let added = false;
     for (const ev of events) {
-      const pt = pointFromCoordinates(ev.clientX, ev.clientY, ev.pressure, ev.pointerType);
+      const pt = pointFromCoordinatesWithRect(
+        ev.clientX,
+        ev.clientY,
+        ev.pressure,
+        ev.pointerType,
+        rect,
+        vp,
+      );
       const pts = activeStroke.points;
       const prev = pts[pts.length - 1];
       const dx = pt.x - prev.x;
@@ -1412,7 +1778,11 @@ export function ScratchpadSurface(props: ScratchpadSurfaceProps) {
       Boolean(liveCanvasEl);
 
     if (drawMode === "erase-stroke") {
+      cancelEraseFrame();
+      flushPendingErase();
       drawMode = "idle";
+      setIsErasing(false);
+      erasedInGestureIds.clear();
       lastErasePt = null;
       props.onEraseEnd?.();
       if (keepEraserPreview && liveCanvasEl) {
@@ -1443,9 +1813,10 @@ export function ScratchpadSurface(props: ScratchpadSurfaceProps) {
         }
       }
       const minLassoSpan = 6 / vp.zoom;
+      const plainStrokes = getPlainStrokes();
       let hits: ScratchpadStroke[] = [];
       if (path.length >= 3 && maxDist >= minLassoSpan) {
-        hits = findStrokesInLasso(props.strokes, path);
+        hits = findStrokesInLasso(plainStrokes, path);
       } else {
         const pt = pointFromCoordinates(
           event.clientX,
@@ -1453,7 +1824,7 @@ export function ScratchpadSurface(props: ScratchpadSurfaceProps) {
           event.pressure,
           event.pointerType,
         );
-        const pointHits = findHitStrokes(props.strokes, pt.x, pt.y, 14 / vp.zoom);
+        const pointHits = findHitStrokes(plainStrokes, pt.x, pt.y, 14 / vp.zoom, getStrokeBounds);
         if (pointHits.length > 0) {
           hits = [pointHits[pointHits.length - 1]];
         }
@@ -1507,6 +1878,7 @@ export function ScratchpadSurface(props: ScratchpadSurfaceProps) {
   }
 
   function handleCanvasPointerLeave() {
+    cancelEraserHoverFrame();
     lastEraserHoverScreenPt = null;
     setEraserHoverVisible(false);
     if (activePointerId === null && drawMode === "idle") {

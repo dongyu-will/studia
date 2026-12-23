@@ -34,16 +34,72 @@ function distSqPointToSegment(
   return rx * rx + ry * ry;
 }
 
+function cross2D(ox: number, oy: number, ax: number, ay: number, bx: number, by: number): number {
+  return (ax - ox) * (by - oy) - (ay - oy) * (bx - ox);
+}
+
+export function distSqSegmentToSegment(
+  ax: number,
+  ay: number,
+  bx: number,
+  by: number,
+  cx: number,
+  cy: number,
+  dx: number,
+  dy: number,
+): number {
+  const o1 = cross2D(ax, ay, bx, by, cx, cy);
+  const o2 = cross2D(ax, ay, bx, by, dx, dy);
+  const o3 = cross2D(cx, cy, dx, dy, ax, ay);
+  const o4 = cross2D(cx, cy, dx, dy, bx, by);
+  if (((o1 > 0 && o2 < 0) || (o1 < 0 && o2 > 0)) && ((o3 > 0 && o4 < 0) || (o3 < 0 && o4 > 0))) {
+    return 0;
+  }
+  return Math.min(
+    distSqPointToSegment(ax, ay, cx, cy, dx, dy),
+    distSqPointToSegment(bx, by, cx, cy, dx, dy),
+    distSqPointToSegment(cx, cy, ax, ay, bx, by),
+    distSqPointToSegment(dx, dy, ax, ay, bx, by),
+  );
+}
+
+export function computeStrokeBounds(stroke: ScratchpadStroke): ScratchpadBounds | null {
+  const pts = stroke.points;
+  if (pts.length === 0) return null;
+  let minX = pts[0].x;
+  let minY = pts[0].y;
+  let maxX = pts[0].x;
+  let maxY = pts[0].y;
+  for (let i = 1; i < pts.length; i += 1) {
+    const pt = pts[i];
+    if (pt.x < minX) minX = pt.x;
+    if (pt.y < minY) minY = pt.y;
+    if (pt.x > maxX) maxX = pt.x;
+    if (pt.y > maxY) maxY = pt.y;
+  }
+  return { minX, minY, maxX, maxY };
+}
+
 export function strokeHitsPoint(
   stroke: ScratchpadStroke,
   x: number,
   y: number,
   eraserRadius: number,
+  bounds?: ScratchpadBounds | null,
 ): boolean {
-  const threshold = eraserRadius + stroke.size * 0.5;
-  const thresholdSq = threshold * threshold;
   const pts = stroke.points;
   if (pts.length === 0) return false;
+  const threshold = eraserRadius + stroke.size * 0.5;
+  if (
+    bounds &&
+    (x < bounds.minX - threshold ||
+      x > bounds.maxX + threshold ||
+      y < bounds.minY - threshold ||
+      y > bounds.maxY + threshold)
+  ) {
+    return false;
+  }
+  const thresholdSq = threshold * threshold;
   if (pts.length === 1) {
     const dx = x - pts[0].x;
     const dy = y - pts[0].y;
@@ -62,11 +118,110 @@ export function findHitStrokes(
   worldX: number,
   worldY: number,
   hitRadius: number,
+  getStrokeBounds?: (stroke: ScratchpadStroke) => ScratchpadBounds | null,
 ): ScratchpadStroke[] {
   const hits: ScratchpadStroke[] = [];
   for (const stroke of strokes) {
     if (stroke.tool === "eraser") continue;
-    if (strokeHitsPoint(stroke, worldX, worldY, hitRadius)) {
+    if (strokeHitsPoint(stroke, worldX, worldY, hitRadius, getStrokeBounds?.(stroke))) {
+      hits.push(stroke);
+    }
+  }
+  return hits;
+}
+
+export function findHitStrokesAlongPath(
+  strokes: readonly ScratchpadStroke[],
+  path: readonly ScratchpadPoint[],
+  hitRadius: number,
+  options?: {
+    excludeIds?: ReadonlySet<string>;
+    getStrokeBounds?: (stroke: ScratchpadStroke) => ScratchpadBounds | null;
+  },
+): ScratchpadStroke[] {
+  if (path.length === 0) return [];
+  let pathMinX = path[0].x;
+  let pathMinY = path[0].y;
+  let pathMaxX = path[0].x;
+  let pathMaxY = path[0].y;
+  for (let i = 1; i < path.length; i += 1) {
+    const pt = path[i];
+    if (pt.x < pathMinX) pathMinX = pt.x;
+    if (pt.y < pathMinY) pathMinY = pt.y;
+    if (pt.x > pathMaxX) pathMaxX = pt.x;
+    if (pt.y > pathMaxY) pathMaxY = pt.y;
+  }
+
+  const excludeIds = options?.excludeIds;
+  const getStrokeBounds = options?.getStrokeBounds;
+  const hits: ScratchpadStroke[] = [];
+
+  for (const stroke of strokes) {
+    if (stroke.tool === "eraser" || stroke.points.length === 0) continue;
+    if (excludeIds?.has(stroke.id)) continue;
+
+    const threshold = hitRadius + stroke.size * 0.5;
+    const bounds = getStrokeBounds ? getStrokeBounds(stroke) : undefined;
+    if (
+      bounds &&
+      (bounds.maxX + threshold < pathMinX ||
+        bounds.minX - threshold > pathMaxX ||
+        bounds.maxY + threshold < pathMinY ||
+        bounds.minY - threshold > pathMaxY)
+    ) {
+      continue;
+    }
+
+    if (path.length === 1) {
+      if (strokeHitsPoint(stroke, path[0].x, path[0].y, hitRadius, bounds)) {
+        hits.push(stroke);
+      }
+      continue;
+    }
+
+    const pts = stroke.points;
+    const thresholdSq = threshold * threshold;
+    let hit = false;
+    for (let k = 1; k < path.length && !hit; k += 1) {
+      const p0 = path[k - 1];
+      const p1 = path[k];
+      const segMinX = (p0.x < p1.x ? p0.x : p1.x) - threshold;
+      const segMaxX = (p0.x > p1.x ? p0.x : p1.x) + threshold;
+      const segMinY = (p0.y < p1.y ? p0.y : p1.y) - threshold;
+      const segMaxY = (p0.y > p1.y ? p0.y : p1.y) + threshold;
+      if (
+        bounds &&
+        (bounds.maxX < segMinX ||
+          bounds.minX > segMaxX ||
+          bounds.maxY < segMinY ||
+          bounds.minY > segMaxY)
+      ) {
+        continue;
+      }
+      if (pts.length === 1) {
+        if (distSqPointToSegment(pts[0].x, pts[0].y, p0.x, p0.y, p1.x, p1.y) <= thresholdSq) {
+          hit = true;
+        }
+        continue;
+      }
+      for (let i = 1; i < pts.length; i += 1) {
+        const s0 = pts[i - 1];
+        const s1 = pts[i];
+        if (
+          (s0.x < segMinX && s1.x < segMinX) ||
+          (s0.x > segMaxX && s1.x > segMaxX) ||
+          (s0.y < segMinY && s1.y < segMinY) ||
+          (s0.y > segMaxY && s1.y > segMaxY)
+        ) {
+          continue;
+        }
+        if (distSqSegmentToSegment(p0.x, p0.y, p1.x, p1.y, s0.x, s0.y, s1.x, s1.y) <= thresholdSq) {
+          hit = true;
+          break;
+        }
+      }
+    }
+    if (hit) {
       hits.push(stroke);
     }
   }
@@ -151,8 +306,13 @@ function drawPaperPattern(
   ctx.stroke();
 }
 
-function traceStrokePath(ctx: CanvasRenderingContext2D, pts: readonly ScratchpadPoint[]): void {
-  ctx.beginPath();
+function traceStrokePath(
+  ctx: CanvasRenderingContext2D | Path2D,
+  pts: readonly ScratchpadPoint[],
+): void {
+  if ("beginPath" in ctx) {
+    ctx.beginPath();
+  }
   ctx.moveTo(pts[0].x, pts[0].y);
   if (pts.length === 2) {
     ctx.lineTo(pts[1].x, pts[1].y);
@@ -165,6 +325,13 @@ function traceStrokePath(ctx: CanvasRenderingContext2D, pts: readonly Scratchpad
     const last = pts[pts.length - 1];
     ctx.lineTo(last.x, last.y);
   }
+}
+
+export function buildStrokePath2D(pts: readonly ScratchpadPoint[]): Path2D | null {
+  if (pts.length < 2 || typeof Path2D !== "function") return null;
+  const path = new Path2D();
+  traceStrokePath(path, pts);
+  return path;
 }
 
 export function drawStrokeHighlight(
@@ -214,6 +381,7 @@ export function drawSmoothStroke(
   stroke: ScratchpadStroke,
   theme: ScratchpadTheme,
   resolveColor: ScratchpadColorResolver = defaultResolveScratchpadColor,
+  cachedPath?: Path2D | null,
 ): void {
   const pts = stroke.points;
   if (pts.length === 0) return;
@@ -236,8 +404,12 @@ export function drawSmoothStroke(
     return;
   }
 
-  traceStrokePath(ctx, pts);
-  ctx.stroke();
+  if (cachedPath) {
+    ctx.stroke(cachedPath);
+  } else {
+    traceStrokePath(ctx, pts);
+    ctx.stroke();
+  }
   ctx.restore();
 }
 
@@ -292,6 +464,7 @@ export function drawEraserCursorPreview(params: {
   theme: ScratchpadTheme;
   highlightTargets?: boolean;
   radius?: number;
+  getStrokeBounds?: (stroke: ScratchpadStroke) => ScratchpadBounds | null;
 }): void {
   const {
     canvas,
@@ -305,6 +478,7 @@ export function drawEraserCursorPreview(params: {
     theme,
     highlightTargets = true,
     radius = 14,
+    getStrokeBounds,
   } = params;
   if (width <= 0 || height <= 0) return;
   ensureCanvasBitmap(canvas, width, height, dpr);
@@ -319,7 +493,7 @@ export function drawEraserCursorPreview(params: {
   if (highlightTargets) {
     const worldX = (screenX - viewport.x) / viewport.zoom;
     const worldY = (screenY - viewport.y) / viewport.zoom;
-    hitStrokes = findHitStrokes(strokes, worldX, worldY, radius / viewport.zoom);
+    hitStrokes = findHitStrokes(strokes, worldX, worldY, radius / viewport.zoom, getStrokeBounds);
     if (hitStrokes.length > 0) {
       setCanvasWorldTransform(ctx, dpr, viewport);
       for (const stroke of hitStrokes) {
