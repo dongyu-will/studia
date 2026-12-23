@@ -17,7 +17,7 @@ Studia 是面向 **SolidJS 2** 的基础组件与学习工具组件库，包名 
 | `studia-ui/button` | 操作按钮、图标按钮、加载状态和尺寸。自定义表面可用 `unstyled` 保留 SDK 操作语义 |
 | `studia-ui/segmented-control` | 组合式分段选择及等宽可拖动的 `SegmentedOptions`，可显示各选项的 `count` |
 | `studia-ui/sheet` | 自适应侧栏和底部面板，可选两档停靠 |
-| `studia-ui/toast` | 用同一个 `toaster` 连接 `AppToastHost` 和 `createToastFeedback`，每个队列挂载一个通知区域。用 `notifyUndo` 提供撤销操作，切换账号时调用 `resetAccountNotices()` |
+| `studia-ui/toast` | 用同一个 `toaster` 连接 `AppToastHost` 和 `createToastFeedback`，每个队列挂载一个通知区域。`progress="action"` 可为带操作的非玻璃通知显示剩余时间。用 `notifyUndo` 提供撤销操作，切换账号时调用 `resetAccountNotices()` |
 | `studia-ui/split-pane` | 自适应可拖拽分栏（`SplitPane`、`SplitPanePanel`、`SplitPaneHandle`、`createSplitPaneController`、`splitPaneStorageKey`），支持双击复位、键盘微调与移动端单栏降级 |
 | `studia-ui/optics/math` | 供测试和独立计算使用的折射与弹簧函数 |
 | `studia-ui/provider` | 独立使用主题、平台与作用域配置 |
@@ -32,7 +32,7 @@ Studia 是面向 **SolidJS 2** 的基础组件与学习工具组件库，包名 
 | `studia-ui/graph-canvas` | 支持平移、缩放与节点忽略的画布原语 `GraphCanvas` |
 | `studia-ui/selection-floating-toolbar` | 文本选区锚定悬浮工具栏 `SelectionFloatingToolbar` 与 `createSelectionAnchor` |
 | `studia-ui/optics` | 按需使用折射与弹簧工具 |
-| `studia-ui/cards` | 首屏与看板扩展模块（10 个数据卡片：`ProgressBreakdownCard`、`MetricCard`、`ActionListCard`、`QuickSearchCard`、`CalloutCard`、`PomodoroCard`、`ActivityHeatmapCard`、`TrendCard`、`QuickNoteCard`、`ChecklistCard`，以及 4 槽位自定义布局器 `CardLayoutCustomizer`）。移动首页可直接展示卡片。桌面编排由 `createBentoGridEditor` 为 `BentoGridCanvas` 和 `BentoWidgetDock` 提供卡片清单、列数、间距和增删移动操作。宿主提供 `renderWidget` 并通过 `items` 和 `onCommit` 管理布局，独立编辑页可传 `initialEditMode` |
+| `studia-ui/cards` | 首屏与看板扩展模块（10 个数据卡片：`ProgressBreakdownCard`、`MetricCard`、`ActionListCard`、`QuickSearchCard`、`CalloutCard`、`PomodoroCard`、`ActivityHeatmapCard`、`TrendCard`、`QuickNoteCard`、`ChecklistCard`，以及 4 槽位自定义布局器 `CardLayoutCustomizer`）。移动首页可直接展示卡片。`ActivityHeatmapCard` 支持 `grid` 和 `isometric`，独立的 `IsometricHeatmap` 复用同一份日期数据。桌面编排由 `createBentoGridEditor` 为 `BentoGridCanvas` 和 `BentoWidgetDock` 提供卡片清单、列数、间距和增删移动操作。宿主提供 `renderWidget` 并通过 `items` 和 `onCommit` 管理布局，独立编辑页可传 `initialEditMode` |
 | `studia-ui/cards.css` | `studia-ui/cards` 所需的卡片、行按钮、分布条、占位卡与布局编辑器扩展样式 |
 | `studia-ui/study` | 学习工具组件（`QuestionCard`、`OptionList`、`ReviewBar`、`InlineTimerControl`、`AttemptBarcode`）、`createOptionEliminateGesture`、`createAdaptiveOptionColumns` 及纯状态辅助函数 |
 | `studia-ui/shell` | 通用页面壳层与状态反馈原语（`PageHeader`、`SurfaceCard`、`StatusDot`、`EmptyState`、`ErrorBoundaryFallback`）。用 `SidebarShell` 和 `SidebarNavItem` 组合可折叠导航。`SettingsDialogShell` 从 `items` 中的 `sections` 和 `rows` 同时生成面板和搜索索引。自定义面板沿用 `renderPanel` 和可选的 `searchEntries`，同名行可用 `SettingRow.searchId` 对应搜索项 ID |
@@ -41,7 +41,7 @@ Studia 是面向 **SolidJS 2** 的基础组件与学习工具组件库，包名 
 | `studia-ui/document-cropper` | 四点透视裁切与文档黑白/增白处理弹窗 `DocumentImageCropper`（纯算法子入口：`studia-ui/document-cropper/processor`） |
 | `studia-ui/virtual-list` | 基于 `@ui-sdk/core` `createVirtualizer` 的动态行高虚拟滚动容器 `VirtualList` 与 `VirtualListController` |
 | `studia-ui/mobile` | 移动端液态玻璃与列表交互套件（`MobileGlass`、`MobileList`、`MobileSubpage`、`MobileSearchPill`、`MobileTriggerMenu`、`FilterChipBar`）。`MobileSheet` 通过 `open` 和 `onOpenChange` 控制底部面板，传入 `ariaLabel` 指定可访问名称，`bodyClass` 可直接调整安全区内的滚动内容布局；`MobilePushDrawer` / `MobilePushDrawerOutlet` 提供基于 `@ui-sdk/solid/drawer` 的左侧边缘推拉抽屉 |
-| `studia-ui/icons` | 109 个双态（`duotone` / `luminous`）与微动效图标组件及 `StudiaIcon` 注册表 |
+| `studia-ui/icons` | 114 个双态（`duotone` / `luminous`）与微动效图标组件及 `StudiaIcon` 注册表 |
 | `studia-ui/icons.css` | `studia-ui/icons` 所需的双态过渡、加载与微动效样式 |
 | `studia-ui/tailwind.css` | Tailwind 4 推荐入口，自动扫描包内源码，包含核心、移动、数据卡片、学习与图标样式。宿主在 Tailwind 之前引入 `@ui-sdk/core/layer.css`，在 Tailwind 之后引入此入口。直接使用 SDK 原语时按需添加 SDK 皮肤 |
 | `studia-ui/core.css` | 通用组件所需的变量、Tailwind 映射、基础样式、打磨表面（`surfaces.css`）与材质 |
@@ -69,12 +69,12 @@ Studia 是面向 **SolidJS 2** 的基础组件与学习工具组件库，包名 
 
 ## 示例与验收
 
-当前优先维护大观园 2.0 已接入及提取沉淀的通用控件、表面样式与学习/图标扩展。Playground 不再维护独立刷题工作台，学习流程由宿主验证；`studia-ui/icons` 当前按大观园 2.0 全量迁移及缺口补齐需求扩展至 109 个图标，覆盖功能、状态、画板、内容与基础导航符号，避免无依据扩编。新增示例应对应已验证的宿主需求。
+当前优先维护大观园 2.0 已接入及提取沉淀的通用控件、表面样式与学习/图标扩展。Playground 不再维护独立刷题工作台，学习流程由宿主验证；`studia-ui/icons` 当前按大观园 2.0 全量迁移及缺口补齐需求扩展至 114 个图标，覆盖功能、状态、画板、内容与基础导航符号，避免无依据扩编。新增示例应对应已验证的宿主需求。
 
 Playground 采用 5 段顶栏导航（「项目介绍」`#/`、「文档」`#/docs`、「核心组件」`#/core`、「扩展组件」`#/extensions`、「图标系统」`#/icons`），支持单组件 Hash 路由（`#/components/<id>`）与全局 `⌘K` 命令搜索，默认打开「项目介绍」。组件目录按 3 个分区、12 个分类、共 51 组可交互示例组织（「核心组件」26：输入与控件 7、导航与结构 2、数据与画布 5、弹层与反馈 8、表面与材质 4；「扩展组件」23：看板数据卡 10、布局编排 2、学习组件 4、壳层与媒体 4、移动套件 1、学习样式 2；「图标系统」2）。宽屏桌面由左侧边栏切换目录，窄屏与移动端通过底部面板（Sheet）切换；顶栏提供外观模式（跟随系统 / 浅色 / 深色）与中英文切换。支持双端的示例在舞台工具栏内置「桌面 / 移动」切换（首次按当前设备选中）；材质类示例在移动端额外提供「实色 / 玻璃」及光学开关，桌面悬浮工具栏示例单独开关玻璃效果。
 
 预览页的语言按钮可在简体中文和英文间切换。首次访问时，中文浏览器使用简体中文，其余使用英文。手动选择保存在当前浏览器中。切换语言保留用户输入、示例筛选和控件状态。
 
-学习组件的文案由宿主传入。`OptionItem.statusLabels` 可按 `correct`、`incorrect`、`missed` 指定选项反馈。`ReviewBar.ratingsLabel` 可指定评分组的无障碍名称。未指定的文案沿用原有中文默认值。
+`OptionList` 支持可选的受控或非受控排除、紧凑标记及外部列宽缓存。`OptionItem.marker` 可替换标记。学习组件的文案由宿主传入。`OptionItem.statusLabels` 可按 `correct`、`incorrect`、`missed`、`eliminated` 指定选项反馈。`ReviewBar.ratingsLabel` 可指定评分组的无障碍名称。未指定的文案沿用原有中文默认值。
 
 组件变更覆盖桌面与移动、浅色与深色、键盘与触控。对外正式发布前需验证打包产物在独立宿主中的消费、目标浏览器兼容性、第三方声明和独立预编译样式方案。当前接入以 Solid 2 和 Tailwind 4 源码构建为准。

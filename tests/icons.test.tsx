@@ -6,16 +6,16 @@ const { AiIcon, CopyIcon, RefreshIcon, STUDIA_ICONS, StudiaIcon, StudyHistoryIco
   StudiaIcons;
 
 describe("studia-ui/icons", () => {
-  it("exports all 109 unique feature-driven icons in canonical order", () => {
-    expect(STUDIA_ICONS).toHaveLength(109);
+  it("exports all 114 unique feature-driven icons in canonical order", () => {
+    expect(STUDIA_ICONS).toHaveLength(114);
     const names = STUDIA_ICONS.map((entry) => entry.name);
-    expect(new Set(names).size).toBe(109);
+    expect(new Set(names).size).toBe(114);
     for (const entry of STUDIA_ICONS) {
       expect(typeof entry.component).toBe("function");
     }
   });
 
-  it("renders all 109 icons in hybrid, duotone, and luminous modes with clean SVG semantics", () => {
+  it("renders all 114 icons in hybrid, duotone, and luminous modes with clean SVG semantics", () => {
     for (const entry of STUDIA_ICONS) {
       const Icon = entry.component;
       const htmlDefault = renderToString(() => <Icon />);
@@ -38,6 +38,29 @@ describe("studia-ui/icons", () => {
       const htmlLuminous = renderToString(() => <Icon variant="luminous" />);
       expect(htmlLuminous).toContain('data-st-mode="luminous"');
       expect(htmlLuminous).toContain("<defs");
+    }
+  });
+
+  it("maps study actions to the same named and dynamic icons", () => {
+    const actions = {
+      "remove-from-list": StudiaIcons.RemoveFromListIcon,
+      "review-mark": StudiaIcons.ReviewMarkIcon,
+      pomodoro: StudiaIcons.PomodoroIcon,
+      heatmap: StudiaIcons.HeatmapIcon,
+      progress: StudiaIcons.ProgressIcon,
+    };
+    for (const [name, Icon] of Object.entries(actions)) {
+      expect(STUDIA_ICONS.find((entry) => entry.name === name)?.component).toBe(Icon);
+      const html = renderToString(() => (
+        <>
+          <Icon variant="luminous" size={16} />
+          <Icon active size={24} />
+        </>
+      ));
+      const ids = [...html.matchAll(/<linearGradient id="([^"]+)"/g)].map((match) => match[1]);
+      expect(ids.length).toBeGreaterThanOrEqual(2);
+      expect(new Set(ids).size).toBe(ids.length);
+      for (const id of ids) expect(html).toContain(`url(#${id})`);
     }
   });
 

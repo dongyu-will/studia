@@ -50,7 +50,7 @@ src/
   study/            # studia-ui/study 题卡、选项、复习栏、计时器、条形码与状态辅助函数
   media/            # studia-ui/media 拖拽粘贴上传区、图片灯箱、缩略图条带与文档图像列表
   mobile/           # studia-ui/mobile 移动端液态玻璃、列表、搜索胶囊、筛选条与子页面
-  icons/            # studia-ui/icons 109 个零依赖双态与微动效图标组件
+  icons/            # studia-ui/icons 114 个零依赖双态与微动效图标组件
   styles/           # tokens、主题、表面、材质、UI SDK 皮肤、移动端、图标、数据卡片、学习样式与 Tailwind 映射
   provider/         # 最小的平台/主题配置及上下文
   optics/           # 渐进式 SVG 折射与阻尼弹簧原语

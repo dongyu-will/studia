@@ -9,6 +9,7 @@ test.describe("core interactive components", () => {
     const notices = page.locator('[data-slot="toast"]');
     const removed = notices.filter({ hasText: "Removed sample card" });
     await expect(removed).toHaveCount(1);
+    await expect(removed.locator(".st-toast-action-progress")).toBeVisible();
     await removed.getByRole("button", { name: "Undo", exact: true }).click();
     await expect(notices.filter({ hasText: "Restored sample card" })).toHaveCount(1);
     await expect(removed).toHaveCount(0);

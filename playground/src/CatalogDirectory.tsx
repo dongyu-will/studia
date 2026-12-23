@@ -611,11 +611,14 @@ const categories = [
         label: () => t("Activity heatmap card", "学习热力卡"),
         subtitle: () =>
           t(
-            "Square-cell activity heatmap built on HeatmapGrid supporting 1×1, 1×2, 2×1, 2×2, 3×2 and custom RxC sizes.",
-            "基于 HeatmapGrid 封装的等比正方形学习热力卡，支持 1×1、1×2、2×1、2×2、3×2 等多高宽尺寸。",
+            "Switch between a square grid and a rotatable 3D activity heatmap.",
+            "在正方形网格和可旋转的立体热力图之间切换。",
           ),
-        platform: "desktop",
+        platform: "both",
         keywords: [
+          "IsometricHeatmap",
+          "3D",
+          "立体",
           "ActivityHeatmapCard",
           "computeHeatmapLevel",
           "buildActivityHeatmapMatrix",
@@ -983,11 +986,11 @@ const categories = [
     examples: [
       {
         id: "icons-wall",
-        label: () => t("109 Feature icons", "109 功能图标"),
+        label: () => t("114 Feature icons", "114 功能图标"),
         subtitle: () =>
           t(
-            "Browse all 109 icons across duotone, luminous, and active hybrid variants.",
-            "按分类浏览 109 枚图标的双态与炫彩切换效果。",
+            "Browse all 114 icons across duotone, luminous, and active hybrid variants.",
+            "按分类浏览 114 枚图标的双态与炫彩切换效果。",
           ),
         platform: "desktop",
         keywords: ["StudiaIcon", "STUDIA_ICONS", "icons", "duotone", "luminous", "图标"],

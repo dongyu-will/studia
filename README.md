@@ -93,7 +93,7 @@ For custom content, keep `items` with `renderPanel` and optional `searchEntries`
 
 #### Mobile sheet and toast
 
-`MobileSheet` handles the grabber, heading, scrolling and safe-area padding. Apply layout classes to the scrollable region with `bodyClass`. Mount `AppToastHost` once inside your provider.
+`MobileSheet` handles the grabber, heading, scrolling and safe-area padding. Apply layout classes to the scrollable region with `bodyClass`. Mount `AppToastHost` once inside your provider. Set `progress="action"` to show the remaining time for actionable toasts such as `notifyUndo`. The default is `"none"`. Glass notices skip this indicator. UI SDK owns the timer and pause state.
 
 ```tsx
 import { createSignal } from "solid-js";
@@ -247,7 +247,30 @@ export function SearchExample() {
 | `studia-ui/optics` | Use `liquidGlass` inside a provider. Hosts with their own theme can use `createLiquidGlassRef(() => ({ enabled: true, theme: "light" }), "--glass-filter")` and apply the variable to a background pseudo-element. |
 | `studia-ui/optics/math` | Access the optics and spring calculations without importing JSX components. |
 
+## Study icons
+
+Import `RemoveFromListIcon` (remove membership), `ReviewMarkIcon` (mark for later review), `PomodoroIcon`, `HeatmapIcon` and `ProgressIcon` from `studia-ui/icons`. The corresponding `StudiaIcon` names are `remove-from-list`, `review-mark`, `pomodoro`, `heatmap` and `progress`. Use `TrashIcon` for deletion and `StarIcon` for favorites. Pass `variant="luminous"` for colored dashboard headers or `active` for the default hybrid state. Give icon-only buttons an accessible name.
+
 ## Dashboard cards
+
+Use `<ActivityHeatmapCard view="isometric" days={days} fitWidth />` to switch from the default `"grid"` to the SVG view. With `fitWidth`, the card shows recent days and keeps the full range for color and height scaling. The standalone view takes all supplied days. Give its parent a height.
+
+```tsx
+import { IsometricHeatmap } from "studia-ui/cards";
+
+<div style={{ height: "15rem" }}>
+  <IsometricHeatmap
+    days={days}
+    selectedDayId={selectedId()}
+    onSelectDay={(day) => setSelectedId(day.id ?? day.date)}
+    onActiveDayChange={setPreviewDay}
+    formatDayAriaLabel={(day) => `${day.date}, ${day.count} reviews`}
+  />
+</div>
+```
+
+Supply unique day IDs or dates. Drag to rotate, Shift-drag to pan, use the wheel or +/− to zoom and 0 to reset. Touch users can pan after zooming in. Arrow keys skip disabled days, Home/End move to the first/last enabled day and Enter/Space select. Localize the toolbar with `resetViewLabel`, `zoomInLabel` and `zoomOutLabel`.
+
 
 Use `studia-ui/cards` to render individual cards on desktop or mobile. The module includes ten templates, the four-slot `CardLayoutCustomizer` and the [desktop grid editor](#desktop-dashboard). The full Tailwind entry includes all card styles. For modular builds, add `studia-ui/cards.css` after `studia-ui/core.css`.
 
@@ -323,7 +346,9 @@ export function StudyExample() {
 
 On mobile, `ReviewBar` keeps the previous and next buttons in place when ratings replace the reveal action. Supply `onPrev` and `onNext` to show them, and `canPrev` and `canNext` to disable them at queue boundaries. Keep rating labels short. Optional hints appear beneath the labels.
 
-To localize the study controls, pass `statusLabels={{ correct: "Correct", incorrect: "Incorrect", missed: "Missed" }}` to each `OptionItem`. Use `ratingsLabel="Mastery rating"` on `ReviewBar` for the rating group’s accessible name. Supply the button text with `prevLabel`, `nextLabel`, `revealLabel` and the labels in `ratings`.
+Enable `<OptionList eliminable compact>` for practice. Right-click, hold or press Delete on an unselected choice to cross it out. Activating it once restores it without submitting. Reveal or disable the list to suspend editing. Use `defaultEliminatedValues` for local state or pair `eliminatedValues` with `onEliminatedValuesChange` and reset the array when changing questions. Compact mode keeps letters and announces feedback to screen readers. Use `OptionItem.marker` for a custom marker and children for rich content. With `columns="auto"`, provide a content-specific `cacheKey` and optional `readExternalCache(key)` and `writeExternalCache(key, width)` callbacks to persist the measured two-column threshold.
+
+To localize the study controls, pass `statusLabels={{ correct: "Correct", incorrect: "Incorrect", missed: "Missed", eliminated: "Eliminated" }}` to each `OptionItem`. Use `ratingsLabel="Mastery rating"` on `ReviewBar` for the rating group’s accessible name. Supply the button text with `prevLabel`, `nextLabel`, `revealLabel` and the labels in `ratings`.
 
 ## Companion project: Figra
 

@@ -126,7 +126,7 @@ export function DocsShowcase(props: DocsShowcaseProps) {
       path: "studia-ui/icons.css",
       desc: t(
         "Luminous gradients and pure-CSS semantic micro-motion keyframes for feature icons.",
-        "109 个图标的炫彩渐变与纯 CSS 微动效关键帧。",
+        "114 个图标的炫彩渐变与纯 CSS 微动效关键帧。",
       ),
     },
     {
@@ -252,8 +252,8 @@ export function DocsShowcase(props: DocsShowcaseProps) {
       entry: "studia-ui/icons",
       categoryId: "icons",
       summary: t(
-        "109 zero-dependency 24×24 SVG icons with duotone, luminous, and CSS micro-motion modes.",
-        "109 枚零依赖 24×24 功能图标，支持双态实色、炫彩线性渐变与微动效。",
+        "114 zero-dependency 24×24 SVG icons with duotone, luminous, and CSS micro-motion modes.",
+        "114 枚零依赖 24×24 功能图标，支持双态实色、炫彩线性渐变与微动效。",
       ),
     },
     {

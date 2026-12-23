@@ -1,10 +1,9 @@
-import { createEffect, createSignal, For, onCleanup, onSettled, Show } from "solid-js";
+import { createEffect, createSignal, For, onSettled, Show } from "solid-js";
 import { Button, SegmentedControl, SegmentedControlItem, Switch } from "studia-ui";
 import { ListIcon, PauseIcon, PlayIcon, RotateCcwIcon, TimerIcon } from "studia-ui/icons";
 import { PgBadge } from "./PlaygroundPrimitives";
 import {
   AttemptBarcode,
-  createOptionEliminateGesture,
   InlineTimerControl,
   OptionItem,
   OptionList,
@@ -111,16 +110,7 @@ export function OptionListExample() {
   const [eliminated, setEliminated] = createSignal<string[]>([]);
   const [revealed, setRevealed] = createSignal(false);
 
-  const toggleEliminate = (id: string) => {
-    setEliminated((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
-  };
-  const eliminateGesture = createOptionEliminateGesture({
-    canEliminate: () => !revealed(),
-    isEliminated: (id) => eliminated().includes(id),
-    onToggle: toggleEliminate,
-  });
-  onCleanup(() => eliminateGesture.cancel());
-
+  const [compact, setCompact] = createSignal(false);
   const correctValues = () => (mode() === "single" ? ["a"] : ["a", "c"]);
 
   const options = () =>
@@ -167,6 +157,7 @@ export function OptionListExample() {
   const handleModeChange = (next: "single" | "multiple") => {
     setMode(next);
     setRevealed(false);
+    setEliminated([]);
     setSelected(next === "single" ? ["b"] : ["a", "b"]);
   };
 
@@ -219,6 +210,7 @@ export function OptionListExample() {
             size="xs"
             onClick={() => {
               setRevealed(false);
+              setEliminated([]);
               setSelected([]);
             }}
           >
@@ -227,7 +219,20 @@ export function OptionListExample() {
         </div>
       </div>
 
+      <p class="text-xs text-st-muted">
+        {t(
+          "Right-click, hold or press Delete to eliminate. Click to restore.",
+          "右键、长按或按 Delete 排除选项，点击恢复。",
+        )}
+      </p>
+      <Button aria-pressed={compact() ? "true" : "false"} onClick={() => setCompact(!compact())}>
+        {t("Compact labels", "紧凑字母标记")}
+      </Button>
       <OptionList
+        compact={compact()}
+        eliminable
+        eliminatedValues={eliminated()}
+        onEliminatedValuesChange={setEliminated}
         mode={mode()}
         columns={columns()}
         cacheKey={`demo-${shortOptions() ? "short" : "long"}-${t("en", "zh")}`}
@@ -239,16 +244,13 @@ export function OptionListExample() {
       >
         <For each={options()}>
           {(opt) => {
-            const isEliminated = () => !revealed() && eliminated().includes(opt.value);
             return (
               <OptionItem
                 value={opt.value}
                 label={opt.label}
                 shortcut={opt.shortcut}
-                data-eliminated={isEliminated() ? "" : undefined}
-                class={isEliminated() ? "opacity-55 line-through" : undefined}
-                {...eliminateGesture.getItemProps(opt.value)}
                 statusLabels={{
+                  eliminated: t("Eliminated", "已排除"),
                   correct: t("Correct", "正确"),
                   incorrect: t("Wrong", "错选"),
                   missed: t("Missed", "漏选"),

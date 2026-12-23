@@ -4,33 +4,15 @@ import { HeatmapCell, HeatmapGrid, type GridCell } from "../components/HeatmapGr
 import { createCardBoxSize } from "./cardContainerSize";
 import { isCardInteractiveTarget } from "./CardSettingsDialog";
 
-export type ActivityHeatmapLevel = 0 | 1 | 2 | 3 | 4;
-export type ActivityHeatmapTone = "success" | "accent" | "warning";
-
-export interface ActivityHeatmapDay {
-  id?: string;
-  date: string;
-  count: number;
-  level?: ActivityHeatmapLevel;
-  label?: string;
-  disabled?: boolean;
-}
-
-export interface ActivityHeatmapMatrixCell {
-  id: string;
-  row: number;
-  col: number;
-  day: ActivityHeatmapDay | null;
-  level: ActivityHeatmapLevel;
-  disabled: boolean;
-}
-
-export interface ActivityHeatmapMatrix {
-  rows: number;
-  cols: number;
-  maxCount: number;
-  cells: ActivityHeatmapMatrixCell[];
-}
+import { IsometricHeatmap } from "./IsometricHeatmap";
+import {
+  buildActivityHeatmapMatrix,
+  type ActivityHeatmapDay,
+  type ActivityHeatmapLevel,
+  type ActivityHeatmapMatrix,
+  type ActivityHeatmapTone,
+} from "./activityMatrix";
+export * from "./activityMatrix";
 
 export const ACTIVITY_HEATMAP_LAYOUTS = ["1x1", "1x2", "2x1", "2x2", "3x2"] as const;
 export type ActivityHeatmapLayout =
@@ -179,6 +161,11 @@ export interface ActivityHeatmapCardProps extends Omit<JSX.HTMLAttributes<HTMLEl
   cellGap?: number;
   fitWidth?: boolean;
   tone?: ActivityHeatmapTone;
+  view?: "grid" | "isometric";
+  selectedDayId?: string;
+  resetViewLabel?: string;
+  zoomInLabel?: string;
+  zoomOutLabel?: string;
   gridAriaLabel?: string;
   emptyText?: string;
   showLegend?: boolean;
@@ -190,72 +177,6 @@ export interface ActivityHeatmapCardProps extends Omit<JSX.HTMLAttributes<HTMLEl
   layout?: ActivityHeatmapLayout;
   surface?: "card" | "plain";
   class?: string;
-}
-
-/**
- * Maps a non-negative activity count to a discrete 0..4 heatmap intensity level.
- */
-export function computeHeatmapLevel(count: number, maxCount: number): ActivityHeatmapLevel {
-  if (!Number.isFinite(count) || count <= 0) return 0;
-  if (!Number.isFinite(maxCount) || maxCount <= 0) return 1;
-  const ratio = Math.min(1, count / maxCount);
-  if (ratio <= 0.25) return 1;
-  if (ratio <= 0.5) return 2;
-  if (ratio <= 0.75) return 3;
-  return 4;
-}
-
-/**
- * Organizes linear daily activity records into a column-major heatmap matrix
- * (default 7 rows per week column, oldest left to newest right).
- */
-export function buildActivityHeatmapMatrix(
-  days: readonly ActivityHeatmapDay[],
-  rawRows = 7,
-  maxCountOverride?: number,
-): ActivityHeatmapMatrix {
-  const rows = Number.isFinite(rawRows) ? Math.max(1, Math.floor(rawRows)) : 7;
-  if (days.length === 0) {
-    return { rows, cols: 0, maxCount: 0, cells: [] };
-  }
-
-  let maxCount = 0;
-  for (const day of days) {
-    if (Number.isFinite(day.count) && day.count > maxCount) {
-      maxCount = day.count;
-    }
-  }
-  if (
-    maxCountOverride !== undefined &&
-    Number.isFinite(maxCountOverride) &&
-    maxCountOverride > maxCount
-  ) {
-    maxCount = maxCountOverride;
-  }
-
-  const cols = Math.ceil(days.length / rows);
-  const cells: ActivityHeatmapMatrixCell[] = [];
-
-  for (let col = 0; col < cols; col += 1) {
-    for (let row = 0; row < rows; row += 1) {
-      const idx = col * rows + row;
-      const day = idx < days.length ? days[idx] : null;
-      const level: ActivityHeatmapLevel = day
-        ? (day.level ?? computeHeatmapLevel(day.count, maxCount))
-        : 0;
-      const disabled = !day || Boolean(day.disabled);
-      cells.push({
-        id: day?.id ?? day?.date ?? `pad-${col}-${row}`,
-        row,
-        col,
-        day,
-        level,
-        disabled,
-      });
-    }
-  }
-
-  return { rows, cols, maxCount, cells };
 }
 
 const LEGEND_LEVELS: readonly ActivityHeatmapLevel[] = [0, 1, 2, 3, 4];
@@ -276,6 +197,11 @@ export function ActivityHeatmapCard(props: ActivityHeatmapCardProps) {
     "fitWidth",
     "tone",
     "gridAriaLabel",
+    "view",
+    "selectedDayId",
+    "resetViewLabel",
+    "zoomInLabel",
+    "zoomOutLabel",
     "emptyText",
     "showLegend",
     "legendLowLabel",
@@ -408,6 +334,14 @@ export function ActivityHeatmapCard(props: ActivityHeatmapCardProps) {
     return result;
   });
 
+  const visible3dDays = createMemo(() => {
+    const { width } = viewportBox.size();
+    if (!props.fitWidth) return props.days;
+    const rows = fullMatrix().rows;
+    const columns = Math.max(3, Math.floor(width / 10));
+    return props.days.slice(-columns * rows);
+  });
+
   function handleActiveChange(band: ActivityHeatmapMatrix, cell: GridCell) {
     const found = band.cells.find(
       (item) => item.row === cell.row && item.col === cell.col && item.day && !item.disabled,
@@ -529,59 +463,81 @@ export function ActivityHeatmapCard(props: ActivityHeatmapCardProps) {
           class="st-no-scrollbar flex min-h-0 flex-1 flex-col overflow-auto"
           onPointerLeave={() => setActiveDay(null)}
         >
-          <div class="st-heatmap-bands" style={{ gap: `${bandGapPx()}px` }}>
-            <For each={bands()}>
-              {(band) => (
-                <HeatmapGrid
-                  rows={band.rows}
-                  cols={band.cols}
-                  aria-label={
-                    props.gridAriaLabel ??
-                    (typeof props.title === "string" ? props.title : "Activity heatmap")
-                  }
-                  onActiveChange={(cell) => handleActiveChange(band, cell)}
-                  class="st-heatmap-board"
-                  data-cell-scale={
-                    cellLayout().cellPx >= 16 ? "lg" : cellLayout().cellPx >= 10 ? "md" : "sm"
-                  }
-                  style={{
-                    "grid-template-rows": `repeat(${band.rows}, ${cellLayout().cellPx}px)`,
-                    "grid-template-columns": `repeat(${band.cols}, ${cellLayout().cellPx}px)`,
-                    gap: `${cellLayout().gapPx}px`,
-                  }}
-                >
-                  <For each={band.cells}>
-                    {(cell) => (
-                      <HeatmapCell
-                        id={cell.id}
-                        row={cell.row}
-                        col={cell.col}
-                        disabled={cell.disabled}
-                        aria-label={cell.day ? dayAriaLabel(cell.day) : undefined}
-                        aria-hidden={cell.day ? undefined : "true"}
-                        data-tone={tone()}
-                        data-level={String(cell.level)}
-                        data-placeholder={cell.day ? undefined : "true"}
-                        class="st-heatmap-cell"
-                        onPointerEnter={() => {
-                          if (cell.day && !cell.disabled) setActiveDay(cell.day);
-                        }}
-                        onFocus={() => {
-                          if (cell.day && !cell.disabled) setActiveDay(cell.day);
-                        }}
-                        onClick={() => {
-                          if (cell.day && !cell.disabled) {
-                            setActiveDay(cell.day);
-                            props.onSelectDay?.(cell.day);
-                          }
-                        }}
-                      />
-                    )}
-                  </For>
-                </HeatmapGrid>
-              )}
-            </For>
-          </div>
+          <Show
+            when={props.view !== "isometric"}
+            fallback={
+              <IsometricHeatmap
+                days={visible3dDays()}
+                maxCount={fullMatrix().maxCount}
+                rows={props.rows}
+                tone={tone()}
+                ariaLabel={
+                  props.gridAriaLabel ?? (typeof props.title === "string" ? props.title : undefined)
+                }
+                resetViewLabel={props.resetViewLabel}
+                zoomInLabel={props.zoomInLabel}
+                zoomOutLabel={props.zoomOutLabel}
+                selectedDayId={props.selectedDayId}
+                onActiveDayChange={setActiveDay}
+                onSelectDay={props.onSelectDay}
+                formatDayAriaLabel={props.formatDayAriaLabel}
+              />
+            }
+          >
+            <div class="st-heatmap-bands" style={{ gap: `${bandGapPx()}px` }}>
+              <For each={bands()}>
+                {(band) => (
+                  <HeatmapGrid
+                    rows={band.rows}
+                    cols={band.cols}
+                    aria-label={
+                      props.gridAriaLabel ??
+                      (typeof props.title === "string" ? props.title : "Activity heatmap")
+                    }
+                    onActiveChange={(cell) => handleActiveChange(band, cell)}
+                    class="st-heatmap-board"
+                    data-cell-scale={
+                      cellLayout().cellPx >= 16 ? "lg" : cellLayout().cellPx >= 10 ? "md" : "sm"
+                    }
+                    style={{
+                      "grid-template-rows": `repeat(${band.rows}, ${cellLayout().cellPx}px)`,
+                      "grid-template-columns": `repeat(${band.cols}, ${cellLayout().cellPx}px)`,
+                      gap: `${cellLayout().gapPx}px`,
+                    }}
+                  >
+                    <For each={band.cells}>
+                      {(cell) => (
+                        <HeatmapCell
+                          id={cell.id}
+                          row={cell.row}
+                          col={cell.col}
+                          disabled={cell.disabled}
+                          aria-label={cell.day ? dayAriaLabel(cell.day) : undefined}
+                          aria-hidden={cell.day ? undefined : "true"}
+                          data-tone={tone()}
+                          data-level={String(cell.level)}
+                          data-placeholder={cell.day ? undefined : "true"}
+                          class="st-heatmap-cell"
+                          onPointerEnter={() => {
+                            if (cell.day && !cell.disabled) setActiveDay(cell.day);
+                          }}
+                          onFocus={() => {
+                            if (cell.day && !cell.disabled) setActiveDay(cell.day);
+                          }}
+                          onClick={() => {
+                            if (cell.day && !cell.disabled) {
+                              setActiveDay(cell.day);
+                              props.onSelectDay?.(cell.day);
+                            }
+                          }}
+                        />
+                      )}
+                    </For>
+                  </HeatmapGrid>
+                )}
+              </For>
+            </div>
+          </Show>
         </div>
       </Show>
     </section>

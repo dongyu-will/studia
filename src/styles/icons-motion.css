@@ -1738,6 +1738,56 @@
   animation: st-flame-flicker 440ms cubic-bezier(0.22, 1.08, 0.36, 1);
 }
 
+/* Study activity and review actions */
+.st-icon[data-st-anim="true"] .st-ic-pomodoro-hand {
+  transform-origin: 12px 14px;
+  animation: st-pomodoro-tick 440ms ease-out;
+}
+@keyframes st-pomodoro-tick {
+  0% {
+    transform: rotate(-65deg);
+  }
+  75% {
+    transform: rotate(8deg);
+  }
+}
+.st-icon[data-st-anim="true"] .st-ic-review-mark-loop {
+  transform-origin: 17px 17px;
+  animation: st-spin-ccw 460ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.st-icon[data-st-anim="true"] .st-ic-progress-arc {
+  stroke-dasharray: 1;
+  animation: st-draw-path 440ms ease-out;
+}
+.st-icon[data-st-anim="true"] .st-ic-remove-row {
+  transform-origin: 18px 16px;
+  animation: st-remove-row 380ms ease-out;
+}
+@keyframes st-remove-row {
+  from {
+    transform: scaleX(0.1);
+  }
+  65% {
+    transform: scaleX(1.15);
+  }
+}
+.st-icon[data-st-icon="heatmap"][data-st-anim="true"] rect {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: st-heat-fill 260ms ease-out;
+}
+.st-icon[data-st-icon="heatmap"][data-st-anim="true"] rect[x="10"] {
+  animation-delay: 80ms;
+}
+.st-icon[data-st-icon="heatmap"][data-st-anim="true"] rect[x="17"] {
+  animation-delay: 160ms;
+}
+@keyframes st-heat-fill {
+  40% {
+    transform: scale(0.6);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .st-icon,
   .st-icon * {

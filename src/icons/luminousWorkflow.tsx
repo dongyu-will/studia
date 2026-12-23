@@ -353,3 +353,72 @@ export function SuspendLuminous() {
     </>
   );
 }
+
+export function RemoveFromListLuminous() {
+  const uid = nextIconUid();
+  const paint = `url(#${uid})`;
+  return (
+    <>
+      <defs>
+        <linearGradient id={uid} x1="3" y1="3" x2="21" y2="21" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="var(--st-system-orange)" />
+          <stop offset="100%" stop-color="var(--st-system-red)" />
+        </linearGradient>
+      </defs>
+      <path
+        stroke="var(--st-accent-text)"
+        stroke-width="2"
+        stroke-linejoin="round"
+        stroke-linecap="round"
+        d="M3 5H4M3 12H4M3 19H4"
+      />
+      <path
+        stroke="var(--st-accent-text)"
+        stroke-width="2"
+        stroke-linejoin="round"
+        stroke-linecap="round"
+        d="M8 5H21M8 12H11M8 19H10"
+      />
+      <path fill={paint} d="M13 16A5 5 0 1 0 23 16A5 5 0 1 0 13 16Z" />
+      <path
+        class="st-ic-remove-row"
+        stroke="white"
+        stroke-width="2"
+        stroke-linejoin="round"
+        stroke-linecap="round"
+        d="M16 16H20"
+      />
+    </>
+  );
+}
+
+export function ReviewMarkLuminous() {
+  const uid = nextIconUid();
+  const paint = `url(#${uid})`;
+  return (
+    <>
+      <defs>
+        <linearGradient id={uid} x1="3" y1="3" x2="21" y2="21" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="var(--st-system-blue)" />
+          <stop offset="100%" stop-color="var(--st-system-indigo)" />
+        </linearGradient>
+      </defs>
+      <path
+        stroke="var(--st-accent-text)"
+        stroke-width="2"
+        stroke-linejoin="round"
+        stroke-linecap="round"
+        d="M17 8V5Q17 3 15 3H6Q4 3 4 5V21L10 17"
+      />
+      <g class="st-ic-review-mark-loop">
+        <path
+          stroke={paint}
+          stroke-width="2"
+          stroke-linejoin="round"
+          stroke-linecap="round"
+          d="M12 15A5 5 0 1 1 14 21M12 12V15H15"
+        />
+      </g>
+    </>
+  );
+}

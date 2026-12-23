@@ -282,7 +282,11 @@ export function ToastsExample() {
         )}
       </ToastRegion>
 
-      <AppToastHost toaster={hudToaster} ariaLabel={t("HUD notifications", "悬浮通知")} />
+      <AppToastHost
+        progress="action"
+        toaster={hudToaster}
+        ariaLabel={t("HUD notifications", "悬浮通知")}
+      />
 
       <div class="flex flex-wrap items-center gap-2">
         <Button

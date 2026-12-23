@@ -241,6 +241,24 @@ describe("runtime barrel entrypoint smoke tests", () => {
     expect(optionAutoHtml).toContain('data-slot="radio-group"');
     expect(optionAutoHtml).toContain('data-slot="radio"');
 
+    const excludedHtml = renderToString(() => (
+      <StudiaProvider platform="mobile">
+        <OptionList compact eliminable defaultEliminatedValues={["b"]}>
+          <OptionItem
+            value="b"
+            label="B"
+            marker={<strong>II</strong>}
+            statusLabels={{ eliminated: "Excluded" }}
+          >
+            Second choice
+          </OptionItem>
+        </OptionList>
+      </StudiaProvider>
+    ));
+    expect(excludedHtml).toContain("data-eliminated");
+    expect(excludedHtml).toContain("Excluded");
+    expect(excludedHtml).toContain("<strong>II</strong>");
+
     const optionMultiHtml = renderToString(() => (
       <StudiaProvider platform="desktop">
         <OptionList mode="multiple" value={["a", "b"]}>

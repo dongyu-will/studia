@@ -62,7 +62,7 @@ import {
   CalculusIcon,
   CheckCircleIcon,
   CopyIcon,
-  FlameIcon,
+  HeatmapIcon,
   LightbulbIcon,
   LinearAlgebraIcon,
   ListIcon,
@@ -74,8 +74,9 @@ import {
   ScratchpadIcon,
   SearchIcon,
   SparkleIcon,
+  ProgressIcon,
   TargetIcon,
-  TimerIcon,
+  PomodoroIcon,
 } from "studia-ui/icons";
 import { t } from "./language";
 
@@ -244,7 +245,7 @@ export function ProgressBreakdownCardExample() {
         <BentoPreviewSlot layout={progressLayout()}>
           <ProgressBreakdownCard
             layout={progressLayout()}
-            icon={<TargetIcon variant="luminous" size={16} />}
+            icon={<ProgressIcon variant="luminous" size={16} />}
             title={t("Mastery progress", "学习进度")}
             summary={`${mastered()}/${totalPracticed()}`}
             value={`${overallPercent()}%`}
@@ -746,7 +747,7 @@ export function PomodoroCardExample() {
         <BentoPreviewSlot layout={pomodoroLayout()}>
           <PomodoroCard
             controller={timer}
-            icon={<TimerIcon variant="luminous" size={16} />}
+            icon={<PomodoroIcon variant="luminous" size={16} />}
             onCardClick={() => setSettingsOpen(true)}
             cardClickAriaLabel={t("Open Pomodoro settings", "打开番茄钟设置")}
             labels={{
@@ -894,6 +895,7 @@ function buildDemoHeatmapDays(totalDays = 3 * 51 * 7): readonly ActivityHeatmapD
 const DEMO_HEATMAP_DAYS = buildDemoHeatmapDays();
 
 export function ActivityHeatmapCardExample() {
+  const [isometric, setIsometric] = createSignal(false);
   const [heatmapLayout, setHeatmapLayout] = createSignal<ActivityHeatmapLayout>("1x2");
   const [settingsOpen, setSettingsOpen] = createSignal(false);
   const [days, setDays] = createSignal<ActivityHeatmapDay[]>([...DEMO_HEATMAP_DAYS]);
@@ -914,24 +916,38 @@ export function ActivityHeatmapCardExample() {
       <div class="flex flex-wrap items-center justify-between gap-2">
         <span class="text-xs font-medium text-st-muted">
           {t(
-            "ActivityHeatmapCard — adaptive square cells across sizes; click card for quick log & colors",
-            "ActivityHeatmapCard — 自适应正方形格子，卡片越大展示越多天数；点击卡片可快捷打卡与换色",
+            "Drag to rotate in 3D. Shift-drag to pan, or zoom in and drag on touchscreens.",
+            "立体视图可拖动旋转，按住 Shift 拖动平移。触屏放大后可拖动平移。",
           )}
         </span>
-        <CardSizeControl
-          ariaLabel={t("Activity heatmap card size", "学习热力卡尺寸")}
-          sizes={ACTIVITY_HEATMAP_LAYOUTS}
-          value={heatmapLayout()}
-          onChange={(next) => setHeatmapLayout(next)}
-        />
+        <Button
+          size="sm"
+          aria-pressed={isometric() ? "true" : "false"}
+          onClick={() => setIsometric(!isometric())}
+        >
+          {t("3D view", "立体视图")}
+        </Button>
+        <div class="min-w-0 max-w-full overflow-x-auto">
+          <CardSizeControl
+            ariaLabel={t("Activity heatmap card size", "学习热力卡尺寸")}
+            sizes={ACTIVITY_HEATMAP_LAYOUTS}
+            value={heatmapLayout()}
+            onChange={(next) => setHeatmapLayout(next)}
+          />
+        </div>
       </div>
 
       <BentoPreviewGrid layout={heatmapLayout()}>
         <BentoPreviewSlot layout={heatmapLayout()}>
           <ActivityHeatmapCard
+            view={isometric() ? "isometric" : "grid"}
+            selectedDayId={selectedDay()?.id ?? selectedDay()?.date}
+            resetViewLabel={t("Reset view", "重置视角")}
+            zoomInLabel={t("Zoom in", "放大")}
+            zoomOutLabel={t("Zoom out", "缩小")}
             layout={heatmapLayout()}
             fitWidth
-            icon={<FlameIcon variant="luminous" size={16} />}
+            icon={<HeatmapIcon variant="luminous" size={16} />}
             title={t("Activity", "学习热力")}
             summary={t("14d streak", "连胜 14 天")}
             days={days()}

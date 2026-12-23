@@ -7,6 +7,7 @@ import type { JSX } from "@solidjs/web";
 import type { Accessor } from "solid-js";
 import {
   createContext,
+  createEffect,
   createMemo,
   createSignal,
   Match,
@@ -15,11 +16,14 @@ import {
   Switch,
   useContext,
 } from "solid-js";
+import { createOptionEliminateGesture } from "./optionEliminateGesture";
 import { composeRefs } from "../optics";
 import { createAdaptiveOptionColumns, type OptionColumnsMode } from "./optionLayout";
 import { resolveOptionStatus, type OptionSelectionMode, type OptionStatus } from "./state";
 
 interface OptionListContextValue {
+  isEliminated: (value: string) => boolean;
+  compact: Accessor<boolean>;
   inList: Accessor<boolean>;
   mode: Accessor<OptionSelectionMode>;
   selected: Accessor<readonly string[]>;
@@ -32,6 +36,8 @@ interface OptionListContextValue {
 }
 
 const OptionListContext = createContext<OptionListContextValue>({
+  isEliminated: () => false,
+  compact: () => false,
   inList: () => false,
   mode: () => "single",
   selected: () => [],
@@ -135,6 +141,13 @@ export interface OptionListProps extends Omit<
   mode?: OptionSelectionMode;
   columns?: OptionColumnsMode;
   cacheKey?: string;
+  readExternalCache?: (key: string) => number | undefined;
+  writeExternalCache?: (key: string, width: number) => void;
+  compact?: boolean;
+  eliminable?: boolean;
+  eliminatedValues?: readonly string[];
+  defaultEliminatedValues?: readonly string[];
+  onEliminatedValuesChange?: (values: string[]) => void;
   value?: readonly string[];
   defaultValue?: readonly string[];
   onValueChange?: (value: string[]) => void;
@@ -166,11 +179,92 @@ export function OptionList(props: OptionListProps) {
   const disabled = createMemo(() => Boolean(props.disabled));
   const deselectable = createMemo(() => Boolean(props.deselectable));
 
+  const [localExcluded, setLocalExcluded] = createSignal<string[]>([
+    ...(props.defaultEliminatedValues ?? []),
+  ]);
+  const excluded = () => props.eliminatedValues ?? localExcluded();
+  const canEliminate = () => Boolean(props.eliminable && !disabled() && !revealed());
+  const isEliminated = (id: string) =>
+    Boolean(props.eliminable && !revealed() && !selected().includes(id) && excluded().includes(id));
+  function toggleExcluded(id: string) {
+    if (!canEliminate() || selected().includes(id)) return;
+    const next = excluded().includes(id) ? excluded().filter((x) => x !== id) : [...excluded(), id];
+    if (props.eliminatedValues === undefined) setLocalExcluded(next);
+    props.onEliminatedValuesChange?.(next);
+  }
+  // Delegate on the group so consumer-supplied item handlers remain intact.
+  createEffect(
+    () => (canEliminate() ? listEl() : undefined),
+    (el) => {
+      if (!el) return;
+      const gesture = createOptionEliminateGesture({
+        canEliminate,
+        isEliminated,
+        onToggle: toggleExcluded,
+      });
+      const controller = new AbortController();
+      const options = { signal: controller.signal };
+      function option(event: Event) {
+        const button =
+          event.target instanceof Element
+            ? event.target.closest<HTMLButtonElement>("[data-option-value]")
+            : null;
+        if (!button || button.matches(":disabled,[data-disabled]") || event.defaultPrevented)
+          return;
+        return button.dataset.optionValue;
+      }
+      el.addEventListener(
+        "pointerdown",
+        (e) => {
+          const id = option(e);
+          if (id !== undefined) gesture.onPointerDown(id, e);
+        },
+        options,
+      );
+      el.addEventListener("pointermove", gesture.onPointerMove, options);
+      el.addEventListener("pointerup", gesture.onPointerUp, options);
+      el.addEventListener("pointercancel", gesture.onPointerCancel, options);
+      el.addEventListener("pointerleave", gesture.onPointerLeave, options);
+      el.addEventListener(
+        "contextmenu",
+        (e) => {
+          const id = option(e);
+          if (id !== undefined) gesture.onContextMenu(id, e);
+        },
+        options,
+      );
+      el.addEventListener(
+        "click",
+        (e) => {
+          const id = option(e);
+          if (id !== undefined) gesture.onClick(id, e);
+        },
+        { ...options, capture: true },
+      );
+      el.addEventListener(
+        "keydown",
+        (e) => {
+          const id = option(e);
+          if (id !== undefined && e.key === "Delete" && !e.repeat) {
+            e.preventDefault();
+            toggleExcluded(id);
+          }
+        },
+        options,
+      );
+      return () => {
+        controller.abort();
+        gesture.cancel();
+      };
+    },
+  );
+
   // Scope cached width thresholds by revealed state because revealed status labels
   // swap out compact shortcut badges and widen option trailing chrome.
   const effectiveCacheKey = createMemo(() => {
     if (!props.cacheKey) return undefined;
-    return revealed() ? `${props.cacheKey}\0revealed` : props.cacheKey;
+    const key = props.compact ? `${props.cacheKey}\0compact` : props.cacheKey;
+    return revealed() ? `${key}\0revealed` : key;
   });
 
   const adaptive = createAdaptiveOptionColumns({
@@ -178,6 +272,8 @@ export function OptionList(props: OptionListProps) {
     container: listEl,
     cacheKey: effectiveCacheKey,
     observeMutations: true,
+    readExternalCache: (key) => props.readExternalCache?.(key),
+    writeExternalCache: (key, width) => props.writeExternalCache?.(key, width),
   });
 
   const resolvedColumns = createMemo<1 | 2>(() =>
@@ -186,6 +282,11 @@ export function OptionList(props: OptionListProps) {
 
   const commitValue = (next: string[]) => {
     if (disabled()) return;
+    const restoring = next.find(isEliminated);
+    if (restoring !== undefined) {
+      toggleExcluded(restoring);
+      return;
+    }
     if (props.value === undefined) {
       setInternalValue(next);
     }
@@ -237,6 +338,13 @@ export function OptionList(props: OptionListProps) {
     "mode",
     "columns",
     "cacheKey",
+    "readExternalCache",
+    "writeExternalCache",
+    "eliminable",
+    "eliminatedValues",
+    "defaultEliminatedValues",
+    "onEliminatedValuesChange",
+    "compact",
     "value",
     "defaultValue",
     "onValueChange",
@@ -258,6 +366,8 @@ export function OptionList(props: OptionListProps) {
   return (
     <OptionListContext
       value={{
+        isEliminated,
+        compact: () => Boolean(props.compact),
         inList: () => true,
         mode,
         selected,
@@ -322,7 +432,8 @@ export interface OptionItemProps extends Omit<
   value: string;
   label: string;
   status?: OptionStatus;
-  statusLabels?: Partial<Record<"correct" | "incorrect" | "missed", string>>;
+  marker?: JSX.Element;
+  statusLabels?: Partial<Record<"eliminated" | "correct" | "incorrect" | "missed", string>>;
   shortcut?: string;
   trailing?: JSX.Element;
   onClick?: UiButtonProps["onClick"];
@@ -332,6 +443,8 @@ export interface OptionItemProps extends Omit<
 }
 
 function OptionItemBody(props: {
+  marker?: JSX.Element;
+  compact: boolean;
   label: string;
   status: OptionStatus;
   statusText: string | undefined;
@@ -343,17 +456,22 @@ function OptionItemBody(props: {
   return (
     <>
       <span aria-hidden="true" class="st-option-marker">
-        <Switch fallback={props.label}>
-          <Match when={props.status === "correct"}>
-            <CheckIcon />
-          </Match>
-          <Match when={props.status === "incorrect"}>
-            <CrossIcon />
-          </Match>
-          <Match when={props.status === "missed"}>
-            <CheckIcon />
-          </Match>
-        </Switch>
+        <Show
+          when={props.marker === undefined && !props.compact}
+          fallback={props.marker ?? props.label}
+        >
+          <Switch fallback={props.label}>
+            <Match when={props.status === "correct"}>
+              <CheckIcon />
+            </Match>
+            <Match when={props.status === "incorrect"}>
+              <CrossIcon />
+            </Match>
+            <Match when={props.status === "missed"}>
+              <CheckIcon />
+            </Match>
+          </Switch>
+        </Show>
       </span>
 
       <span class="st-option-content">{props.children}</span>
@@ -381,6 +499,7 @@ export function OptionItem(props: OptionItemProps) {
     "label",
     "status",
     "statusLabels",
+    "marker",
     "shortcut",
     "trailing",
     "class",
@@ -403,6 +522,7 @@ export function OptionItem(props: OptionItemProps) {
   });
 
   const statusText = createMemo(() => {
+    if (ctx.isEliminated(props.value)) return props.statusLabels?.eliminated ?? "已排除";
     switch (status()) {
       case "correct":
         return props.statusLabels?.correct ?? "正确";
@@ -470,6 +590,8 @@ export function OptionItem(props: OptionItemProps) {
           disabled={isDisabled()}
           data-option-value={props.value}
           data-status={status()}
+          data-compact={ctx.compact() || undefined}
+          data-eliminated={ctx.isEliminated(props.value) ? "" : undefined}
           data-selected={isSelected() ? "true" : undefined}
           data-revealed={ctx.revealed() ? "true" : undefined}
           onKeyDown={props.onKeyDown}
@@ -477,6 +599,8 @@ export function OptionItem(props: OptionItemProps) {
           class={itemClass()}
         >
           <OptionItemBody
+            compact={ctx.compact()}
+            marker={props.marker}
             label={props.label}
             status={status()}
             statusText={statusText()}
@@ -495,6 +619,8 @@ export function OptionItem(props: OptionItemProps) {
           disabled={isDisabled()}
           data-option-value={props.value}
           data-status={status()}
+          data-compact={ctx.compact() || undefined}
+          data-eliminated={ctx.isEliminated(props.value) ? "" : undefined}
           data-selected={isSelected() ? "true" : undefined}
           data-revealed={ctx.revealed() ? "true" : undefined}
           onKeyDown={handleRadioKeyDown}
@@ -502,6 +628,8 @@ export function OptionItem(props: OptionItemProps) {
           class={itemClass()}
         >
           <OptionItemBody
+            compact={ctx.compact()}
+            marker={props.marker}
             label={props.label}
             status={status()}
             statusText={statusText()}
@@ -519,6 +647,8 @@ export function OptionItem(props: OptionItemProps) {
           disabled={isDisabled()}
           data-option-value={props.value}
           data-status={status()}
+          data-compact={ctx.compact() || undefined}
+          data-eliminated={ctx.isEliminated(props.value) ? "" : undefined}
           data-selected={isSelected() ? "true" : undefined}
           data-revealed={ctx.revealed() ? "true" : undefined}
           onKeyDown={props.onKeyDown}
@@ -526,6 +656,8 @@ export function OptionItem(props: OptionItemProps) {
           class={itemClass()}
         >
           <OptionItemBody
+            compact={ctx.compact()}
+            marker={props.marker}
             label={props.label}
             status={status()}
             statusText={statusText()}

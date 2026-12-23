@@ -167,3 +167,5 @@ export {
   type CardSettingsDialogRenderContext,
   type CardSettingsFieldProps,
 } from "./CardSettingsDialog";
+
+export { IsometricHeatmap, type IsometricHeatmapProps } from "./IsometricHeatmap";

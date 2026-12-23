@@ -689,6 +689,7 @@
   }
 
   [data-platform="mobile"] .st-toast-inverted.st-mobile-glass .st-toast-inverted-action {
+    margin-block: 0;
     border-radius: var(--st-capsule-radius);
   }
 

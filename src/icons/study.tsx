@@ -1,6 +1,9 @@
 import { IconBase } from "./IconBase";
 import {
   CalculusLuminous,
+  PomodoroLuminous,
+  HeatmapLuminous,
+  ProgressLuminous,
   FlameLuminous,
   LinearAlgebraLuminous,
   ProbabilityLuminous,
@@ -110,6 +113,49 @@ export function FlameIcon(props: StudiaIconProps) {
         class="st-ic-flame-inner"
         d="M12.12 13.44C13.68 14.64 14.52 15.96 14.4 17.52C14.28 18.96 13.2 19.92 12 19.92C10.56 19.92 9.6 18.84 9.72 17.4C9.84 15.84 10.8 14.64 12.12 13.44Z"
       />
+    </IconBase>
+  );
+}
+
+export function PomodoroIcon(props: StudiaIconProps) {
+  return (
+    <IconBase name="pomodoro" durationMs={480} luminous={PomodoroLuminous} {...props}>
+      <path
+        class="st-ic-body"
+        d="M12 7C6 5 3 9 3 14C3 19 7 21 12 21C17 21 21 19 21 14C21 9 18 5 12 7Z"
+      />
+      <path class="st-ic-stroke-muted" d="M8 4L12 7L16 4M12 7V2" />
+      <path class="st-ic-stroke st-ic-pomodoro-hand" d="M12 10V14L15 16" />
+    </IconBase>
+  );
+}
+
+export function HeatmapIcon(props: StudiaIconProps) {
+  return (
+    <IconBase name="heatmap" durationMs={480} luminous={HeatmapLuminous} {...props}>
+      <rect x="3" y="3" width="5" height="5" rx="1" class="st-ic-heat-1" />
+      <rect x="10" y="3" width="5" height="5" rx="1" class="st-ic-heat-2" />
+      <rect x="17" y="3" width="5" height="5" rx="1" class="st-ic-heat-3" />
+      <rect x="3" y="10" width="5" height="5" rx="1" class="st-ic-heat-2" />
+      <rect x="10" y="10" width="5" height="5" rx="1" class="st-ic-heat-3" />
+      <rect x="17" y="10" width="5" height="5" rx="1" class="st-ic-heat-1" />
+      <rect x="3" y="17" width="5" height="5" rx="1" class="st-ic-heat-1" />
+      <rect x="10" y="17" width="5" height="5" rx="1" class="st-ic-heat-2" />
+      <rect x="17" y="17" width="5" height="5" rx="1" class="st-ic-heat-3" />
+    </IconBase>
+  );
+}
+
+export function ProgressIcon(props: StudiaIconProps) {
+  return (
+    <IconBase name="progress" durationMs={480} luminous={ProgressLuminous} {...props}>
+      <path class="st-ic-stroke-muted" d="M10 3A9 9 0 0 0 3 10M3 14A9 9 0 0 0 10 21" />
+      <path
+        class="st-ic-stroke st-ic-progress-arc"
+        d="M14 3C18 4 21 7 21 12C21 17 18 20 14 21"
+        pathLength="1"
+      />
+      <path class="st-ic-stroke" d="M8 12L11 15L16 9" />
     </IconBase>
   );
 }

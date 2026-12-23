@@ -3,6 +3,8 @@ import {
   AnnotateLuminous,
   ExamPaperLuminous,
   FormulaLuminous,
+  RemoveFromListLuminous,
+  ReviewMarkLuminous,
   MistakesLuminous,
   SplitViewLuminous,
   StackViewLuminous,
@@ -132,6 +134,34 @@ export function SuspendIcon(props: StudiaIconProps) {
         d="M6.48 6.48L17.52 17.52"
         stroke-linecap="round"
       />
+    </IconBase>
+  );
+}
+
+export function RemoveFromListIcon(props: StudiaIconProps) {
+  return (
+    <IconBase name="remove-from-list" durationMs={480} luminous={RemoveFromListLuminous} {...props}>
+      <path class="st-ic-stroke-muted" d="M3 5H4M3 12H4M3 19H4" />
+      <path class="st-ic-stroke-muted" d="M8 5H21M8 12H11M8 19H10" />
+      <path class="st-ic-cut" d="M13 16A5 5 0 1 0 23 16A5 5 0 1 0 13 16Z" />
+      <path
+        class="st-ic-remove-row"
+        stroke="var(--st-surface, Canvas)"
+        stroke-width="2"
+        stroke-linecap="round"
+        d="M16 16H20"
+      />
+    </IconBase>
+  );
+}
+
+export function ReviewMarkIcon(props: StudiaIconProps) {
+  return (
+    <IconBase name="review-mark" durationMs={480} luminous={ReviewMarkLuminous} {...props}>
+      <path class="st-ic-stroke-muted" d="M17 8V5Q17 3 15 3H6Q4 3 4 5V21L10 17" />
+      <g class="st-ic-review-mark-loop">
+        <path class="st-ic-stroke" d="M12 15A5 5 0 1 1 14 21M12 12V15H15" />
+      </g>
     </IconBase>
   );
 }

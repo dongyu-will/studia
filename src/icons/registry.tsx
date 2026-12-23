@@ -21,6 +21,9 @@ import {
 } from "./practice";
 import {
   CalculusIcon,
+  PomodoroIcon,
+  HeatmapIcon,
+  ProgressIcon,
   FlameIcon,
   LinearAlgebraIcon,
   ProbabilityIcon,
@@ -45,6 +48,8 @@ import {
   AnnotateIcon,
   ExamPaperIcon,
   FormulaIcon,
+  RemoveFromListIcon,
+  ReviewMarkIcon,
   MistakesIcon,
   SplitViewIcon,
   StackViewIcon,
@@ -154,10 +159,15 @@ export const STUDIA_ICONS: readonly StudiaIconMeta[] = [
   },
   { name: "target", category: "study", tone: "accent", component: TargetIcon },
   { name: "flame", category: "study", tone: "orange", component: FlameIcon },
+  { name: "progress", category: "study", tone: "teal", component: ProgressIcon },
+  { name: "heatmap", category: "study", tone: "green", component: HeatmapIcon },
+  { name: "pomodoro", category: "study", tone: "red", component: PomodoroIcon },
 
   // Practice Workflow & Study Modes
   { name: "formula", category: "workflow", tone: "indigo", component: FormulaIcon },
   { name: "mistakes", category: "workflow", tone: "red", component: MistakesIcon },
+  { name: "review-mark", category: "workflow", tone: "indigo", component: ReviewMarkIcon },
+  { name: "remove-from-list", category: "workflow", tone: "red", component: RemoveFromListIcon },
   { name: "exam-paper", category: "workflow", tone: "accent", component: ExamPaperIcon },
   { name: "split-view", category: "workflow", tone: "teal", component: SplitViewIcon },
   { name: "stack-view", category: "workflow", tone: "teal", component: StackViewIcon },

@@ -3,6 +3,7 @@ import {
   Toast as UiToast,
   ToastAction as UiToastAction,
   ToastDescription as UiToastDescription,
+  ToastProgress as UiToastProgress,
   ToastRegion as UiToastRegion,
   ToastTitle as UiToastTitle,
   type ToastData,
@@ -99,6 +100,7 @@ function DefaultToastIcon(props: { type: ToastData<JSX.Element>["type"] }) {
 
 export interface AppToastHostProps {
   toaster?: Toaster<JSX.Element>;
+  progress?: "none" | "action";
   desktopSide?: ToastSide;
   desktopAlign?: ToastAlign;
   desktopMaxVisible?: number;
@@ -132,6 +134,9 @@ export function AppToastHost(props: AppToastHostProps) {
         <UiToastDescription />
       </div>
       <UiToastAction class="st-toast-inverted-action" />
+      <Show when={props.progress === "action" && item.action && item.data !== "glass"}>
+        <UiToastProgress class="st-toast-progress st-toast-action-progress" />
+      </Show>
     </UiToast>
   );
 

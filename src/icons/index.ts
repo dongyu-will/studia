@@ -21,6 +21,9 @@ export {
 export { STUDIA_ICONS, StudiaIcon, type StudiaIconDynamicProps } from "./registry";
 export {
   CalculusIcon,
+  PomodoroIcon,
+  HeatmapIcon,
+  ProgressIcon,
   FlameIcon,
   LinearAlgebraIcon,
   ProbabilityIcon,
@@ -54,6 +57,8 @@ export {
   AnnotateIcon,
   ExamPaperIcon,
   FormulaIcon,
+  RemoveFromListIcon,
+  ReviewMarkIcon,
   MistakesIcon,
   SplitViewIcon,
   StackViewIcon,

@@ -352,3 +352,152 @@ export function FlameLuminous() {
     </>
   );
 }
+
+export function PomodoroLuminous() {
+  const uid = nextIconUid();
+  const paint = `url(#${uid})`;
+  return (
+    <>
+      <defs>
+        <linearGradient id={uid} x1="3" y1="3" x2="21" y2="21" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="var(--st-system-orange)" />
+          <stop offset="100%" stop-color="var(--st-system-red)" />
+        </linearGradient>
+      </defs>
+      <path
+        stroke={paint}
+        stroke-width="2"
+        stroke-linejoin="round"
+        stroke-linecap="round"
+        fill={paint}
+        fill-opacity="0.15"
+        d="M12 7C6 5 3 9 3 14C3 19 7 21 12 21C17 21 21 19 21 14C21 9 18 5 12 7Z"
+      />
+      <path
+        stroke="var(--st-success)"
+        stroke-width="2"
+        stroke-linejoin="round"
+        stroke-linecap="round"
+        d="M8 4L12 7L16 4M12 7V2"
+      />
+      <path
+        class="st-ic-pomodoro-hand"
+        stroke={paint}
+        stroke-width="2"
+        stroke-linejoin="round"
+        stroke-linecap="round"
+        d="M12 10V14L15 16"
+      />
+    </>
+  );
+}
+
+export function HeatmapLuminous() {
+  const uid = nextIconUid();
+  const paint = `url(#${uid})`;
+  return (
+    <>
+      <defs>
+        <linearGradient id={uid} x1="3" y1="3" x2="21" y2="21" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="var(--st-system-teal)" />
+          <stop offset="100%" stop-color="var(--st-system-green)" />
+        </linearGradient>
+      </defs>
+      <rect
+        x="3"
+        y="3"
+        width="5"
+        height="5"
+        rx="1"
+        fill="var(--st-system-teal)"
+        fill-opacity="0.32"
+      />
+      <rect
+        x="10"
+        y="3"
+        width="5"
+        height="5"
+        rx="1"
+        fill="var(--st-system-green)"
+        fill-opacity="0.68"
+      />
+      <rect x="17" y="3" width="5" height="5" rx="1" fill={paint} />
+      <rect
+        x="3"
+        y="10"
+        width="5"
+        height="5"
+        rx="1"
+        fill="var(--st-system-green)"
+        fill-opacity="0.68"
+      />
+      <rect x="10" y="10" width="5" height="5" rx="1" fill={paint} />
+      <rect
+        x="17"
+        y="10"
+        width="5"
+        height="5"
+        rx="1"
+        fill="var(--st-system-teal)"
+        fill-opacity="0.32"
+      />
+      <rect
+        x="3"
+        y="17"
+        width="5"
+        height="5"
+        rx="1"
+        fill="var(--st-system-teal)"
+        fill-opacity="0.32"
+      />
+      <rect
+        x="10"
+        y="17"
+        width="5"
+        height="5"
+        rx="1"
+        fill="var(--st-system-green)"
+        fill-opacity="0.68"
+      />
+      <rect x="17" y="17" width="5" height="5" rx="1" fill={paint} />
+    </>
+  );
+}
+
+export function ProgressLuminous() {
+  const uid = nextIconUid();
+  const paint = `url(#${uid})`;
+  return (
+    <>
+      <defs>
+        <linearGradient id={uid} x1="3" y1="3" x2="21" y2="21" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="var(--st-system-teal)" />
+          <stop offset="100%" stop-color="var(--st-system-blue)" />
+        </linearGradient>
+      </defs>
+      <path
+        stroke="var(--st-system-green)"
+        stroke-width="2"
+        stroke-linejoin="round"
+        stroke-linecap="round"
+        d="M10 3A9 9 0 0 0 3 10M3 14A9 9 0 0 0 10 21"
+      />
+      <path
+        class="st-ic-progress-arc"
+        stroke={paint}
+        stroke-width="2"
+        stroke-linejoin="round"
+        stroke-linecap="round"
+        d="M14 3C18 4 21 7 21 12C21 17 18 20 14 21"
+        pathLength="1"
+      />
+      <path
+        stroke={paint}
+        stroke-width="2"
+        stroke-linejoin="round"
+        stroke-linecap="round"
+        d="M8 12L11 15L16 9"
+      />
+    </>
+  );
+}

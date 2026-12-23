@@ -232,6 +232,21 @@
     border-color: var(--st-success);
   }
 
+  .st-option-item[data-eliminated] :is(.st-option-content, .st-option-marker) {
+    text-decoration: line-through;
+    color: var(--st-muted);
+  }
+  .st-option-item[data-compact] {
+    padding-block: 0.5rem;
+  }
+  .st-option-item:is([data-compact], [data-eliminated]) .st-option-status-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
   .st-option-marker {
     display: inline-flex;
     align-items: center;

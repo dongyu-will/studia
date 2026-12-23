@@ -114,3 +114,13 @@
   fill-opacity: 0.05;
   transition: fill-opacity 220ms ease;
 }
+
+.st-icon .st-ic-heat-1 {
+  fill: color-mix(in srgb, currentColor 30%, var(--st-surface, Canvas));
+}
+.st-icon .st-ic-heat-2 {
+  fill: color-mix(in srgb, currentColor 60%, var(--st-surface, Canvas));
+}
+.st-icon .st-ic-heat-3 {
+  fill: currentColor;
+}

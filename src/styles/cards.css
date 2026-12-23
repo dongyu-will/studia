@@ -704,6 +704,91 @@
     align-content: center;
   }
 
+  .st-isometric-heatmap {
+    display: flex;
+    align-items: center;
+    flex: 1;
+    min-height: 0;
+    height: 100%;
+    width: 100%;
+    overflow: hidden;
+    user-select: none;
+    touch-action: none;
+    cursor: grab;
+    --st-iso-tone: var(--st-system-green);
+  }
+  .st-isometric-heatmap[data-tone="accent"] {
+    --st-iso-tone: var(--st-accent);
+  }
+  .st-isometric-heatmap[data-tone="warning"] {
+    --st-iso-tone: var(--st-system-orange);
+  }
+  .st-isometric-heatmap [data-level] {
+    --st-iso-intensity: 0%;
+    --st-iso-fill: color-mix(
+      in oklab,
+      var(--st-iso-tone) var(--st-iso-intensity),
+      var(--st-surface-subtle)
+    );
+    fill: var(--st-iso-fill);
+    outline: none;
+  }
+  .st-isometric-heatmap [data-level="1"] {
+    --st-iso-intensity: 26%;
+  }
+  .st-isometric-heatmap [data-level="2"] {
+    --st-iso-intensity: 50%;
+  }
+  .st-isometric-heatmap [data-level="3"] {
+    --st-iso-intensity: 76%;
+  }
+  .st-isometric-heatmap [data-level="4"] {
+    --st-iso-intensity: 100%;
+  }
+  .st-iso-left {
+    fill: color-mix(in oklab, var(--st-iso-fill) 82%, black);
+  }
+  .st-iso-right {
+    fill: color-mix(in oklab, var(--st-iso-fill) 65%, black);
+  }
+  .st-isometric-heatmap :is([data-active], [aria-pressed="true"], :focus-visible) > .st-iso-top {
+    stroke: var(--st-foreground);
+    stroke-width: 2px;
+    vector-effect: non-scaling-stroke;
+  }
+  .st-iso-viewport {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    overflow: hidden;
+  }
+  .st-iso-controls {
+    flex-direction: column;
+    max-height: 100%;
+    display: flex;
+    border-radius: var(--st-capsule-radius);
+    background: var(--st-surface);
+    color: var(--st-muted);
+  }
+  .st-iso-controls button {
+    min-width: 26px;
+    min-height: 24px;
+    height: 28px;
+    cursor: pointer;
+    font-size: 14px;
+    border-radius: 50%;
+  }
+  .st-iso-controls button:focus-visible {
+    outline-offset: -2px;
+    outline: 2px solid var(--st-accent);
+  }
+  @media (pointer: coarse) {
+    .st-iso-controls button {
+      min-width: 34px;
+      height: 36px;
+    }
+  }
+
   .st-heatmap-cell {
     display: block;
     width: 100%;

@@ -1,0 +1,61 @@
+import { expect, test } from "@playwright/test";
+import { trackPageErrors } from "./helpers";
+
+test("eliminating and restoring an option never submits an answer", async ({ page }) => {
+  const tracker = trackPageErrors(page);
+  await page.goto("/#/components/option-list");
+  const group = page.locator('[data-example-id="option-list"]');
+  const a = group.locator('[data-option-value="a"]');
+  await a.click({ button: "right" });
+  await expect(a).toHaveAttribute("data-eliminated", "");
+  await a.click();
+  await expect(a).not.toHaveAttribute("data-eliminated", "");
+  await expect(a).toHaveAttribute("aria-checked", "false");
+  await a.press("Delete");
+  await expect(a).toHaveAttribute("data-eliminated", "");
+  await a.press("Enter");
+  await expect(a).toHaveAttribute("aria-checked", "false");
+  await a.click();
+  await expect(a).toHaveAttribute("aria-checked", "true");
+  await group.getByRole("button", { name: "Compact labels" }).click();
+  await group.getByRole("button", { name: "Check answer" }).click();
+  await expect(a.locator(".st-option-marker")).toHaveText("A");
+  await expect(a).toHaveAccessibleName(/Correct/);
+  tracker.assertNoErrors();
+});
+
+test("3D activity view supports focus, selection, camera and return to grid", async ({ page }) => {
+  const tracker = trackPageErrors(page);
+  await page.goto("/#/components/activity-heatmap-card");
+  const toggle = page.getByRole("button", { name: "3D view" });
+  await toggle.click();
+  const stage = page.locator(".st-isometric-heatmap");
+  const active = stage.locator('g[tabindex="0"]');
+  await expect(active).toHaveCount(1);
+  await active.focus();
+  const id = await active.getAttribute("aria-label");
+  await page.keyboard.press("ArrowRight");
+  await expect(active).toBeFocused();
+  await expect(active).not.toHaveAttribute("aria-label", id!);
+  await page.keyboard.press("Enter");
+  await expect(active).toHaveAttribute("aria-pressed", "true");
+  const scene = stage.locator("svg > g");
+  const initial = await scene.getAttribute("transform");
+  await page.keyboard.press("+");
+  await expect(scene).not.toHaveAttribute("transform", initial!);
+  await stage.getByRole("button", { name: "Reset view" }).click();
+  await expect(scene).toHaveAttribute("transform", initial!);
+  const bounds = await stage.boundingBox();
+  if (!bounds) throw new Error("Missing stage");
+  const x = bounds.x + bounds.width / 2,
+    y = bounds.y + bounds.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 55, y + 12, { steps: 6 });
+  await page.mouse.up();
+  await expect(scene).not.toHaveAttribute("transform", initial!);
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await toggle.click();
+  await expect(page.locator(".st-heatmap-board").first()).toBeVisible();
+  tracker.assertNoErrors();
+});
