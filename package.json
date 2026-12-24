@@ -1,6 +1,6 @@
 {
   "name": "studia-ui",
-  "version": "0.1.27",
+  "version": "0.1.28",
   "description": "Adaptive UI primitives and study tools for SolidJS 2",
   "type": "module",
   "license": "MIT",
@@ -55,6 +55,10 @@
       "types": "./src/components/RangeSelect/RangeSelect.tsx",
       "default": "./src/components/RangeSelect/RangeSelect.tsx"
     },
+    "./copy-button/state": {
+      "types": "./src/components/CopyButton/copyState.ts",
+      "default": "./src/components/CopyButton/copyState.ts"
+    },
     "./copy-button": {
       "types": "./src/components/CopyButton/CopyButton.tsx",
       "default": "./src/components/CopyButton/CopyButton.tsx"
@@ -66,6 +70,10 @@
     "./select": {
       "types": "./src/components/Select/Select.tsx",
       "default": "./src/components/Select/Select.tsx"
+    },
+    "./toast/feedback": {
+      "types": "./src/components/Toast/toastFeedback.ts",
+      "default": "./src/components/Toast/toastFeedback.ts"
     },
     "./toast": {
       "types": "./src/components/Toast/Toast.tsx",
@@ -150,6 +158,10 @@
     "./mobile": {
       "types": "./src/mobile/index.ts",
       "default": "./src/mobile/index.ts"
+    },
+    "./shell/shortcuts": {
+      "types": "./src/components/Shell/shortcuts.ts",
+      "default": "./src/components/Shell/shortcuts.ts"
     },
     "./shell": {
       "types": "./src/components/Shell/index.ts",
