@@ -105,12 +105,33 @@ describe("studia-ui/shell", () => {
     ));
 
     expect(html).toContain("st-sidebar-floating");
+    expect(html).toContain("st-sidebar-spacer");
+    expect(html).toContain("md:fixed");
+    expect(html).toContain("overscroll-contain");
+    expect(html).not.toContain("md:sticky");
     expect(html).toContain("Daguan");
     expect(html).toContain("12");
     expect(html).toContain("st-sidebar-panel-stage");
     expect(html).toContain("st-settings-nav-tabs");
     expect(html).toContain('data-settings-section="Schedule"');
     expect(html).toContain('data-settings-row="Exam date"');
+
+    const inlineHtml = renderToString(() => (
+      <StudiaProvider platform="desktop">
+        <SidebarShell
+          collapsed={false}
+          onCollapsedChange={() => {}}
+          brand={<span>D</span>}
+          title="Daguan"
+          fixed={false}
+        >
+          <SidebarNavItem href="#/" label="Home" icon={<span>H</span>} active />
+        </SidebarShell>
+      </StudiaProvider>
+    ));
+    expect(inlineHtml).toContain("st-sidebar-floating");
+    expect(inlineHtml).not.toContain("st-sidebar-spacer");
+    expect(inlineHtml).not.toContain("md:fixed");
   });
 
   it("renders searchable sections and distinct same-title rows from a single declaration", () => {

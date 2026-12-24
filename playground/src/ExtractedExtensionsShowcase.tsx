@@ -78,7 +78,7 @@ export function ShellPrimitivesExample() {
           onCollapsedChange={setRail}
           brand={<span class="text-xs font-semibold">S</span>}
           title="Studia"
-          class="md:static! md:my-2! md:h-auto!"
+          fixed={false}
         >
           <SidebarNavItem
             label={t("Home", "学习首页")}

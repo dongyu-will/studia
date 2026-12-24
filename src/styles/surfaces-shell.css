@@ -234,7 +234,8 @@
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .st-sidebar-floating {
+    .st-sidebar-floating,
+    .st-sidebar-spacer {
       transition: width var(--st-motion-disclosure) var(--st-ease-disclosure);
     }
 

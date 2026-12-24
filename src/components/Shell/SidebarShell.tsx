@@ -65,6 +65,8 @@ export interface SidebarShellProps {
   expandedWidth?: number;
   railWidth?: number;
   navAriaLabel?: string;
+  /** Anchor the desktop sidebar fixed to the viewport with a flow spacer (default `true`). Set `false` for inline previews. */
+  fixed?: boolean;
   class?: JSX.HTMLAttributes<HTMLElement>["class"];
 }
 
@@ -73,6 +75,7 @@ export function SidebarShell(props: SidebarShellProps) {
   const expandedWidth = () => props.expandedWidth ?? 224;
   const railWidth = () => props.railWidth ?? 56;
   const panelWidth = () => props.panelWidth ?? 256;
+  const isFixed = () => props.fixed !== false;
   const hasPanel = () => props.panel !== undefined && props.panel !== null;
   const isPanelActive = () => hasPanel() && Boolean(props.panelOpen);
   const isRailMode = () => props.collapsed || isPanelActive();
@@ -102,157 +105,167 @@ export function SidebarShell(props: SidebarShellProps) {
   }
 
   return (
-    <aside
-      data-panel={isPanelActive() ? "" : undefined}
-      data-floating-panel={isFloatingPanel() ? "" : undefined}
-      data-collapsed={props.collapsed ? "" : undefined}
-      data-rail={isRailMode() ? "" : undefined}
-      style={{
-        "--st-sidebar-width": `${sidebarWidth()}px`,
-        "--st-sidebar-panel-width": `${panelWidth()}px`,
-        "--st-sidebar-visual-width": `${sidebarVisualWidth()}px`,
-      }}
-      class={[
-        "st-sidebar-floating flex w-full shrink-0 flex-col border-b border-st-separator md:w-[var(--st-sidebar-width)] md:sticky md:top-2.5 md:my-2.5 md:ml-2.5 md:h-[calc(100dvh-1.25rem)] md:z-[25] md:rounded-2xl md:border-0",
-        props.class,
-      ]}
-    >
-      <div class="st-sidebar-shell relative flex min-h-0 flex-1 overflow-clip rounded-[inherit]">
-        <div class="st-sidebar-nav-pane flex min-h-0 shrink-0 flex-col overflow-x-hidden">
-          <div class="st-sidebar-main flex min-h-0 flex-1 flex-col gap-3.5 overflow-x-hidden overflow-y-auto px-2 py-3">
-            <div class="relative flex h-8 shrink-0 items-center pl-[7px] [@media(pointer:coarse)]:h-11">
-              <div
-                class="mr-9 flex min-w-0 items-center gap-[7px] overflow-hidden"
-                aria-hidden={isRailMode() ? "true" : "false"}
-              >
+    <>
+      <Show when={isFixed()}>
+        <div
+          aria-hidden="true"
+          style={{ "--st-sidebar-width": `${sidebarWidth()}px` }}
+          class="st-sidebar-spacer pointer-events-none hidden shrink-0 md:ml-2.5 md:block md:w-[var(--st-sidebar-width)]"
+        />
+      </Show>
+      <aside
+        data-panel={isPanelActive() ? "" : undefined}
+        data-floating-panel={isFloatingPanel() ? "" : undefined}
+        data-collapsed={props.collapsed ? "" : undefined}
+        data-rail={isRailMode() ? "" : undefined}
+        style={{
+          "--st-sidebar-width": `${sidebarWidth()}px`,
+          "--st-sidebar-panel-width": `${panelWidth()}px`,
+          "--st-sidebar-visual-width": `${sidebarVisualWidth()}px`,
+        }}
+        class={[
+          "st-sidebar-floating flex w-full shrink-0 flex-col border-b border-st-separator md:w-[var(--st-sidebar-width)] md:rounded-2xl md:border-0",
+          isFixed() ? "md:fixed md:inset-y-2.5 md:left-2.5 md:z-[25]" : "md:my-2 md:ml-2.5",
+          props.class,
+        ]}
+      >
+        <div class="st-sidebar-shell relative flex min-h-0 flex-1 overflow-clip rounded-[inherit]">
+          <div class="st-sidebar-nav-pane flex min-h-0 shrink-0 flex-col overflow-x-hidden">
+            <div class="st-sidebar-main flex min-h-0 flex-1 flex-col gap-3.5 overflow-x-hidden overflow-y-auto overscroll-contain px-2 py-3">
+              <div class="relative flex h-8 shrink-0 items-center pl-[7px] [@media(pointer:coarse)]:h-11">
                 <div
-                  class={[
-                    "st-app-icon flex size-6.5 shrink-0 items-center justify-center rounded-[7px] text-st-on-accent",
-                    isRailMode() ? "invisible" : "",
-                  ]}
-                  aria-hidden="true"
+                  class="mr-9 flex min-w-0 items-center gap-[7px] overflow-hidden"
+                  aria-hidden={isRailMode() ? "true" : "false"}
                 >
-                  {props.brand}
+                  <div
+                    class={[
+                      "st-app-icon flex size-6.5 shrink-0 items-center justify-center rounded-[7px] text-st-on-accent",
+                      isRailMode() ? "invisible" : "",
+                    ]}
+                    aria-hidden="true"
+                  >
+                    {props.brand}
+                  </div>
+                  <span class="st-sidebar-caption whitespace-nowrap text-sm font-semibold tracking-[-0.015em] text-st-foreground">
+                    {props.title}
+                  </span>
+                  <Show when={props.brandBadge}>
+                    <span class="st-sidebar-caption shrink-0">{props.brandBadge}</span>
+                  </Show>
                 </div>
-                <span class="st-sidebar-caption whitespace-nowrap text-sm font-semibold tracking-[-0.015em] text-st-foreground">
-                  {props.title}
-                </span>
-                <Show when={props.brandBadge}>
-                  <span class="st-sidebar-caption shrink-0">{props.brandBadge}</span>
+
+                <HintTooltip
+                  label={toggleLabel()}
+                  side="right"
+                  onPress={handleToggleCollapsed}
+                  render={(tp) => (
+                    <Button
+                      {...tp}
+                      variant="ghost"
+                      size="sm"
+                      iconOnly
+                      aria-label={toggleLabel()}
+                      aria-expanded={isRailMode() ? "false" : "true"}
+                      class={[
+                        "absolute! shrink-0 rounded-lg text-st-subtle-foreground hover:text-st-foreground [@media(pointer:coarse)]:h-11",
+                        isRailMode()
+                          ? "st-brand-toggle left-0 w-10!"
+                          : "right-0 [@media(pointer:coarse)]:w-11",
+                      ]}
+                    >
+                      <Show when={isRailMode()} fallback={<DefaultSidebarToggleIcon />}>
+                        <span
+                          class="st-brand-icon st-app-icon flex size-6.5 shrink-0 items-center justify-center rounded-[7px] text-st-on-accent"
+                          aria-hidden="true"
+                        >
+                          {props.brand}
+                        </span>
+                        <span
+                          class="st-brand-expand-icon pointer-events-none absolute inset-0 flex items-center justify-center text-st-muted"
+                          aria-hidden="true"
+                        >
+                          <DefaultSidebarToggleIcon />
+                        </span>
+                      </Show>
+                    </Button>
+                  )}
+                />
+              </div>
+
+              <Show when={props.headerExtra}>
+                <div
+                  aria-hidden={isRailMode() ? "true" : undefined}
+                  class={["st-sidebar-caption shrink-0 px-0.5", isRailMode() ? "hidden" : ""]}
+                >
+                  {props.headerExtra}
+                </div>
+              </Show>
+
+              <nav aria-label={props.navAriaLabel ?? "主导航"} class="flex flex-col gap-3.5">
+                <div class="flex flex-col gap-1">{props.children}</div>
+                <Show when={props.secondary}>
+                  <div class="flex flex-col gap-1 border-t border-st-separator/75 pt-3">
+                    {props.secondary}
+                  </div>
+                </Show>
+              </nav>
+            </div>
+
+            <Show when={props.footer || props.footerActions}>
+              <div
+                class="st-sidebar-footer relative flex shrink-0 items-center pb-3 pl-2"
+                data-actions={String(props.footerActionsCount ?? 0)}
+              >
+                {props.footer}
+                <Show when={props.footerActions}>
+                  <div class="st-sidebar-actions absolute flex items-center">
+                    {props.footerActions}
+                  </div>
                 </Show>
               </div>
-
-              <HintTooltip
-                label={toggleLabel()}
-                side="right"
-                onPress={handleToggleCollapsed}
-                render={(tp) => (
-                  <Button
-                    {...tp}
-                    variant="ghost"
-                    size="sm"
-                    iconOnly
-                    aria-label={toggleLabel()}
-                    aria-expanded={isRailMode() ? "false" : "true"}
-                    class={[
-                      "absolute! shrink-0 rounded-lg text-st-subtle-foreground hover:text-st-foreground [@media(pointer:coarse)]:h-11",
-                      isRailMode()
-                        ? "st-brand-toggle left-0 w-10!"
-                        : "right-0 [@media(pointer:coarse)]:w-11",
-                    ]}
-                  >
-                    <Show when={isRailMode()} fallback={<DefaultSidebarToggleIcon />}>
-                      <span
-                        class="st-brand-icon st-app-icon flex size-6.5 shrink-0 items-center justify-center rounded-[7px] text-st-on-accent"
-                        aria-hidden="true"
-                      >
-                        {props.brand}
-                      </span>
-                      <span
-                        class="st-brand-expand-icon pointer-events-none absolute inset-0 flex items-center justify-center text-st-muted"
-                        aria-hidden="true"
-                      >
-                        <DefaultSidebarToggleIcon />
-                      </span>
-                    </Show>
-                  </Button>
-                )}
-              />
-            </div>
-
-            <Show when={props.headerExtra}>
-              <div
-                aria-hidden={isRailMode() ? "true" : undefined}
-                class={["st-sidebar-caption shrink-0 px-0.5", isRailMode() ? "hidden" : ""]}
-              >
-                {props.headerExtra}
-              </div>
             </Show>
-
-            <nav aria-label={props.navAriaLabel ?? "主导航"} class="flex flex-col gap-3.5">
-              <div class="flex flex-col gap-1">{props.children}</div>
-              <Show when={props.secondary}>
-                <div class="flex flex-col gap-1 border-t border-st-separator/75 pt-3">
-                  {props.secondary}
-                </div>
-              </Show>
-            </nav>
           </div>
+        </div>
 
-          <Show when={props.footer || props.footerActions}>
+        <Show when={hasPanel()}>
+          <div class="st-sidebar-panel-stage">
             <div
-              class="st-sidebar-footer relative flex shrink-0 items-center pb-3 pl-2"
-              data-actions={String(props.footerActionsCount ?? 0)}
+              class="st-sidebar-panel-pane flex min-h-0 flex-col overflow-clip"
+              inert={!isPanelActive()}
+              aria-hidden={!isPanelActive() ? "true" : undefined}
             >
-              {props.footer}
-              <Show when={props.footerActions}>
-                <div class="st-sidebar-actions absolute flex items-center">
-                  {props.footerActions}
-                </div>
-              </Show>
+              {props.panel}
             </div>
-          </Show>
-        </div>
-      </div>
-
-      <Show when={hasPanel()}>
-        <div class="st-sidebar-panel-stage">
-          <div
-            class="st-sidebar-panel-pane flex min-h-0 flex-col overflow-clip"
-            inert={!isPanelActive()}
-            aria-hidden={!isPanelActive() ? "true" : undefined}
-          >
-            {props.panel}
           </div>
-        </div>
-      </Show>
+        </Show>
 
-      <Show when={hasPanel() && props.onPanelOpenChange}>
-        <div class="st-sidebar-panel-toggle absolute top-1/2 z-10 flex">
-          <HintTooltip
-            label={panelToggleAria()}
-            side="right"
-            onPress={() => props.onPanelOpenChange?.(!isPanelActive())}
-            render={(tp) => (
-              <Button
-                {...tp}
-                variant={props.panelToggleHighlight ? "primary" : "secondary"}
-                size="xs"
-                iconOnly
-                aria-label={panelToggleAria()}
-                aria-expanded={isPanelActive() ? "true" : "false"}
-                class={[
-                  "size-6.5! min-w-0! rounded-full! p-0! [@media(pointer:coarse)]:size-8!",
-                  props.panelToggleHighlight ? "" : "text-st-muted hover:text-st-foreground",
-                ]}
-              >
-                <DefaultChevronRightIcon open={isPanelActive()} />
-              </Button>
-            )}
-          />
-        </div>
-      </Show>
-    </aside>
+        <Show when={hasPanel() && props.onPanelOpenChange}>
+          <div class="st-sidebar-panel-toggle absolute top-1/2 z-10 flex">
+            <HintTooltip
+              label={panelToggleAria()}
+              side="right"
+              onPress={() => props.onPanelOpenChange?.(!isPanelActive())}
+              render={(tp) => (
+                <Button
+                  {...tp}
+                  variant={props.panelToggleHighlight ? "primary" : "secondary"}
+                  size="xs"
+                  iconOnly
+                  aria-label={panelToggleAria()}
+                  aria-expanded={isPanelActive() ? "true" : "false"}
+                  class={[
+                    "size-6.5! min-w-0! rounded-full! p-0! [@media(pointer:coarse)]:size-8!",
+                    props.panelToggleHighlight ? "" : "text-st-muted hover:text-st-foreground",
+                  ]}
+                >
+                  <DefaultChevronRightIcon open={isPanelActive()} />
+                </Button>
+              )}
+            />
+          </div>
+        </Show>
+      </aside>
+    </>
   );
 }
 

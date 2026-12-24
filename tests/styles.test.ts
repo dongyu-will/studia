@@ -136,6 +136,7 @@ describe("extracted stylesheet architecture & token integrity", () => {
       ".st-plain-button",
       ".st-nav-item",
       ".st-sidebar-floating",
+      ".st-sidebar-spacer",
       ".st-settings-nav-tabs",
       ".st-app-icon",
       ".st-brand-toggle",
