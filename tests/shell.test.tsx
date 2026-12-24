@@ -106,6 +106,7 @@ describe("studia-ui/shell", () => {
 
     expect(html).toContain("st-sidebar-floating");
     expect(html).toContain("st-sidebar-spacer");
+    expect(html).toContain("--st-sidebar-rail-width:56px");
     expect(html).toContain("md:fixed");
     expect(html).toContain("overscroll-contain");
     expect(html).not.toContain("md:sticky");
@@ -123,6 +124,7 @@ describe("studia-ui/shell", () => {
           onCollapsedChange={() => {}}
           brand={<span>D</span>}
           title="Daguan"
+          railWidth={64}
           fixed={false}
         >
           <SidebarNavItem href="#/" label="Home" icon={<span>H</span>} active />
@@ -130,6 +132,7 @@ describe("studia-ui/shell", () => {
       </StudiaProvider>
     ));
     expect(inlineHtml).toContain("st-sidebar-floating");
+    expect(inlineHtml).toContain("--st-sidebar-rail-width:64px");
     expect(inlineHtml).not.toContain("st-sidebar-spacer");
     expect(inlineHtml).not.toContain("md:fixed");
   });

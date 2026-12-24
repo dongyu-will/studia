@@ -54,6 +54,7 @@ const RUNTIME_OR_OPTIONAL_ST_VARS = new Set([
   "--st-segmented-highlight",
   "--st-segmented-px",
   "--st-sidebar-panel-width",
+  "--st-sidebar-rail-width",
   "--st-sidebar-visual-width",
   "--st-sidebar-width",
 ]);
@@ -378,6 +379,28 @@ describe("extracted stylesheet architecture & token integrity", () => {
     );
     expect(mobileCss).toMatch(
       /\.st-toast-region-mobile\[data-side="bottom"\]\s*\{[^}]*var\(--st-mobile-toast-bottom/,
+    );
+    expect(surfacesCss).toMatch(
+      /\.st-sidebar-floating \.st-sidebar-footer\s*\{[^}]*padding-top var\(--st-motion-disclosure\) var\(--st-ease-disclosure\),[^}]*padding-right var\(--st-motion-disclosure\) var\(--st-ease-disclosure\);/,
+    );
+    expect(surfacesCss).toContain("var(--st-sidebar-rail-width, 56px)");
+    expect(surfacesCss).toMatch(
+      /\.st-expandable-search\s*\{[^}]*padding-inline-end 240ms cubic-bezier\(0\.2, 0, 0, 1\)/,
+    );
+    expect(surfacesCss).toMatch(
+      /\.st-expandable-search\[data-expanded="false"\]\s*\{[^}]*padding-inline-end 180ms ease-out/,
+    );
+    expect(materialsCss).not.toMatch(
+      /\.st-select-content\[data-presentation="popover"\][^{]*\{[^}]*transform:\s*scale\(0\.96\)/,
+    );
+    expect(materialsCss).toMatch(
+      /\.st-select-content\[data-presentation="popover"\]\[data-starting-style\]\s*\{[^}]*scale:\s*0\.96;/,
+    );
+    expect(materialsCss).toMatch(
+      /\.st-select-content\[data-presentation="sheet"\]\[data-starting-style\]\s*\{[^}]*scale:\s*1;[^}]*translate:\s*0 1rem;/,
+    );
+    expect(readStyle("base.css")).toMatch(
+      /@media \(prefers-reduced-motion: no-preference\)\s*\{[\s\S]*?\.st-interactive\[data-st-pressed="true"\]:not\(\[data-disabled\]\):not\(\[data-pending\]\)\s*\{\s*transform:\s*scale\(1\.015\);/,
     );
   });
 });

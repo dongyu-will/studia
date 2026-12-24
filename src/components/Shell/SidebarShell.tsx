@@ -120,6 +120,7 @@ export function SidebarShell(props: SidebarShellProps) {
         data-rail={isRailMode() ? "" : undefined}
         style={{
           "--st-sidebar-width": `${sidebarWidth()}px`,
+          "--st-sidebar-rail-width": `${railWidth()}px`,
           "--st-sidebar-panel-width": `${panelWidth()}px`,
           "--st-sidebar-visual-width": `${sidebarVisualWidth()}px`,
         }}

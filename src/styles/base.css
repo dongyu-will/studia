@@ -86,8 +86,14 @@
     transition: opacity var(--st-motion-enter) var(--st-ease-state);
   }
 
-  .st-interactive[data-st-pressed="true"]:not([data-disabled]):not([data-pending]) {
-    transform: scale(1.015);
+  @media (prefers-reduced-motion: no-preference) {
+    .st-interactive {
+      transition: transform var(--st-motion-hover) cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .st-interactive[data-st-pressed="true"]:not([data-disabled]):not([data-pending]) {
+      transform: scale(1.015);
+    }
   }
 
   .st-interactive[data-st-pressed="true"]:not([data-disabled]):not([data-pending])::after {
