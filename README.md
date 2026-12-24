@@ -1,6 +1,6 @@
 # Studia — UI and study tools for Solid
 
-Studia provides 35 adaptive UI primitives along with dedicated dashboard cards, study tools, and feature icons for SolidJS 2. Generic headless primitives (`Checkbox`, `Accordion`, `Tabs`, `Command`, `DatePicker`, etc.) can be used directly from `@ui-sdk/solid` with `studia-ui/ui-sdk.css`. Use the same API for compact desktop controls and touch-friendly mobile layouts, and choose a theme, an accent color and a surface material for each part of your app.
+Studia provides 34 adaptive UI primitives along with dedicated dashboard cards, study tools, and feature icons for SolidJS 2. Generic headless primitives (`Checkbox`, `Accordion`, `Tabs`, `Command`, `DatePicker`, etc.) can be used directly from `@ui-sdk/solid` with `studia-ui/ui-sdk.css`. Use the same API for compact desktop controls and touch-friendly mobile layouts, and choose a theme, an accent color and a surface material for each part of your app.
 
 [Playground](https://dongyu-will.github.io/studia/) · [Component exports](src/components/index.ts) · [Design guidelines](DESIGN.md)
 
@@ -272,7 +272,7 @@ import { IsometricHeatmap } from "studia-ui/cards";
 Supply unique day IDs or dates. Drag to rotate, Shift-drag to pan, use the wheel or +/− to zoom and 0 to reset. Touch users can pan after zooming in. Arrow keys skip disabled days, Home/End move to the first/last enabled day and Enter/Space select. Localize the toolbar with `resetViewLabel`, `zoomInLabel` and `zoomOutLabel`.
 
 
-Use `studia-ui/cards` to render individual cards on desktop or mobile. The module includes ten templates, the four-slot `CardLayoutCustomizer` and the [desktop grid editor](#desktop-dashboard). The full Tailwind entry includes all card styles. For modular builds, add `studia-ui/cards.css` after `studia-ui/core.css`.
+Use `studia-ui/cards` to render individual cards on desktop or mobile. The module includes ten templates and the [desktop grid editor](#desktop-dashboard). The full Tailwind entry includes all card styles. For modular builds, add `studia-ui/cards.css` after `studia-ui/core.css`.
 
 ```tsx
 import { MetricCard, ProgressBreakdownCard } from "studia-ui/cards";

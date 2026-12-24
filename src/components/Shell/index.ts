@@ -22,6 +22,16 @@ export {
   type SidebarNavItemProps,
   type SidebarShellProps,
 } from "./SidebarShell";
+export {
+  isSingleKeyShortcut,
+  ShortcutHintChip,
+  ShortcutsDialog,
+  type ShortcutGroup,
+  type ShortcutHintChipProps,
+  type ShortcutItem,
+  type ShortcutsDialogLabels,
+  type ShortcutsDialogProps,
+} from "./ShortcutsDialog";
 export { STATUS_DOT_TONES, StatusDot, type StatusDotProps, type StatusTone } from "./StatusDot";
 export {
   SurfaceCard,

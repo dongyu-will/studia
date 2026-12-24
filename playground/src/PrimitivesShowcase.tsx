@@ -22,14 +22,10 @@ import {
   SplitPaneHandle,
   SplitPanePanel,
   ToolbarButton,
-  TransferBoard,
-  TransferBoardItem,
-  TransferBoardList,
   TruncatedTextTooltip,
   type FilterSection,
   type GraphCanvasApi,
   type GridCell,
-  type TransferLists,
 } from "studia-ui";
 import {
   ScratchpadSurface,
@@ -301,69 +297,6 @@ export function HeatmapGridExample() {
           )}
         </For>
       </HeatmapGrid>
-    </div>
-  );
-}
-
-export function TransferBoardExample() {
-  const [lists, setLists] = createSignal<TransferLists>({
-    queue: ["limits", "series"],
-    done: ["integrals"],
-  });
-
-  const labels = (): Record<string, string> => ({
-    limits: t("Limits & Continuity", "极限与连续"),
-    series: t("Power Series", "幂级数展开"),
-    integrals: t("Definite Integrals", "定积分计算"),
-  });
-
-  const columnTitles = (): Record<string, string> => ({
-    queue: t("To review", "待复习"),
-    done: t("Reviewed", "已完成"),
-  });
-
-  return (
-    <div class="flex flex-col gap-2.5">
-      <span class="text-xs text-st-muted">
-        {t(
-          "Drag cards or press Space + Arrow keys to transfer across columns.",
-          "拖拽卡片，或聚焦后按空格键配合方向键跨栏移动。",
-        )}
-      </span>
-      <TransferBoard
-        lists={lists()}
-        order={["queue", "done"]}
-        label={(k) => labels()[k]}
-        listLabel={(l) => columnTitles()[l]}
-        onTransfer={(next) => setLists(next)}
-        class="grid gap-3 sm:grid-cols-2"
-      >
-        <For each={["queue", "done"]}>
-          {(col) => (
-            <TransferBoardList
-              value={col}
-              class="flex min-h-24 flex-col gap-1.5 rounded-xl border border-st-separator bg-st-background p-2.5"
-            >
-              <div class="flex items-center justify-between px-1 text-xs font-semibold text-st-foreground">
-                <span>{columnTitles()[col]}</span>
-                <span class="tabular-nums text-st-subtle-foreground">
-                  {(lists()[col] ?? []).length}
-                </span>
-              </div>
-              <For each={lists()[col] ?? []}>
-                {(itemKey) => (
-                  <TransferBoardItem
-                    value={itemKey}
-                    class="st-focus-ring cursor-grab rounded-lg border border-st-separator bg-st-surface px-2.5 py-2 text-xs font-medium text-st-foreground shadow-xs data-[dragging]:opacity-40 data-[moving]:ring-2 data-[moving]:ring-st-focus"
-                  >
-                    {labels()[itemKey] ?? itemKey}
-                  </TransferBoardItem>
-                )}
-              </For>
-            </TransferBoardList>
-          )}
-        </For>
-      </TransferBoard>
     </div>
   );
 }

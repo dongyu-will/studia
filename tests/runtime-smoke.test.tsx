@@ -68,14 +68,15 @@ describe("runtime barrel entrypoint smoke tests", () => {
     expect(typeof StudiaCards.QuickSearchCard).toBe("function");
     expect(typeof StudiaCards.CalloutCard).toBe("function");
     expect(typeof StudiaCards.PomodoroCard).toBe("function");
+    expect(typeof StudiaCards.PomodoroMiniRing).toBe("function");
+    expect(typeof StudiaCards.PomodoroSidebarBar).toBe("function");
+    expect(typeof StudiaCards.PomodoroHeaderControl).toBe("function");
     expect(typeof StudiaCards.ActivityHeatmapCard).toBe("function");
     expect(typeof StudiaCards.TrendCard).toBe("function");
     expect(typeof StudiaCards.QuickNoteCard).toBe("function");
     expect(typeof StudiaCards.ChecklistCard).toBe("function");
     expect(typeof StudiaCards.CardSettingsDialog).toBe("function");
     expect(typeof StudiaCards.CardSettingsField).toBe("function");
-    expect(typeof StudiaCards.CardLayoutCustomizer).toBe("function");
-    expect(typeof StudiaCards.CardLayoutCustomizerDialog).toBe("function");
     expect(typeof StudiaCards.computeProgressSegments).toBe("function");
     expect(typeof StudiaCards.computeItemPercent).toBe("function");
     expect(typeof StudiaCards.computeCountdownDays).toBe("function");
@@ -85,11 +86,6 @@ describe("runtime barrel entrypoint smoke tests", () => {
     expect(typeof StudiaCards.computeChecklistStats).toBe("function");
     expect(typeof StudiaCards.sliceActionListItems).toBe("function");
     expect(typeof StudiaCards.normalizeQuickSearchChip).toBe("function");
-    expect(typeof StudiaCards.moveCardField).toBe("function");
-    expect(typeof StudiaCards.toggleCardField).toBe("function");
-    expect(typeof StudiaCards.sanitizeCardSlotLayout).toBe("function");
-    expect(typeof StudiaCards.resolveActiveCardPreset).toBe("function");
-    expect(typeof StudiaCards.getHiddenCardFields).toBe("function");
 
     expect(typeof StudiaOptics.evaluateOpticsSupport).toBe("function");
     expect(typeof StudiaOptics.computeLiquidGlassSample).toBe("function");
@@ -376,8 +372,8 @@ describe("runtime barrel entrypoint smoke tests", () => {
     expect(StudiaCore).not.toHaveProperty("ActionListCard");
     expect(StudiaCore).not.toHaveProperty("QuickSearchCard");
     expect(StudiaCore).not.toHaveProperty("CalloutCard");
-    expect(StudiaCore).not.toHaveProperty("CardLayoutCustomizer");
-    expect(StudiaCore).not.toHaveProperty("CardLayoutCustomizerDialog");
+    expect(StudiaCore).not.toHaveProperty("ScratchpadSurface");
+    expect(StudiaCore).not.toHaveProperty("TransferBoard");
   });
 
   it("renders StudiaProvider, every portaled overlay part, and study components with consistent scope attrs", () => {

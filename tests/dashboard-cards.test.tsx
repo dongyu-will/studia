@@ -12,8 +12,6 @@ import {
   canPlaceBentoRect,
   CARD_GRID_SIZES,
   CalloutCard,
-  CardLayoutCustomizer,
-  CardLayoutCustomizerDialog,
   CardSettingsDialog,
   CardSettingsField,
   ChecklistCard,
@@ -33,10 +31,8 @@ import {
   computeTrendGeometry,
   createBentoGridEditor,
   findFirstAvailableBentoSlot,
-  getHiddenCardFields,
   METRIC_LAYOUTS,
   MetricCard,
-  moveCardField,
   normalizeQuickSearchChip,
   nudgeBentoItem,
   parseActionListLayout,
@@ -45,28 +41,16 @@ import {
   QuickNoteCard,
   QuickSearchCard,
   reorderBentoItem,
-  resolveActiveCardPreset,
   resolveBentoGridPlacement,
   resolveActivityHeatmapGap,
-  sanitizeCardSlotLayout,
   sliceActionListItems,
-  toggleCardField,
   TREND_LAYOUTS,
   TrendCard,
   type BentoGridConfig,
   type BentoGridItem,
   type BentoWidgetCategory,
   type BentoWidgetSpec,
-  type CardLayoutField,
-  type CardLayoutPreset,
-  type CardSlotLayout,
 } from "../src/cards/index";
-import {
-  computeHorizontalDropIndex,
-  TransferBoard,
-  TransferBoardItem,
-  TransferBoardList,
-} from "../src/components/TransferBoard/TransferBoard";
 import { StudiaProvider } from "../src/index";
 
 function renderInProvider(
@@ -682,146 +666,6 @@ describe("first-screen data card SSR across desktop & mobile", () => {
       expect(directClickDialogHtml).toContain("Direct settings");
     },
   );
-});
-
-describe("card layout customizer pure helpers & SSR", () => {
-  type TestField = "index" | "source" | "note" | "answer" | "mastery";
-  const fields: readonly CardLayoutField<TestField>[] = [
-    { id: "index", label: "Index", defaultSlot: "topLeft" },
-    { id: "source", label: "Source", defaultSlot: "topLeft" },
-    { id: "note", label: "Notes", defaultSlot: "bottomLeft" },
-    { id: "answer", label: "Answer", defaultSlot: "bottomLeft" },
-    { id: "mastery", label: "Mastery", shortLabel: "Mastery", defaultSlot: "bottomRight" },
-  ];
-  const baseLayout: CardSlotLayout<TestField> = {
-    topLeft: ["index", "source"],
-    topRight: [],
-    bottomLeft: ["answer"],
-    bottomRight: ["mastery"],
-  };
-  const presets: readonly CardLayoutPreset<TestField>[] = [
-    { id: "standard", label: "Standard", layout: baseLayout },
-    {
-      id: "minimal",
-      label: "Minimal",
-      layout: { topLeft: ["index"], topRight: [], bottomLeft: [], bottomRight: [] },
-    },
-  ];
-
-  it("moves, toggles, detects hidden fields, resolves presets, and sanitizes layouts", () => {
-    const movedLeft = moveCardField(baseLayout, "source", "topLeft", 0);
-    expect(movedLeft.topLeft).toEqual(["source", "index"]);
-
-    const movedRight = moveCardField(movedLeft, "source", "topLeft", 1);
-    expect(movedRight.topLeft).toEqual(["index", "source"]);
-
-    const crossSlot = moveCardField(baseLayout, "answer", "topRight");
-    expect(crossSlot.bottomLeft).toEqual([]);
-    expect(crossSlot.topRight).toEqual(["answer"]);
-
-    const hiddenNote = getHiddenCardFields(baseLayout, fields);
-    expect(hiddenNote.map((f) => f.id)).toEqual(["note"]);
-
-    const hiddenAfterToggle = toggleCardField(baseLayout, "source", fields);
-    expect(hiddenAfterToggle.topLeft).toEqual(["index"]);
-    const restoredToRemembered = toggleCardField(hiddenAfterToggle, "source", fields, "topRight");
-    expect(restoredToRemembered.topRight).toEqual(["source"]);
-    const restoredToDefault = toggleCardField(baseLayout, "note", fields);
-    expect(restoredToDefault.bottomLeft).toEqual(["answer", "note"]);
-
-    expect(resolveActiveCardPreset(baseLayout, presets)).toBe("standard");
-    expect(resolveActiveCardPreset(crossSlot, presets)).toBe("custom");
-
-    const validIds = new Set<TestField>(fields.map((f) => f.id));
-    expect(sanitizeCardSlotLayout("invalid", validIds, baseLayout)).toEqual(baseLayout);
-    expect(
-      sanitizeCardSlotLayout(
-        {
-          topLeft: ["index", "index", "unknown"],
-          topRight: [123, "source"],
-          bottomLeft: ["source"],
-        },
-        validIds,
-        baseLayout,
-      ),
-    ).toEqual({
-      topLeft: ["index"],
-      topRight: ["source"],
-      bottomLeft: [],
-      bottomRight: [],
-    });
-  });
-
-  it.each(["desktop", "mobile"] as const)(
-    "renders CardLayoutCustomizer and CardLayoutCustomizerDialog on %s",
-    (platform) => {
-      const emptyBottomLayout: CardSlotLayout<TestField> = {
-        topLeft: ["index", "source"],
-        topRight: [],
-        bottomLeft: [],
-        bottomRight: [],
-      };
-      const html = renderInProvider(platform, () => (
-        <CardLayoutCustomizer
-          layout={emptyBottomLayout}
-          onLayoutChange={() => {}}
-          fields={fields}
-          presets={presets}
-          defaultLayout={baseLayout}
-          pinnedTopRight
-        />
-      ));
-      expect(html).toContain('data-slot="card-layout-customizer"');
-      expect(html).toContain('data-card-slot="topLeft"');
-      expect(html).toContain('data-card-slot="topRight"');
-      expect(html).toContain('data-card-slot="bottomLeft"');
-      expect(html).toContain('data-card-slot="bottomRight"');
-      expect(html).toContain('data-card-slot="hidden"');
-      expect(html).not.toContain("st-card-slot-zone min-w-0");
-      expect(html).toContain("Standard");
-      expect(html).toContain("Minimal");
-      expect(html).toContain("Bottom slots are empty");
-
-      const dialogHtml = renderInProvider(platform, () => (
-        <CardLayoutCustomizerDialog
-          open
-          onOpenChange={() => {}}
-          layout={baseLayout}
-          onLayoutChange={() => {}}
-          fields={fields}
-          presets={presets}
-        />
-      ));
-      expect(dialogHtml).toContain("st-card-customizer-dialog");
-      expect(dialogHtml).not.toContain("st-dialog-anchored");
-      expect(dialogHtml).toContain("Customize card layout");
-      expect(dialogHtml).toContain("st-dialog-close-icon");
-    },
-  );
-
-  it("supports anchored opt-in, hiding dialog close button, and transfer customization props", () => {
-    const slotMemory = new Map<TestField, "topLeft" | "topRight" | "bottomLeft" | "bottomRight">([
-      ["note", "topRight"],
-    ]);
-    const customDialogHtml = renderInProvider("desktop", () => (
-      <CardLayoutCustomizerDialog
-        open
-        anchored
-        showCloseButton={false}
-        slotMemory={slotMemory}
-        ignoreSelector="[data-hide-field]"
-        formatTransferMessage={(msg) => `msg:${msg.type}`}
-        onOpenChange={() => {}}
-        layout={baseLayout}
-        onLayoutChange={() => {}}
-        fields={fields}
-        presets={presets}
-        labels={{ hiddenListLabel: "Hidden Pool" }}
-      />
-    ));
-    expect(customDialogHtml).toContain("st-dialog-anchored");
-    expect(customDialogHtml).not.toContain("st-dialog-close-icon");
-  });
 
   it("honors explicit columns={1} on ActionListCard and forwards native aria attributes on CalloutCard", () => {
     const html = renderInProvider("desktop", () => (
@@ -901,119 +745,6 @@ describe("card layout customizer pure helpers & SSR", () => {
     ));
     expect(btnCalloutHtml).toContain('aria-label="Open menu button"');
     expect(btnCalloutHtml).toContain('aria-haspopup="dialog"');
-  });
-
-  it("renders separate keyboard restore button on hidden chips and localized DialogClose", () => {
-    const html = renderInProvider("desktop", () => (
-      <CardLayoutCustomizerDialog
-        open
-        onOpenChange={() => {}}
-        layout={baseLayout}
-        onLayoutChange={() => {}}
-        fields={fields}
-        presets={presets}
-        labels={{
-          closeLabel: "Close editor",
-          showFieldAriaLabel: (name) => `Show ${name}`,
-        }}
-      />
-    ));
-
-    expect(html).toContain('data-hidden-field="note"');
-    expect(html).not.toMatch(/<div[^>]*data-hidden-field="note"[^>]*aria-label="Show Notes"/);
-    expect(html).toMatch(
-      /<button[^>]*data-transfer-ignore\b[^>]*data-restore-field="note"[^>]*aria-label="Show Notes"/,
-    );
-    expect(html).toContain('aria-label="Close editor"');
-    expect(html).toContain("st-dialog-close-icon");
-  });
-
-  it("computes 2D horizontal drop indices across single-row LTR/RTL and wrapped multi-row layouts", () => {
-    const singleRow = [
-      { top: 10, bottom: 36, left: 10, width: 60 },
-      { top: 10, bottom: 36, left: 78, width: 70 },
-      { top: 10, bottom: 36, left: 156, width: 64 },
-    ];
-    expect(computeHorizontalDropIndex(singleRow, 20, 22)).toBe(0);
-    expect(computeHorizontalDropIndex(singleRow, 60, 22)).toBe(1);
-    expect(computeHorizontalDropIndex(singleRow, 130, 22)).toBe(2);
-    expect(computeHorizontalDropIndex(singleRow, 210, 22)).toBe(3);
-
-    // Pointer vertically above or below a single horizontal row still computes X index.
-    expect(computeHorizontalDropIndex(singleRow, 130, 2)).toBe(2);
-    expect(computeHorizontalDropIndex(singleRow, 60, 80)).toBe(1);
-
-    // RTL ordering reverses visual midpoints.
-    expect(computeHorizontalDropIndex(singleRow, 210, 22, true)).toBe(0);
-    expect(computeHorizontalDropIndex(singleRow, 130, 22, true)).toBe(1);
-    expect(computeHorizontalDropIndex(singleRow, 20, 22, true)).toBe(3);
-
-    // Wrapped multi-row layout keeps earlier rows ahead of later rows.
-    const wrappedRows = [
-      { top: 10, bottom: 36, left: 10, width: 80 },
-      { top: 10, bottom: 36, left: 98, width: 80 },
-      { top: 44, bottom: 70, left: 10, width: 80 },
-    ];
-    expect(computeHorizontalDropIndex(wrappedRows, 160, 22)).toBe(2);
-    expect(computeHorizontalDropIndex(wrappedRows, 20, 56)).toBe(2);
-    expect(computeHorizontalDropIndex(wrappedRows, 80, 56)).toBe(3);
-
-    const boardHtml = renderInProvider("desktop", () => (
-      <TransferBoard orientation="horizontal" lists={{ topLeft: ["index", "source"] }}>
-        <TransferBoardList value="topLeft">
-          <TransferBoardItem value="index">Index</TransferBoardItem>
-          <TransferBoardItem value="source">Source</TransferBoardItem>
-        </TransferBoardList>
-      </TransferBoard>
-    ));
-    expect(boardHtml).toContain("Index");
-    expect(boardHtml).toContain("Source");
-  });
-
-  it('distinguishes a preset literally named "custom" and wraps pinnedTopRight in data-card-pinned', () => {
-    const customPresets: readonly CardLayoutPreset<TestField>[] = [
-      ...presets,
-      {
-        id: "custom",
-        label: "Custom Preset",
-        layout: {
-          topLeft: ["index"],
-          topRight: ["answer"],
-          bottomLeft: ["source"],
-          bottomRight: ["mastery"],
-        },
-      },
-    ];
-    const html = renderInProvider("desktop", () => (
-      <CardLayoutCustomizer
-        layout={customPresets[2].layout}
-        onLayoutChange={() => {}}
-        fields={fields}
-        presets={customPresets}
-        pinnedTopRight={<button type="button">Pinned Menu</button>}
-      />
-    ));
-    expect(html).toContain("data-card-pinned");
-    const customBtnMatch = /<button[^>]*data-preset-id="custom"[^>]*>/.exec(html);
-    expect(customBtnMatch).not.toBeNull();
-    expect(customBtnMatch![0]).toContain('aria-pressed="true"');
-
-    const unmatchedHtml = renderInProvider("desktop", () => (
-      <CardLayoutCustomizer
-        layout={{
-          topLeft: ["source", "index"],
-          topRight: [],
-          bottomLeft: ["answer"],
-          bottomRight: ["mastery"],
-        }}
-        onLayoutChange={() => {}}
-        fields={fields}
-        presets={customPresets}
-      />
-    ));
-    const unmatchedCustomBtn = /<button[^>]*data-preset-id="custom"[^>]*>/.exec(unmatchedHtml);
-    expect(unmatchedCustomBtn).not.toBeNull();
-    expect(unmatchedCustomBtn![0]).toContain('aria-pressed="false"');
   });
 });
 

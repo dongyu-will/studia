@@ -85,15 +85,15 @@ test.describe("playground routing, lazy chunks, search, theme & language", () =>
 
     const searchInput = dialog.getByRole("combobox", { name: "Search components" });
     await expect(searchInput).toBeFocused();
-    await searchInput.fill("Transfer");
+    await searchInput.fill("Heatmap");
 
-    const transferOption = dialog.getByRole("option", { name: /Transfer board/i }).first();
-    await expect(transferOption).toBeVisible();
-    await transferOption.click();
+    const heatmapOption = dialog.getByRole("option", { name: /Heatmap grid/i }).first();
+    await expect(heatmapOption).toBeVisible();
+    await heatmapOption.click();
 
     await expect(dialog).toBeHidden();
-    await expect(page).toHaveURL(/#\/components\/transfer-board$/);
-    await expect(page.getByRole("heading", { level: 1, name: /Transfer board/i })).toBeVisible();
+    await expect(page).toHaveURL(/#\/components\/heatmap-grid$/);
+    await expect(page.getByRole("heading", { level: 1, name: /Heatmap grid/i })).toBeVisible();
 
     tracker.assertNoErrors();
   });

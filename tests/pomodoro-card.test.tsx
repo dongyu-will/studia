@@ -5,6 +5,9 @@ import {
   createPomodoroTimer,
   formatPomodoroClock,
   PomodoroCard,
+  PomodoroHeaderControl,
+  PomodoroMiniRing,
+  PomodoroSidebarBar,
   type PomodoroPhaseCompleteEvent,
 } from "../src/cards/index";
 import { StudiaProvider } from "../src/index";
@@ -174,6 +177,88 @@ describe("PomodoroCard SSR rendering", () => {
       ));
       expect(plainHtml).toContain('data-surface="plain"');
       expect(plainHtml).not.toContain("st-surface ");
+    }
+  });
+
+  it("renders PomodoroMiniRing, PomodoroSidebarBar, and PomodoroHeaderControl across states", () => {
+    const idleTimer = createPomodoroTimer({ tickMs: 1000, playSound: () => {} });
+    try {
+      const hiddenBar = renderToString(() => (
+        <StudiaProvider>
+          <PomodoroSidebarBar controller={idleTimer} />
+        </StudiaProvider>
+      ));
+      expect(hiddenBar).not.toContain('role="timer"');
+
+      const hiddenHeader = renderToString(() => (
+        <StudiaProvider>
+          <PomodoroHeaderControl controller={idleTimer} />
+        </StudiaProvider>
+      ));
+      expect(hiddenHeader).not.toContain('role="timer"');
+
+      const forcedHrefBar = renderToString(() => (
+        <StudiaProvider>
+          <PomodoroSidebarBar controller={idleTimer} visible href="#/focus" />
+        </StudiaProvider>
+      ));
+      expect(forcedHrefBar).toContain('href="#/focus"');
+      expect(forcedHrefBar).toContain('role="timer"');
+      expect(forcedHrefBar).toContain('aria-label="重置番茄钟"');
+
+      const buttonBar = renderToString(() => (
+        <StudiaProvider>
+          <PomodoroSidebarBar controller={idleTimer} visible onOpen={() => {}} />
+        </StudiaProvider>
+      ));
+      expect(buttonBar).toContain("<button");
+      expect(buttonBar).not.toContain("<a ");
+
+      const collapsedBar = renderToString(() => (
+        <StudiaProvider>
+          <PomodoroSidebarBar controller={idleTimer} visible collapsed />
+        </StudiaProvider>
+      ));
+      expect(collapsedBar).not.toContain('role="timer"');
+      expect(collapsedBar).toContain("st-nav-item");
+
+      const ringHtml = renderToString(() => (
+        <StudiaProvider>
+          <PomodoroMiniRing progress={0.5} running isBreak />
+        </StudiaProvider>
+      ));
+      expect(ringHtml).toContain("text-st-success");
+
+      // Running hides the reset button in both expanded bar and header control.
+      idleTimer.start();
+      flush();
+      const runningBar = renderToString(() => (
+        <StudiaProvider>
+          <PomodoroSidebarBar controller={idleTimer} />
+        </StudiaProvider>
+      ));
+      expect(runningBar).toContain('role="timer"');
+      expect(runningBar).not.toContain('aria-label="重置番茄钟"');
+
+      const runningHeader = renderToString(() => (
+        <StudiaProvider>
+          <PomodoroHeaderControl controller={idleTimer} />
+        </StudiaProvider>
+      ));
+      expect(runningHeader).toContain('role="timer"');
+      expect(runningHeader).not.toContain('aria-label="重置番茄钟"');
+
+      // Paused shows reset button in both controls.
+      idleTimer.pause();
+      flush();
+      const pausedHeader = renderToString(() => (
+        <StudiaProvider>
+          <PomodoroHeaderControl controller={idleTimer} />
+        </StudiaProvider>
+      ));
+      expect(pausedHeader).toContain('aria-label="重置番茄钟"');
+    } finally {
+      idleTimer.dispose();
     }
   });
 });

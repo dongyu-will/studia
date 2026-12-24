@@ -38,9 +38,6 @@ const ActivityHeatmapCardExample = lazy(loadDashboardCards, {
 });
 const BentoGridEditorExample = lazy(loadDashboardCards, { export: "BentoGridEditorExample" });
 const CalloutCardExample = lazy(loadDashboardCards, { export: "CalloutCardExample" });
-const CardLayoutCustomizerExample = lazy(loadDashboardCards, {
-  export: "CardLayoutCustomizerExample",
-});
 const ChecklistCardExample = lazy(loadDashboardCards, { export: "ChecklistCardExample" });
 const MetricCardExample = lazy(loadDashboardCards, { export: "MetricCardExample" });
 const PomodoroCardExample = lazy(loadDashboardCards, { export: "PomodoroCardExample" });
@@ -89,7 +86,6 @@ const SelectionToolbarExample = lazy(loadPrimitivesShowcase, {
 });
 const SplitPaneExample = lazy(loadPrimitivesShowcase, { export: "SplitPaneExample" });
 const TooltipsExample = lazy(loadPrimitivesShowcase, { export: "TooltipsExample" });
-const TransferBoardExample = lazy(loadPrimitivesShowcase, { export: "TransferBoardExample" });
 
 const loadStylesShowcase = () => import("./StylesShowcase");
 const AnchoredDialogExample = lazy(loadStylesShowcase, { export: "AnchoredDialogExample" });
@@ -539,10 +535,6 @@ export function ComponentCatalog(props: {
           <HeatmapGridExample />
         </Example>
 
-        <Example id="transfer-board">
-          <TransferBoardExample />
-        </Example>
-
         <Example id="graph-canvas">
           <GraphCanvasExample />
         </Example>
@@ -623,10 +615,6 @@ export function ComponentCatalog(props: {
         </Example>
 
         {/* Layout editors */}
-        <Example id="card-layout-customizer">
-          <CardLayoutCustomizerExample />
-        </Example>
-
         <Example id="bento-grid-editor">
           <BentoGridEditorExample />
         </Example>

@@ -30,9 +30,6 @@ import {
   Tooltip,
   TooltipContent,
   toSelectionVirtualAnchor,
-  TransferBoard,
-  TransferBoardItem,
-  TransferBoardList,
   TruncatedTextTooltip,
   type FilterSection,
 } from "../src/index";
@@ -323,7 +320,7 @@ describe("extracted primitives pure logic & SSR", () => {
     expect(nativeDisabledTooltipHtml).not.toContain("aria-describedby");
   });
 
-  it("renders InlineEditableText, HeatmapGrid, TransferBoard, GraphCanvas, and SelectionFloatingToolbar", () => {
+  it("renders InlineEditableText, HeatmapGrid, GraphCanvas, and SelectionFloatingToolbar", () => {
     const html = renderInProvider(() => (
       <div>
         <InlineEditableText id="row-1" value="Linear Algebra" onCommit={() => {}} />
@@ -335,14 +332,6 @@ describe("extracted primitives pure logic & SSR", () => {
             1
           </HeatmapCell>
         </HeatmapGrid>
-        <TransferBoard lists={{ todo: ["a"], done: ["b"] }} aria-label="Board">
-          <TransferBoardList value="todo">
-            <TransferBoardItem value="a">Task A</TransferBoardItem>
-          </TransferBoardList>
-          <TransferBoardList value="done">
-            <TransferBoardItem value="b">Task B</TransferBoardItem>
-          </TransferBoardList>
-        </TransferBoard>
         <GraphCanvas aria-label="Concept graph" overlay={<span>HUD</span>}>
           <div data-graph-node="">Node 1</div>
         </GraphCanvas>
@@ -366,8 +355,6 @@ describe("extracted primitives pure logic & SSR", () => {
     expect(html).toContain("Linear Algebra");
     expect(html).toContain('role="grid"');
     expect(html).toContain('role="gridcell"');
-    expect(html).toContain("Task A");
-    expect(html).toContain("Task B");
     expect(html).toContain("Node 1");
     expect(html).toContain("HUD");
     expect(html).not.toContain(">Hidden<");
@@ -375,7 +362,7 @@ describe("extracted primitives pure logic & SSR", () => {
     expect(html).toContain(">selected<");
   });
 
-  it("applies focusability, touch-action, disabled heatmap skip, and optional provider attrs", () => {
+  it("applies focusability, disabled heatmap skip, and optional provider attrs", () => {
     const html = renderInProvider(() => (
       <div>
         <InlineEditableText id="row-enabled" value="Enabled" onCommit={() => {}} />
@@ -394,11 +381,6 @@ describe("extracted primitives pure logic & SSR", () => {
             1
           </HeatmapCell>
         </HeatmapGrid>
-        <TransferBoard lists={{ todo: ["item-a"] }} aria-label="Touch board">
-          <TransferBoardList value="todo">
-            <TransferBoardItem value="item-a">Item A</TransferBoardItem>
-          </TransferBoardList>
-        </TransferBoard>
       </div>
     ));
 
@@ -436,7 +418,6 @@ describe("extracted primitives pure logic & SSR", () => {
     expect(cmdHtml).toContain("custom-input");
     expect(html).toContain('tabindex="-1" disabled>0<');
     expect(html).toContain('tabindex="0">1<');
-    expect(html).toContain("touch-action:none");
 
     const unscopedOverlayHtml = renderToString(() => (
       <div>

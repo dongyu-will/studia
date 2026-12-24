@@ -86,55 +86,6 @@ test.describe("extracted primitives and dashboard card customizer", () => {
     tracker.assertNoErrors();
   });
 
-  test("TransferBoard moves items across columns via keyboard", async ({ page }) => {
-    const tracker = trackPageErrors(page);
-
-    await page.goto("/#/components/transfer-board");
-    const section = page.locator('[data-example-id="transfer-board"]');
-    const lists = section.locator('[data-slot="transfer-board-list"]');
-    const queueList = lists.filter({ hasText: "To review" });
-    const doneList = lists.filter({ hasText: "Reviewed" });
-
-    await expect(queueList).toContainText("Limits & Continuity");
-    await expect(doneList).not.toContainText("Limits & Continuity");
-
-    const item = queueList.locator('[data-slot="transfer-board-item"]', {
-      hasText: "Limits & Continuity",
-    });
-    await item.focus();
-    await page.keyboard.press("Space");
-    await page.keyboard.press("ArrowRight");
-    await page.keyboard.press("Space");
-
-    await expect(doneList).toContainText("Limits & Continuity");
-    await expect(queueList).not.toContainText("Limits & Continuity");
-
-    tracker.assertNoErrors();
-  });
-
-  test("CardLayoutCustomizer switches presets and resets cleanly", async ({ page }) => {
-    const tracker = trackPageErrors(page);
-
-    await page.goto("/#/components/card-layout-customizer");
-    const section = page.locator('[data-example-id="card-layout-customizer"]');
-    await expect(section).toBeVisible();
-
-    const presetGroup = section.getByRole("group", { name: /layout presets|presets/i }).first();
-    const presets = presetGroup.locator("button");
-    await expect(presets.nth(1)).toBeVisible();
-
-    await presets.nth(1).click();
-    await expect(presets.nth(1)).toHaveAttribute("aria-pressed", "true");
-
-    const resetButton = section.getByRole("button", { name: /Reset/i }).first();
-    await expect(resetButton).toBeVisible();
-    await resetButton.click();
-
-    await expect(presets.nth(0)).toHaveAttribute("aria-pressed", "true");
-
-    tracker.assertNoErrors();
-  });
-
   test("Bento canvas and dock share default keyboard and add actions", async ({ page }) => {
     const tracker = trackPageErrors(page);
     await page.goto("/#/components/bento-grid-editor");

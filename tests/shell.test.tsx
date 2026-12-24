@@ -4,10 +4,13 @@ import {
   EmptyState,
   ErrorBoundaryFallback,
   filterSettingsSearchEntries,
+  isSingleKeyShortcut,
   PageHeader,
   SettingRow,
   SettingSection,
   SettingsDialogShell,
+  ShortcutHintChip,
+  ShortcutsDialog,
   type SettingsDialogShellProps,
   type SettingsPanelItem,
   SidebarNavItem,
@@ -192,5 +195,73 @@ describe("studia-ui/shell", () => {
     const duplicateIndex = { ...shell, searchEntries: [] };
     expectTypeOf(mixed).not.toExtend<SettingsDialogShellProps>();
     expectTypeOf(duplicateIndex).not.toExtend<SettingsDialogShellProps>();
+  });
+
+  it("classifies single-key shortcuts and renders ShortcutsDialog with ShortcutHintChip", () => {
+    for (const key of ["s", "?", "space", "shift+/", "+", "g i"]) {
+      expect(isSingleKeyShortcut(key)).toBe(true);
+    }
+    for (const key of ["mod+k", "ctrl+s", "alt+1", "escape", "arrowleft", "f1", ""]) {
+      expect(isSingleKeyShortcut(key)).toBe(false);
+    }
+
+    const groups = [
+      {
+        title: "Global",
+        items: [
+          { keys: ["mod+k"], label: "Search" },
+          { keys: ["?"], label: "Help" },
+          { keys: ["escape"], label: "Dismiss" },
+        ],
+      },
+    ];
+
+    const chipHtml = renderToString(() => (
+      <StudiaProvider>
+        <ShortcutHintChip shortcut="mod+k" />
+      </StudiaProvider>
+    ));
+    expect(chipHtml).toContain("<kbd");
+    expect(chipHtml).toContain('aria-label="Control+K"');
+    expect(chipHtml).toContain("Ctrl+K");
+
+    const enabledHtml = renderToString(() => (
+      <StudiaProvider>
+        <ShortcutsDialog
+          open
+          onOpenChange={() => {}}
+          groups={groups}
+          singleKeyEnabled
+          onSingleKeyEnabledChange={() => {}}
+        />
+      </StudiaProvider>
+    ));
+    expect(enabledHtml).toContain("Search");
+    expect(enabledHtml).toContain("Help");
+    expect(enabledHtml).toContain('aria-label="启用单键快捷键"');
+    expect(enabledHtml).not.toContain("data-shortcut-disabled");
+
+    const disabledHtml = renderToString(() => (
+      <StudiaProvider>
+        <ShortcutsDialog
+          open
+          onOpenChange={() => {}}
+          groups={groups}
+          singleKeyEnabled={false}
+          onSingleKeyEnabledChange={() => {}}
+        />
+      </StudiaProvider>
+    ));
+    expect(disabledHtml.match(/data-shortcut-disabled=""/g)).toHaveLength(1);
+    expect(disabledHtml).toContain("已关闭");
+    expect(disabledHtml).toMatch(/data-shortcut-disabled=""[\s\S]*?Help/);
+
+    const readOnlyHtml = renderToString(() => (
+      <StudiaProvider>
+        <ShortcutsDialog open onOpenChange={() => {}} groups={groups} />
+      </StudiaProvider>
+    ));
+    expect(readOnlyHtml).not.toContain('aria-label="启用单键快捷键"');
+    expect(readOnlyHtml).not.toContain("data-shortcut-disabled");
   });
 });

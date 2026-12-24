@@ -217,3 +217,12 @@ export function CopyButton(props: CopyButtonProps) {
 }
 
 export { copyTextToClipboard, resolveCopyText };
+export {
+  createCopyFlag,
+  createCopyKey,
+  createTransientTimer,
+  type CopyFlagController,
+  type CopyKeyController,
+  type CreateCopyStateOptions,
+  type TransientTimerController,
+} from "./copyState";

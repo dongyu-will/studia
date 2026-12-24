@@ -276,26 +276,6 @@ const categories = [
         keywords: ["HeatmapGrid", "HeatmapCell", "heatmap", "热力图", "calendar"],
       },
       {
-        id: "transfer-board",
-        label: () => t("Transfer board", "跨栏看板"),
-        subtitle: () =>
-          t(
-            "Pointer + keyboard accessible drag-and-drop list transfer primitive.",
-            "支持指针拖拽与键盘移动的多栏穿梭面板原语。",
-          ),
-        platform: "desktop",
-        keywords: [
-          "TransferBoard",
-          "TransferBoardList",
-          "TransferBoardItem",
-          "transfer",
-          "drag",
-          "kanban",
-          "跨栏",
-          "拖拽",
-        ],
-      },
-      {
         id: "graph-canvas",
         label: () => t("Graph canvas", "关系画布"),
         subtitle: () =>
@@ -597,6 +577,9 @@ const categories = [
         platform: "desktop",
         keywords: [
           "PomodoroCard",
+          "PomodoroSidebarBar",
+          "PomodoroHeaderControl",
+          "PomodoroMiniRing",
           "createPomodoroTimer",
           "pomodoro",
           "timer",
@@ -689,32 +672,12 @@ const categories = [
     label: () => t("Layout editors", "布局编排"),
     description: () =>
       t(
-        "4-slot drag-and-drop and keyboard card layout editor with presets and dialog presentation.",
-        "支持 4 槽位拖拽与键盘编排、预设切换及弹窗呈现的卡片布局编辑器。",
+        "Bento grid layout editor powered by BentoGridCanvas and BentoWidgetDock.",
+        "由 BentoGridCanvas 与 BentoWidgetDock 组成的桌面 Bento 网格布局编辑器。",
       ),
     importPath: "studia-ui/cards",
     cssPath: "studia-ui/cards.css",
     examples: [
-      {
-        id: "card-layout-customizer",
-        label: () => t("Card layout customizer", "题卡布局编排器"),
-        subtitle: () =>
-          t(
-            "Live preview question card synced with inline & dialog 4-slot drag-and-drop customizer.",
-            "1:1 对齐真实题卡视觉与 14 项字段体系，支持行内与弹窗同步编排。",
-          ),
-        platform: "both",
-        keywords: [
-          "CardLayoutCustomizer",
-          "CardLayoutCustomizerDialog",
-          "customizer",
-          "layout",
-          "question",
-          "自定义",
-          "题卡",
-          "编排",
-        ],
-      },
       {
         id: "bento-grid-editor",
         label: () => t("Bento grid editor", "Bento 网格编排"),
@@ -855,6 +818,9 @@ const categories = [
           "SurfaceCard",
           "StatusDot",
           "EmptyState",
+          "ShortcutsDialog",
+          "ShortcutHintChip",
+          "isSingleKeyShortcut",
           "shell",
           "页头",
           "空状态",

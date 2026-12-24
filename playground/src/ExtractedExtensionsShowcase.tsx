@@ -5,6 +5,7 @@ import {
   EmptyState,
   PageHeader,
   SettingsDialogShell,
+  ShortcutsDialog,
   SidebarNavItem,
   SidebarShell,
   StatusDot,
@@ -49,6 +50,8 @@ export function ShellPrimitivesExample() {
   const [compactEmpty, setCompactEmpty] = createSignal(false);
   const [rail, setRail] = createSignal(false);
   const [settingsOpen, setSettingsOpen] = createSignal(false);
+  const [shortcutsOpen, setShortcutsOpen] = createSignal(false);
+  const [singleKeyEnabled, setSingleKeyEnabled] = createSignal(true);
 
   return (
     <div class="flex flex-col gap-3">
@@ -61,6 +64,9 @@ export function ShellPrimitivesExample() {
             <div class="flex items-center gap-1.5">
               <Button variant="secondary" size="xs" onClick={() => setSettingsOpen(true)}>
                 {t("Settings Shell", "设置弹窗壳")}
+              </Button>
+              <Button variant="secondary" size="xs" onClick={() => setShortcutsOpen(true)}>
+                {t("Shortcuts Dialog", "快捷键弹窗")}
               </Button>
               <Button variant="secondary" size="xs" onClick={() => setCompactEmpty((v) => !v)}>
                 {compactEmpty()
@@ -201,6 +207,45 @@ export function ShellPrimitivesExample() {
           }
         />
       </div>
+
+      <ShortcutsDialog
+        open={shortcutsOpen()}
+        onOpenChange={setShortcutsOpen}
+        singleKeyEnabled={singleKeyEnabled()}
+        onSingleKeyEnabledChange={setSingleKeyEnabled}
+        groups={[
+          {
+            title: t("Global", "全局"),
+            items: [
+              { keys: ["mod+k"], label: t("Open command palette", "打开命令面板") },
+              { keys: ["mod+,"], label: t("Open settings", "打开设置") },
+              { keys: ["?"], label: t("Toggle shortcuts cheatsheet", "打开 / 关闭快捷键速查") },
+            ],
+          },
+          {
+            title: t("Navigation", "浏览与操作"),
+            items: [
+              { keys: ["j", "k"], label: t("Previous / next item", "上 / 下切换条目") },
+              { keys: ["space"], label: t("Expand or toggle detail", "展开 / 收起详情") },
+              { keys: ["escape"], label: t("Close active dialog", "关闭当前弹窗") },
+            ],
+          },
+        ]}
+        labels={{
+          title: t("Keyboard shortcuts", "快捷键"),
+          singleKeyToggle: t("Single-key shortcuts", "单键快捷键"),
+          singleKeyToggleAriaLabel: t("Enable single-key shortcuts", "启用单键快捷键"),
+          disabledBadge: t("Off", "已关闭"),
+          enabledHint: t(
+            "Single-key shortcuts pause automatically while typing in inputs or dialogs.",
+            "在输入框或弹窗内编辑时，单键快捷键会自动避让。",
+          ),
+          disabledHint: t(
+            "Single-key shortcuts are off; modifier chords and arrow / Escape keys stay active.",
+            "单键快捷键已关闭；组合键与方向键、Esc 仍保持可用。",
+          ),
+        }}
+      />
     </div>
   );
 }

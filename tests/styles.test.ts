@@ -172,10 +172,6 @@ describe("extracted stylesheet architecture & token integrity", () => {
       ".st-home-chip",
       ".st-breakdown-track",
       ".st-callout-card",
-      ".st-card-customizer",
-      ".st-card-slot-zone",
-      ".st-card-field-chip",
-      ".st-card-hidden-tray",
       ".st-bento-grid",
     ]) {
       expect(cardsCss).toContain(selector);

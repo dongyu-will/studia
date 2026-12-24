@@ -40,26 +40,6 @@ export {
 } from "./QuickSearchCard";
 export { CalloutCard, type CalloutCardProps, type CalloutTone } from "./CalloutCard";
 export {
-  CARD_SLOT_IDS,
-  CardLayoutCustomizer,
-  CardLayoutCustomizerDialog,
-  cardSlotLayoutsEqual,
-  cloneCardSlotLayout,
-  findCardFieldSlot,
-  getHiddenCardFields,
-  moveCardField,
-  resolveActiveCardPreset,
-  sanitizeCardSlotLayout,
-  toggleCardField,
-  type CardLayoutCustomizerDialogProps,
-  type CardLayoutCustomizerProps,
-  type CardLayoutField,
-  type CardLayoutLabels,
-  type CardLayoutPreset,
-  type CardSlotId,
-  type CardSlotLayout,
-} from "./CardLayoutCustomizer";
-export {
   bentoRectsOverlap,
   canAddBentoWidget,
   canPlaceBentoRect,
@@ -119,6 +99,15 @@ export {
   type PomodoroCardMode,
   type PomodoroCardProps,
 } from "./PomodoroCard";
+export {
+  PomodoroHeaderControl,
+  PomodoroMiniRing,
+  PomodoroSidebarBar,
+  type PomodoroHeaderControlProps,
+  type PomodoroMiniLabels,
+  type PomodoroMiniRingProps,
+  type PomodoroSidebarBarProps,
+} from "./PomodoroMini";
 export {
   ACTIVITY_HEATMAP_LAYOUTS,
   ActivityHeatmapCard,

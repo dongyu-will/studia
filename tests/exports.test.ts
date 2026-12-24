@@ -17,6 +17,9 @@ const EXPECTED_CORE_EXPORTS = [
   "CommandItem",
   "CopyButton",
   "copyTextToClipboard",
+  "createCopyFlag",
+  "createCopyKey",
+  "createTransientTimer",
   "resolveCopyText",
   "Dialog",
   "DialogActionButton",
@@ -87,9 +90,6 @@ const EXPECTED_CORE_EXPORTS = [
   "InlineEditableText",
   "HeatmapGrid",
   "HeatmapCell",
-  "TransferBoard",
-  "TransferBoardList",
-  "TransferBoardItem",
   "GraphCanvas",
   "SelectionFloatingToolbar",
   "createSelectionAnchor",
@@ -137,18 +137,17 @@ const COMPONENT_MODULES = [
   "Toggle/Toggle.tsx",
   "Toolbar/Toolbar.tsx",
   "Tooltip/Tooltip.tsx",
-  "TransferBoard/TransferBoard.tsx",
 ] as const;
 
 describe("studia-ui public core exports", () => {
-  it("keeps all 35 component modules and barrel exports wired", () => {
+  it("keeps all 34 component modules and barrel exports wired", () => {
     const rootDir = resolve(import.meta.dirname, "..");
     const indexTs = readFileSync(resolve(rootDir, "src/index.ts"), "utf8");
     const componentsBarrel = readFileSync(resolve(rootDir, "src/components/index.ts"), "utf8");
 
     expect(indexTs).toContain('export * from "./components"');
     expect(indexTs).toContain('export * from "./provider"');
-    expect(COMPONENT_MODULES).toHaveLength(35);
+    expect(COMPONENT_MODULES).toHaveLength(34);
 
     for (const moduleRel of COMPONENT_MODULES) {
       expect(existsSync(resolve(rootDir, "src/components", moduleRel))).toBe(true);
@@ -192,9 +191,10 @@ describe("studia-ui public core exports", () => {
       "./filter-popover",
       "./inline-editable-text",
       "./heatmap-grid",
-      "./transfer-board",
       "./graph-canvas",
       "./selection-floating-toolbar",
+      "./scratchpad",
+      "./scratchpad/core",
       "./cards",
       "./cards.css",
       "./shell.css",

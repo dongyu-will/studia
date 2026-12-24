@@ -1,4 +1,4 @@
-import { createMemo, createSignal, For, Match, onCleanup, Show, Switch } from "solid-js";
+import { createMemo, createSignal, For, onCleanup, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import {
   Button,
@@ -6,8 +6,6 @@ import {
   SegmentedControl,
   SegmentedControlItem,
   Switch as StSwitch,
-  Toggle,
-  ToggleGroup,
 } from "studia-ui";
 import { PgBadge } from "./PlaygroundPrimitives";
 import {
@@ -18,8 +16,6 @@ import {
   BentoGridCanvas,
   BentoWidgetDock,
   CalloutCard,
-  CardLayoutCustomizer,
-  CardLayoutCustomizerDialog,
   CardSettingsDialog,
   CardSettingsField,
   ChecklistCard,
@@ -30,6 +26,8 @@ import {
   MetricCard,
   parseActionListLayout,
   PomodoroCard,
+  PomodoroHeaderControl,
+  PomodoroSidebarBar,
   ProgressBreakdownCard,
   QuickNoteCard,
   QuickSearchCard,
@@ -43,10 +41,6 @@ import {
   type BentoWidgetSpec,
   type CalloutTone,
   type CardGridSize,
-  type CardLayoutField,
-  type CardLayoutLabels,
-  type CardLayoutPreset,
-  type CardSlotLayout,
   type ChecklistItem,
   type MetricLayout,
   type MetricTone,
@@ -57,21 +51,16 @@ import {
   type TrendTone,
 } from "studia-ui/cards";
 import {
-  AiIcon,
   CalendarIcon,
   CalculusIcon,
   CheckCircleIcon,
-  CopyIcon,
   HeatmapIcon,
-  LightbulbIcon,
   LinearAlgebraIcon,
   ListIcon,
   LockIcon,
   NoteIcon,
   ProbabilityIcon,
-  QuestionGraphIcon,
   ReviewIcon,
-  ScratchpadIcon,
   SearchIcon,
   SparkleIcon,
   ProgressIcon,
@@ -773,6 +762,37 @@ export function PomodoroCardExample() {
         </BentoPreviewSlot>
       </BentoPreviewGrid>
 
+      <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-st-separator bg-st-surface px-3 py-2">
+        <PomodoroSidebarBar
+          controller={timer}
+          visible
+          class="w-56 px-0! pt-0! [&>div]:border-t-0 [&>div]:pt-0"
+          labels={{
+            focusing: t("Focusing", "专注中"),
+            resting: t("On break", "休息中"),
+            paused: t("Paused", "已暂停"),
+            focusShort: t("Focus", "专注"),
+            breakShort: t("Break", "休息"),
+            pausedShort: t("Paused", "已暂停"),
+            pause: t("Pause", "暂停"),
+            resume: t("Resume", "继续"),
+            reset: t("Reset", "重置"),
+          }}
+        />
+        <PomodoroHeaderControl
+          controller={timer}
+          visible
+          labels={{
+            focusing: t("Focusing", "专注中"),
+            resting: t("On break", "休息中"),
+            paused: t("Paused", "已暂停"),
+            pause: t("Pause", "暂停"),
+            resume: t("Resume", "继续"),
+            resetAriaLabel: t("Reset timer", "重置番茄钟"),
+          }}
+        />
+      </div>
+
       <CardSettingsDialog
         trigger={null}
         open={settingsOpen()}
@@ -1408,516 +1428,6 @@ export function ChecklistCardExample() {
           </CardSettingsField>
         </div>
       </CardSettingsDialog>
-    </div>
-  );
-}
-
-type DemoCardFieldId =
-  | "index"
-  | "source"
-  | "chapter"
-  | "statusMeta"
-  | "reviewSchedule"
-  | "graph"
-  | "related"
-  | "note"
-  | "answer"
-  | "analysis"
-  | "ai"
-  | "addToList"
-  | "mastery"
-  | "copyQuestion";
-
-const INITIAL_DEMO_LAYOUT: CardSlotLayout<DemoCardFieldId> = {
-  topLeft: ["index", "source"],
-  topRight: [],
-  bottomLeft: ["answer", "analysis", "note", "ai"],
-  bottomRight: ["mastery"],
-};
-
-export function CardLayoutCustomizerExample() {
-  const [layout, setLayout] = createSignal<CardSlotLayout<DemoCardFieldId>>(INITIAL_DEMO_LAYOUT);
-  const [dialogOpen, setDialogOpen] = createSignal(false);
-  const [activePanel, setActivePanel] = createSignal<"answer" | "analysis" | "note" | "ai" | null>(
-    null,
-  );
-  const [mastery, setMastery] = createSignal<"unfamiliar" | "fuzzy" | "mastered">("fuzzy");
-  const [savedToList, setSavedToList] = createSignal(false);
-  const [copied, setCopied] = createSignal(false);
-
-  const togglePanel = (panel: "answer" | "analysis" | "note" | "ai") =>
-    setActivePanel((prev) => (prev === panel ? null : panel));
-
-  const fields = (): readonly CardLayoutField<DemoCardFieldId>[] => [
-    { id: "index", label: t("Index", "题号"), defaultSlot: "topLeft" },
-    {
-      id: "source",
-      label: t("Source & videos", "题源与视频"),
-      shortLabel: t("Source", "题源与视频"),
-      defaultSlot: "topLeft",
-    },
-    {
-      id: "chapter",
-      label: t("Chapter", "章节分类"),
-      shortLabel: t("Chapter", "章节"),
-      defaultSlot: "topLeft",
-    },
-    {
-      id: "statusMeta",
-      label: t("Status & date", "状态与日期"),
-      shortLabel: t("Status", "状态与日期"),
-      defaultSlot: "topRight",
-    },
-    { id: "reviewSchedule", label: t("Due schedule", "复习排期"), defaultSlot: "topRight" },
-    { id: "graph", label: t("Graph", "题网"), defaultSlot: "topRight" },
-    { id: "related", label: t("Related", "相关内容"), defaultSlot: "topRight" },
-    { id: "note", label: t("Notes", "笔记"), defaultSlot: "bottomLeft" },
-    { id: "answer", label: t("Answer", "答案"), defaultSlot: "bottomLeft" },
-    { id: "analysis", label: t("Explanation", "解析"), defaultSlot: "bottomLeft" },
-    {
-      id: "ai",
-      label: t("AI Tutor", "AI 快捷辅导"),
-      shortLabel: "AI",
-      defaultSlot: "bottomLeft",
-    },
-    { id: "addToList", label: t("Save to list", "加入题单"), defaultSlot: "bottomRight" },
-    {
-      id: "mastery",
-      label: t("Mastery pills", "掌握度三键"),
-      shortLabel: t("Again/Fuzzy/Mastered", "不会/模糊/掌握"),
-      defaultSlot: "bottomRight",
-    },
-    { id: "copyQuestion", label: t("Copy question", "复制题目"), defaultSlot: "bottomLeft" },
-  ];
-
-  const presets = (): readonly CardLayoutPreset<DemoCardFieldId>[] => [
-    {
-      id: "standard",
-      label: t("Standard", "标准刷题"),
-      layout: {
-        topLeft: ["index", "source"],
-        topRight: [],
-        bottomLeft: ["answer", "analysis", "note", "ai"],
-        bottomRight: ["mastery"],
-      },
-    },
-    {
-      id: "blind",
-      label: t("Blind mode", "防剧透盲刷"),
-      layout: {
-        topLeft: ["index"],
-        topRight: [],
-        bottomLeft: ["answer", "analysis"],
-        bottomRight: ["mastery"],
-      },
-    },
-    {
-      id: "minimal",
-      label: t("Minimal", "极简看题"),
-      layout: {
-        topLeft: ["index", "source"],
-        topRight: [],
-        bottomLeft: [],
-        bottomRight: [],
-      },
-    },
-  ];
-
-  const labels = (): CardLayoutLabels => ({
-    title: t("Customize card layout", "自定义题卡"),
-    description: t("Drag or click fields to arrange slots.", "拖动或点选调整位置与显示。"),
-    reset: t("Reset", "重置"),
-    closeLabel: t("Close", "关闭"),
-    presetsAriaLabel: t("Layout presets", "题卡布局预设"),
-    slots: {
-      topLeft: t("Top Left", "顶栏左"),
-      topRight: t("Top Right", "顶栏右"),
-      bottomLeft: t("Bottom Left", "底栏左"),
-      bottomRight: t("Bottom Right", "底栏右"),
-    },
-    bodyPlaceholder: t("Content (fixed)", "正文区（固定）"),
-    emptySlotPlaceholder: t("Drop here", "拖入此处"),
-    bottomEmptyHint: t("Bottom collapses when empty", "底栏为空时自动折叠"),
-    pinnedOverflowTooltip: t("Pinned top-right; holds hidden actions", "固定于右上角，收纳隐藏项"),
-    hiddenTrayTitle: t("Hidden", "已隐藏"),
-    hiddenEmptyHint: t("All fields visible", "已全部显示"),
-    hiddenCountLabel: (n) => t(`${n} hidden`, `${n} 项`),
-    selectedPrefix: (name) => t(`Selected: ${name}`, `已选「${name}」`),
-    moveLeftLabel: t("Left", "左移"),
-    moveRightLabel: t("Right", "右移"),
-    hideLabel: t("Hide", "隐藏"),
-    hideFieldAriaLabel: (name) => t(`Hide ${name}`, `隐藏${name}`),
-    showFieldAriaLabel: (name) => t(`Show ${name}`, `显示${name}`),
-  });
-
-  const renderPreviewField = (id: DemoCardFieldId) => (
-    <Switch>
-      <Match when={id === "index"}>
-        <span
-          data-preview-field="index"
-          class="inline-flex size-7 shrink-0 items-center justify-center rounded-lg bg-st-surface-subtle text-xs font-semibold text-st-foreground tabular-nums"
-        >
-          1
-        </span>
-      </Match>
-      <Match when={id === "source"}>
-        <span
-          data-preview-field="source"
-          class="inline-flex min-w-0 items-center gap-1.5 text-xs font-medium text-st-muted"
-        >
-          <span class="truncate">{t("2024 Exam I · #11", "2024 考研数一 · 真题")}</span>
-          <svg
-            aria-hidden="true"
-            class="size-3.5 shrink-0 text-st-subtle-foreground"
-            viewBox="0 0 16 16"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.5"
-          >
-            <circle cx="8" cy="8" r="6" />
-            <path d="M6.75 5.75 10.5 8l-3.75 2.25Z" fill="currentColor" stroke="none" />
-          </svg>
-        </span>
-      </Match>
-      <Match when={id === "chapter"}>
-        <span
-          data-preview-field="chapter"
-          class="inline-flex max-w-52 shrink items-center truncate rounded-full bg-st-surface-subtle px-2.5 py-0.5 text-xs font-medium text-st-muted"
-        >
-          {t("Calculus · Limits", "高数 · 极限与连续")}
-        </span>
-      </Match>
-      <Match when={id === "statusMeta"}>
-        <span
-          data-preview-field="statusMeta"
-          class="inline-flex shrink-0 items-center gap-1 text-xs text-st-subtle-foreground tabular-nums"
-        >
-          <span class="inline-flex items-center gap-1.5 rounded-full bg-st-surface-subtle px-2.5 py-0.5 font-medium text-st-foreground">
-            <span
-              class={[
-                "size-1.5 rounded-full",
-                mastery() === "mastered"
-                  ? "bg-st-success"
-                  : mastery() === "unfamiliar"
-                    ? "bg-st-destructive"
-                    : "bg-st-warning",
-              ]}
-              aria-hidden="true"
-            />
-            <span>
-              {mastery() === "mastered"
-                ? t("Mastered", "掌握")
-                : mastery() === "unfamiliar"
-                  ? t("Again", "不会")
-                  : t("Fuzzy", "模糊")}
-            </span>
-          </span>
-          <span>{t("Yesterday", "昨天")}</span>
-        </span>
-      </Match>
-      <Match when={id === "reviewSchedule"}>
-        <span
-          data-preview-field="reviewSchedule"
-          class="shrink-0 whitespace-nowrap rounded-full bg-st-warning-bg px-2 py-0.5 text-[11px] font-medium text-st-warning tabular-nums"
-        >
-          {t("Due today", "今日待复习")}
-        </span>
-      </Match>
-      <Match when={id === "graph"}>
-        <Button
-          data-preview-field="graph"
-          variant="ghost"
-          size="sm"
-          class="shrink-0 gap-1 px-2 text-xs text-st-muted"
-        >
-          <QuestionGraphIcon size="xs" />
-          <span>{t("Graph", "题网")}</span>
-        </Button>
-      </Match>
-      <Match when={id === "related"}>
-        <Button
-          data-preview-field="related"
-          variant="ghost"
-          size="sm"
-          class="shrink-0 px-2 text-xs text-st-muted"
-        >
-          {t("Related", "相关内容")}
-        </Button>
-      </Match>
-      <Match when={id === "answer"}>
-        <Button
-          data-preview-field="answer"
-          variant="ghost"
-          size="sm"
-          aria-pressed={activePanel() === "answer" ? "true" : "false"}
-          onClick={() => togglePanel("answer")}
-          class={[
-            "shrink-0 gap-1.5 px-2 text-xs",
-            activePanel() === "answer"
-              ? "bg-st-surface-subtle font-medium text-st-foreground"
-              : "text-st-muted",
-          ]}
-        >
-          <svg
-            aria-hidden="true"
-            class="size-3.5 shrink-0"
-            viewBox="0 0 16 16"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.6"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path d="M1.5 8s2.4-4 6.5-4 6.5 4 6.5 4-2.4 4-6.5 4-6.5-4-6.5-4Z" />
-            <circle cx="8" cy="8" r="1.75" />
-          </svg>
-          <span>{t("Answer", "答案")}</span>
-        </Button>
-      </Match>
-      <Match when={id === "analysis"}>
-        <Button
-          data-preview-field="analysis"
-          variant="ghost"
-          size="sm"
-          aria-pressed={activePanel() === "analysis" ? "true" : "false"}
-          onClick={() => togglePanel("analysis")}
-          class={[
-            "shrink-0 gap-1.5 px-2 text-xs",
-            activePanel() === "analysis"
-              ? "bg-st-surface-subtle font-medium text-st-foreground"
-              : "text-st-muted",
-          ]}
-        >
-          <LightbulbIcon size="sm" active={activePanel() === "analysis"} />
-          <span>{t("Explanation", "解析")}</span>
-        </Button>
-      </Match>
-      <Match when={id === "note"}>
-        <Button
-          data-preview-field="note"
-          variant="ghost"
-          size="sm"
-          aria-pressed={activePanel() === "note" ? "true" : "false"}
-          onClick={() => togglePanel("note")}
-          class={[
-            "shrink-0 gap-1.5 px-2 text-xs",
-            activePanel() === "note"
-              ? "bg-st-surface-subtle font-medium text-st-foreground"
-              : "text-st-muted",
-          ]}
-        >
-          <NoteIcon size="sm" active={activePanel() === "note"} />
-          <span>{t("Notes", "笔记")}</span>
-          <span class="size-1.5 rounded-full bg-st-accent" aria-hidden="true" />
-        </Button>
-      </Match>
-      <Match when={id === "ai"}>
-        <Button
-          data-preview-field="ai"
-          variant="ghost"
-          size="sm"
-          aria-pressed={activePanel() === "ai" ? "true" : "false"}
-          onClick={() => togglePanel("ai")}
-          class={[
-            "shrink-0 gap-1.5 px-2 text-xs",
-            activePanel() === "ai"
-              ? "bg-st-surface-subtle font-medium text-st-foreground"
-              : "text-st-muted",
-          ]}
-        >
-          <AiIcon size="sm" active={activePanel() === "ai"} />
-          <span>AI</span>
-        </Button>
-      </Match>
-      <Match when={id === "addToList"}>
-        <Button
-          data-preview-field="addToList"
-          variant="ghost"
-          size="sm"
-          aria-pressed={savedToList() ? "true" : "false"}
-          onClick={() => setSavedToList((v) => !v)}
-          class={[
-            "shrink-0 gap-1 px-2 text-xs",
-            savedToList() ? "text-st-accent-text" : "text-st-muted",
-          ]}
-        >
-          <ListIcon size="sm" active={savedToList()} />
-          <span>{t("List", "题单")}</span>
-          <Show when={savedToList()}>
-            <span class="text-[11px] tabular-nums">1</span>
-          </Show>
-        </Button>
-      </Match>
-      <Match when={id === "copyQuestion"}>
-        <Button
-          data-preview-field="copyQuestion"
-          variant="ghost"
-          size="sm"
-          onClick={() => setCopied((v) => !v)}
-          class="shrink-0 gap-1 px-2 text-xs text-st-muted"
-        >
-          <CopyIcon size="xs" />
-          <span>{copied() ? t("Copied", "已复制") : t("Copy", "复制题目")}</span>
-        </Button>
-      </Match>
-      <Match when={id === "mastery"}>
-        <ToggleGroup
-          data-preview-field="mastery"
-          aria-label={t("Mastery rating", "标记熟练度")}
-          deselectable={false}
-          value={[mastery()]}
-          onValueChange={(next) => {
-            const picked = next[0] as "unfamiliar" | "fuzzy" | "mastered" | undefined;
-            if (picked) setMastery(picked);
-          }}
-          class="pg-mastery-track shrink-0"
-        >
-          <Toggle
-            value="unfamiliar"
-            data-active-tone={mastery() === "unfamiliar" ? "unfamiliar" : undefined}
-            class="pg-mastery-btn"
-          >
-            <span class="pg-mastery-dot" data-tone="destructive" aria-hidden="true" />
-            <span>{t("Again", "不会")}</span>
-          </Toggle>
-          <Toggle
-            value="fuzzy"
-            data-active-tone={mastery() === "fuzzy" ? "fuzzy" : undefined}
-            class="pg-mastery-btn"
-          >
-            <span class="pg-mastery-dot" data-tone="warning" aria-hidden="true" />
-            <span>{t("Fuzzy", "模糊")}</span>
-          </Toggle>
-          <Toggle
-            value="mastered"
-            data-active-tone={mastery() === "mastered" ? "mastered" : undefined}
-            class="pg-mastery-btn"
-          >
-            <span class="pg-mastery-dot" data-tone="success" aria-hidden="true" />
-            <span>{t("Mastered", "掌握")}</span>
-          </Toggle>
-        </ToggleGroup>
-      </Match>
-    </Switch>
-  );
-
-  const hasBottom = () => layout().bottomLeft.length > 0 || layout().bottomRight.length > 0;
-
-  return (
-    <div class="flex flex-col gap-4">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <span class="text-xs font-medium text-st-muted">
-          {t(
-            "Live card preview synced with CardLayoutCustomizer & Dialog",
-            "实时题卡预览（与行内编辑器及弹窗同步）",
-          )}
-        </span>
-        <Button variant="secondary" size="sm" onClick={() => setDialogOpen(true)}>
-          {t("Open in dialog", "在弹窗中自定义…")}
-        </Button>
-      </div>
-
-      <section class="st-surface rounded-2xl px-5 py-5 sm:px-7 sm:py-6">
-        <div class="st-no-scrollbar flex flex-nowrap items-center justify-between gap-2.5 overflow-x-auto">
-          <div class="flex min-w-0 flex-1 flex-nowrap items-center gap-2">
-            <For each={layout().topLeft}>{(id) => renderPreviewField(id)}</For>
-          </div>
-          <div class="flex shrink-0 flex-nowrap items-center justify-end gap-1.5">
-            <For each={layout().topRight}>{(id) => renderPreviewField(id)}</For>
-            <Button variant="ghost" size="sm" class="shrink-0 gap-1 px-2 text-xs text-st-muted">
-              <ScratchpadIcon size="sm" />
-              <span>{t("Scratchpad", "演草")}</span>
-            </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              iconOnly
-              aria-label={t("Customize card layout", "更多题目操作 / 自定义题卡")}
-              onClick={() => setDialogOpen(true)}
-              class="shrink-0 text-st-subtle-foreground"
-            >
-              <svg aria-hidden="true" class="size-4" viewBox="0 0 16 16" fill="currentColor">
-                <circle cx="8" cy="3.25" r="1.25" />
-                <circle cx="8" cy="8" r="1.25" />
-                <circle cx="8" cy="12.75" r="1.25" />
-              </svg>
-            </Button>
-          </div>
-        </div>
-
-        <p class="mt-4.5 text-[15px] leading-relaxed text-st-foreground">
-          {t(
-            "Evaluate the limit lim(x→0) (sin x − x) / x³ and verify with Taylor expansion.",
-            "求极限 lim(x→0) (sin x − x) / x³，并用泰勒展开验证结果。",
-          )}
-        </p>
-
-        <Show when={hasBottom()}>
-          <div class="mt-5 flex flex-wrap items-center gap-x-2.5 gap-y-2 border-t border-st-separator pt-3.5">
-            <div class="flex max-w-full flex-wrap items-center gap-1.5 empty:hidden">
-              <For each={layout().bottomLeft}>{(id) => renderPreviewField(id)}</For>
-            </div>
-            <div class="ml-auto flex max-w-full flex-wrap items-center justify-end gap-1.5 empty:hidden">
-              <For each={layout().bottomRight}>{(id) => renderPreviewField(id)}</For>
-            </div>
-          </div>
-        </Show>
-
-        <Show when={activePanel() !== null}>
-          <div class="mt-3 rounded-xl bg-st-surface-subtle/70 px-4 py-2.5 text-sm leading-relaxed text-st-foreground">
-            <Show when={activePanel() === "answer"}>
-              <span class="font-medium text-st-muted">{t("Answer: ", "参考答案：")}</span>
-              <span class="font-semibold tabular-nums">−1/6</span>
-            </Show>
-            <Show when={activePanel() === "analysis"}>
-              <span>
-                {t(
-                  "Taylor expansion: sin x = x − x³/6 + o(x³), so (sin x − x) / x³ → −1/6 as x → 0.",
-                  "由泰勒展开 sin x = x − x³/6 + o(x³)，代入得 (sin x − x) / x³ = −1/6 + o(1) → −1/6。",
-                )}
-              </span>
-            </Show>
-            <Show when={activePanel() === "note"}>
-              <span class="text-st-muted">
-                {t(
-                  "Note: Remember higher-order Peano remainder avoids L'Hôpital repetition.",
-                  "笔记：使用三阶佩亚诺余项展开比反复洛必达更快且不易出错。",
-                )}
-              </span>
-            </Show>
-            <Show when={activePanel() === "ai"}>
-              <span class="text-st-muted">
-                {t(
-                  "AI Tutor: Try expanding sin x around 0 to x³ — notice the x term cancels cleanly.",
-                  "AI 辅导：优先观察分母为 x³，将 sin x 展开至三阶佩亚诺余项即可消去一次项。",
-                )}
-              </span>
-            </Show>
-          </div>
-        </Show>
-      </section>
-
-      <CardLayoutCustomizer
-        layout={layout()}
-        onLayoutChange={setLayout}
-        fields={fields()}
-        presets={presets()}
-        defaultLayout={INITIAL_DEMO_LAYOUT}
-        pinnedTopRight
-        labels={labels()}
-      />
-
-      <CardLayoutCustomizerDialog
-        open={dialogOpen()}
-        onOpenChange={setDialogOpen}
-        layout={layout()}
-        onLayoutChange={setLayout}
-        fields={fields()}
-        presets={presets()}
-        defaultLayout={INITIAL_DEMO_LAYOUT}
-        pinnedTopRight
-        labels={labels()}
-      />
     </div>
   );
 }

@@ -76,8 +76,8 @@ export function CommandPalette(props: CommandPaletteProps) {
             autofocus
             aria-label={t("Search components", "搜索组件")}
             placeholder={t(
-              "Search components, cards, icons (e.g. CardLayoutCustomizer, Meter)…",
-              "搜索组件、数据卡片或图标（如 CardLayoutCustomizer、按钮、题卡）…",
+              "Search components, cards, icons (e.g. BentoGridCanvas, Meter)…",
+              "搜索组件、数据卡片或图标（如 BentoGridCanvas、按钮、题卡）…",
             )}
           />
           <CommandEmpty>{t("No matching components.", "没有匹配的组件或示例")}</CommandEmpty>

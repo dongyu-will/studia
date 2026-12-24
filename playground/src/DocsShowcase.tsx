@@ -104,16 +104,13 @@ export function DocsShowcase(props: DocsShowcaseProps) {
     {
       path: "studia-ui/core.css",
       desc: t(
-        "Design tokens, light/dark themes, surfaces, sticky header frost, and all 35 core primitive styles.",
-        "核心视觉 Token、深浅色主题、表面材质、粘性页头磨砂与 35 个核心原语样式。",
+        "Design tokens, light/dark themes, surfaces, sticky header frost, and all 34 core primitive styles.",
+        "核心视觉 Token、深浅色主题、表面材质、粘性页头磨砂与 34 个核心原语样式。",
       ),
     },
     {
       path: "studia-ui/cards.css",
-      desc: t(
-        "Dashboard cards, CardLayoutCustomizer and the Bento grid editor.",
-        "看板数据卡、4 槽位布局器与 Bento 网格编辑器。",
-      ),
+      desc: t("Dashboard cards and the Bento grid editor.", "看板数据卡与 Bento 网格编辑器。"),
     },
     {
       path: "studia-ui/study.css",
@@ -157,8 +154,8 @@ export function DocsShowcase(props: DocsShowcaseProps) {
       entry: "studia-ui",
       categoryId: "inputs",
       summary: t(
-        "35 polished core primitives (adaptive controls, split pane, optical glass, and rich interactive primitives) + StudiaProvider + subpaths; pair generic @ui-sdk/solid primitives with studia-ui/ui-sdk.css.",
-        "35 个精选核心原语（光学双端标杆件、可拖拽分栏、高阶交互原语与扩展底座）及 StudiaProvider；通用无头控件可直接使用 @ui-sdk/solid + studia-ui/ui-sdk.css。",
+        "34 polished core primitives (adaptive controls, split pane, optical glass, and rich interactive primitives) + StudiaProvider + subpaths; pair generic @ui-sdk/solid primitives with studia-ui/ui-sdk.css.",
+        "34 个精选核心原语（光学双端标杆件、可拖拽分栏、高阶交互原语与扩展底座）及 StudiaProvider；通用无头控件可直接使用 @ui-sdk/solid + studia-ui/ui-sdk.css。",
       ),
     },
     {
@@ -174,8 +171,8 @@ export function DocsShowcase(props: DocsShowcaseProps) {
       entry: "studia-ui/cards",
       categoryId: "cards",
       summary: t(
-        "10 dashboard cards, CardLayoutCustomizer and a shared editor for BentoGridCanvas and BentoWidgetDock.",
-        "10 个首屏数据卡片、4 槽位布局器，以及画布和组件库共用的 Bento 编辑器。",
+        "10 dashboard cards and a shared editor for BentoGridCanvas and BentoWidgetDock.",
+        "10 个首屏数据卡片，以及画布和组件库共用的 Bento 编辑器。",
       ),
     },
     {
