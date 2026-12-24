@@ -456,4 +456,81 @@ describe("Scratchpad core & surface", () => {
       vi.unstubAllGlobals();
     }
   });
+
+  it("downscales large canvases by default when targetMaxEdge is set without minScale", () => {
+    const makeFakeCtx = () => ({
+      save: () => {},
+      restore: () => {},
+      scale: () => {},
+      translate: () => {},
+      setTransform: () => {},
+      fillRect: () => {},
+      beginPath: () => {},
+      moveTo: () => {},
+      lineTo: () => {},
+      quadraticCurveTo: () => {},
+      arc: () => {},
+      fill: () => {},
+      stroke: () => {},
+      drawImage: () => {},
+      fillStyle: "",
+      strokeStyle: "",
+      lineWidth: 1,
+      lineCap: "round",
+      lineJoin: "round",
+      globalCompositeOperation: "source-over",
+    });
+
+    vi.stubGlobal("document", {
+      createElement: () => ({
+        width: 0,
+        height: 0,
+        getContext: makeFakeCtx,
+      }),
+    });
+
+    try {
+      const large = renderScratchpadCanvasWithBounds({
+        strokes: [],
+        width: 2400,
+        height: 1200,
+        paper: "blank",
+        theme: "light",
+        bounds: { offsetX: 0, offsetY: 0, width: 2400, height: 1200 },
+        targetMaxEdge: 1280,
+        maxScale: 2.5,
+      });
+      expect(large.canvas.width).toBe(1280);
+      expect(large.canvas.height).toBe(640);
+
+      const small = renderScratchpadCanvasWithBounds({
+        strokes: [],
+        width: 360,
+        height: 200,
+        paper: "blank",
+        theme: "light",
+        bounds: { offsetX: 0, offsetY: 0, width: 360, height: 200 },
+        targetMaxEdge: 1280,
+        maxScale: 2.5,
+      });
+      expect(small.canvas.width).toBe(900);
+      expect(small.canvas.height).toBe(500);
+
+      const clampedMin = renderScratchpadCanvasWithBounds({
+        strokes: [],
+        width: 2400,
+        height: 1200,
+        paper: "blank",
+        theme: "light",
+        bounds: { offsetX: 0, offsetY: 0, width: 2400, height: 1200 },
+        targetMaxEdge: 1280,
+        minScale: 1,
+        maxScale: 2.5,
+      });
+      expect(clampedMin.canvas.width).toBe(2400);
+      expect(clampedMin.canvas.height).toBe(1200);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
 });

@@ -628,13 +628,13 @@ function resolveExportScale(params: ScratchpadRenderParams, width: number, heigh
     params.targetMaxEdge > 0
   ) {
     const maxEdge = Math.max(1, width, height);
-    const minScale =
-      params.minScale !== undefined && Number.isFinite(params.minScale) && params.minScale > 0
-        ? params.minScale
-        : 1;
+    const hasMinScale =
+      params.minScale !== undefined && Number.isFinite(params.minScale) && params.minScale > 0;
+    const minScale = hasMinScale ? params.minScale! : 0;
     const maxScale =
       params.maxScale !== undefined &&
       Number.isFinite(params.maxScale) &&
+      params.maxScale > 0 &&
       params.maxScale >= minScale
         ? params.maxScale
         : Math.max(minScale, 3);
