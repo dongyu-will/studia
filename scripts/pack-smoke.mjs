@@ -1,0 +1,266 @@
+import { execFileSync } from "node:child_process";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+
+const ROOT = process.cwd();
+const tmpRoot = mkdtempSync(join(tmpdir(), "studia-pack-smoke-"));
+
+function run(cmd, args, cwd) {
+  try {
+    return execFileSync(cmd, args, {
+      cwd,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+  } catch (err) {
+    const details = [err.stdout, err.stderr].filter(Boolean).join("\n");
+    throw new Error(`${cmd} ${args.join(" ")} failed:\n${details}`, { cause: err });
+  }
+}
+
+function readInstalledVersion(pkgName) {
+  const pkgPath = join(ROOT, "node_modules", pkgName, "package.json");
+  const pkg = JSON.parse(readFileSync(pkgPath, "utf8"));
+  return pkg.version;
+}
+
+try {
+  // 1. Pack the publishable tarball into the temporary directory.
+  run("pnpm", ["pack", "--pack-destination", tmpRoot], ROOT);
+  const tarballName = readdirSync(tmpRoot).find((file) => file.endsWith(".tgz"));
+  if (!tarballName) {
+    throw new Error("pnpm pack did not produce a .tgz archive");
+  }
+  const tarballPath = join(tmpRoot, tarballName);
+
+  // 2. Create an isolated Solid 2 + Tailwind 4 + Vite consumer app.
+  const consumerDir = join(tmpRoot, "consumer");
+  const consumerSrc = join(consumerDir, "src");
+  const consumerNodeModules = join(consumerDir, "node_modules");
+  const packedStudiaDir = join(consumerNodeModules, "studia-ui");
+
+  mkdirSync(consumerSrc, { recursive: true });
+  mkdirSync(packedStudiaDir, { recursive: true });
+
+  // 3. Extract the packed tarball into consumer/node_modules/studia-ui.
+  run("tar", ["-xzf", tarballPath, "-C", packedStudiaDir, "--strip-components=1"], tmpRoot);
+
+  // Guard against leaking repo-only directories into the published tarball.
+  for (const forbidden of ["playground", "tests", "scripts"]) {
+    if (existsSync(join(packedStudiaDir, forbidden))) {
+      throw new Error(`Packed tarball unexpectedly contains ${forbidden}/`);
+    }
+  }
+
+  // 4. Link host dependencies from the workspace node_modules (excluding studia-ui)
+  // so the smoke build stays fast, offline-friendly, and does not mutate lockfiles.
+  const rootNodeModules = join(ROOT, "node_modules");
+  for (const entry of readdirSync(rootNodeModules)) {
+    if (entry === "studia-ui") continue;
+    symlinkSync(join(rootNodeModules, entry), join(consumerNodeModules, entry), "junction");
+  }
+
+  const hostPkg = {
+    name: "studia-pack-smoke-consumer",
+    private: true,
+    type: "module",
+    dependencies: {
+      "@solidjs/web": readInstalledVersion("@solidjs/web"),
+      "@ui-sdk/core": readInstalledVersion("@ui-sdk/core"),
+      "@ui-sdk/solid": readInstalledVersion("@ui-sdk/solid"),
+      "solid-js": readInstalledVersion("solid-js"),
+      "studia-ui": `file:../${tarballName}`,
+    },
+    devDependencies: {
+      "@solidjs/vite-plugin": readInstalledVersion("@solidjs/vite-plugin"),
+      "@tailwindcss/vite": readInstalledVersion("@tailwindcss/vite"),
+      tailwindcss: readInstalledVersion("tailwindcss"),
+      typescript: readInstalledVersion("typescript"),
+      vite: readInstalledVersion("vite"),
+    },
+  };
+  writeFileSync(join(consumerDir, "package.json"), JSON.stringify(hostPkg, null, 2));
+
+  writeFileSync(
+    join(consumerDir, "tsconfig.json"),
+    JSON.stringify(
+      {
+        compilerOptions: {
+          jsx: "preserve",
+          jsxImportSource: "@solidjs/web",
+          target: "ESNext",
+          module: "ESNext",
+          moduleResolution: "bundler",
+          strict: true,
+          skipLibCheck: true,
+          noEmit: true,
+          types: ["vite/client"],
+        },
+        include: ["src"],
+      },
+      null,
+      2,
+    ),
+  );
+
+  writeFileSync(
+    join(consumerDir, "vite.config.ts"),
+    [
+      'import solid from "@solidjs/vite-plugin";',
+      'import tailwindcss from "@tailwindcss/vite";',
+      'import { defineConfig } from "vite";',
+      "",
+      "export default defineConfig({",
+      "  plugins: [solid(), tailwindcss()],",
+      '  optimizeDeps: { exclude: ["@ui-sdk/core", "studia-ui"] },',
+      '  ssr: { noExternal: ["studia-ui", "@ui-sdk/solid"] },',
+      "});",
+      "",
+    ].join("\n"),
+  );
+
+  writeFileSync(
+    join(consumerDir, "index.html"),
+    [
+      "<!doctype html>",
+      '<html lang="en">',
+      "  <head>",
+      '    <meta charset="utf-8" />',
+      "    <title>Studia Pack Smoke</title>",
+      "  </head>",
+      "  <body>",
+      '    <div id="app"></div>',
+      '    <script type="module" src="/src/main.tsx"></script>',
+      "  </body>",
+      "</html>",
+      "",
+    ].join("\n"),
+  );
+
+  writeFileSync(
+    join(consumerSrc, "app.css"),
+    [
+      '@import "@ui-sdk/core/layer.css";',
+      '@import "tailwindcss";',
+      '@import "studia-ui/tailwind.css";',
+      "",
+    ].join("\n"),
+  );
+
+  writeFileSync(
+    join(consumerSrc, "main.tsx"),
+    [
+      'import { render } from "@solidjs/web";',
+      'import { Button } from "studia-ui";',
+      'import { MetricCard } from "studia-ui/cards";',
+      'import { Dialog } from "studia-ui/dialog";',
+      'import { SearchIcon } from "studia-ui/icons";',
+      'import { Input } from "studia-ui/input";',
+      'import { Menu } from "studia-ui/menu";',
+      'import { Meter } from "studia-ui/meter";',
+      'import { NavigationBar } from "studia-ui/navigation-bar";',
+      'import { liquidGlass } from "studia-ui/optics";',
+      "import {",
+      "  computeLiquidGlassSample,",
+      "  detectSvgBackdropSupport,",
+      "  evaluateOpticsSupport,",
+      "  type BrowserCapabilityInput,",
+      '} from "studia-ui/optics/math";',
+      'import { Popover } from "studia-ui/popover";',
+      'import { StudiaProvider, useStudia } from "studia-ui/provider";',
+      'import { Slider } from "studia-ui/slider";',
+      'import { QuestionCard } from "studia-ui/study";',
+      'import { Switch } from "studia-ui/switch";',
+      'import { TabBar } from "studia-ui/tab-bar";',
+      'import { Toggle } from "studia-ui/toggle";',
+      'import { Toolbar } from "studia-ui/toolbar";',
+      'import "./app.css";',
+      "",
+      "const capabilityProbe: BrowserCapabilityInput = {",
+      "  hasWindow: true,",
+      "  supportsUrlBackdrop: true,",
+      '  userAgent: "Chrome/130.0.0.0",',
+      "  reducedMotion: false,",
+      "  reducedTransparency: false,",
+      "};",
+      "",
+      "const exportedRefs = [",
+      "  Dialog,",
+      "  Input,",
+      "  Menu,",
+      "  Meter,",
+      "  NavigationBar,",
+      "  Popover,",
+      "  Slider,",
+      "  Switch,",
+      "  TabBar,",
+      "  Toggle,",
+      "  Toolbar,",
+      "  MetricCard,",
+      "  QuestionCard,",
+      "  liquidGlass,",
+      "  computeLiquidGlassSample,",
+      "  detectSvgBackdropSupport,",
+      "  evaluateOpticsSupport(capabilityProbe),",
+      "];",
+      "void exportedRefs;",
+      "",
+      "function Inner() {",
+      "  const studia = useStudia();",
+      "  return (",
+      '    <main class="p-4">',
+      "      <Button>",
+      "        <SearchIcon />",
+      "        <span>{studia.platform()}</span>",
+      "      </Button>",
+      "    </main>",
+      "  );",
+      "}",
+      "",
+      "function App() {",
+      "  return (",
+      "    <StudiaProvider>",
+      "      <Inner />",
+      "    </StudiaProvider>",
+      "  );",
+      "}",
+      "",
+      'const root = document.getElementById("app");',
+      "if (root) {",
+      "  render(() => <App />, root);",
+      "}",
+      "",
+    ].join("\n"),
+  );
+
+  // 5. Typecheck and build the isolated consumer app.
+  const tscBin = resolve(consumerNodeModules, ".bin", "tsc");
+  const viteBin = resolve(consumerNodeModules, ".bin", "vite");
+
+  run(tscBin, ["--noEmit"], consumerDir);
+  run(viteBin, ["build"], consumerDir);
+
+  const assetsDir = join(consumerDir, "dist", "assets");
+  const assets = existsSync(assetsDir) ? readdirSync(assetsDir) : [];
+  const hasJs = assets.some((file) => file.endsWith(".js"));
+  const hasCss = assets.some((file) => file.endsWith(".css"));
+  if (!hasJs || !hasCss) {
+    throw new Error(
+      `Expected both JS and CSS assets in consumer dist/assets, found: ${assets.join(", ")}`,
+    );
+  }
+
+  console.log(`Studia pack smoke check passed (${tarballName}, ${assets.length} built assets).`);
+} finally {
+  rmSync(tmpRoot, { recursive: true, force: true });
+}

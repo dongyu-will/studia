@@ -187,11 +187,16 @@ describe("studia-ui public core exports", () => {
     }
   });
 
-  it("exposes modular subpath exports whose files exist", () => {
+  it("exposes modular subpath exports, aligns peerDependencies, and dynamically imports every JS/TS subpath", async () => {
     const rootDir = resolve(import.meta.dirname, "..");
     const pkg = JSON.parse(readFileSync(resolve(rootDir, "package.json"), "utf8")) as {
       exports: Record<string, string | { types: string; default: string }>;
+      peerDependencies: Record<string, string>;
     };
+
+    expect(pkg.peerDependencies.tailwindcss).toBe("^4.0.0");
+    expect(pkg.peerDependencies["@ui-sdk/core"]).toBe(">=0.1.0-beta.26");
+    expect(pkg.peerDependencies["@ui-sdk/solid"]).toBe(">=0.1.0-beta.26");
 
     const requiredSubpaths = [
       ".",
@@ -200,15 +205,26 @@ describe("studia-ui public core exports", () => {
       "./command",
       "./copy-button",
       "./copy-button/state",
+      "./dialog",
       "./dialog-parts",
       "./group-picker",
       "./hover-card",
+      "./input",
       "./like-button",
+      "./menu",
+      "./meter",
+      "./navigation-bar",
+      "./popover",
       "./range-select",
       "./sheet",
+      "./slider",
       "./split-pane",
+      "./switch",
+      "./tab-bar",
       "./toast",
       "./toast/feedback",
+      "./toggle",
+      "./toolbar",
       "./segmented-control",
       "./select",
       "./highlighted-text",
@@ -265,11 +281,80 @@ describe("studia-ui public core exports", () => {
     ];
 
     for (const subpath of requiredSubpaths) {
-      const target = pkg.exports[subpath];
-      expect(target).toBeDefined();
-      const targetPath = typeof target === "string" ? target : target.default;
-      expect(existsSync(resolve(rootDir, targetPath))).toBe(true);
+      expect(pkg.exports[subpath], `Missing export ${subpath}`).toBeDefined();
     }
+
+    const expectedSymbols: Record<string, string[]> = {
+      ".": ["StudiaProvider", "useStudia", "Button", "Dialog"],
+      "./dialog": ["Dialog"],
+      "./input": ["Input"],
+      "./menu": ["Menu"],
+      "./meter": ["Meter"],
+      "./navigation-bar": ["NavigationBar"],
+      "./popover": ["Popover"],
+      "./slider": ["Slider"],
+      "./switch": ["Switch"],
+      "./tab-bar": ["TabBar"],
+      "./toggle": ["Toggle", "ToggleGroup"],
+      "./toolbar": ["Toolbar"],
+      "./provider": ["StudiaProvider", "useStudia", "useOptionalStudia"],
+      "./optics": ["liquidGlass", "detectSvgBackdropSupport", "evaluateOpticsSupport"],
+      "./optics/math": [
+        "computeLiquidGlassSample",
+        "detectSvgBackdropSupport",
+        "evaluateOpticsSupport",
+      ],
+    };
+
+    for (const [subpath, target] of Object.entries(pkg.exports)) {
+      const targetPath = typeof target === "string" ? target : target.default;
+      const absPath = resolve(rootDir, targetPath);
+      expect(existsSync(absPath), `Missing target for ${subpath}: ${targetPath}`).toBe(true);
+
+      if (subpath.endsWith(".css")) {
+        continue;
+      }
+
+      const mod = (await import(absPath)) as Record<string, unknown>;
+      expect(Object.keys(mod).length, `${subpath} should export runtime symbols`).toBeGreaterThan(
+        0,
+      );
+
+      for (const symbol of expectedSymbols[subpath] ?? []) {
+        expect(mod, `${subpath} missing export ${symbol}`).toHaveProperty(symbol);
+      }
+    }
+  });
+
+  it("keeps src/provider free of imports from src/optics and resolves Vite aliases accurately", async () => {
+    const rootDir = resolve(import.meta.dirname, "..");
+    const providerDeps = collectLocalImports(resolve(rootDir, "src/provider/index.ts"));
+    expect(providerDeps).not.toEqual(
+      expect.arrayContaining([expect.stringMatching(/(?:^|\/)optics(?:\/|$)/)]),
+    );
+
+    const { default: viteConfig } = await import("../vite.config");
+    const aliases = Array.isArray(viteConfig.resolve?.alias) ? viteConfig.resolve.alias : [];
+    const resolveSpecifier = (specifier: string) => {
+      for (const entry of aliases) {
+        if (entry.find instanceof RegExp) {
+          if (entry.find.test(specifier)) {
+            return specifier.replace(entry.find, entry.replacement);
+          }
+        } else if (specifier === entry.find || specifier.startsWith(`${entry.find}/`)) {
+          return specifier.replace(entry.find, entry.replacement);
+        }
+      }
+      return undefined;
+    };
+
+    expect(resolveSpecifier("studia-ui/optics/math")).toBe(resolve(rootDir, "src/optics/math.ts"));
+    expect(resolveSpecifier("studia-ui/optics")).toBe(resolve(rootDir, "src/optics/index.ts"));
+    expect(resolveSpecifier("studia-ui/provider")).toBe(resolve(rootDir, "src/provider/index.ts"));
+    expect(resolveSpecifier("studia-ui/dialog")).toBe(
+      resolve(rootDir, "src/components/Dialog/Dialog.tsx"),
+    );
+    expect(resolveSpecifier("studia-ui")).toBe(resolve(rootDir, "src/index.ts"));
   });
 
   it("keeps pure TS subpaths free of Solid JSX/UI runtime leaks and guards DOM helpers in Node", async () => {
