@@ -31,7 +31,6 @@ import {
   ScratchpadSurface,
   type ScratchpadPaper,
   type ScratchpadStroke,
-  type ScratchpadSurfaceApi,
   type ScratchpadTool,
 } from "studia-ui/scratchpad";
 import { useStudia } from "studia-ui/provider";
@@ -307,12 +306,32 @@ export function GraphCanvasExample() {
 
   return (
     <div class="flex flex-col gap-2.5">
-      <span class="text-xs text-st-muted">
-        {t(
-          "Drag blank space to pan, scroll/pinch or use controls to zoom.",
-          "拖拽空白处平移，滚轮或控制按钮缩放。",
-        )}
-      </span>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="text-xs text-st-muted">
+          {t(
+            "Drag blank space to pan, scroll/pinch or use controls to zoom.",
+            "拖拽空白处平移，滚轮或控制按钮缩放。",
+          )}
+        </span>
+        <div class="flex items-center gap-1.5">
+          <span class="min-w-10 text-right text-[11px] tabular-nums text-st-muted">
+            {Math.round(zoom() * 100)}%
+          </span>
+          <Button
+            size="xs"
+            variant="secondary"
+            onClick={() =>
+              canvasApi?.fitReadable({
+                fullBounds: { left: 16, top: 16, right: 300, bottom: 132 },
+                focusBounds: { left: 16, top: 16, right: 260, bottom: 116 },
+                fallbackAnchorRect: { left: 128, top: 48, right: 216, bottom: 84 },
+              })
+            }
+          >
+            {t("Fit", "自适应")}
+          </Button>
+        </div>
+      </div>
       <GraphCanvas
         aria-label={t("Concept dependency canvas", "知识点关系画布")}
         minZoom={0.6}
@@ -322,71 +341,23 @@ export function GraphCanvasExample() {
         }}
         onViewportChange={(vp) => setZoom(vp.zoom)}
         class="st-paper-dot h-48 w-full rounded-xl border border-st-separator bg-st-background"
-        overlay={
-          <div
-            data-viewport-control=""
-            class="absolute right-2.5 bottom-2.5 flex items-center gap-1 rounded-lg border border-st-separator bg-st-surface/90 px-1.5 py-1 shadow-xs"
-          >
-            <Button
-              size="xs"
-              variant="ghost"
-              aria-label={t("Zoom out", "缩小")}
-              onClick={() => canvasApi?.viewport.zoomBy(0.85)}
-            >
-              −
-            </Button>
-            <span class="min-w-10 text-center text-[11px] tabular-nums text-st-muted">
-              {Math.round(zoom() * 100)}%
-            </span>
-            <Button
-              size="xs"
-              variant="ghost"
-              aria-label={t("Zoom in", "放大")}
-              onClick={() => canvasApi?.viewport.zoomBy(1.15)}
-            >
-              +
-            </Button>
-            <Button
-              size="xs"
-              variant="secondary"
-              onClick={() =>
-                canvasApi?.fitReadable({
-                  fullBounds: { left: 16, top: 16, right: 320, bottom: 168 },
-                  focusBounds: { left: 16, top: 16, right: 280, bottom: 150 },
-                  fallbackAnchorRect: { left: 136, top: 56, right: 224, bottom: 100 },
-                })
-              }
-            >
-              {t("Fit", "自适应")}
-            </Button>
-            <Button
-              size="xs"
-              variant="secondary"
-              onClick={() =>
-                canvasApi?.viewport.setViewport({ x: 0, y: 0, zoom: 1 }, { reason: "imperative" })
-              }
-            >
-              {t("Reset", "重置")}
-            </Button>
-          </div>
-        }
       >
-        <div class="relative h-44 w-80">
+        <div class="relative h-36 w-80">
           <div
             data-graph-node=""
-            class="absolute top-6 left-6 rounded-lg border border-st-separator bg-st-surface px-2.5 py-1.5 text-xs font-medium text-st-foreground shadow-xs"
+            class="absolute top-4 left-4 rounded-lg border border-st-separator bg-st-surface px-2.5 py-1.5 text-xs font-medium text-st-foreground shadow-xs"
           >
             {t("Limits", "极限")}
           </div>
           <div
             data-graph-node=""
-            class="absolute top-16 left-36 rounded-lg border border-st-accent bg-st-accent-bg px-2.5 py-1.5 text-xs font-medium text-st-accent-text"
+            class="absolute top-12 left-32 rounded-lg border border-st-accent bg-st-accent-bg px-2.5 py-1.5 text-xs font-medium text-st-accent-text"
           >
             {t("Derivatives", "导数")}
           </div>
           <div
             data-graph-node=""
-            class="absolute top-28 left-60 rounded-lg border border-st-separator bg-st-surface px-2.5 py-1.5 text-xs font-medium text-st-foreground shadow-xs"
+            class="absolute top-24 left-56 rounded-lg border border-st-separator bg-st-surface px-2.5 py-1.5 text-xs font-medium text-st-foreground shadow-xs"
           >
             {t("Integrals", "积分")}
           </div>
@@ -462,7 +433,6 @@ export function ScratchpadExample() {
   const [zoom, setZoom] = createSignal(1);
   const [rev, setRev] = createSignal(0);
   const history = createUndoStack<ScratchpadStroke[]>([], { limit: 40 });
-  let api: ScratchpadSurfaceApi | undefined;
 
   function commitList(next: ScratchpadStroke[]) {
     setStrokes(next);
@@ -549,9 +519,6 @@ export function ScratchpadExample() {
           strokeSize={2.6}
           paper={paper()}
           theme={studia.theme()}
-          apiRef={(next) => {
-            api = next;
-          }}
           onViewportChange={(vp) => setZoom(vp.zoom)}
           onCommitStroke={(stroke) => commitList([...strokes(), stroke])}
           onEraseStrokes={(ids) => commitList(strokes().filter((s) => !ids.has(s.id)))}
@@ -585,30 +552,12 @@ export function ScratchpadExample() {
             "手写推导、停顿吸附直线、双指缩放或双指轻点撤销",
           )}
         >
-          <div class="absolute right-2.5 bottom-2.5 z-10 flex items-center gap-1 rounded-lg border border-st-separator bg-st-surface/90 px-1.5 py-1 shadow-xs">
-            <Button
-              size="xs"
-              variant="ghost"
-              aria-label={t("Zoom out", "缩小")}
-              onClick={() => api?.zoomStep(-1)}
-            >
-              −
-            </Button>
-            <span class="min-w-10 text-center text-[11px] tabular-nums text-st-muted">
-              {Math.round(zoom() * 100)}%
-            </span>
-            <Button
-              size="xs"
-              variant="ghost"
-              aria-label={t("Zoom in", "放大")}
-              onClick={() => api?.zoomStep(1)}
-            >
-              +
-            </Button>
-            <Button size="xs" variant="secondary" onClick={() => api?.resetViewport()}>
-              {t("Reset", "重置")}
-            </Button>
-          </div>
+          <span
+            data-viewport-control=""
+            class="pointer-events-none absolute top-2.5 right-2.5 z-10 rounded-md border border-st-separator bg-st-surface/90 px-2 py-0.5 text-[11px] tabular-nums text-st-muted shadow-xs"
+          >
+            {Math.round(zoom() * 100)}%
+          </span>
         </ScratchpadSurface>
       </div>
     </div>

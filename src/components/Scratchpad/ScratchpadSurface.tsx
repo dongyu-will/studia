@@ -115,6 +115,8 @@ export interface ScratchpadSurfaceProps {
   formatZoomMessage?: (zoom: number) => string;
   ariaLabel?: string;
   showViewportControls?: boolean;
+  showZoomControls?: boolean;
+  showResetControl?: boolean;
   emptyHint?: JSX.Element;
   renderSelectionAction?: (ctx: ScratchpadSelectionActionContext) => JSX.Element;
   children?: JSX.Element;
@@ -2121,28 +2123,40 @@ export function ScratchpadSurface(props: ScratchpadSurfaceProps) {
           downLabel="Pan down"
           leftLabel="Pan left"
           rightLabel="Pan right"
-          resetLabel="Reset viewport"
-          zoomInLabel="Zoom in"
-          zoomOutLabel="Zoom out"
+          resetLabel={props.showResetControl !== false ? "Reset viewport" : undefined}
+          zoomInLabel={props.showZoomControls !== false ? "Zoom in" : undefined}
+          zoomOutLabel={props.showZoomControls !== false ? "Zoom out" : undefined}
           onStep={(dx, dy, event) => {
             const step = event.shiftKey ? 120 : 48;
             handlePanBy(-dx * step, -dy * step);
             const dir = dx < 0 ? "left" : dx > 0 ? "right" : dy < 0 ? "up" : "down";
             announcer.announce(`Panned ${dir}`);
           }}
-          onReset={() => {
-            handleResetViewport();
-            announcer.announce("Viewport reset");
-          }}
-          onZoomIn={() => {
-            handleZoomStep(1);
-            announcer.announce(`Zoom ${Math.round(viewport().zoom * 100)}%`);
-          }}
-          onZoomOut={() => {
-            handleZoomStep(-1);
-            announcer.announce(`Zoom ${Math.round(viewport().zoom * 100)}%`);
-          }}
-          class="absolute bottom-3 left-3 z-20"
+          onReset={
+            props.showResetControl !== false
+              ? () => {
+                  handleResetViewport();
+                  announcer.announce("Viewport reset");
+                }
+              : undefined
+          }
+          onZoomIn={
+            props.showZoomControls !== false
+              ? () => {
+                  handleZoomStep(1);
+                  announcer.announce(`Zoom ${Math.round(viewport().zoom * 100)}%`);
+                }
+              : undefined
+          }
+          onZoomOut={
+            props.showZoomControls !== false
+              ? () => {
+                  handleZoomStep(-1);
+                  announcer.announce(`Zoom ${Math.round(viewport().zoom * 100)}%`);
+                }
+              : undefined
+          }
+          class="absolute bottom-2.5 left-2.5 z-20"
         />
       </Show>
       <StepLiveRegion message={announcer.message()} />

@@ -183,6 +183,8 @@ describe("shared step-control primitives across drag widgets (client)", () => {
     // Pressing Enter on the focused handle resets to resetLayout
     const handle = host.querySelector<HTMLDivElement>('[data-slot="resizable-handle"]');
     expect(handle).not.toBeNull();
+    expect(handle?.getAttribute("role")).toBe("separator");
+    expect(handle?.querySelector("button, [role='toolbar']")).toBeNull();
     handle!.focus();
     handle!.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
     flush();
@@ -286,6 +288,17 @@ describe("shared step-control primitives across drag widgets (client)", () => {
     resetBtn!.click();
     flush();
     expect(api!.viewport.get()).toEqual({ x: 0, y: 0, zoom: 1 });
+
+    // Optional showZoomControls={false} / showResetControl={false} omit zoom/reset while keeping pan
+    const panOnlyHost = mount(() => (
+      <GraphCanvas aria-label="Pan-only graph" showZoomControls={false} showResetControl={false}>
+        <div data-graph-node="">Node B</div>
+      </GraphCanvas>
+    ));
+    expect(panOnlyHost.querySelector('button[aria-label="Pan up"]')).not.toBeNull();
+    expect(panOnlyHost.querySelector('button[aria-label="Zoom in"]')).toBeNull();
+    expect(panOnlyHost.querySelector('button[aria-label="Zoom out"]')).toBeNull();
+    expect(panOnlyHost.querySelector('button[aria-label="Reset view"]')).toBeNull();
   });
 
   it("ScratchpadSurface: exposes panBy, supports arrow-key panning on focused container, and renders pan/zoom pad", () => {
@@ -332,6 +345,22 @@ describe("shared step-control primitives across drag widgets (client)", () => {
     resetBtn!.click();
     flush();
     expect(api!.getViewport()).toEqual({ x: 0, y: 0, zoom: 1 });
+
+    // Optional showZoomControls={false} / showResetControl={false} omit zoom/reset while keeping pan
+    const panOnlyHost = mount(() => (
+      <ScratchpadSurface
+        strokes={[]}
+        tool="pen"
+        colorId="ink"
+        strokeSize={2}
+        showZoomControls={false}
+        showResetControl={false}
+      />
+    ));
+    expect(panOnlyHost.querySelector('button[aria-label="Pan up"]')).not.toBeNull();
+    expect(panOnlyHost.querySelector('button[aria-label="Zoom in"]')).toBeNull();
+    expect(panOnlyHost.querySelector('button[aria-label="Zoom out"]')).toBeNull();
+    expect(panOnlyHost.querySelector('button[aria-label="Reset viewport"]')).toBeNull();
   });
 
   it("IsometricHeatmap: orbits and pans 3D camera via buttons and Shift/Alt+Arrow without breaking cell navigation", () => {

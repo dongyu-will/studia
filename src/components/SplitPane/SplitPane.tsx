@@ -197,9 +197,12 @@ export function SplitPaneHandle(props: SplitPaneHandleProps) {
   );
 
   const resolveHandleIndex = () => {
-    const parent = handleEl?.parentElement;
-    if (!parent || !handleEl) return 0;
-    const handles = Array.from(parent.querySelectorAll(':scope > [data-slot="resizable-handle"]'));
+    if (!handleEl) return 0;
+    const root = handleEl.closest('[data-slot="resizable"]');
+    if (!root) return 0;
+    const handles = Array.from(root.querySelectorAll('[data-slot="resizable-handle"]')).filter(
+      (el) => el.closest('[data-slot="resizable"]') === root,
+    );
     const idx = handles.indexOf(handleEl);
     return idx >= 0 ? idx : 0;
   };
@@ -247,6 +250,19 @@ export function SplitPaneHandle(props: SplitPaneHandleProps) {
       ) : (
         props.children
       )}
+    </ResizableHandle>
+  );
+
+  return (
+    <div
+      class="st-split-pane-handle-shell"
+      data-orientation={isVertical() ? "vertical" : "horizontal"}
+    >
+      <Show when={props.tooltip} fallback={renderHandle()}>
+        {(label) => (
+          <HintTooltip label={label()} render={(tp) => renderHandle(nonButtonTooltipProps(tp))} />
+        )}
+      </Show>
       <Show when={props.showStepControls !== false && !ctx?.stacked()}>
         <StepPairControl
           ariaLabel={`${props["aria-label"] ?? "Resize panes"} controls`}
@@ -277,14 +293,6 @@ export function SplitPaneHandle(props: SplitPaneHandleProps) {
           class="st-split-pane-steppers"
         />
       </Show>
-    </ResizableHandle>
-  );
-
-  return (
-    <Show when={props.tooltip} fallback={renderHandle()}>
-      {(label) => (
-        <HintTooltip label={label()} render={(tp) => renderHandle(nonButtonTooltipProps(tp))} />
-      )}
-    </Show>
+    </div>
   );
 }

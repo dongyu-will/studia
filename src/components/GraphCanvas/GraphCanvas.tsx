@@ -315,6 +315,8 @@ export function GraphCanvas(
       overlay?: JSX.Element;
       worldClass?: string;
       showViewportControls?: boolean;
+      showZoomControls?: boolean;
+      showResetControl?: boolean;
       viewportControlsLabel?: string;
       onApiReady?: (api: GraphCanvasApi) => void;
     },
@@ -356,6 +358,8 @@ export function GraphCanvas(
     "overlay",
     "worldClass",
     "showViewportControls",
+    "showZoomControls",
+    "showResetControl",
     "viewportControlsLabel",
     "onApiReady",
     "onPointerDown",
@@ -500,9 +504,9 @@ export function GraphCanvas(
               downLabel="Pan down"
               leftLabel="Pan left"
               rightLabel="Pan right"
-              resetLabel="Reset view"
-              zoomInLabel="Zoom in"
-              zoomOutLabel="Zoom out"
+              resetLabel={props.showResetControl !== false ? "Reset view" : undefined}
+              zoomInLabel={props.showZoomControls !== false ? "Zoom in" : undefined}
+              zoomOutLabel={props.showZoomControls !== false ? "Zoom out" : undefined}
               onStep={(dx, dy, event) => {
                 const step = event.shiftKey ? 120 : 48;
                 handle.api.viewport.panBy(-dx * step, -dy * step, {
@@ -512,32 +516,47 @@ export function GraphCanvas(
                 const dir = dx < 0 ? "left" : dx > 0 ? "right" : dy < 0 ? "up" : "down";
                 announcer.announce(`Panned ${dir}`);
               }}
-              onReset={(event) => {
-                handle.api.viewport.setViewport(
-                  { x: 0, y: 0, zoom: 1 },
-                  { reason: "imperative", event },
-                );
-                announcer.announce("View reset");
-              }}
-              onZoomIn={(event) => {
-                handle.api.viewport.zoomBy(1.2, undefined, { reason: "imperative", event });
-                const zoom = handle.api.viewport.get().zoom;
-                announcer.announce(
-                  props.formatZoomMessage
-                    ? props.formatZoomMessage(zoom)
-                    : defaultZoomMessage(zoom),
-                );
-              }}
-              onZoomOut={(event) => {
-                handle.api.viewport.zoomBy(1 / 1.2, undefined, { reason: "imperative", event });
-                const zoom = handle.api.viewport.get().zoom;
-                announcer.announce(
-                  props.formatZoomMessage
-                    ? props.formatZoomMessage(zoom)
-                    : defaultZoomMessage(zoom),
-                );
-              }}
-              class="absolute bottom-3 left-3 z-10"
+              onReset={
+                props.showResetControl !== false
+                  ? (event) => {
+                      handle.api.viewport.setViewport(
+                        { x: 0, y: 0, zoom: 1 },
+                        { reason: "imperative", event },
+                      );
+                      announcer.announce("View reset");
+                    }
+                  : undefined
+              }
+              onZoomIn={
+                props.showZoomControls !== false
+                  ? (event) => {
+                      handle.api.viewport.zoomBy(1.2, undefined, { reason: "imperative", event });
+                      const zoom = handle.api.viewport.get().zoom;
+                      announcer.announce(
+                        props.formatZoomMessage
+                          ? props.formatZoomMessage(zoom)
+                          : defaultZoomMessage(zoom),
+                      );
+                    }
+                  : undefined
+              }
+              onZoomOut={
+                props.showZoomControls !== false
+                  ? (event) => {
+                      handle.api.viewport.zoomBy(1 / 1.2, undefined, {
+                        reason: "imperative",
+                        event,
+                      });
+                      const zoom = handle.api.viewport.get().zoom;
+                      announcer.announce(
+                        props.formatZoomMessage
+                          ? props.formatZoomMessage(zoom)
+                          : defaultZoomMessage(zoom),
+                      );
+                    }
+                  : undefined
+              }
+              class="absolute bottom-2.5 left-2.5 z-10"
             />
           </Show>
           <StepLiveRegion message={announcer.message()} />

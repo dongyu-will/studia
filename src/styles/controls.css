@@ -515,6 +515,40 @@
   }
 
   @media (pointer: coarse) {
+    .st-step-pad {
+      flex-direction: row;
+      flex-wrap: nowrap;
+      align-items: center;
+      gap: 0.125rem;
+      padding: 0.125rem;
+    }
+
+    .st-step-pad .st-step-grid {
+      display: inline-flex !important;
+      align-items: center;
+      gap: 0.125rem;
+    }
+
+    .st-step-pad .st-step-grid > span[aria-hidden="true"] {
+      display: none;
+    }
+
+    .st-step-pad .st-step-zoom-group {
+      width: auto;
+      padding-top: 0;
+      padding-left: 0.125rem;
+      border-top: 0;
+      border-left: 1px solid var(--st-separator);
+    }
+
+    .st-step-pad .st-step-mode-group {
+      width: auto;
+      padding-bottom: 0;
+      padding-right: 0.125rem;
+      border-bottom: 0;
+      border-right: 1px solid var(--st-separator);
+    }
+
     .st-step-button.st-button {
       --st-button-height: 2.25rem;
       min-width: 36px;
