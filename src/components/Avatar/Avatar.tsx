@@ -2,7 +2,6 @@ import {
   Avatar as UiAvatar,
   AvatarFallback as UiAvatarFallback,
   AvatarImage as UiAvatarImage,
-  type AvatarFallbackProps,
   type AvatarLoadingStatus,
   type AvatarLoadingStatusChangeReason,
   type AvatarOptions,
@@ -49,7 +48,7 @@ export function AvatarImage(props: AvatarImageProps) {
   );
 }
 
-export interface StudiaAvatarFallbackProps extends Omit<
+export interface AvatarFallbackProps extends Omit<
   Parameters<typeof UiAvatarFallback>[0],
   "class" | "children"
 > {
@@ -58,7 +57,10 @@ export interface StudiaAvatarFallbackProps extends Omit<
   children?: JSX.Element | ((state: AvatarState) => JSX.Element);
 }
 
-export function AvatarFallback(props: StudiaAvatarFallbackProps) {
+/** @deprecated Use `AvatarFallbackProps` instead. */
+export type StudiaAvatarFallbackProps = AvatarFallbackProps;
+
+export function AvatarFallback(props: AvatarFallbackProps) {
   const rest = omit(props, "tone", "class");
 
   return (
@@ -71,7 +73,6 @@ export function AvatarFallback(props: StudiaAvatarFallbackProps) {
 }
 
 export {
-  type AvatarFallbackProps,
   type AvatarLoadingStatus,
   type AvatarLoadingStatusChangeReason,
   type AvatarOptions,

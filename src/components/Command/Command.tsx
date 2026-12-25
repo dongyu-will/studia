@@ -26,7 +26,6 @@ import {
   type CommandItemIconProps,
   type CommandItemIconState,
   type CommandItemProps,
-  type CommandProps,
 } from "@ui-sdk/solid/command";
 import type { JSX } from "@solidjs/web";
 import { omit, Show } from "solid-js";
@@ -65,12 +64,15 @@ function DefaultSearchIcon() {
   );
 }
 
-export interface StudiaCommandProps extends Omit<Parameters<typeof UiCommand>[0], "class"> {
+export interface CommandProps extends Omit<Parameters<typeof UiCommand>[0], "class"> {
   compact?: boolean;
   class?: string;
 }
 
-export function Command(props: StudiaCommandProps) {
+/** @deprecated Use `CommandProps` instead. */
+export type StudiaCommandProps = CommandProps;
+
+export function Command(props: CommandProps) {
   const rest = omit(props, "compact", "class");
 
   return (
@@ -211,5 +213,4 @@ export {
   type CommandItemIconProps,
   type CommandItemIconState,
   type CommandItemProps,
-  type CommandProps,
 };

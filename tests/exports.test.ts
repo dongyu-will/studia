@@ -1,6 +1,8 @@
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
+import type * as StudiaAvatar from "../src/components/Avatar/Avatar";
+import type * as StudiaCommand from "../src/components/Command/Command";
 import type * as StudiaCore from "../src/index";
 
 function collectLocalImports(entryFile: string, seen = new Set<string>()): string[] {
@@ -126,6 +128,21 @@ type ExportKey = (typeof EXPECTED_CORE_EXPORTS)[number];
 type _VerifyExportsExistInTypes = Pick<typeof StudiaCore, ExportKey>;
 const _typeGuard: _VerifyExportsExistInTypes | null = null;
 void _typeGuard;
+
+type AssertEqual<T, U> =
+  (<G>() => G extends T ? 1 : 2) extends <G>() => G extends U ? 1 : 2 ? true : never;
+
+const _propTypeChecks: [
+  AssertEqual<StudiaCore.AvatarFallbackProps, Parameters<typeof StudiaCore.AvatarFallback>[0]>,
+  AssertEqual<StudiaCore.StudiaAvatarFallbackProps, StudiaCore.AvatarFallbackProps>,
+  AssertEqual<StudiaAvatar.AvatarFallbackProps, Parameters<typeof StudiaAvatar.AvatarFallback>[0]>,
+  AssertEqual<StudiaAvatar.StudiaAvatarFallbackProps, StudiaAvatar.AvatarFallbackProps>,
+  AssertEqual<StudiaCore.CommandProps, Parameters<typeof StudiaCore.Command>[0]>,
+  AssertEqual<StudiaCore.StudiaCommandProps, StudiaCore.CommandProps>,
+  AssertEqual<StudiaCommand.CommandProps, Parameters<typeof StudiaCommand.Command>[0]>,
+  AssertEqual<StudiaCommand.StudiaCommandProps, StudiaCommand.CommandProps>,
+] = [true, true, true, true, true, true, true, true];
+void _propTypeChecks;
 
 const COMPONENT_MODULES = [
   "Avatar/Avatar.tsx",
