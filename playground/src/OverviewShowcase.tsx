@@ -467,7 +467,7 @@ export function OverviewShowcase(props: OverviewShowcaseProps) {
           <button
             type="button"
             onClick={openDocs}
-            class="st-plain-button st-focus-ring rounded text-st-muted hover:text-st-foreground"
+            class="st-plain-button st-focus-ring inline-flex min-h-6 min-w-6 items-center rounded py-1 text-st-muted hover:text-st-foreground"
           >
             {t("Docs", "文档")}
           </button>
@@ -475,7 +475,7 @@ export function OverviewShowcase(props: OverviewShowcaseProps) {
             href={FIGRA_REPO_URL}
             target="_blank"
             rel="noopener noreferrer"
-            class="text-st-muted hover:text-st-foreground"
+            class="inline-flex min-h-6 min-w-6 items-center py-1 text-st-muted hover:text-st-foreground"
           >
             Figra
           </a>
@@ -483,7 +483,7 @@ export function OverviewShowcase(props: OverviewShowcaseProps) {
             href={GITHUB_REPO_URL}
             target="_blank"
             rel="noopener noreferrer"
-            class="text-st-muted hover:text-st-foreground"
+            class="inline-flex min-h-6 min-w-6 items-center py-1 text-st-muted hover:text-st-foreground"
           >
             GitHub
           </a>
@@ -491,7 +491,7 @@ export function OverviewShowcase(props: OverviewShowcaseProps) {
             href={`${GITHUB_REPO_URL}/blob/main/DESIGN.md`}
             target="_blank"
             rel="noopener noreferrer"
-            class="text-st-muted hover:text-st-foreground"
+            class="inline-flex min-h-6 min-w-6 items-center py-1 text-st-muted hover:text-st-foreground"
           >
             DESIGN.md
           </a>
@@ -499,7 +499,7 @@ export function OverviewShowcase(props: OverviewShowcaseProps) {
             href={`${GITHUB_REPO_URL}/issues`}
             target="_blank"
             rel="noopener noreferrer"
-            class="text-st-muted hover:text-st-foreground"
+            class="inline-flex min-h-6 min-w-6 items-center py-1 text-st-muted hover:text-st-foreground"
           >
             Issues
           </a>

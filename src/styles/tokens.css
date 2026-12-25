@@ -425,10 +425,10 @@
   --st-font-size-body: 0.875rem;
   --st-font-size-muted: 0.75rem;
   --st-switch-width: 38px;
-  --st-switch-height: 22px;
+  --st-switch-height: 24px;
   --st-switch-thumb-width: 18px;
   --st-switch-thumb-height: 18px;
-  --st-switch-pad: 2px;
+  --st-switch-pad: 3px;
   --st-slider-track-height: 5px;
   --st-slider-thumb-width: 18px;
   --st-slider-thumb-height: 18px;

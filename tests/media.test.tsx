@@ -51,6 +51,8 @@ describe("studia-ui/media", () => {
     expect(html).toContain("Night invert");
     expect(html).toContain("1 / 2");
     expect(html).toContain("Actual size");
+    expect(html).toContain("min-h-6 min-w-6");
+    expect(html).toContain("after:h-1.5 after:w-4");
   });
 
   it("renders FileDropzone empty state with paste hint and camera capture trigger", () => {

@@ -295,7 +295,7 @@ export function ImageLightbox(props: ImageLightboxProps) {
                 {props.nextIcon}
               </Show>
             </CarouselNext>
-            <CarouselIndicatorGroup class="flex justify-center gap-1.5 bg-black/35 py-2">
+            <CarouselIndicatorGroup class="flex justify-center gap-0 bg-black/35 py-0.5">
               <For each={props.images}>
                 {(_, idx) => (
                   <CarouselIndicator
@@ -303,7 +303,7 @@ export function ImageLightbox(props: ImageLightboxProps) {
                     aria-label={
                       props.labels?.slideAriaLabel?.(idx(), totalCount()) ?? `Slide ${idx() + 1}`
                     }
-                    class="h-1.5 w-4 cursor-pointer rounded-full bg-white/50 transition-colors data-current:bg-white/95!"
+                    class="st-focus-ring inline-flex min-h-6 min-w-6 cursor-pointer items-center justify-center rounded-full after:block after:h-1.5 after:w-4 after:rounded-full after:bg-white/50 after:transition-colors data-current:after:bg-white/95!"
                   />
                 )}
               </For>
