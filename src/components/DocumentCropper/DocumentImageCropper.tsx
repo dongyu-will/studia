@@ -36,6 +36,7 @@ import {
   StepPairControl,
 } from "../StepControls";
 import {
+  type DocumentPreviewCache,
   type DocumentScanPreset,
   drawWhiteoutStrokes,
   exportProcessedCanvasBlob,
@@ -234,8 +235,20 @@ export function DocumentImageCropper(props: DocumentImageCropperProps) {
     { ownedWrite: true },
   );
   let enhancedCacheCanvas: HTMLCanvasElement | null = null;
+  const previewCache: DocumentPreviewCache = {
+    sourceCanvas: null,
+    prepared: null,
+    outputImageData: null,
+  };
   let activePointerId: number | null = null;
   let draftPoints: WhiteoutPoint[] = [];
+
+  function clearPreviewCache() {
+    enhancedCacheCanvas = null;
+    previewCache.sourceCanvas = null;
+    previewCache.prepared = null;
+    previewCache.outputImageData = null;
+  }
 
   createEffect(
     () => ({
@@ -258,7 +271,7 @@ export function DocumentImageCropper(props: DocumentImageCropperProps) {
       setActiveStroke(null);
       setCropBox(null);
       undoStack.reset([]);
-      enhancedCacheCanvas = null;
+      clearPreviewCache();
       activePointerId = null;
       draftPoints = [];
     },
@@ -300,6 +313,7 @@ export function DocumentImageCropper(props: DocumentImageCropperProps) {
               removeColorInk: state.removeColorInk,
             },
             [],
+            previewCache,
           );
           enhancedCacheCanvas.dataset.sig = sig;
         }
@@ -322,7 +336,7 @@ export function DocumentImageCropper(props: DocumentImageCropperProps) {
   );
 
   onCleanup(() => {
-    enhancedCacheCanvas = null;
+    clearPreviewCache();
   });
 
   const isStillCurrent = (reqSrc: string) =>
@@ -369,7 +383,7 @@ export function DocumentImageCropper(props: DocumentImageCropperProps) {
       ]);
       if (!isStillCurrent(reqSrc)) return;
 
-      enhancedCacheCanvas = null;
+      clearPreviewCache();
       undoStack.reset([]);
       setStrokes([]);
       setCanUndo(false);
