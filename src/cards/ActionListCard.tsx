@@ -103,25 +103,63 @@ function ChevronRightSvg() {
   );
 }
 
-function ActionListRowContent(props: { item: ActionListItem; interactive: boolean }) {
-  return (
+function ActionListRow(props: { item: ActionListItem }) {
+  const isLink = () => props.item.href !== undefined && !props.item.disabled;
+  const isButton = () => !isLink() && props.item.onClick !== undefined;
+  const isInteractive = () => isLink() || isButton();
+
+  const titleInner = () => (
     <>
-      <span class="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span class="flex min-w-0 items-center justify-between gap-2">
-          <span class="flex min-w-0 items-center gap-2">
-            <Show when={props.item.icon !== undefined}>
-              <span class="flex shrink-0 items-center text-st-muted" aria-hidden="true">
-                {props.item.icon}
-              </span>
-            </Show>
-            <span class="truncate text-sm font-medium text-st-foreground">{props.item.title}</span>
-          </span>
+      <Show when={props.item.icon !== undefined}>
+        <span class="flex shrink-0 items-center text-st-muted" aria-hidden="true">
+          {props.item.icon}
+        </span>
+      </Show>
+      <span class="truncate text-sm font-medium text-st-foreground">{props.item.title}</span>
+    </>
+  );
+
+  return (
+    <div
+      class="st-home-row"
+      data-static={!isInteractive() ? "true" : undefined}
+      data-disabled={props.item.disabled ? "" : undefined}
+    >
+      <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+        <div class="flex min-w-0 items-center justify-between gap-2">
+          <Show
+            when={isLink()}
+            fallback={
+              <Show
+                when={isButton()}
+                fallback={<span class="flex min-w-0 items-center gap-2">{titleInner()}</span>}
+              >
+                <Button
+                  unstyled
+                  type="button"
+                  disabled={props.item.disabled}
+                  onClick={() => props.item.onClick?.()}
+                  class="st-plain-button st-home-row-trigger min-w-0 gap-2"
+                >
+                  {titleInner()}
+                </Button>
+              </Show>
+            }
+          >
+            <a
+              href={props.item.href}
+              onClick={() => props.item.onClick?.()}
+              class="st-plain-button st-home-row-trigger min-w-0 gap-2"
+            >
+              {titleInner()}
+            </a>
+          </Show>
           <Show when={props.item.meta !== undefined}>
             <span class="shrink-0 text-xs text-st-subtle-foreground tabular-nums">
               {props.item.meta}
             </span>
           </Show>
-        </span>
+        </div>
         <Show when={props.item.subtitle !== undefined}>
           <span class="truncate text-xs text-st-muted">{props.item.subtitle}</span>
         </Show>
@@ -132,53 +170,18 @@ function ActionListRowContent(props: { item: ActionListItem; interactive: boolea
             max={100}
             size="sm"
             aria-label={props.item.title}
+            class={isInteractive() ? "st-home-row-meter" : undefined}
           >
             <MeterTrack>
               <MeterIndicator />
             </MeterTrack>
           </Meter>
         </Show>
-      </span>
-      <Show when={props.interactive}>
+      </div>
+      <Show when={isInteractive()}>
         <ChevronRightSvg />
       </Show>
-    </>
-  );
-}
-
-function ActionListRow(props: { item: ActionListItem }) {
-  return (
-    <Show
-      when={props.item.href !== undefined && !props.item.disabled}
-      fallback={
-        <Show
-          when={props.item.onClick !== undefined}
-          fallback={
-            <div class="st-home-row" data-static="true">
-              <ActionListRowContent item={props.item} interactive={false} />
-            </div>
-          }
-        >
-          <Button
-            unstyled
-            type="button"
-            disabled={props.item.disabled}
-            onClick={() => props.item.onClick?.()}
-            class="st-plain-button st-home-row"
-          >
-            <ActionListRowContent item={props.item} interactive={true} />
-          </Button>
-        </Show>
-      }
-    >
-      <a
-        href={props.item.href}
-        onClick={() => props.item.onClick?.()}
-        class="st-plain-button st-home-row"
-      >
-        <ActionListRowContent item={props.item} interactive={true} />
-      </a>
-    </Show>
+    </div>
   );
 }
 

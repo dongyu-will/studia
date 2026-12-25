@@ -15,6 +15,7 @@ import {
   type ToolbarSeparatorState,
   type ToolbarState,
 } from "@ui-sdk/solid/toolbar";
+import type { JSX } from "@solidjs/web";
 import { omit } from "solid-js";
 import { composeRefs, liquidGlass } from "../../optics";
 import { useStudia } from "../../provider";
@@ -24,7 +25,7 @@ export type ToolbarVariant = "surface" | "glass" | "plain";
 export interface ToolbarProps extends Omit<Parameters<typeof UiToolbar>[0], "class"> {
   variant?: ToolbarVariant;
   floating?: boolean;
-  class?: string;
+  class?: JSX.HTMLAttributes<HTMLDivElement>["class"];
 }
 
 export function Toolbar(props: ToolbarProps) {

@@ -650,7 +650,8 @@ describe("first-screen data card SSR across desktop & mobile", () => {
         />
       ));
       expect(settingsHtml).toContain('data-interactive="true"');
-      expect(settingsHtml).toContain('role="button"');
+      expect(settingsHtml).toContain("st-card-click-trigger");
+      expect(settingsHtml).not.toContain('role="button"');
       expect(settingsHtml).toContain('aria-label="Open countdown settings"');
       expect(settingsHtml).toContain("st-card-settings-trigger");
       expect(settingsHtml).toContain("data-card-settings-trigger");

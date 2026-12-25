@@ -1,4 +1,14 @@
-import { createEffect, createSignal, For, lazy, Loading, Match, onCleanup, Switch } from "solid-js";
+import {
+  createEffect,
+  createSignal,
+  For,
+  lazy,
+  Loading,
+  Match,
+  onCleanup,
+  Show,
+  Switch,
+} from "solid-js";
 import {
   Button,
   SegmentedControl,
@@ -23,9 +33,9 @@ import {
   type CatalogSelection,
 } from "./CatalogDirectory";
 import { MonitorIcon, MoonIcon, SunIcon } from "./ChromeIcons";
-import { CommandPalette } from "./CommandPalette";
 import { language, t, toggleLanguage } from "./language";
 
+const CommandPalette = lazy(() => import("./CommandPalette"), { export: "CommandPalette" });
 const ComponentCatalog = lazy(() => import("./ComponentCatalog"), { export: "ComponentCatalog" });
 const DocsShowcase = lazy(() => import("./DocsShowcase"), { export: "DocsShowcase" });
 const OverviewShowcase = lazy(() => import("./OverviewShowcase"), { export: "OverviewShowcase" });
@@ -230,6 +240,17 @@ export function App() {
   const [selection, setSelection] = createSignal<CatalogSelection>(initialSelection);
   const [appearance, setAppearance] = createSignal<AppearanceMode>("system");
   const [cmdkOpen, setCmdkOpen] = createSignal(false);
+  const [cmdkMounted, setCmdkMounted] = createSignal(false);
+
+  const openCmdk = () => {
+    setCmdkMounted(true);
+    setCmdkOpen(true);
+  };
+
+  const toggleCmdk = () => {
+    setCmdkMounted(true);
+    setCmdkOpen((open) => !open);
+  };
 
   const navigate = (next: CatalogSelection) => {
     setSelection(next);
@@ -258,6 +279,15 @@ export function App() {
     };
     window.addEventListener("hashchange", handleHashChange);
     onCleanup(() => window.removeEventListener("hashchange", handleHashChange));
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        toggleCmdk();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    onCleanup(() => window.removeEventListener("keydown", handleKeyDown));
 
     if (initialSelection.kind === "docs" && initialSelection.activeSectionId) {
       scrollToDocSection(initialSelection.activeSectionId);
@@ -293,7 +323,7 @@ export function App() {
         onSelect={navigate}
         appearance={appearance()}
         onAppearanceChange={setAppearance}
-        onOpenSearch={() => setCmdkOpen(true)}
+        onOpenSearch={openCmdk}
       />
 
       <div class="mx-auto flex min-h-[calc(100dvh-3.5rem)] w-full max-w-[90rem]">
@@ -321,7 +351,11 @@ export function App() {
         </main>
       </div>
 
-      <CommandPalette open={cmdkOpen()} onOpenChange={setCmdkOpen} onSelect={navigate} />
+      <Show when={cmdkMounted()}>
+        <Loading fallback={null}>
+          <CommandPalette open={cmdkOpen()} onOpenChange={setCmdkOpen} onSelect={navigate} />
+        </Loading>
+      </Show>
     </StudiaProvider>
   );
 }

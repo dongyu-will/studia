@@ -58,6 +58,14 @@ const TONE_CLASS: Record<AttemptBarcodeTone, string> = {
   neutral: "bg-st-subtle-foreground",
 };
 
+const TONE_BORDER_CLASS: Record<AttemptBarcodeTone, string> = {
+  success: "border-st-success",
+  warning: "border-st-warning",
+  danger: "border-st-destructive",
+  accent: "border-st-accent",
+  neutral: "border-st-subtle-foreground",
+};
+
 export function formatBarcodeDate(dateKey: string): string {
   return dateKey.length >= 10 && dateKey[4] === "-" ? dateKey.slice(5) : dateKey;
 }
@@ -141,6 +149,7 @@ export function AttemptBarcode(props: AttemptBarcodeProps) {
       return {
         id: entry.id,
         toneClass: TONE_CLASS[entry.tone],
+        borderToneClass: TONE_BORDER_CLASS[entry.tone],
         timed,
         heightPx,
         gapTicks: intervalTickCount(rawGap, maxGapTicks),
@@ -200,9 +209,10 @@ export function AttemptBarcode(props: AttemptBarcodeProps) {
                     <span
                       style={{ height: `${item.heightPx}px` }}
                       class={[
-                        "w-[3px] rounded-xs transition-opacity group-hover:opacity-100",
-                        item.toneClass,
-                        item.timed ? "opacity-95" : "opacity-45",
+                        "w-[3px] rounded-xs",
+                        item.timed
+                          ? item.toneClass
+                          : ["border-[1.5px] border-dashed bg-transparent", item.borderToneClass],
                       ]}
                     />
                   </span>

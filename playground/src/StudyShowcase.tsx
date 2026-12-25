@@ -2,6 +2,7 @@ import { createEffect, createSignal, For, onSettled, Show } from "solid-js";
 import { Button, SegmentedControl, SegmentedControlItem, Switch } from "studia-ui";
 import { ListIcon, PauseIcon, PlayIcon, RotateCcwIcon, TimerIcon } from "studia-ui/icons";
 import { PgBadge } from "./PlaygroundPrimitives";
+import "studia-ui/study.css";
 import {
   AttemptBarcode,
   InlineTimerControl,

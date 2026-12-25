@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { acquireLiquidGlassFilter, getActiveFilterPoolStats } from "../src/optics/filterPool";
-import { computeLiquidGlassSample, evaluateOpticsSupport } from "../src/optics/refraction";
+import {
+  buildLiquidGlassMaps,
+  computeLiquidGlassSample,
+  evaluateOpticsSupport,
+} from "../src/optics/refraction";
 import {
   computeLiquidStretch,
   isSpringSettled,
@@ -288,6 +292,248 @@ describe("singleton SVG filter pool", () => {
       }
       globalThis.document = prevDocument;
       globalThis.CSS = prevCSS;
+    }
+  });
+
+  it("quantizes dimensions to an 8px grid, reuses filters across small width changes, and stretches feImage to 100%", () => {
+    interface FakeNode {
+      tagName: string;
+      attrs: Record<string, string>;
+      children: FakeNode[];
+      parentNode: FakeNode | null;
+      isConnected: boolean;
+      setAttribute: (k: string, v: string) => void;
+      appendChild: (child: FakeNode) => FakeNode;
+      remove: () => void;
+    }
+
+    function makeFakeNode(tag: string): FakeNode {
+      return {
+        tagName: tag,
+        attrs: {},
+        children: [],
+        parentNode: null,
+        isConnected: false,
+        setAttribute(k, v) {
+          this.attrs[k] = v;
+        },
+        appendChild(child) {
+          child.parentNode = this;
+          child.isConnected = true;
+          this.children.push(child);
+          return child;
+        },
+        remove() {
+          this.isConnected = false;
+          if (this.parentNode) {
+            this.parentNode.children = this.parentNode.children.filter((c) => c !== this);
+            this.parentNode = null;
+          }
+        },
+      };
+    }
+
+    const fakeBody = makeFakeNode("body");
+    fakeBody.isConnected = true;
+
+    const prevWindow = globalThis.window;
+    const prevNavigatorDesc = Object.getOwnPropertyDescriptor(globalThis, "navigator");
+    const prevDocument = globalThis.document;
+    const prevCSS = globalThis.CSS;
+
+    Object.assign(globalThis, {
+      window: {},
+      CSS: { supports: () => true },
+      document: {
+        body: fakeBody,
+        createElement(tag: string) {
+          if (tag === "canvas") {
+            return {
+              width: 0,
+              height: 0,
+              getContext: () => ({
+                createImageData: (w: number, h: number) => ({
+                  data: new Uint8ClampedArray(w * h * 4),
+                }),
+                putImageData: () => {},
+              }),
+              toDataURL: () => "data:image/png;base64,AA==",
+            };
+          }
+          return makeFakeNode(tag);
+        },
+        createElementNS(_ns: string, tag: string) {
+          return makeFakeNode(tag);
+        },
+      },
+    });
+    Object.defineProperty(globalThis, "navigator", {
+      value: {
+        userAgent:
+          "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36",
+      },
+      configurable: true,
+    });
+
+    try {
+      const base = {
+        width: 100,
+        height: 48,
+        radius: 16,
+        bezelWidth: 14,
+        strength: 1.0,
+        blur: 1.2,
+        dispersion: 0.08,
+        theme: "light" as const,
+      };
+
+      // 100 and 102 both quantize to 104; 48 and 46 both quantize to 48
+      const h1 = acquireLiquidGlassFilter(base);
+      const h2 = acquireLiquidGlassFilter({ ...base, width: 102, height: 46 });
+      expect(h1).not.toBeNull();
+      expect(h2).not.toBeNull();
+      expect(h1?.id).toBe(h2?.id);
+      expect(getActiveFilterPoolStats()).toEqual({ filterCount: 1, totalRefs: 2 });
+
+      // Both feImage nodes must stretch to 100% x 100% with preserveAspectRatio="none"
+      const poolDefs = fakeBody.children[0]?.children[0];
+      const filterEl = poolDefs?.children[0];
+      const feImages = filterEl?.children.filter((c) => c.tagName === "feImage") ?? [];
+      expect(feImages).toHaveLength(2);
+      for (const img of feImages) {
+        expect(img.attrs.width).toBe("100%");
+        expect(img.attrs.height).toBe("100%");
+        expect(img.attrs.preserveAspectRatio).toBe("none");
+      }
+
+      // Small dimensions clamp to 8px minimum
+      const tiny1 = acquireLiquidGlassFilter({ ...base, width: 3, height: 5 });
+      const tiny2 = acquireLiquidGlassFilter({ ...base, width: 8, height: 8 });
+      expect(tiny1).not.toBeNull();
+      expect(tiny1?.id).toBe(tiny2?.id);
+
+      h1?.release();
+      h2?.release();
+      tiny1?.release();
+      tiny2?.release();
+      expect(getActiveFilterPoolStats()).toEqual({ filterCount: 0, totalRefs: 0 });
+    } finally {
+      globalThis.window = prevWindow;
+      if (prevNavigatorDesc) {
+        Object.defineProperty(globalThis, "navigator", prevNavigatorDesc);
+      } else {
+        Reflect.deleteProperty(globalThis, "navigator");
+      }
+      globalThis.document = prevDocument;
+      globalThis.CSS = prevCSS;
+    }
+  });
+});
+
+describe("bezel-only map generation equivalence", () => {
+  it("matches full-grid computeLiquidGlassSample output pixel-for-pixel across interior, corner-arc, and small surfaces", () => {
+    const prevDocument = globalThis.document;
+    const capturedImages: Uint8ClampedArray[] = [];
+
+    Object.assign(globalThis, {
+      document: {
+        createElement(tag: string) {
+          if (tag !== "canvas") return {};
+          return {
+            width: 0,
+            height: 0,
+            getContext: () => ({
+              createImageData: (w: number, h: number) => ({
+                data: new Uint8ClampedArray(w * h * 4),
+              }),
+              putImageData: (img: { data: Uint8ClampedArray }) => {
+                capturedImages.push(new Uint8ClampedArray(img.data));
+              },
+            }),
+            toDataURL: () => "data:image/png;base64,AA==",
+          };
+        },
+      },
+    });
+
+    try {
+      const cases = [
+        // Standard rounded rect with flat interior plateau
+        { width: 64, height: 48, radius: 12, bezelWidth: 10, strength: 1.11 },
+        // Corner radius > bezelWidth: corner arcs extend past the bezel inset
+        { width: 80, height: 64, radius: 24, bezelWidth: 8, strength: 1.12 },
+        // Small surface where width <= 2*bezel and height <= 2*bezel (no flat interior)
+        { width: 24, height: 16, radius: 8, bezelWidth: 14, strength: 1.13 },
+      ];
+
+      const clampVal = (v: number, min: number, max: number) => (v < min ? min : v > max ? max : v);
+
+      for (const cfg of cases) {
+        capturedImages.length = 0;
+        const result = buildLiquidGlassMaps({
+          ...cfg,
+          theme: "light",
+          specular: 0.78,
+        });
+        expect(result).not.toBeNull();
+        expect(capturedImages).toHaveLength(2);
+
+        const [dispData, specData] = capturedImages;
+        const w = result!.width;
+        const h = result!.height;
+        expect(w).toBe(cfg.width);
+        expect(h).toBe(cfg.height);
+
+        // Full-grid reference using exported computeLiquidGlassSample
+        const dxArr = new Float32Array(w * h);
+        const dyArr = new Float32Array(w * h);
+        const specArr = new Float32Array(w * h);
+        let maxDisp = 0;
+
+        for (let y = 0; y < h; y += 1) {
+          for (let x = 0; x < w; x += 1) {
+            const idx = y * w + x;
+            const sample = computeLiquidGlassSample({
+              x,
+              y,
+              width: w,
+              height: h,
+              radius: cfg.radius,
+              bezelWidth: cfg.bezelWidth,
+            });
+            dxArr[idx] = sample.dx;
+            dyArr[idx] = sample.dy;
+            specArr[idx] = sample.specAlpha;
+            const mag = Math.hypot(sample.dx, sample.dy);
+            if (mag > maxDisp) maxDisp = mag;
+          }
+        }
+
+        const safeMaxDisp = Math.max(0.001, maxDisp);
+        const expectedScale = Math.round(safeMaxDisp * 2 * cfg.strength * 100) / 100;
+        expect(result!.scale).toBe(expectedScale);
+
+        for (let i = 0; i < w * h; i += 1) {
+          const p = i * 4;
+          const expectedR = Math.round(128 + clampVal(dxArr[i] / safeMaxDisp, -1, 1) * 127);
+          const expectedG = Math.round(128 + clampVal(dyArr[i] / safeMaxDisp, -1, 1) * 127);
+          const expectedA = Math.round(clampVal(specArr[i] * 0.78, 0, 1) * 255);
+
+          expect(dispData[p]).toBe(expectedR);
+          expect(dispData[p + 1]).toBe(expectedG);
+          expect(dispData[p + 2]).toBe(128);
+          expect(dispData[p + 3]).toBe(255);
+
+          expect(specData[p + 3]).toBe(expectedA);
+          if (expectedA > 0) {
+            expect(specData[p]).toBe(255);
+            expect(specData[p + 1]).toBe(255);
+            expect(specData[p + 2]).toBe(255);
+          }
+        }
+      }
+    } finally {
+      globalThis.document = prevDocument;
     }
   });
 });

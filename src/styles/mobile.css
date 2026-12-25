@@ -66,6 +66,18 @@
     }
   }
 
+  @media (prefers-contrast: more) {
+    [data-material="glass"] {
+      --st-mobile-surface-bg: var(--st-mobile-glass-solid);
+      --st-mobile-surface-panel-bg: var(--st-mobile-glass-solid);
+      --st-mobile-surface-shadow: var(--st-popover-shadow);
+      --st-mobile-surface-backdrop: none;
+      --st-mobile-surface-pressed: none;
+      --st-mobile-disabled-opacity: 1;
+      --st-mobile-disabled-icon-opacity: 0.45;
+    }
+  }
+
   .st-mobile-glass::before {
     border: 0;
     background: var(--st-mobile-surface-bg, var(--st-mobile-glass-solid));
@@ -515,6 +527,60 @@
   .st-scroll-fade-x {
     -webkit-mask-image: linear-gradient(to right, black calc(100% - 20px), transparent 100%);
     mask-image: linear-gradient(to right, black calc(100% - 20px), transparent 100%);
+  }
+
+  /* Inset mobile list row (`MobileListRow`) */
+  .st-mobile-list-row {
+    position: relative;
+  }
+
+  .st-mobile-list-row:has(.st-mobile-list-row-trigger:focus-visible) {
+    outline: 2px solid var(--st-focus);
+    outline-offset: -2px;
+  }
+
+  .st-mobile-list-row-trigger {
+    cursor: pointer;
+    text-align: left;
+    color: inherit;
+  }
+
+  .st-mobile-list-row-trigger:disabled {
+    cursor: not-allowed;
+  }
+
+  .st-mobile-list-row-trigger::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+  }
+
+  .st-mobile-list-row:has(.st-mobile-list-row-trigger:focus-visible)
+    .st-mobile-list-row-trigger:focus-visible {
+    outline: none;
+  }
+
+  .st-mobile-list-row-slot {
+    position: relative;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  .st-mobile-list-row-slot
+    :is(
+      button,
+      a[href],
+      input,
+      select,
+      textarea,
+      label,
+      [role="button"],
+      [role="checkbox"],
+      [role="switch"],
+      [tabindex]
+    ) {
+    pointer-events: auto;
   }
 
   @media (prefers-reduced-motion: reduce) {

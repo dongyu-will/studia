@@ -1,0 +1,5 @@
+@layer components {
+  .pg-mobile-frame {
+    box-shadow: var(--st-floating-shadow);
+  }
+}

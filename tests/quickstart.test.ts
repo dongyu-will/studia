@@ -23,10 +23,14 @@ describe("copyable host setup", () => {
     expect(readme).toContain(`${fence}${file.split(".").at(-1)}\n${code}\n${fence}`);
   });
 
-  it("uses the same default imports in the playground and the host", () => {
-    expect(
-      source("playground/src/index.css").startsWith(source("playground/src/quickstart/app.css")),
-    ).toBe(true);
+  it("uses the modular core cascade layer imports in the playground", () => {
+    const modularHeader = source("playground/src/quickstart/modular.css")
+      .split("\n")
+      .slice(0, 3)
+      .join("\n");
+    const playgroundCss = source("playground/src/index.css");
+    expect(playgroundCss.startsWith(`${modularHeader}\n`)).toBe(true);
+    expect(playgroundCss).toContain("@source");
   });
 
   it("matches install commands to the tested SDK versions", () => {

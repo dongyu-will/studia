@@ -86,6 +86,12 @@ describe("InlineTimerControl & AttemptBarcode SSR", () => {
               durationSec: 120,
               statusLabel: "Good",
             },
+            {
+              id: "a3",
+              dateKey: "2026-12-05",
+              tone: "accent",
+              statusLabel: "Untimed",
+            },
           ]}
         />
       </StudiaProvider>
@@ -93,6 +99,9 @@ describe("InlineTimerControl & AttemptBarcode SSR", () => {
     expect(html).toContain("data-attempt-barcode");
     expect(html).toContain("bg-st-destructive");
     expect(html).toContain("bg-st-success");
+    expect(html).toContain("border-dashed");
+    expect(html).toContain("border-st-accent");
+    expect(html).not.toContain("opacity-45");
     expect(html).toContain("12-01 · Again · 00:45");
     expect(html).toContain("12-04 · Good · 02:00 · 距上次 3 天");
   });

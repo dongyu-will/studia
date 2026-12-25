@@ -1,19 +1,22 @@
 import type { JSX } from "@solidjs/web";
-import { createEffect, createMemo, createSignal, createUniqueId, For, Show } from "solid-js";
 import {
-  Button,
-  SegmentedControl,
-  SegmentedControlItem,
-  Sheet,
-  SheetBackdrop,
-  SheetClose,
-  SheetContent,
-  SheetTitle,
-  SheetTrigger,
-} from "studia-ui";
+  createEffect,
+  createMemo,
+  createSignal,
+  createUniqueId,
+  For,
+  lazy,
+  Loading,
+  Show,
+} from "solid-js";
+import { Button } from "studia-ui";
 import { ListIcon } from "studia-ui/icons";
 import { ChevronRightIcon } from "./ChromeIcons";
 import { t } from "./language";
+
+const CategoryPickerSheet = lazy(() => import("./CategoryPickerSheet"), {
+  export: "CategoryPickerSheet",
+});
 
 export const GITHUB_REPO_URL = "https://github.com/dongyu-will/studia";
 
@@ -1112,12 +1115,12 @@ export function scrollToDocSection(id: DocSectionId) {
   });
 }
 
-interface DirectoryProps {
+export interface DirectoryProps {
   selection: CatalogSelection;
   onSelect: (selection: CatalogSelection) => void;
 }
 
-type DirectorySection = "docs" | ComponentSection;
+export type DirectorySection = "docs" | ComponentSection;
 
 function DirGroup(props: { label: string; children: JSX.Element }) {
   return (
@@ -1128,7 +1131,7 @@ function DirGroup(props: { label: string; children: JSX.Element }) {
   );
 }
 
-function DirItem(props: {
+export function DirItem(props: {
   href: string;
   active?: boolean;
   onClick?: (event: MouseEvent) => void;
@@ -1146,7 +1149,7 @@ function DirItem(props: {
   );
 }
 
-function DirectoryItems(props: {
+export function DirectoryItems(props: {
   selection: CatalogSelection;
   section: DirectorySection;
   onSelect: (selection: CatalogSelection) => void;
@@ -1339,9 +1342,8 @@ export function CatalogDirectory(props: DirectoryProps) {
 
 export function CategoryPicker(props: DirectoryProps) {
   const [open, setOpen] = createSignal(false);
+  const [mounted, setMounted] = createSignal(false);
   const [sheetSection, setSheetSection] = createSignal<DirectorySection>("core");
-  let pendingDocSection: DocSectionId | undefined;
-  let scrollAfterClose = false;
 
   const triggerLabel = () => {
     if (props.selection.kind === "overview") return t("Intro", "介绍");
@@ -1349,106 +1351,48 @@ export function CategoryPicker(props: DirectoryProps) {
     return props.selection.example.label();
   };
 
-  const sheetTabs: readonly { readonly id: DirectorySection; readonly label: () => string }[] = [
-    { id: "docs", label: () => t("Docs", "文档") },
-    { id: "core", label: () => sectionLabel("core") },
-    { id: "extensions", label: () => sectionLabel("extensions") },
-    { id: "icons", label: () => sectionLabel("icons") },
-  ];
+  const syncSectionFromSelection = () => {
+    if (props.selection.kind === "docs") {
+      setSheetSection("docs");
+    } else if (props.selection.kind === "component") {
+      setSheetSection(props.selection.category.group);
+    } else {
+      setSheetSection("core");
+    }
+  };
 
   return (
     <div class="lg:hidden min-w-0 max-w-36">
-      <Sheet
-        side="bottom"
-        open={open()}
-        onOpenChange={(next) => {
-          if (next) {
-            if (props.selection.kind === "docs") {
-              setSheetSection("docs");
-            } else if (props.selection.kind === "component") {
-              setSheetSection(props.selection.category.group);
-            } else {
-              setSheetSection("core");
-            }
-          }
-          setOpen(next);
-        }}
-        onOpenChangeComplete={(isOpen) => {
-          if (!isOpen && pendingDocSection) {
-            const target = pendingDocSection;
-            pendingDocSection = undefined;
-            scrollAfterClose = false;
-            scrollToDocSection(target);
-            return;
-          }
-          if (!isOpen && scrollAfterClose) {
-            scrollAfterClose = false;
-            window.scrollTo({ top: 0, behavior: "smooth" });
-          }
+      <Button
+        variant="secondary"
+        size="sm"
+        aria-haspopup="dialog"
+        aria-expanded={open() ? "true" : "false"}
+        class="w-full gap-1.5 px-2.5"
+        onClick={() => {
+          syncSectionFromSelection();
+          setMounted(true);
+          setOpen(true);
         }}
       >
-        <SheetTrigger
-          render={(p) => (
-            <Button {...p} variant="secondary" size="sm" class="w-full gap-1.5 px-2.5">
-              <ListIcon size={15} />
-              <span class="truncate text-xs font-medium max-[420px]:sr-only">{triggerLabel()}</span>
-            </Button>
-          )}
-        />
-        <SheetBackdrop />
-        <SheetContent>
-          <div class="st-sheet-header">
-            <SheetTitle>{t("Directory", "导航目录")}</SheetTitle>
-            <SheetClose icon aria-label={t("Close directory", "关闭目录")} />
-          </div>
-
-          <div class="flex flex-col gap-2 border-b border-st-separator px-4 pb-3">
-            <DirItem
-              href={selectionToHash({ kind: "overview" })}
-              active={props.selection.kind === "overview"}
-              onClick={(event) => {
-                if (!isPlainLeftClick(event)) return;
-                event.preventDefault();
-                props.onSelect({ kind: "overview" });
-                scrollAfterClose = true;
-                setOpen(false);
-              }}
-            >
-              {t("Intro & Overview", "项目介绍")}
-            </DirItem>
-
-            <SegmentedControl<DirectorySection>
-              fullWidth
-              aria-label={t("Primary sections", "一级分区")}
-              value={sheetSection()}
-              onValueChange={(next) => {
-                if (next) setSheetSection(next);
-              }}
-            >
-              <For each={sheetTabs}>
-                {(tab) => (
-                  <SegmentedControlItem value={tab.id} class="px-2 text-xs">
-                    {tab.label()}
-                  </SegmentedControlItem>
-                )}
-              </For>
-            </SegmentedControl>
-          </div>
-
-          <div class="min-h-0 overflow-y-auto pt-3 pb-4">
-            <DirectoryItems
-              selection={props.selection}
-              section={sheetSection()}
-              onSelect={(next) => {
-                props.onSelect(next);
-                pendingDocSection = next.kind === "docs" ? next.activeSectionId : undefined;
-                scrollAfterClose = !pendingDocSection;
-                setOpen(false);
-              }}
-            />
-          </div>
-        </SheetContent>
-      </Sheet>
+        <ListIcon size={15} />
+        <span class="truncate text-xs font-medium max-[420px]:sr-only">{triggerLabel()}</span>
+      </Button>
+      <Show when={mounted()}>
+        <Loading fallback={null}>
+          <CategoryPickerSheet
+            open={open()}
+            onOpenChange={(next) => {
+              if (next) syncSectionFromSelection();
+              setOpen(next);
+            }}
+            selection={props.selection}
+            section={sheetSection()}
+            onSectionChange={setSheetSection}
+            onSelect={props.onSelect}
+          />
+        </Loading>
+      </Show>
     </div>
   );
 }

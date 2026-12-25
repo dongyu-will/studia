@@ -54,33 +54,44 @@ export function DocumentImageList(props: DocumentImageListProps) {
                 props.compact ? "max-h-[360px]" : "max-h-[480px]",
                 img.documentTone ? "st-scan-image" : "",
               ];
+              const renderContent = () =>
+                props.renderImage ? (
+                  props.renderImage({
+                    item: img,
+                    index: idx(),
+                    alt: alt(),
+                    darkAdapt: isDarkAdapt(),
+                    class: imgClass(),
+                  })
+                ) : (
+                  <img
+                    src={img.url}
+                    alt={alt()}
+                    data-dark-adapt={isDarkAdapt() ? "true" : "false"}
+                    class={imgClass()}
+                  />
+                );
               return (
-                <Button
-                  unstyled
-                  type="button"
-                  aria-label={
-                    props.labels?.viewAriaLabel?.(idx()) ?? `View full image (${idx() + 1})`
+                <Show
+                  when={props.onSelect !== undefined}
+                  fallback={
+                    <div class="relative block w-fit max-w-full overflow-hidden rounded-xl bg-st-surface-subtle shadow-2xs">
+                      {renderContent()}
+                    </div>
                   }
-                  onClick={() => props.onSelect?.(idx())}
-                  class="st-plain-button group relative block! w-fit max-w-full overflow-hidden rounded-xl bg-st-surface-subtle p-0! text-left shadow-2xs"
                 >
-                  {props.renderImage ? (
-                    props.renderImage({
-                      item: img,
-                      index: idx(),
-                      alt: alt(),
-                      darkAdapt: isDarkAdapt(),
-                      class: imgClass(),
-                    })
-                  ) : (
-                    <img
-                      src={img.url}
-                      alt={alt()}
-                      data-dark-adapt={isDarkAdapt() ? "true" : "false"}
-                      class={imgClass()}
-                    />
-                  )}
-                </Button>
+                  <Button
+                    unstyled
+                    type="button"
+                    aria-label={
+                      props.labels?.viewAriaLabel?.(idx()) ?? `View full image (${idx() + 1})`
+                    }
+                    onClick={() => props.onSelect?.(idx())}
+                    class="st-plain-button group relative block! w-fit max-w-full overflow-hidden rounded-xl bg-st-surface-subtle p-0! text-left shadow-2xs"
+                  >
+                    {renderContent()}
+                  </Button>
+                </Show>
               );
             }}
           </For>

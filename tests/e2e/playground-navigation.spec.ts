@@ -98,6 +98,50 @@ test.describe("playground routing, lazy chunks, search, theme & language", () =>
     tracker.assertNoErrors();
   });
 
+  test("toggles lazy command palette open and closed via Ctrl+K", async ({ page }) => {
+    const tracker = trackPageErrors(page);
+
+    await page.goto("/#/");
+    const dialog = page.getByRole("dialog");
+    await expect(dialog).toHaveCount(0);
+
+    await page.keyboard.press("Control+k");
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole("combobox", { name: "Search components" })).toBeFocused();
+
+    await page.keyboard.press("Control+k");
+    await expect(dialog).toBeHidden();
+
+    await page.keyboard.press("Control+k");
+    await expect(dialog).toBeVisible();
+
+    tracker.assertNoErrors();
+  });
+
+  test("opens lazy mobile directory sheet on first click and navigates cleanly", async ({
+    page,
+  }) => {
+    const tracker = trackPageErrors(page);
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/#/");
+
+    const trigger = page.getByRole("banner").getByRole("button", { name: "Intro" });
+    await expect(trigger).toBeVisible();
+    await trigger.click();
+
+    const sheet = page.getByRole("dialog", { name: "Directory" });
+    await expect(sheet).toBeVisible();
+
+    await sheet.getByRole("button", { name: /Inputs & controls/ }).click();
+    await sheet.getByRole("link", { name: "Buttons" }).click();
+    await expect(sheet).toBeHidden();
+    await expect(page).toHaveURL(/#\/components\/buttons$/);
+    await expect(page.getByRole("heading", { level: 1, name: "Buttons" })).toBeVisible();
+
+    tracker.assertNoErrors();
+  });
+
   test("switches appearance theme and bilingual language while preserving route", async ({
     page,
   }) => {
