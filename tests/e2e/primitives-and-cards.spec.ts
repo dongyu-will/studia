@@ -366,6 +366,43 @@ test.describe("extracted primitives and dashboard card customizer", () => {
     tracker.assertNoErrors();
   });
 
+  test("VirtualList keeps the visible row still on every frame when earlier rows resize", async ({
+    page,
+  }) => {
+    const tracker = trackPageErrors(page);
+    await page.goto("/#/components/virtual-list");
+    const list = page.locator('[data-example-id="virtual-list"] [data-virtual-list]');
+    await expect(list.locator('[data-virtual-index="0"]')).toBeVisible();
+    const result = await list.evaluate(async (el) => {
+      const frame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+      const row = (i: number) => el.querySelector<HTMLElement>(`[data-virtual-index="${i}"]`)!;
+      await document.fonts.ready;
+      await frame();
+      el.scrollTop = 130;
+      await frame();
+      await frame();
+      const anchor = row(4);
+      const above = row(0);
+      const top = anchor.getBoundingClientRect().top;
+      const initial = el.scrollTop;
+      const drift: number[] = [];
+      const offsets: number[] = [];
+      const h = above.getBoundingClientRect().height;
+      for (const padding of [80, 0]) {
+        above.style.height = h + padding + "px";
+        for (let i = 0; i < 3; i++) {
+          await frame();
+          drift.push(Math.abs(anchor.getBoundingClientRect().top - top));
+        }
+        offsets.push(el.scrollTop - initial);
+      }
+      return { drift, offsets };
+    });
+    expect(result.offsets).toEqual([80, 0]);
+    expect(Math.max(...result.drift)).toBeLessThanOrEqual(1);
+    tracker.assertNoErrors();
+  });
+
   test("VirtualList controller scrolls to a distant row and back", async ({ page }) => {
     const tracker = trackPageErrors(page);
     await page.goto("/#/components/virtual-list");

@@ -109,7 +109,7 @@ export function VirtualList<T>(props: VirtualListProps<T>) {
   let plainOverscan = 4;
   let plainScrollerEl: HTMLDivElement | undefined;
   let lastReportedKey = "";
-  let pendingTick: number | "microtask" | "disposed" | undefined;
+  let pendingTick: "queued" | "disposed" | undefined;
   let refreshingInMemo = false;
 
   const virtualizer = createVirtualizer({
@@ -142,9 +142,6 @@ export function VirtualList<T>(props: VirtualListProps<T>) {
   };
 
   onCleanup(() => {
-    if (typeof pendingTick === "number" && typeof cancelAnimationFrame !== "undefined") {
-      cancelAnimationFrame(pendingTick);
-    }
     pendingTick = "disposed";
   });
 
@@ -157,12 +154,10 @@ export function VirtualList<T>(props: VirtualListProps<T>) {
 
   const scheduleTick = () => {
     if (refreshingInMemo || pendingTick !== undefined) return;
-    if (typeof requestAnimationFrame === "undefined") {
-      pendingTick = "microtask";
-      queueMicrotask(flushTick);
-      return;
-    }
-    pendingTick = requestAnimationFrame(flushTick);
+    // Measurement adjusts scrollTop synchronously. Publish row offsets before
+    // the same paint, even when ResizeObserver runs after animation callbacks.
+    pendingTick = "queued";
+    queueMicrotask(flushTick);
   };
 
   const controller: VirtualListController = {
