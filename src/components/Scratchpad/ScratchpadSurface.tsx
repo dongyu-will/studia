@@ -368,11 +368,28 @@ export function ScratchpadSurface(props: ScratchpadSurfaceProps) {
       // Track list edits, including replacements that preserve length and last id.
       Reflect.get(liveStrokes, $TRACK);
     } else {
+      // Track list edits and all geometry/style-relevant fields on each stroke so
+      // in-place Solid store mutations (any point coordinate, push/splice on points,
+      // size, colorId, tool, id) invalidate the transient geometry cache.
+      // trackedStrokes does not depend on viewport(), so pan/zoom frames skip this loop.
+      Reflect.get(liveStrokes, $TRACK);
       for (let i = 0; i < strokesCount; i += 1) {
         const s = liveStrokes[i];
-        void s?.id;
-        void s?.points[0]?.x;
-        void s?.points[0]?.y;
+        if (!s) continue;
+        void s.id;
+        void s.tool;
+        void s.colorId;
+        void s.size;
+        const points = s.points;
+        if (points) {
+          Reflect.get(points, $TRACK);
+          for (let j = 0; j < points.length; j += 1) {
+            const pt = points[j];
+            if (!pt) continue;
+            void pt.x;
+            void pt.y;
+          }
+        }
       }
     }
     const strokes = snapshot(liveStrokes);

@@ -347,6 +347,92 @@ describe("ScratchpadSurface stroke geometry caching (client)", () => {
     expect(base.strokePaths[2]).toBe(translatedPath);
   });
 
+  it("invalidates Path2D and bounds when mutating non-first points or pushing points on a Solid store", () => {
+    vi.stubGlobal("Path2D", MockPath2D);
+    const canvasMock = installCanvasMock();
+    cleanups.push(canvasMock.restore);
+
+    const [store, setStore] = createStore<{ strokes: ScratchpadStroke[] }>({
+      strokes: [
+        {
+          id: "s1",
+          colorId: "ink",
+          size: 3,
+          points: [
+            { x: 20, y: 30 },
+            { x: 60, y: 40 },
+          ],
+        },
+      ],
+    });
+    let api: ScratchpadSurfaceApi | undefined;
+
+    mount(() => (
+      <ScratchpadSurface
+        strokes={store.strokes}
+        immutableStrokes={false}
+        tool="pen"
+        colorId="ink"
+        strokeSize={3}
+        apiRef={(next) => {
+          api = next;
+        }}
+      />
+    ));
+    flush();
+
+    const base = canvasMock.byLayer.get("base")!;
+    expect(MockPath2D.instances).toHaveLength(1);
+    const initialPath = base.strokePaths.at(-1) as unknown as MockPath2D;
+    expect(initialPath.ops).toEqual([
+      { op: "moveTo", args: [20, 30] },
+      { op: "lineTo", args: [60, 40] },
+    ]);
+    base.strokePaths.length = 0;
+
+    // Mutate only a non-first point in place
+    setStore((draft) => {
+      draft.strokes[0].points[1].x += 30;
+    });
+    flush();
+
+    expect(MockPath2D.instances).toHaveLength(2);
+    expect(base.strokePaths).toHaveLength(1);
+    const editedPath = base.strokePaths[0] as unknown as MockPath2D;
+    expect(editedPath).not.toBe(initialPath);
+    expect(editedPath.ops).toEqual([
+      { op: "moveTo", args: [20, 30] },
+      { op: "lineTo", args: [90, 40] },
+    ]);
+
+    // Push a new point far to the right (x = 700) to expand stroke bounds beyond the initial viewport width (460)
+    setStore((draft) => {
+      draft.strokes[0].points.push({ x: 700, y: 40 });
+    });
+    flush();
+
+    expect(MockPath2D.instances).toHaveLength(3);
+    expect(base.strokePaths).toHaveLength(2);
+    const extendedPath = base.strokePaths[1] as unknown as MockPath2D;
+    expect(extendedPath).not.toBe(editedPath);
+    expect(extendedPath.ops.at(-1)).toEqual({ op: "lineTo", args: [700, 40] });
+
+    // Pan viewport to x = [500, 960]; stale bounds (maxX = 90) would cull this stroke,
+    // whereas rebuilt bounds (maxX = 700) keep it visible and reuse extendedPath.
+    api!.panBy(-500, 0);
+    flush();
+    expect(MockPath2D.instances).toHaveLength(3);
+    expect(base.strokePaths).toHaveLength(3);
+    expect(base.strokePaths[2]).toBe(extendedPath);
+
+    // Subsequent zoom also reuses the rebuilt cache
+    api!.zoomStep(1);
+    flush();
+    expect(MockPath2D.instances).toHaveLength(3);
+    expect(base.strokePaths).toHaveLength(4);
+    expect(base.strokePaths[3]).toBe(extendedPath);
+  });
+
   it("falls back cleanly to traceStrokePath when Path2D is unavailable", () => {
     vi.stubGlobal("Path2D", undefined);
     const canvasMock = installCanvasMock();
