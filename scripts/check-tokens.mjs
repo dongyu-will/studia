@@ -3,6 +3,7 @@ import { join, relative } from "node:path";
 
 const ROOT = process.cwd();
 const STYLES_DIR = join(ROOT, "src/styles");
+const CSS_DIRS = [STYLES_DIR, join(ROOT, "playground/src")];
 
 function collectCssFiles(dir, out = []) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
@@ -13,7 +14,7 @@ function collectCssFiles(dir, out = []) {
   return out;
 }
 
-const cssFiles = collectCssFiles(STYLES_DIR);
+const cssFiles = CSS_DIRS.flatMap((dir) => collectCssFiles(dir));
 const violations = [];
 
 for (const file of cssFiles) {

@@ -74,6 +74,7 @@ export interface BentoPlacedCardProps<TWidgetId extends string = string> {
   label: string;
   editor: BentoGridEditorController<TWidgetId>;
   originalItems: readonly BentoGridItem<TWidgetId>[];
+  originalItemsById?: ReadonlyMap<string, BentoGridItem<TWidgetId>>;
   onRemove: (instanceId: string) => void;
   onNudge?: (instanceId: string, dx: number, dy: number) => boolean;
   onReorder?: (instanceId: string, dir: -1 | 1) => void;
@@ -164,8 +165,8 @@ export function BentoPlacedCard<TWidgetId extends string = string>(
   const isDraggingThis = () =>
     props.editor.activeInteraction()?.instanceId === props.item.instanceId;
 
-  const orderIdx = createMemo(() =>
-    props.editor.orderedDisplayedItems().findIndex((x) => x.instanceId === props.item.instanceId),
+  const orderIdx = createMemo(
+    () => props.editor.orderedIndexById().get(props.item.instanceId) ?? -1,
   );
   const isFirstInOrder = () => orderIdx() <= 0;
   const isLastInOrder = () => {
@@ -175,7 +176,9 @@ export function BentoPlacedCard<TWidgetId extends string = string>(
 
   const isPreviewMoved = () => {
     if (props.editor.previewItems() === null) return false;
-    const orig = props.originalItems.find((i) => i.instanceId === props.item.instanceId);
+    const orig = props.originalItemsById
+      ? props.originalItemsById.get(props.item.instanceId)
+      : props.originalItems.find((i) => i.instanceId === props.item.instanceId);
     return (
       !orig ||
       orig.col !== props.item.col ||
@@ -574,6 +577,15 @@ export function BentoGridCanvas<TWidgetId extends string = string>(
 ) {
   const cols = () => props.cols ?? props.editor.cols;
   const widgets = () => props.widgets ?? props.editor.widgets;
+  const originalItems = () => props.originalItems ?? props.editor.items();
+  const originalItemsById = createMemo(() => {
+    const items = originalItems();
+    const map = new Map<string, BentoGridItem<TWidgetId>>();
+    for (const item of items) {
+      map.set(item.instanceId, item);
+    }
+    return map;
+  });
   const announcer = createStepAnnouncer();
 
   return (
@@ -629,7 +641,8 @@ export function BentoGridCanvas<TWidgetId extends string = string>(
                 item={item()}
                 label={widgets()[item().widgetId]?.label ?? item().widgetId}
                 editor={props.editor}
-                originalItems={props.originalItems ?? props.editor.items()}
+                originalItems={originalItems()}
+                originalItemsById={originalItemsById()}
                 onRemove={props.onRemove ?? props.editor.removeWidget}
                 onNudge={props.onNudge ?? props.editor.nudgeWidget}
                 onReorder={props.onReorder ?? props.editor.reorderWidget}

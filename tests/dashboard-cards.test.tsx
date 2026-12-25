@@ -15,6 +15,7 @@ import {
   ACTIVITY_HEATMAP_LAYOUTS,
   ActivityHeatmapCard,
   BentoGridCanvas,
+  BentoPlacedCard,
   BentoWidgetDock,
   buildActivityHeatmapMatrix,
   canAddBentoWidget,
@@ -1008,6 +1009,38 @@ describe("Bento grid math, editor controller, and BentoWidgetDock SSR", () => {
     const editHtml = renderCanvas(true);
     expect(editHtml).toContain("data-edit-remove");
     expect(editHtml).toContain("data-edit-resize");
+  });
+
+  it("indexes orderedDisplayedItems in orderedIndexById and keeps BentoPlacedCard compatible without originalItemsById", () => {
+    const current: BentoGridItem<WidgetId>[] = [
+      { instanceId: "timer", widgetId: "timer", col: 2, row: 1, colSpan: 1, rowSpan: 1 },
+      { instanceId: "stats", widgetId: "stats", col: 0, row: 0, colSpan: 2, rowSpan: 2 },
+      { instanceId: "notes", widgetId: "notes", col: 2, row: 0, colSpan: 2, rowSpan: 1 },
+    ];
+    const html = renderInProvider("desktop", () => {
+      const editor = createBentoGridEditor<WidgetId>({
+        items: () => current,
+        onCommit: () => {},
+        widgets,
+        initialEditMode: true,
+      });
+      const indexMap = editor.orderedIndexById();
+      expect(indexMap.get("stats")).toBe(0);
+      expect(indexMap.get("notes")).toBe(1);
+      expect(indexMap.get("timer")).toBe(2);
+      expect(indexMap.get("missing")).toBeUndefined();
+      return (
+        <BentoPlacedCard
+          item={current[0]}
+          label="Timer"
+          editor={editor}
+          originalItems={current}
+          onRemove={() => {}}
+          renderWidget={(item) => <span>Standalone:{item.instanceId}</span>}
+        />
+      );
+    });
+    expect(html).toContain("Standalone:timer");
   });
 });
 

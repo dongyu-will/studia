@@ -127,6 +127,9 @@ export function createBentoGridEditor<TWidgetId extends string = string>(
 
   let gridCanvasEl: HTMLDivElement | undefined;
   let stopActiveDrag: (() => void) | null = null;
+  let stopViewportListeners: (() => void) | null = null;
+  let cachedCanvasRect: DOMRect | null = null;
+  let cachedCanvasRectRows: number | null = null;
   let noticeTimerId: ReturnType<typeof setTimeout> | undefined;
 
   function clearNoticeTimer() {
@@ -136,8 +139,16 @@ export function createBentoGridEditor<TWidgetId extends string = string>(
     }
   }
 
+  function invalidateCachedCanvasRect() {
+    cachedCanvasRect = null;
+    cachedCanvasRectRows = null;
+  }
+
   function setGridCanvasEl(el: HTMLDivElement | undefined) {
-    gridCanvasEl = el;
+    if (gridCanvasEl !== el) {
+      gridCanvasEl = el;
+      invalidateCachedCanvasRect();
+    }
   }
 
   function showDockNotice(message: string) {
@@ -161,8 +172,34 @@ export function createBentoGridEditor<TWidgetId extends string = string>(
     }
   }
 
+  function detachViewportListeners() {
+    if (stopViewportListeners) {
+      stopViewportListeners();
+      stopViewportListeners = null;
+    }
+  }
+
+  function attachViewportListeners() {
+    detachViewportListeners();
+    const view =
+      gridCanvasEl?.ownerDocument?.defaultView ??
+      (typeof window !== "undefined" ? window : undefined);
+    if (!view) return;
+    const onViewportChange = () => {
+      invalidateCachedCanvasRect();
+    };
+    view.addEventListener("scroll", onViewportChange, { passive: true, capture: true });
+    view.addEventListener("resize", onViewportChange, { passive: true });
+    stopViewportListeners = () => {
+      view.removeEventListener("scroll", onViewportChange, { capture: true });
+      view.removeEventListener("resize", onViewportChange);
+    };
+  }
+
   onSettled(() => () => {
     detachPointerListeners();
+    detachViewportListeners();
+    invalidateCachedCanvasRect();
     clearNoticeTimer();
   });
 
@@ -172,6 +209,15 @@ export function createBentoGridEditor<TWidgetId extends string = string>(
   const orderedDisplayedItems = createMemo(() =>
     [...displayedItems()].sort((a, b) => a.row - b.row || a.col - b.col),
   );
+
+  const orderedIndexById = createMemo(() => {
+    const ordered = orderedDisplayedItems();
+    const map = new Map<string, number>();
+    for (let i = 0; i < ordered.length; i += 1) {
+      map.set(ordered[i].instanceId, i);
+    }
+    return map;
+  });
 
   const canvasRows = createMemo(() =>
     computeBentoGridRowCount(displayedItems(), editMode(), gridConfig),
@@ -194,9 +240,20 @@ export function createBentoGridEditor<TWidgetId extends string = string>(
     return defaultCreateInstanceId(widgetId, current, options.widgets[widgetId]?.allowMultiple);
   }
 
-  function getGridRowStep(): number {
-    if (gridCanvasEl) {
-      const h = gridCanvasEl.getBoundingClientRect().height;
+  function getInteractionCanvasRect(): DOMRect | undefined {
+    if (!gridCanvasEl) return undefined;
+    const rows = canvasRows();
+    if (!cachedCanvasRect || cachedCanvasRectRows !== rows) {
+      cachedCanvasRect = gridCanvasEl.getBoundingClientRect();
+      cachedCanvasRectRows = rows;
+    }
+    return cachedCanvasRect;
+  }
+
+  function getGridRowStep(rect?: DOMRect): number {
+    const targetRect = rect ?? gridCanvasEl?.getBoundingClientRect();
+    if (targetRect) {
+      const h = targetRect.height;
       const rows = canvasRows();
       if (h > 0 && rows > 0) {
         return (h + gapPx) / rows;
@@ -207,6 +264,8 @@ export function createBentoGridEditor<TWidgetId extends string = string>(
 
   function clearInteraction() {
     detachPointerListeners();
+    detachViewportListeners();
+    invalidateCachedCanvasRect();
     setActiveInteraction(null);
     setPreviewItems(null);
     setGhostRect(null);
@@ -234,19 +293,28 @@ export function createBentoGridEditor<TWidgetId extends string = string>(
   function clientToGridCell(
     clientX: number,
     clientY: number,
+    rect?: DOMRect,
   ): { col: number; row: number; inside: boolean } {
-    if (!gridCanvasEl) return { col: 0, row: 0, inside: false };
-    const rect = gridCanvasEl.getBoundingClientRect();
+    const targetRect = rect ?? gridCanvasEl?.getBoundingClientRect();
+    if (!targetRect) return { col: 0, row: 0, inside: false };
     const inside =
-      clientX >= rect.left &&
-      clientX <= rect.right &&
-      clientY >= rect.top &&
-      clientY <= rect.bottom;
-    const relX = clampBentoNumber((clientX - rect.left) / Math.max(1, rect.width), 0, 0.9999);
+      clientX >= targetRect.left &&
+      clientX <= targetRect.right &&
+      clientY >= targetRect.top &&
+      clientY <= targetRect.bottom;
+    const relX = clampBentoNumber(
+      (clientX - targetRect.left) / Math.max(1, targetRect.width),
+      0,
+      0.9999,
+    );
     const maxRowIdx = Math.max(0, canvasRows() - 1);
     return {
       col: clampBentoNumber(Math.floor(relX * cols), 0, cols - 1),
-      row: clampBentoNumber(Math.floor((clientY - rect.top) / getGridRowStep()), 0, maxRowIdx),
+      row: clampBentoNumber(
+        Math.floor((clientY - targetRect.top) / getGridRowStep(targetRect)),
+        0,
+        maxRowIdx,
+      ),
       inside,
     };
   }
@@ -259,11 +327,19 @@ export function createBentoGridEditor<TWidgetId extends string = string>(
     );
   }
 
-  function startPointerInteraction(event: PointerEvent, ix: BentoPointerInteraction<TWidgetId>) {
+  function startPointerInteraction(
+    event: PointerEvent,
+    ix: BentoPointerInteraction<TWidgetId>,
+    initialRect?: DOMRect,
+  ) {
     if (!editMode() || !event.isPrimary || (event.pointerType === "mouse" && event.button !== 0)) {
       return;
     }
-    if (!gridCanvasEl || gridCanvasEl.getBoundingClientRect().width < minCanvasWidth) {
+    if (!gridCanvasEl) {
+      return;
+    }
+    const measuredRect = initialRect ?? gridCanvasEl.getBoundingClientRect();
+    if (measuredRect.width < minCanvasWidth) {
       return;
     }
     if (
@@ -278,15 +354,37 @@ export function createBentoGridEditor<TWidgetId extends string = string>(
     event.stopPropagation();
 
     clearInteraction();
+    const hostEl = (event.currentTarget as HTMLElement | null) ?? gridCanvasEl;
+    if (!hostEl) return;
+
+    cachedCanvasRect = measuredRect;
+    cachedCanvasRectRows = canvasRows();
+    attachViewportListeners();
+
     let dragStarted = ix.kind !== "move";
     if (dragStarted) {
       setActiveInteraction(ix);
-      setPointerPos({ x: event.clientX, y: event.clientY });
+      if (ix.kind === "add") {
+        setPointerPos({ x: event.clientX, y: event.clientY });
+      }
     }
 
     const baseItems = options.items();
-    const hostEl = (event.currentTarget as HTMLElement | null) ?? gridCanvasEl;
-    if (!hostEl) return;
+    const existingConfig =
+      ix.kind === "add" ? ix.config : baseItems.find((b) => b.instanceId === ix.instanceId)?.config;
+    const resizeOriginItem: BentoGridItem<TWidgetId> | null =
+      ix.kind === "resize"
+        ? {
+            instanceId: ix.instanceId,
+            widgetId: ix.widgetId,
+            col: ix.originCol,
+            row: ix.originRow,
+            colSpan: ix.originW,
+            rowSpan: ix.originH,
+            ...(existingConfig ? { config: existingConfig } : {}),
+          }
+        : null;
+    let lastTargetKey: string | null = null;
 
     stopActiveDrag = bindDrag(hostEl, event, {
       threshold: ix.kind === "move" ? dragThreshold : 0,
@@ -298,15 +396,21 @@ export function createBentoGridEditor<TWidgetId extends string = string>(
         }
       },
       onMove: ({ x, y }) => {
-        setPointerPos({ x, y });
-        if (!gridCanvasEl) return;
+        if (ix.kind === "add") {
+          setPointerPos({ x, y });
+        }
+        const rect = getInteractionCanvasRect();
+        if (!rect) return;
 
         if (ix.kind === "move") {
-          const cell = clientToGridCell(x, y);
+          const cell = clientToGridCell(x, y, rect);
           const maxMoveRow = Math.max(0, Math.min(maxRows - ix.h, canvasRows() - ix.h));
           const nextCol = clampBentoNumber(cell.col - ix.grabColOffset, 0, cols - ix.w);
           const nextRow = clampBentoNumber(cell.row - ix.grabRowOffset, 0, maxMoveRow);
-          const existingConfig = baseItems.find((b) => b.instanceId === ix.instanceId)?.config;
+          const targetKey = `move:${nextCol}:${nextRow}`;
+          if (targetKey === lastTargetKey) return;
+          lastTargetKey = targetKey;
+
           const candidate: BentoGridItem<TWidgetId> = {
             instanceId: ix.instanceId,
             widgetId: ix.widgetId,
@@ -341,10 +445,9 @@ export function createBentoGridEditor<TWidgetId extends string = string>(
         }
 
         if (ix.kind === "resize") {
-          const rect = gridCanvasEl.getBoundingClientRect();
           const spec = options.widgets[ix.widgetId];
           const cellW = Math.max(12, (rect.width + gapPx) / cols);
-          const cellH = getGridRowStep();
+          const cellH = getGridRowStep(rect);
           const deltaCols = Math.round((x - ix.startX) / cellW);
           const deltaRows = Math.round((y - ix.startY) / cellH);
           const targetW = clampBentoNumber(
@@ -357,16 +460,11 @@ export function createBentoGridEditor<TWidgetId extends string = string>(
             spec.minH,
             Math.min(spec.maxH, maxRows - ix.originRow),
           );
-          const existingConfig = baseItems.find((b) => b.instanceId === ix.instanceId)?.config;
-          const originItem: BentoGridItem<TWidgetId> = {
-            instanceId: ix.instanceId,
-            widgetId: ix.widgetId,
-            col: ix.originCol,
-            row: ix.originRow,
-            colSpan: ix.originW,
-            rowSpan: ix.originH,
-            ...(existingConfig ? { config: existingConfig } : {}),
-          };
+          const targetKey = `resize:${targetW}:${targetH}`;
+          if (targetKey === lastTargetKey) return;
+          lastTargetKey = targetKey;
+
+          const originItem = resizeOriginItem!;
           const fitted = clampBentoResizeToFreeSpace(
             baseItems,
             originItem,
@@ -403,7 +501,11 @@ export function createBentoGridEditor<TWidgetId extends string = string>(
           return;
         }
 
-        const cell = clientToGridCell(x, y);
+        const cell = clientToGridCell(x, y, rect);
+        const targetKey = cell.inside ? `add:1:${cell.col}:${cell.row}` : "add:0";
+        if (targetKey === lastTargetKey) return;
+        lastTargetKey = targetKey;
+
         if (!cell.inside) {
           setPreviewItems(null);
           setGhostRect(null);
@@ -468,21 +570,33 @@ export function createBentoGridEditor<TWidgetId extends string = string>(
   }
 
   function startCardMove(event: PointerEvent, item: BentoGridItem<TWidgetId>) {
-    if (!editMode()) return;
-    const cell = clientToGridCell(event.clientX, event.clientY);
-    startPointerInteraction(event, {
-      kind: "move",
-      instanceId: item.instanceId,
-      widgetId: item.widgetId,
-      originCol: item.col,
-      originRow: item.row,
-      w: item.colSpan,
-      h: item.rowSpan,
-      grabColOffset: clampBentoNumber(cell.col - item.col, 0, item.colSpan - 1),
-      grabRowOffset: clampBentoNumber(cell.row - item.row, 0, item.rowSpan - 1),
-      startX: event.clientX,
-      startY: event.clientY,
-    });
+    if (
+      !editMode() ||
+      !event.isPrimary ||
+      (event.pointerType === "mouse" && event.button !== 0) ||
+      !gridCanvasEl
+    ) {
+      return;
+    }
+    const initialRect = gridCanvasEl.getBoundingClientRect();
+    const cell = clientToGridCell(event.clientX, event.clientY, initialRect);
+    startPointerInteraction(
+      event,
+      {
+        kind: "move",
+        instanceId: item.instanceId,
+        widgetId: item.widgetId,
+        originCol: item.col,
+        originRow: item.row,
+        w: item.colSpan,
+        h: item.rowSpan,
+        grabColOffset: clampBentoNumber(cell.col - item.col, 0, item.colSpan - 1),
+        grabRowOffset: clampBentoNumber(cell.row - item.row, 0, item.rowSpan - 1),
+        startX: event.clientX,
+        startY: event.clientY,
+      },
+      initialRect,
+    );
   }
 
   function startCardResize(event: PointerEvent, item: BentoGridItem<TWidgetId>) {
@@ -611,6 +725,7 @@ export function createBentoGridEditor<TWidgetId extends string = string>(
     dismissDockNotice,
     displayedItems,
     orderedDisplayedItems,
+    orderedIndexById,
     canvasRows,
     addableWidgetIds,
     canAddWidget,

@@ -1,0 +1,447 @@
+import { render } from "@solidjs/web";
+import { createEffect, createSignal, flush } from "solid-js";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import {
+  BentoGridCanvas,
+  BentoPlacedCard,
+  createBentoGridEditor,
+  type BentoGridEditorController,
+  type BentoGridItem,
+  type BentoWidgetSpec,
+} from "../src/cards";
+import { StudiaProvider } from "../src/provider";
+
+type WidgetId = "stats" | "timer" | "notes";
+
+const widgets: Record<WidgetId, BentoWidgetSpec<WidgetId>> = {
+  stats: {
+    id: "stats",
+    label: "Stats",
+    defaultW: 2,
+    defaultH: 2,
+    minW: 1,
+    minH: 1,
+    maxW: 4,
+    maxH: 3,
+    defaultConfig: { showPercent: true },
+  },
+  timer: {
+    id: "timer",
+    label: "Timer",
+    defaultW: 1,
+    defaultH: 1,
+    minW: 1,
+    minH: 1,
+    maxW: 2,
+    maxH: 2,
+  },
+  notes: {
+    id: "notes",
+    label: "Notes",
+    allowMultiple: true,
+    defaultW: 2,
+    defaultH: 1,
+    minW: 1,
+    minH: 1,
+    maxW: 4,
+    maxH: 2,
+  },
+};
+
+function makeDomRect(width: number, height: number, left = 0, top = 0): DOMRect {
+  return {
+    x: left,
+    y: top,
+    left,
+    top,
+    width,
+    height,
+    right: left + width,
+    bottom: top + height,
+    toJSON: () => ({}),
+  } as DOMRect;
+}
+
+describe("BentoGridEditor drag caching, cell/span guards, and indexed lookups (client)", () => {
+  const cleanups: Array<() => void> = [];
+
+  afterEach(() => {
+    while (cleanups.length > 0) {
+      cleanups.pop()?.();
+    }
+    vi.restoreAllMocks();
+  });
+
+  function setupRafQueue() {
+    const queued = new Map<number, FrameRequestCallback>();
+    let nextId = 1;
+    vi.spyOn(window, "requestAnimationFrame").mockImplementation((cb) => {
+      const id = nextId++;
+      queued.set(id, cb);
+      return id;
+    });
+    vi.spyOn(window, "cancelAnimationFrame").mockImplementation((id) => {
+      queued.delete(id);
+    });
+    return {
+      drain() {
+        while (queued.size > 0) {
+          const entries = Array.from(queued.entries());
+          queued.clear();
+          for (const [, cb] of entries) {
+            cb(16);
+          }
+        }
+        flush();
+      },
+    };
+  }
+
+  function mountEditorCanvas(
+    initialItems: BentoGridItem<WidgetId>[],
+    opts?: { maxRows?: number; minEditRows?: number },
+  ) {
+    const [items, setItems] = createSignal<BentoGridItem<WidgetId>[]>(initialItems);
+    const commits: BentoGridItem<WidgetId>[][] = [];
+    let editorRef!: BentoGridEditorController<WidgetId>;
+
+    const host = document.createElement("div");
+    document.body.appendChild(host);
+    const dispose = render(() => {
+      const editor = createBentoGridEditor<WidgetId>({
+        items,
+        onCommit(next) {
+          commits.push(next);
+          setItems(next);
+        },
+        widgets,
+        cols: 4,
+        maxRows: opts?.maxRows ?? 8,
+        minEditRows: opts?.minEditRows ?? 4,
+        gapPx: 0,
+        initialEditMode: true,
+      });
+      editorRef = editor;
+      return (
+        <StudiaProvider platform="desktop">
+          <BentoGridCanvas
+            editor={editor}
+            renderWidget={(item) => <span data-widget={item.instanceId}>{item.instanceId}</span>}
+          />
+        </StudiaProvider>
+      );
+    }, host);
+
+    cleanups.push(() => {
+      dispose();
+      host.remove();
+    });
+    flush();
+
+    const canvas = host.querySelector<HTMLDivElement>(".st-bento-grid")!;
+    return { host, canvas, editor: editorRef, items, setItems, commits };
+  }
+
+  function dispatchPointer(
+    target: EventTarget,
+    type: string,
+    clientX: number,
+    clientY: number,
+    extra: Partial<PointerEventInit> = {},
+  ) {
+    target.dispatchEvent(
+      new PointerEvent(type, {
+        pointerId: 1,
+        pointerType: "mouse",
+        button: 0,
+        buttons: type === "pointerup" ? 0 : 1,
+        isPrimary: true,
+        clientX,
+        clientY,
+        bubbles: true,
+        cancelable: true,
+        ...extra,
+      }),
+    );
+  }
+
+  it("caches canvas rect and skips preview updates for same-cell moves, then updates on cell transitions", () => {
+    const raf = setupRafQueue();
+    const { host, canvas, editor, commits } = mountEditorCanvas([
+      {
+        instanceId: "timer",
+        widgetId: "timer",
+        col: 0,
+        row: 0,
+        colSpan: 1,
+        rowSpan: 1,
+        config: { preset: 25 },
+      },
+      { instanceId: "notes", widgetId: "notes", col: 2, row: 0, colSpan: 2, rowSpan: 1 },
+    ]);
+
+    // 4 cols x 4 rows => 250px per col, 150px per row
+    const rectSpy = vi
+      .spyOn(canvas, "getBoundingClientRect")
+      .mockReturnValue(makeDomRect(1000, 600));
+
+    const previewRefs: Array<BentoGridItem<WidgetId>[] | null> = [];
+    const disposeTracker = render(() => {
+      createEffect(
+        () => editor.previewItems(),
+        (val) => {
+          previewRefs.push(val);
+        },
+      );
+      return null;
+    }, document.createElement("div"));
+    cleanups.push(disposeTracker);
+    flush();
+    previewRefs.length = 0;
+
+    const timerBody = host.querySelectorAll<HTMLDivElement>("[data-widget-body]")[0];
+    dispatchPointer(timerBody, "pointerdown", 50, 50);
+
+    // Move past drag threshold but remain inside col 0, row 0
+    for (let x = 60; x <= 200; x += 10) {
+      dispatchPointer(document, "pointermove", x, 50);
+      raf.drain();
+    }
+    expect(rectSpy).toHaveBeenCalledTimes(1);
+    expect(editor.pointerPos()).toBeNull();
+    expect(previewRefs).toHaveLength(1);
+    expect(editor.ghostRect()).toEqual({ col: 0, row: 0, colSpan: 1, rowSpan: 1, valid: true });
+
+    // Cross into col 1, row 0 and wiggle inside col 1
+    for (let x = 260; x <= 450; x += 20) {
+      dispatchPointer(document, "pointermove", x, 50);
+      raf.drain();
+    }
+    expect(rectSpy).toHaveBeenCalledTimes(1);
+    expect(previewRefs).toHaveLength(2);
+    expect(editor.ghostRect()).toEqual({ col: 1, row: 0, colSpan: 1, rowSpan: 1, valid: true });
+
+    dispatchPointer(document, "pointerup", 450, 50);
+    flush();
+
+    expect(commits).toHaveLength(1);
+    const movedTimer = commits[0].find((i) => i.instanceId === "timer");
+    expect(movedTimer).toMatchObject({ col: 1, row: 0, config: { preset: 25 } });
+  });
+
+  it("guards blocked resize moves on unchanged target span and avoids redundant layout reads", () => {
+    const raf = setupRafQueue();
+    const { host, canvas, editor, commits } = mountEditorCanvas([
+      { instanceId: "timer", widgetId: "timer", col: 0, row: 0, colSpan: 1, rowSpan: 1 },
+      { instanceId: "stats", widgetId: "stats", col: 1, row: 0, colSpan: 2, rowSpan: 2 },
+    ]);
+
+    const rectSpy = vi
+      .spyOn(canvas, "getBoundingClientRect")
+      .mockReturnValue(makeDomRect(1000, 600));
+
+    const previewRefs: Array<BentoGridItem<WidgetId>[] | null> = [];
+    const disposeTracker = render(() => {
+      createEffect(
+        () => editor.previewItems(),
+        (val) => {
+          previewRefs.push(val);
+        },
+      );
+      return null;
+    }, document.createElement("div"));
+    cleanups.push(disposeTracker);
+    flush();
+    previewRefs.length = 0;
+
+    const resizeHandle = host.querySelectorAll<HTMLDivElement>("[data-edit-resize]")[0];
+    dispatchPointer(resizeHandle, "pointerdown", 240, 140);
+
+    // Drag right across blocked space (targetW = 2, targetH = 1 repeatedly)
+    for (let x = 400; x <= 560; x += 20) {
+      dispatchPointer(document, "pointermove", x, 140);
+      raf.drain();
+    }
+    expect(rectSpy).toHaveBeenCalledTimes(1);
+    expect(editor.pointerPos()).toBeNull();
+    // Only evaluated once for target (2, 1), clamped to (1, 1) because stats blocks col 1
+    expect(previewRefs).toHaveLength(1);
+    expect(editor.ghostRect()).toEqual({ col: 0, row: 0, colSpan: 1, rowSpan: 1, valid: true });
+
+    // Drag down into free space (targetW = 2, targetH = 2 -> clamped to 1x2)
+    dispatchPointer(document, "pointermove", 500, 300);
+    raf.drain();
+    expect(rectSpy).toHaveBeenCalledTimes(1);
+    expect(previewRefs).toHaveLength(2);
+    expect(editor.ghostRect()).toEqual({ col: 0, row: 0, colSpan: 1, rowSpan: 2, valid: true });
+
+    dispatchPointer(document, "pointerup", 500, 300);
+    flush();
+    expect(commits).toHaveLength(1);
+    expect(commits[0].find((i) => i.instanceId === "timer")).toMatchObject({
+      colSpan: 1,
+      rowSpan: 2,
+    });
+  });
+
+  it("updates pointerPos and floating badge continuously in add mode while guarding placement by cell", () => {
+    const raf = setupRafQueue();
+    const { host, canvas, editor, commits } = mountEditorCanvas([
+      { instanceId: "stats", widgetId: "stats", col: 0, row: 0, colSpan: 2, rowSpan: 2 },
+    ]);
+
+    const rectSpy = vi
+      .spyOn(canvas, "getBoundingClientRect")
+      .mockReturnValue(makeDomRect(1000, 600, 100, 100));
+
+    const previewRefs: Array<BentoGridItem<WidgetId>[] | null> = [];
+    const disposeTracker = render(() => {
+      createEffect(
+        () => editor.previewItems(),
+        (val) => {
+          previewRefs.push(val);
+        },
+      );
+      return null;
+    }, document.createElement("div"));
+    cleanups.push(disposeTracker);
+    flush();
+    previewRefs.length = 0;
+
+    // Start dock add outside the canvas
+    const startEvent = new PointerEvent("pointerdown", {
+      pointerId: 1,
+      pointerType: "mouse",
+      button: 0,
+      buttons: 1,
+      isPrimary: true,
+      clientX: 20,
+      clientY: 20,
+      bubbles: true,
+      cancelable: true,
+    });
+    editor.startDockAdd(startEvent, "timer");
+    flush();
+
+    expect(editor.pointerPos()).toEqual({ x: 20, y: 20 });
+    expect(host.querySelector(".st-floating")).not.toBeNull();
+
+    // Move while outside canvas
+    dispatchPointer(document, "pointermove", 40, 40);
+    raf.drain();
+    dispatchPointer(document, "pointermove", 60, 60);
+    raf.drain();
+    expect(editor.pointerPos()).toEqual({ x: 60, y: 60 });
+    expect(editor.ghostRect()).toBeNull();
+    expect(previewRefs).toHaveLength(0);
+
+    // Move inside canvas at col 2, row 0 (rect left=100, top=100, col width=250 -> x in [600, 850))
+    dispatchPointer(document, "pointermove", 650, 150);
+    raf.drain();
+    dispatchPointer(document, "pointermove", 700, 160);
+    raf.drain();
+
+    expect(rectSpy).toHaveBeenCalledTimes(1);
+    expect(editor.pointerPos()).toEqual({ x: 700, y: 160 });
+    expect(previewRefs).toHaveLength(1);
+    expect(editor.ghostRect()).toEqual({ col: 2, row: 0, colSpan: 1, rowSpan: 1, valid: true });
+
+    const floating = host.querySelector<HTMLDivElement>(".st-floating")!;
+    expect(floating.style.left).toBe("712px");
+    expect(floating.style.top).toBe("172px");
+
+    dispatchPointer(document, "pointerup", 700, 160);
+    flush();
+    expect(commits).toHaveLength(1);
+    expect(commits[0].find((i) => i.widgetId === "timer")).toMatchObject({ col: 2, row: 0 });
+  });
+
+  it("invalidates cached rect when canvasRows grows during drag or when window scrolls/resizes", () => {
+    const raf = setupRafQueue();
+    const { host, canvas, editor } = mountEditorCanvas(
+      [
+        { instanceId: "timer", widgetId: "timer", col: 0, row: 0, colSpan: 1, rowSpan: 1 },
+        { instanceId: "notes", widgetId: "notes", col: 0, row: 2, colSpan: 2, rowSpan: 1 },
+      ],
+      { maxRows: 8, minEditRows: 3 },
+    );
+
+    const rectSpy = vi
+      .spyOn(canvas, "getBoundingClientRect")
+      .mockImplementation(() => makeDomRect(1000, editor.canvasRows() * 150));
+
+    // Initial rows: max(minEditRows=3, bottom=3 + 1) = 4
+    expect(editor.canvasRows()).toBe(4);
+
+    const timerBody = host.querySelectorAll<HTMLDivElement>("[data-widget-body]")[0];
+    dispatchPointer(timerBody, "pointerdown", 50, 50);
+    expect(rectSpy).toHaveBeenCalledTimes(1);
+
+    // Move timer to row 3 (y=500 -> row 3), which increases canvasRows to 5 (bottom=4 + 1)
+    dispatchPointer(document, "pointermove", 50, 500);
+    raf.drain();
+    expect(editor.canvasRows()).toBe(5);
+    expect(rectSpy).toHaveBeenCalledTimes(1);
+
+    // Next move detects canvasRows changed (4 -> 5) and re-measures canvas rect
+    dispatchPointer(document, "pointermove", 50, 620);
+    raf.drain();
+    expect(rectSpy).toHaveBeenCalledTimes(2);
+    expect(editor.ghostRect()).toMatchObject({ col: 0, row: 4, valid: true });
+
+    // Mid-drag scroll invalidates cached rect
+    window.dispatchEvent(new Event("scroll"));
+    dispatchPointer(document, "pointermove", 300, 620);
+    raf.drain();
+    expect(rectSpy).toHaveBeenCalledTimes(3);
+
+    // Mid-drag resize invalidates cached rect
+    window.dispatchEvent(new Event("resize"));
+    dispatchPointer(document, "pointermove", 550, 620);
+    raf.drain();
+    expect(rectSpy).toHaveBeenCalledTimes(4);
+
+    dispatchPointer(document, "pointerup", 550, 620);
+    flush();
+
+    // After interaction ends, scroll/resize listeners are detached and do not cause errors
+    window.dispatchEvent(new Event("scroll"));
+    window.dispatchEvent(new Event("resize"));
+    expect(rectSpy).toHaveBeenCalledTimes(4);
+  });
+
+  it("supports BentoPlacedCard fallback lookup when originalItemsById is omitted", () => {
+    const initial: BentoGridItem<WidgetId>[] = [
+      { instanceId: "stats", widgetId: "stats", col: 0, row: 0, colSpan: 2, rowSpan: 2 },
+      { instanceId: "timer", widgetId: "timer", col: 2, row: 0, colSpan: 1, rowSpan: 1 },
+    ];
+    const host = document.createElement("div");
+    document.body.appendChild(host);
+    const dispose = render(() => {
+      const editor = createBentoGridEditor<WidgetId>({
+        items: () => initial,
+        onCommit: () => {},
+        widgets,
+        initialEditMode: true,
+      });
+      return (
+        <StudiaProvider platform="desktop">
+          <BentoPlacedCard
+            item={initial[1]}
+            label="Timer"
+            editor={editor}
+            originalItems={initial}
+            onRemove={() => {}}
+            renderWidget={(item) => <span>{item.instanceId}</span>}
+          />
+        </StudiaProvider>
+      );
+    }, host);
+    cleanups.push(() => {
+      dispose();
+      host.remove();
+    });
+    flush();
+    expect(host.textContent).toContain("timer");
+  });
+});
