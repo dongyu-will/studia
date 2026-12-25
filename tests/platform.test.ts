@@ -69,15 +69,15 @@ describe("resolveMaterial", () => {
         ...FULL_CAPABILITIES,
         opticsEnabled: false,
         reducedMotion: true,
-        moreContrast: true,
       }),
     ).toBe("glass");
   });
 
-  it("falls back to solid when transparency or background blur is unavailable", () => {
+  it("falls back to solid when transparency, contrast preference, or background blur disallows glass", () => {
     expect(resolveMaterial("glass", { ...FULL_CAPABILITIES, reducedTransparency: true })).toBe(
       "solid",
     );
+    expect(resolveMaterial("glass", { ...FULL_CAPABILITIES, moreContrast: true })).toBe("solid");
     expect(resolveMaterial("glass", { ...FULL_CAPABILITIES, backdropFilter: false })).toBe("solid");
   });
 });

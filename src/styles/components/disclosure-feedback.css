@@ -74,7 +74,7 @@
 
   .st-toggle[data-variant="outline"] {
     background-color: var(--st-surface);
-    border-color: var(--st-border);
+    border-color: var(--st-control-border);
     color: var(--st-foreground);
     box-shadow: var(--st-control-shadow);
   }
@@ -364,7 +364,7 @@
     justify-content: center;
     min-height: var(--st-control-height-sm);
     padding-inline: var(--st-space-sm);
-    border: 1px solid var(--st-border);
+    border: 1px solid var(--st-control-border);
     border-radius: var(--st-control-radius);
     background-color: var(--st-button-secondary-bg);
     color: var(--st-foreground);

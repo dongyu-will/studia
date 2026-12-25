@@ -752,7 +752,7 @@
     min-width: 0;
     flex: 1 1 auto;
     height: 1.75rem;
-    border: 1px solid var(--st-separator);
+    border: 1px solid var(--st-control-border);
     border-radius: var(--st-field-radius);
     background-color: var(--st-surface);
     padding-inline: 0.5rem;

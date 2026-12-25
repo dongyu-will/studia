@@ -104,7 +104,9 @@ export function resolveTheme(mode: AppearanceMode, prefersDark: boolean): Resolv
 
 /** Glass remains available without SVG refraction. */
 export function resolveMaterial(mode: MaterialMode, caps: MaterialCapabilities): ResolvedMaterial {
-  return mode === "glass" && caps.backdropFilter && !caps.reducedTransparency ? "glass" : "solid";
+  return mode === "glass" && caps.backdropFilter && !caps.reducedTransparency && !caps.moreContrast
+    ? "glass"
+    : "solid";
 }
 
 export function readMaterialCapabilities(opticsEnabled: boolean): MaterialCapabilities {
