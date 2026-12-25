@@ -184,12 +184,15 @@ export function ScratchpadSurface(props: ScratchpadSurfaceProps) {
   const [hoveringSelection, setHoveringSelection] = createSignal(false);
 
   const pageViewports = new Map<string, ScratchpadViewport>();
+  type StrokeGeometryEntry = {
+    bounds: ScratchpadBounds | null;
+    path?: Path2D | null;
+  };
   let cachedStrokes: readonly ScratchpadStroke[] = [];
-  const immutableGeometryCache = new WeakMap<
-    ScratchpadStroke,
-    { bounds: ScratchpadBounds | null; path?: Path2D | null }
-  >();
-  const transientBoundsCache = new Map<ScratchpadStroke, ScratchpadBounds | null>();
+  const immutableGeometryCache = new WeakMap<ScratchpadStroke, StrokeGeometryEntry>();
+  const transientGeometryCache = new Map<ScratchpadStroke, StrokeGeometryEntry>();
+  let transientGeometryRevision = -1;
+  let strokeRevisionCounter = 0;
   let lastRenderedState: {
     pageKey: string;
     theme: ScratchpadTheme;
@@ -356,13 +359,66 @@ export function ScratchpadSurface(props: ScratchpadSurfaceProps) {
 
   let liveFrame: number | undefined;
 
+  const trackedStrokes = createMemo(() => {
+    const liveStrokes = props.strokes;
+    const immutable = Boolean(props.immutableStrokes);
+    const strokesCount = liveStrokes.length;
+    const lastId = strokesCount > 0 ? (liveStrokes[strokesCount - 1]?.id ?? "") : "";
+    if (immutable) {
+      // Track list edits, including replacements that preserve length and last id.
+      Reflect.get(liveStrokes, $TRACK);
+    } else {
+      // Track list edits and all geometry/style-relevant fields on each stroke so
+      // in-place Solid store mutations (any point coordinate, push/splice on points,
+      // size, colorId, tool, id) invalidate the transient geometry cache.
+      // trackedStrokes does not depend on viewport(), so pan/zoom frames skip this loop.
+      Reflect.get(liveStrokes, $TRACK);
+      for (let i = 0; i < strokesCount; i += 1) {
+        const s = liveStrokes[i];
+        if (!s) continue;
+        void s.id;
+        void s.tool;
+        void s.colorId;
+        void s.size;
+        const points = s.points;
+        if (points) {
+          Reflect.get(points, $TRACK);
+          for (let j = 0; j < points.length; j += 1) {
+            const pt = points[j];
+            if (!pt) continue;
+            void pt.x;
+            void pt.y;
+          }
+        }
+      }
+    }
+    const strokes = snapshot(liveStrokes);
+    strokeRevisionCounter += 1;
+    return {
+      strokes,
+      strokesCount,
+      lastId,
+      immutable,
+      revision: strokeRevisionCounter,
+    };
+  });
+
   function syncCachedStrokes(
     next: readonly ScratchpadStroke[],
     immutable = Boolean(props.immutableStrokes),
+    revision?: number,
   ) {
     cachedStrokes = next;
-    if (!immutable) {
-      transientBoundsCache.clear();
+    if (immutable) {
+      if (transientGeometryCache.size > 0) {
+        transientGeometryCache.clear();
+      }
+      transientGeometryRevision = -1;
+      return;
+    }
+    if (revision === undefined || revision !== transientGeometryRevision) {
+      transientGeometryCache.clear();
+      transientGeometryRevision = revision ?? -1;
     }
   }
 
@@ -376,36 +432,35 @@ export function ScratchpadSurface(props: ScratchpadSurfaceProps) {
     return cachedStrokes;
   }
 
-  function getStrokeBounds(
-    stroke: ScratchpadStroke,
-    immutable = Boolean(props.immutableStrokes),
-  ): ScratchpadBounds | null {
+  function getGeometryEntry(stroke: ScratchpadStroke, immutable: boolean): StrokeGeometryEntry {
     if (immutable) {
       let entry = immutableGeometryCache.get(stroke);
       if (!entry) {
         entry = { bounds: computeStrokeBounds(stroke) };
         immutableGeometryCache.set(stroke, entry);
       }
-      return entry.bounds;
+      return entry;
     }
-    if (transientBoundsCache.has(stroke)) {
-      return transientBoundsCache.get(stroke) ?? null;
+    let entry = transientGeometryCache.get(stroke);
+    if (!entry) {
+      entry = { bounds: computeStrokeBounds(stroke) };
+      transientGeometryCache.set(stroke, entry);
     }
-    const bounds = computeStrokeBounds(stroke);
-    transientBoundsCache.set(stroke, bounds);
-    return bounds;
+    return entry;
+  }
+
+  function getStrokeBounds(
+    stroke: ScratchpadStroke,
+    immutable = Boolean(props.immutableStrokes),
+  ): ScratchpadBounds | null {
+    return getGeometryEntry(stroke, immutable).bounds;
   }
 
   function getStrokePath(
     stroke: ScratchpadStroke,
     immutable = Boolean(props.immutableStrokes),
   ): Path2D | null {
-    if (!immutable) return null;
-    let entry = immutableGeometryCache.get(stroke);
-    if (!entry) {
-      entry = { bounds: computeStrokeBounds(stroke) };
-      immutableGeometryCache.set(stroke, entry);
-    }
+    const entry = getGeometryEntry(stroke, immutable);
     if (entry.path === undefined) {
       entry.path = buildStrokePath2D(stroke.points);
     }
@@ -1065,32 +1120,19 @@ export function ScratchpadSurface(props: ScratchpadSurfaceProps) {
   // Re-render base strokes whenever ink, theme, size, or camera viewport changes
   createEffect(
     () => {
-      const liveStrokes = props.strokes;
-      const strokesCount = liveStrokes.length;
-      const lastId = strokesCount > 0 ? (liveStrokes[strokesCount - 1]?.id ?? "") : "";
-      if (props.immutableStrokes) {
-        // Track list edits, including replacements that preserve length and last id.
-        Reflect.get(liveStrokes, $TRACK);
-      } else {
-        for (let i = 0; i < strokesCount; i += 1) {
-          const s = liveStrokes[i];
-          void s?.id;
-          void s?.points[0]?.x;
-          void s?.points[0]?.y;
-        }
-      }
-
+      const strokeState = trackedStrokes();
       const size = canvasSize();
       const vp = viewport();
       const excludeIds = isDraggingSelection() ? selectedStrokeIds() : undefined;
       return {
         active: isActive(),
         pageKey: props.pageKey ?? "",
-        immutableStrokes: Boolean(props.immutableStrokes),
+        immutableStrokes: strokeState.immutable,
         colorFn: resolveColor(),
-        strokes: liveStrokes,
-        strokesCount,
-        lastId,
+        strokes: strokeState.strokes,
+        strokesCount: strokeState.strokesCount,
+        lastId: strokeState.lastId,
+        strokeRevision: strokeState.revision,
         excludeIds,
         theme: theme(),
         width: size.width,
@@ -1105,8 +1147,8 @@ export function ScratchpadSurface(props: ScratchpadSurfaceProps) {
         lastRenderedState = null;
         return;
       }
-      const nextStrokes = snapshot(state.strokes);
-      syncCachedStrokes(nextStrokes, state.immutableStrokes);
+      const nextStrokes = state.strokes;
+      syncCachedStrokes(nextStrokes, state.immutableStrokes, state.strokeRevision);
       const vp: ScratchpadViewport = { x: state.vpX, y: state.vpY, zoom: state.vpZoom };
       const dpr = getDpr();
       const key = `${state.pageKey}:${state.strokesCount}:${state.lastId}:${state.theme}:${state.width}:${state.height}:${state.vpX}:${state.vpY}:${state.vpZoom}`;
