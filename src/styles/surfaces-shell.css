@@ -1032,6 +1032,10 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .st-toast-progress {
+      animation: none !important;
+    }
+
     .st-brand-icon,
     .st-brand-expand-icon,
     .st-header-frost,

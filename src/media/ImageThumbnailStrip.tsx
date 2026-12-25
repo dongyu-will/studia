@@ -44,6 +44,7 @@ export function ImageThumbnailStrip<T extends MediaImageItem = MediaImageItem>(
           unstyled
           type="button"
           aria-label={props.viewAriaLabel?.(idx()) ?? `View full image (${idx() + 1})`}
+          lang={props.viewAriaLabel === undefined ? "en" : undefined}
           onClick={() => props.onSelect?.(idx())}
           class="st-plain-button block! h-full w-full overflow-hidden rounded-lg!"
         >
@@ -79,6 +80,7 @@ export function ImageThumbnailStrip<T extends MediaImageItem = MediaImageItem>(
                 unstyled
                 type="button"
                 aria-label={props.removeLabel ?? "Remove image"}
+                lang={props.removeLabel === undefined ? "en" : undefined}
                 class="st-plain-button absolute! top-1 right-1 inline-flex! h-6 w-6 items-center! justify-center! rounded-full bg-black/65 text-xs leading-none text-white opacity-90 shadow-xs transition-opacity hover:bg-black/85! focus-visible:opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(pointer:coarse)]:size-7"
               >
                 {props.removeIcon ?? "×"}

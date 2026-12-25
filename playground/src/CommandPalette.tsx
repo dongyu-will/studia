@@ -9,10 +9,11 @@ import {
   CommandList,
 } from "@ui-sdk/solid/command";
 import { For } from "solid-js";
-import { Dialog, DialogBackdrop, DialogContent, DialogTitle } from "studia-ui";
+import { Dialog, DialogBackdrop, DialogContent, DialogTitle, useRouteFocus } from "studia-ui";
 import {
   CATALOG_CATEGORIES,
   DOC_SECTIONS,
+  resolveSelectionFocusTarget,
   type CatalogSelection,
   type DocSectionId,
 } from "./CatalogDirectory";
@@ -26,38 +27,64 @@ export interface CommandPaletteProps {
 }
 
 export function CommandPalette(props: CommandPaletteProps) {
+  let pendingSelection: CatalogSelection | undefined;
+  const { focusTarget } = useRouteFocus();
+
+  function commitSelection(next: CatalogSelection) {
+    pendingSelection = next;
+    props.onSelect(next);
+    props.onOpenChange(false);
+  }
+
   function handleAction(value: string) {
     if (value === "__overview__") {
-      props.onSelect({ kind: "overview" });
-      props.onOpenChange(false);
+      commitSelection({ kind: "overview" });
       return;
     }
 
     if (value.startsWith("doc:")) {
       const sectionId = value.slice(4) as DocSectionId;
-      props.onSelect({ kind: "docs", activeSectionId: sectionId });
-      props.onOpenChange(false);
+      commitSelection({ kind: "docs", activeSectionId: sectionId });
       return;
     }
 
     for (const category of CATALOG_CATEGORIES) {
       const matched = category.examples.find((item) => item.id === value);
       if (matched) {
-        props.onSelect({
+        commitSelection({
           kind: "component",
           category,
           example: matched,
         });
-        props.onOpenChange(false);
         return;
       }
     }
   }
 
   return (
-    <Dialog open={props.open} onOpenChange={(next) => props.onOpenChange(next)}>
+    <Dialog
+      open={props.open}
+      onOpenChange={(next) => props.onOpenChange(next)}
+      onOpenChangeComplete={(isOpen) => {
+        if (!isOpen && pendingSelection) {
+          const selected = pendingSelection;
+          pendingSelection = undefined;
+          focusTarget(resolveSelectionFocusTarget(selected));
+        }
+      }}
+    >
       <DialogBackdrop />
-      <DialogContent class="w-[min(34rem,calc(100vw-2rem))] overflow-hidden p-0">
+      <DialogContent
+        finalFocus={() => {
+          if (!pendingSelection) return undefined;
+          const target = resolveSelectionFocusTarget(pendingSelection);
+          if (target && target.getAttribute("tabindex") === null && target.tabIndex < 0) {
+            target.setAttribute("tabindex", "-1");
+          }
+          return target ?? undefined;
+        }}
+        class="w-[min(34rem,calc(100vw-2rem))] overflow-hidden p-0"
+      >
         <DialogTitle class="sr-only">
           {t("Search Studia components", "搜索 Studia 组件与示例")}
         </DialogTitle>

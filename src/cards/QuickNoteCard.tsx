@@ -92,7 +92,9 @@ export function QuickNoteCard(props: QuickNoteCardProps) {
               </Show>
             </span>
           </Show>
-          <span class="truncate">{props.title ?? "Quick note"}</span>
+          <span class="truncate" lang={props.title === undefined ? "en" : undefined}>
+            {props.title ?? "Quick note"}
+          </span>
         </span>
 
         <Show when={props.maxLength !== undefined}>
@@ -108,6 +110,12 @@ export function QuickNoteCard(props: QuickNoteCardProps) {
         placeholder={props.placeholder ?? "Write a note…"}
         aria-label={
           props.ariaLabel ?? (typeof props.title === "string" ? props.title : "Quick note")
+        }
+        lang={
+          props.placeholder === undefined ||
+          (props.ariaLabel === undefined && typeof props.title !== "string")
+            ? "en"
+            : undefined
         }
         maxlength={props.maxLength}
         readonly={props.readOnly}

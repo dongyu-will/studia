@@ -400,7 +400,9 @@ export function SettingsDialogShell<TTabId extends string = string>(
             : "flex h-[min(580px,84dvh)] w-[860px] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-2xl bg-st-surface p-0"
         }
       >
-        <DialogTitle class="sr-only">{props.title ?? "设置"}</DialogTitle>
+        <DialogTitle class="sr-only" lang={props.title === undefined ? "zh-CN" : undefined}>
+          {props.title ?? "设置"}
+        </DialogTitle>
 
         <Tabs
           orientation="vertical"
@@ -441,15 +443,24 @@ export function SettingsDialogShell<TTabId extends string = string>(
                     }}
                     placeholder={props.searchPlaceholder ?? "搜索"}
                     aria-label={props.searchAriaLabel ?? "搜索设置"}
+                    lang={
+                      props.searchPlaceholder === undefined || props.searchAriaLabel === undefined
+                        ? "zh-CN"
+                        : undefined
+                    }
                     class="min-w-0 flex-1 text-xs"
                   />
-                  <InputClear aria-label={props.clearSearchAriaLabel ?? "清空设置搜索"} />
+                  <InputClear
+                    aria-label={props.clearSearchAriaLabel ?? "清空设置搜索"}
+                    lang={props.clearSearchAriaLabel === undefined ? "zh-CN" : undefined}
+                  />
                 </InputGroup>
               </div>
             </Show>
 
             <TabsList
               aria-label={props.navAriaLabel ?? "设置分类"}
+              lang={props.navAriaLabel === undefined ? "zh-CN" : undefined}
               class={[
                 "flex min-h-0 flex-1 flex-row gap-1 overflow-x-auto overscroll-contain px-2.5 pb-2.5 sm:flex-col sm:overflow-y-auto sm:px-2.5 sm:pb-3",
                 searchEntries().length === 0 ? "pt-3" : "",
@@ -508,11 +519,17 @@ export function SettingsDialogShell<TTabId extends string = string>(
 
           <div class="flex min-h-0 flex-1 flex-col bg-st-surface">
             <header class="flex h-13 shrink-0 items-center justify-between gap-3 border-b border-st-separator/70 px-6">
-              <h2 class="truncate text-[15px] font-semibold tracking-[-0.015em] text-st-foreground">
+              <h2
+                lang={isSearching() && props.searchResultsTitle === undefined ? "zh-CN" : undefined}
+                class="truncate text-[15px] font-semibold tracking-[-0.015em] text-st-foreground"
+              >
                 {isSearching() ? (props.searchResultsTitle ?? "搜索结果") : activeTabLabel()}
               </h2>
               <Show when={isSearching()}>
-                <span class="shrink-0 text-xs text-st-subtle-foreground tabular-nums">
+                <span
+                  lang={props.resultCountLabel === undefined ? "zh-CN" : undefined}
+                  class="shrink-0 text-xs text-st-subtle-foreground tabular-nums"
+                >
                   {props.resultCountLabel
                     ? props.resultCountLabel(searchMatches().length)
                     : `共 ${searchMatches().length} 项`}
@@ -531,12 +548,20 @@ export function SettingsDialogShell<TTabId extends string = string>(
                   when={searchMatches().length > 0}
                   fallback={
                     <div class="flex flex-col items-center justify-center gap-3 rounded-xl border border-st-separator bg-st-background/85 px-6 py-10 text-center dark:bg-st-surface-subtle/70">
-                      <p class="text-sm text-st-muted">
+                      <p
+                        lang={props.emptySearchLabel === undefined ? "zh-CN" : undefined}
+                        class="text-sm text-st-muted"
+                      >
                         {props.emptySearchLabel
                           ? props.emptySearchLabel(searchQuery().trim())
                           : `未找到与「${searchQuery().trim()}」相关的设置`}
                       </p>
-                      <Button variant="secondary" size="sm" onClick={() => setSearchQuery("")}>
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        lang={props.clearSearchLabel === undefined ? "zh-CN" : undefined}
+                        onClick={() => setSearchQuery("")}
+                      >
                         {props.clearSearchLabel ?? "清空搜索"}
                       </Button>
                     </div>

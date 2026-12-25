@@ -1815,35 +1815,12 @@
     .st-icon[data-st-loading="true"] .st-ic-ai-lobe,
     .st-icon[data-st-loading="true"] .st-ic-ai-lobe-1,
     .st-icon[data-st-loading="true"] .st-ic-ai-lobe-2,
-    .st-icon[data-st-loading="true"] .st-ic-ai-lobe-3 {
-      animation: st-ai-breathe-reduced 1.6s ease-in-out infinite;
-    }
-
+    .st-icon[data-st-loading="true"] .st-ic-ai-lobe-3,
     .st-icon[data-st-mode="luminous"][data-st-loading="true"] .st-ic-lum-lobe,
     .st-icon[data-st-mode="luminous"][data-st-loading="true"] .st-ic-lum-lobe-1,
     .st-icon[data-st-mode="luminous"][data-st-loading="true"] .st-ic-lum-lobe-2,
     .st-icon[data-st-mode="luminous"][data-st-loading="true"] .st-ic-lum-lobe-3 {
-      animation: st-lum-breathe-reduced 1.6s ease-in-out infinite;
-    }
-  }
-
-  @keyframes st-ai-breathe-reduced {
-    0%,
-    100% {
-      fill-opacity: 1;
-    }
-    50% {
-      fill-opacity: 0.35;
-    }
-  }
-
-  @keyframes st-lum-breathe-reduced {
-    0%,
-    100% {
-      opacity: 0.96;
-    }
-    50% {
-      opacity: 0.4;
+      animation: none !important;
     }
   }
 }

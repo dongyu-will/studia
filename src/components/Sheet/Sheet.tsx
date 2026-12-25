@@ -129,7 +129,11 @@ export function SheetContent<Payload = unknown>(props: SheetContentProps<Payload
       {(state) => (
         <>
           <Show when={!props.hideHandle && side() === "bottom"}>
-            <UiDrawerHandle class="st-sheet-handle st-focus-ring" aria-label="Resize sheet" />
+            <UiDrawerHandle
+              class="st-sheet-handle st-focus-ring"
+              aria-label="Resize sheet"
+              lang="en"
+            />
           </Show>
           {typeof props.children === "function" ? props.children(state) : props.children}
         </>
@@ -202,6 +206,7 @@ export function SheetClose(props: SheetCloseProps) {
     <UiDrawerClose
       {...rest}
       aria-label={props["aria-label"] ?? (props.icon ? "Close sheet" : undefined)}
+      lang={props["aria-label"] === undefined && props.icon ? "en" : undefined}
       class={() => {
         const base = props.icon ? "st-sheet-close-icon st-focus-ring" : "st-focus-ring";
         return props.class ? `${base} ${props.class}` : base;

@@ -9,6 +9,8 @@ export interface ReviewRatingOption<T extends string = string> {
   shortcut?: string;
   tone?: ReviewRatingTone;
   disabled?: boolean;
+  /** Optional BCP 47 language tag for the rating label (e.g. `"en"`, `"zh-CN"`). */
+  lang?: string;
 }
 
 export interface ResolveOptionStatusParams {
@@ -84,15 +86,15 @@ export function resolveOptionShortcutIndex(key: string, count: number): number |
 export const DEFAULT_MASTERY_RATINGS: readonly ReviewRatingOption<
   "again" | "fuzzy" | "mastered"
 >[] = [
-  { value: "again", label: "不会", tone: "destructive", shortcut: "1" },
-  { value: "fuzzy", label: "模糊", tone: "warning", shortcut: "2" },
-  { value: "mastered", label: "掌握", tone: "success", shortcut: "3" },
+  { value: "again", label: "不会", tone: "destructive", shortcut: "1", lang: "zh-CN" },
+  { value: "fuzzy", label: "模糊", tone: "warning", shortcut: "2", lang: "zh-CN" },
+  { value: "mastered", label: "掌握", tone: "success", shortcut: "3", lang: "zh-CN" },
 ];
 
 export const FSRS_FOUR_RATINGS: readonly ReviewRatingOption<"again" | "hard" | "good" | "easy">[] =
   [
-    { value: "again", label: "Again", tone: "destructive", shortcut: "1" },
-    { value: "hard", label: "Hard", tone: "warning", shortcut: "2" },
-    { value: "good", label: "Good", tone: "success", shortcut: "3" },
-    { value: "easy", label: "Easy", tone: "accent", shortcut: "4" },
+    { value: "again", label: "Again", tone: "destructive", shortcut: "1", lang: "en" },
+    { value: "hard", label: "Hard", tone: "warning", shortcut: "2", lang: "en" },
+    { value: "good", label: "Good", tone: "success", shortcut: "3", lang: "en" },
+    { value: "easy", label: "Easy", tone: "accent", shortcut: "4", lang: "en" },
   ];

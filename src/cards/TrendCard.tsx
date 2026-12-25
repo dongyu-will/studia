@@ -313,7 +313,10 @@ export function TrendCard(props: TrendCardProps) {
     <Show
       when={geometry().coords.length > 0}
       fallback={
-        <div class="flex h-full min-h-9 items-center justify-center rounded-lg bg-st-surface-subtle/60 px-2 text-[11px] text-st-subtle-foreground">
+        <div
+          lang={props.emptyText === undefined ? "en" : undefined}
+          class="flex h-full min-h-9 items-center justify-center rounded-lg bg-st-surface-subtle/60 px-2 text-[11px] text-st-subtle-foreground"
+        >
           {props.emptyText ?? "No data"}
         </div>
       }

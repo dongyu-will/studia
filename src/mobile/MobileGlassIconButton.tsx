@@ -15,7 +15,7 @@ function SpinnerSvg() {
   return (
     <svg
       aria-hidden="true"
-      class="st-mobile-glass-icon animate-spin"
+      class="st-mobile-glass-icon motion-safe:animate-spin"
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"

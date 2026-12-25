@@ -23,6 +23,10 @@
       "types": "./src/index.ts",
       "default": "./src/index.ts"
     },
+    "./a11y": {
+      "types": "./src/a11y/index.ts",
+      "default": "./src/a11y/index.ts"
+    },
     "./button": {
       "types": "./src/components/Button/Button.tsx",
       "default": "./src/components/Button/Button.tsx"

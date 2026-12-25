@@ -220,7 +220,10 @@ export function ChecklistCard(props: ChecklistCardProps) {
             <Show
               when={props.empty !== undefined}
               fallback={
-                <div class="flex min-h-16 flex-1 items-center justify-center rounded-[10px] bg-st-surface-subtle/60 px-4 py-3 text-center text-xs text-st-subtle-foreground">
+                <div
+                  lang={props.emptyText === undefined ? "en" : undefined}
+                  class="flex min-h-16 flex-1 items-center justify-center rounded-[10px] bg-st-surface-subtle/60 px-4 py-3 text-center text-xs text-st-subtle-foreground"
+                >
                   {props.emptyText ?? "No items"}
                 </div>
               }
@@ -273,12 +276,18 @@ export function ChecklistCard(props: ChecklistCardProps) {
             onInput={(event) => setDraft(event.currentTarget.value)}
             placeholder={props.addPlaceholder ?? "Add item…"}
             aria-label={props.addInputAriaLabel ?? props.addPlaceholder ?? "Add checklist item"}
+            lang={
+              props.addPlaceholder === undefined || props.addInputAriaLabel === undefined
+                ? "en"
+                : undefined
+            }
             class="st-checklist-add-input"
           />
           <Button
             type="submit"
             variant="secondary"
             size="xs"
+            lang={props.addButtonLabel === undefined ? "en" : undefined}
             disabled={draft().trim().length === 0}
             class="shrink-0"
           >

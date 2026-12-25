@@ -95,6 +95,9 @@ export function SidebarShell(props: SidebarShellProps) {
   const toggleLabel = () =>
     isRailMode() ? (props.expandLabel ?? "展开侧栏") : (props.collapseLabel ?? "收起侧栏");
 
+  const toggleUsesDefaultLang = () =>
+    isRailMode() ? props.expandLabel === undefined : props.collapseLabel === undefined;
+
   const panelToggleAria = () =>
     props.panelToggleLabel ?? (isPanelActive() ? "收起副面板" : "展开副面板");
 
@@ -167,6 +170,7 @@ export function SidebarShell(props: SidebarShellProps) {
                       size="sm"
                       iconOnly
                       aria-label={toggleLabel()}
+                      lang={toggleUsesDefaultLang() ? "zh-CN" : undefined}
                       aria-expanded={isRailMode() ? "false" : "true"}
                       class={[
                         "absolute! shrink-0 rounded-lg text-st-subtle-foreground hover:text-st-foreground [@media(pointer:coarse)]:h-11",
@@ -203,7 +207,11 @@ export function SidebarShell(props: SidebarShellProps) {
                 </div>
               </Show>
 
-              <nav aria-label={props.navAriaLabel ?? "主导航"} class="flex flex-col gap-3.5">
+              <nav
+                aria-label={props.navAriaLabel ?? "主导航"}
+                lang={props.navAriaLabel === undefined ? "zh-CN" : undefined}
+                class="flex flex-col gap-3.5"
+              >
                 <div class="flex flex-col gap-1">{props.children}</div>
                 <Show when={props.secondary}>
                   <div class="flex flex-col gap-1 border-t border-st-separator/75 pt-3">
@@ -254,6 +262,7 @@ export function SidebarShell(props: SidebarShellProps) {
                   size="xs"
                   iconOnly
                   aria-label={panelToggleAria()}
+                  lang={props.panelToggleLabel === undefined ? "zh-CN" : undefined}
                   aria-expanded={isPanelActive() ? "true" : "false"}
                   class={[
                     "size-6.5! min-w-0! rounded-full! p-0! [@media(pointer:coarse)]:size-8!",

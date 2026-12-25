@@ -525,6 +525,7 @@ export function BentoPlacedCard<TWidgetId extends string = string>(
           <span
             aria-hidden="true"
             title={props.labels?.resizeTooltip ?? "拖动调整卡片宽高"}
+            lang={props.labels?.resizeTooltip === undefined ? "zh-CN" : undefined}
             class="flex size-6 touch-none cursor-nwse-resize items-center justify-center rounded-full border border-st-border-strong bg-st-surface-elevated text-st-muted shadow-sm [@media(pointer:coarse)]:size-9"
           >
             <svg

@@ -1,4 +1,5 @@
 import { createEffect, createMemo, createSignal, onCleanup, type Accessor } from "solid-js";
+import { useReducedMotion } from "../a11y/useReducedMotion";
 import { composeRefs } from "../internal/compose";
 import { quantizeGlassDimension } from "../internal/opticsCapability";
 import { useOptionalStudia } from "../provider/StudiaProvider";
@@ -67,6 +68,7 @@ export function liquidGlass(
 ): (el: HTMLElement | undefined) => void {
   const studia = useOptionalStudia();
   if (!studia) return () => {};
+  const reducedMotion = useReducedMotion();
   const readOpts = (): LiquidGlassDirectiveOptions =>
     typeof options === "function" ? options() : (options ?? {});
 
@@ -80,7 +82,7 @@ export function liquidGlass(
       ...opts,
       theme: opts.theme ?? studia.theme(),
       enabled: studia.optics() && enabled,
-      interactive: enabled && opts.interactive,
+      interactive: enabled && Boolean(opts.interactive) && !reducedMotion(),
     };
   }, filterProperty);
 }
@@ -92,10 +94,11 @@ export function createLiquidGlassRef(
 ): (el: HTMLElement | undefined) => void {
   let currentEl: HTMLElement | undefined;
   let setActiveEl: ((el: HTMLElement | undefined) => void) | undefined;
+  const reducedMotion = useReducedMotion();
 
   const isActive = createMemo(() => {
     const opts = readOpts();
-    return opts.enabled !== false || Boolean(opts.interactive);
+    return opts.enabled !== false || (Boolean(opts.interactive) && !reducedMotion());
   });
 
   createEffect(
@@ -247,7 +250,7 @@ export function createLiquidGlassRef(
       createEffect(
         () => ({
           el: hostEl(),
-          interactive: Boolean(readOpts().interactive),
+          interactive: Boolean(readOpts().interactive) && !reducedMotion(),
         }),
         ({ el, interactive }) => {
           if (!el || !interactive) return;

@@ -296,6 +296,15 @@ export function PomodoroSidebarBar(props: PomodoroSidebarBarProps) {
                           ? (props.labels?.pauseAriaLabel ?? "暂停番茄钟")
                           : (props.labels?.resumeAriaLabel ?? "继续番茄钟")
                       }
+                      lang={
+                        (
+                          info().isRunning
+                            ? props.labels?.pauseAriaLabel === undefined
+                            : props.labels?.resumeAriaLabel === undefined
+                        )
+                          ? "zh-CN"
+                          : undefined
+                      }
                       class="size-7! shrink-0 rounded-lg! p-0! text-st-subtle-foreground [@media(hover:hover)]:hover:text-st-foreground [@media(pointer:coarse)]:size-9!"
                     >
                       <Show
@@ -319,6 +328,7 @@ export function PomodoroSidebarBar(props: PomodoroSidebarBarProps) {
                         size="xs"
                         iconOnly
                         aria-label={props.labels?.resetAriaLabel ?? "重置番茄钟"}
+                        lang={props.labels?.resetAriaLabel === undefined ? "zh-CN" : undefined}
                         class="size-7! shrink-0 rounded-lg! p-0! text-st-subtle-foreground [@media(hover:hover)]:hover:text-st-foreground [@media(pointer:coarse)]:size-9!"
                       >
                         {props.resetIcon ?? <DefaultResetIcon />}
@@ -390,6 +400,7 @@ export function PomodoroHeaderControl(props: PomodoroHeaderControlProps) {
                 size="xs"
                 iconOnly
                 aria-label={props.labels?.resetAriaLabel ?? "重置番茄钟"}
+                lang={props.labels?.resetAriaLabel === undefined ? "zh-CN" : undefined}
                 class="size-8.5 rounded-lg text-st-muted [@media(hover:hover)]:hover:text-st-foreground [@media(pointer:coarse)]:size-9"
               >
                 {props.resetIcon ?? <DefaultResetIcon />}

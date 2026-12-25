@@ -20,7 +20,7 @@ function DefaultToastIcon(props: { type: ToastData<JSX.Element>["type"] }) {
       fallback={
         <svg
           aria-hidden="true"
-          class="st-toast-inverted-icon animate-spin"
+          class="st-toast-inverted-icon motion-safe:animate-spin"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
@@ -148,6 +148,7 @@ export function AppToastHost(props: AppToastHostProps) {
       align={isMobile() ? (props.mobileAlign ?? "center") : (props.desktopAlign ?? "center")}
       maxVisible={isMobile() ? (props.mobileMaxVisible ?? 1) : (props.desktopMaxVisible ?? 3)}
       aria-label={props.ariaLabel ?? "通知"}
+      lang={props.ariaLabel === undefined ? "zh-CN" : undefined}
       class={() =>
         [
           "st-toast-region st-toast-region-floating print:hidden",

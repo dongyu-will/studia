@@ -83,14 +83,20 @@ export function ShortcutsDialog(props: ShortcutsDialogProps) {
         }
       >
         <header class="flex shrink-0 items-center justify-between gap-3 border-b border-st-separator/70 px-5 py-3.5">
-          <DialogTitle class="text-[15px] font-semibold tracking-[-0.015em] text-st-foreground">
+          <DialogTitle
+            lang={props.labels?.title === undefined ? "zh-CN" : undefined}
+            class="text-[15px] font-semibold tracking-[-0.015em] text-st-foreground"
+          >
             {props.labels?.title ?? "快捷键"}
           </DialogTitle>
           <Show when={hasToggle()}>
             <label class="flex shrink-0 cursor-pointer items-center gap-2 text-xs text-st-muted">
-              <span>{props.labels?.singleKeyToggle ?? "单键快捷键"}</span>
+              <span lang={props.labels?.singleKeyToggle === undefined ? "zh-CN" : undefined}>
+                {props.labels?.singleKeyToggle ?? "单键快捷键"}
+              </span>
               <Switch
                 aria-label={props.labels?.singleKeyToggleAriaLabel ?? "启用单键快捷键"}
+                lang={props.labels?.singleKeyToggleAriaLabel === undefined ? "zh-CN" : undefined}
                 checked={isSingleKeyEnabled()}
                 onCheckedChange={(next) => props.onSingleKeyEnabledChange?.(next)}
               />
@@ -126,7 +132,10 @@ export function ShortcutsDialog(props: ShortcutsDialogProps) {
                             {item.label}
                           </span>
                           <Show when={isDisabled()}>
-                            <span class="shrink-0 rounded-md bg-st-surface-subtle px-1.5 py-0.5 text-[11px] text-st-subtle-foreground">
+                            <span
+                              lang={props.labels?.disabledBadge === undefined ? "zh-CN" : undefined}
+                              class="shrink-0 rounded-md bg-st-surface-subtle px-1.5 py-0.5 text-[11px] text-st-subtle-foreground"
+                            >
                               {props.labels?.disabledBadge ?? "已关闭"}
                             </span>
                           </Show>
@@ -148,7 +157,18 @@ export function ShortcutsDialog(props: ShortcutsDialogProps) {
             when={props.footer !== undefined}
             fallback={
               <Show when={hasToggle()}>
-                <p class="px-1 text-xs text-st-subtle-foreground">
+                <p
+                  lang={
+                    (
+                      isSingleKeyEnabled()
+                        ? props.labels?.enabledHint === undefined
+                        : props.labels?.disabledHint === undefined
+                    )
+                      ? "zh-CN"
+                      : undefined
+                  }
+                  class="px-1 text-xs text-st-subtle-foreground"
+                >
                   {isSingleKeyEnabled()
                     ? (props.labels?.enabledHint ??
                       "在输入框或弹窗内编辑时，单键快捷键会自动避让。")

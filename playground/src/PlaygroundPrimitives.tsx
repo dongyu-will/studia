@@ -59,7 +59,7 @@ export function PgSkeleton(props: { class?: JSX.HTMLAttributes<HTMLDivElement>["
   return (
     <div
       aria-hidden="true"
-      class={["animate-pulse rounded-xl bg-st-surface-subtle", props.class]}
+      class={["motion-safe:animate-pulse rounded-xl bg-st-surface-subtle", props.class]}
     />
   );
 }

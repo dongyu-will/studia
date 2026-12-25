@@ -180,7 +180,11 @@ export function CardSettingsDialog(props: CardSettingsDialogProps) {
               </Show>
             </div>
             <Show when={props.showCloseButton !== false}>
-              <DialogClose icon aria-label={props.closeLabel ?? "Close"} />
+              <DialogClose
+                icon
+                aria-label={props.closeLabel ?? "Close"}
+                lang={props.closeLabel === undefined ? "en" : undefined}
+              />
             </Show>
           </div>
 
@@ -196,13 +200,19 @@ export function CardSettingsDialog(props: CardSettingsDialogProps) {
                 <Button
                   variant="ghost"
                   size="sm"
+                  lang={props.resetLabel === undefined ? "en" : undefined}
                   disabled={props.resetDisabled}
                   onClick={() => props.onReset?.()}
                 >
                   {props.resetLabel ?? "Reset"}
                 </Button>
               </Show>
-              <Button variant="primary" size="sm" onClick={close}>
+              <Button
+                variant="primary"
+                size="sm"
+                lang={props.doneLabel === undefined ? "en" : undefined}
+                onClick={close}
+              >
                 {props.doneLabel ?? "Done"}
               </Button>
             </div>

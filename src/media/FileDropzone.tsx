@@ -245,12 +245,24 @@ export function FileDropzone(props: FileDropzoneProps) {
   const renderEmptyState = () => (
     <div class="st-file-dropzone-empty">
       {props.icon === undefined ? <UploadIconSvg /> : props.icon}
-      <div class="st-file-dropzone-title">{props.title ?? "Drop files here"}</div>
+      <div class="st-file-dropzone-title" lang={props.title === undefined ? "en" : undefined}>
+        {props.title ?? "Drop files here"}
+      </div>
       <Show when={defaultDescription()}>
-        {(text) => <div class="st-file-dropzone-description">{text()}</div>}
+        {(text) => (
+          <div
+            class="st-file-dropzone-description"
+            lang={props.description === undefined ? "en" : undefined}
+          >
+            {text()}
+          </div>
+        )}
       </Show>
       <div class="st-file-dropzone-actions">
-        <FileDropzoneTrigger variant={props.triggerVariant ?? "primary"}>
+        <FileDropzoneTrigger
+          variant={props.triggerVariant ?? "primary"}
+          lang={props.triggerLabel === undefined ? "en" : undefined}
+        >
           {props.triggerLabel ?? "Choose files"}
         </FileDropzoneTrigger>
         <Show when={props.capture}>
@@ -274,7 +286,9 @@ export function FileDropzone(props: FileDropzoneProps) {
               onReject={props.onReject}
             >
               {props.captureIcon === undefined ? <CameraIconSvg /> : props.captureIcon}
-              <span>{props.captureLabel ?? "Take photo"}</span>
+              <span lang={props.captureLabel === undefined ? "en" : undefined}>
+                {props.captureLabel ?? "Take photo"}
+              </span>
             </FilePickerTrigger>
           )}
         </Show>

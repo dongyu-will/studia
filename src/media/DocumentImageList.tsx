@@ -67,6 +67,7 @@ export function DocumentImageList(props: DocumentImageListProps) {
                   <img
                     src={img.url}
                     alt={alt()}
+                    lang={img.name === undefined ? "en" : undefined}
                     data-dark-adapt={isDarkAdapt() ? "true" : "false"}
                     class={imgClass()}
                   />
@@ -86,6 +87,7 @@ export function DocumentImageList(props: DocumentImageListProps) {
                     aria-label={
                       props.labels?.viewAriaLabel?.(idx()) ?? `View full image (${idx() + 1})`
                     }
+                    lang={props.labels?.viewAriaLabel === undefined ? "en" : undefined}
                     onClick={() => props.onSelect?.(idx())}
                     class="st-plain-button group relative block! w-fit max-w-full overflow-hidden rounded-xl bg-st-surface-subtle p-0! text-left shadow-2xs"
                   >
@@ -108,7 +110,17 @@ export function DocumentImageList(props: DocumentImageListProps) {
               <Show when={props.toggleIcon} fallback={<EyeSvg />}>
                 {props.toggleIcon}
               </Show>
-              <span>
+              <span
+                lang={
+                  (
+                    darkAdapt()
+                      ? props.labels?.darkAdaptOn === undefined
+                      : props.labels?.darkAdaptOff === undefined
+                  )
+                    ? "en"
+                    : undefined
+                }
+              >
                 {darkAdapt()
                   ? (props.labels?.darkAdaptOn ?? "Night invert")
                   : (props.labels?.darkAdaptOff ?? "Original white")}

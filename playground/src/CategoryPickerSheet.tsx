@@ -1,5 +1,6 @@
 import { For } from "solid-js";
 import {
+  prefersReducedMotion,
   SegmentedControl,
   SegmentedControlItem,
   Sheet,
@@ -7,11 +8,13 @@ import {
   SheetClose,
   SheetContent,
   SheetTitle,
+  useRouteFocus,
 } from "studia-ui";
 import {
   DirectoryItems,
   DirItem,
   isPlainLeftClick,
+  resolveSelectionFocusTarget,
   scrollToDocSection,
   sectionLabel,
   selectionToHash,
@@ -32,7 +35,9 @@ export interface CategoryPickerSheetProps {
 
 export function CategoryPickerSheet(props: CategoryPickerSheetProps) {
   let pendingDocSection: DocSectionId | undefined;
+  let pendingSelection: CatalogSelection | undefined;
   let scrollAfterClose = false;
+  const { focusTarget } = useRouteFocus();
 
   const sheetTabs: readonly { readonly id: DirectorySection; readonly label: () => string }[] = [
     { id: "docs", label: () => t("Docs", "文档") },
@@ -50,18 +55,36 @@ export function CategoryPickerSheet(props: CategoryPickerSheetProps) {
         if (!isOpen && pendingDocSection) {
           const target = pendingDocSection;
           pendingDocSection = undefined;
+          pendingSelection = undefined;
           scrollAfterClose = false;
           scrollToDocSection(target);
           return;
         }
         if (!isOpen && scrollAfterClose) {
+          const selected = pendingSelection;
+          pendingSelection = undefined;
           scrollAfterClose = false;
-          window.scrollTo({ top: 0, behavior: "smooth" });
+          window.scrollTo({
+            top: 0,
+            behavior: prefersReducedMotion() ? "auto" : "smooth",
+          });
+          if (selected) {
+            focusTarget(resolveSelectionFocusTarget(selected));
+          }
         }
       }}
     >
       <SheetBackdrop />
-      <SheetContent>
+      <SheetContent
+        finalFocus={() => {
+          if (!pendingSelection) return undefined;
+          const target = resolveSelectionFocusTarget(pendingSelection);
+          if (target && target.getAttribute("tabindex") === null && target.tabIndex < 0) {
+            target.setAttribute("tabindex", "-1");
+          }
+          return target ?? undefined;
+        }}
+      >
         <div class="st-sheet-header">
           <SheetTitle>{t("Directory", "导航目录")}</SheetTitle>
           <SheetClose icon aria-label={t("Close directory", "关闭目录")} />
@@ -74,7 +97,9 @@ export function CategoryPickerSheet(props: CategoryPickerSheetProps) {
             onClick={(event) => {
               if (!isPlainLeftClick(event)) return;
               event.preventDefault();
-              props.onSelect({ kind: "overview" });
+              const next: CatalogSelection = { kind: "overview" };
+              pendingSelection = next;
+              props.onSelect(next);
               scrollAfterClose = true;
               props.onOpenChange(false);
             }}
@@ -105,6 +130,7 @@ export function CategoryPickerSheet(props: CategoryPickerSheetProps) {
             selection={props.selection}
             section={props.section}
             onSelect={(next) => {
+              pendingSelection = next;
               props.onSelect(next);
               pendingDocSection = next.kind === "docs" ? next.activeSectionId : undefined;
               scrollAfterClose = !pendingDocSection;

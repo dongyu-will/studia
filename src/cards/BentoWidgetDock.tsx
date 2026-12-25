@@ -144,12 +144,13 @@ export function BentoWidgetDock<
       <Popover open={galleryOpen()} onOpenChange={setGalleryOpen}>
         <PopoverTrigger
           aria-label={props.labels?.triggerAriaLabel ?? "打开组件库目录"}
+          lang={props.labels?.triggerAriaLabel === undefined ? "zh-CN" : undefined}
           class="st-focus-ring inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-st-border bg-st-surface px-2.5 text-xs font-medium text-st-foreground transition-colors hover:bg-st-surface-hover"
         >
           <Show when={props.triggerIcon !== undefined} fallback={<DefaultGridIcon />}>
             {props.triggerIcon}
           </Show>
-          <span>
+          <span lang={props.labels?.triggerLabel === undefined ? "zh-CN" : undefined}>
             {props.labels?.triggerLabel ?? "组件库"} ({props.editor.addableWidgetIds().length})
           </span>
           <Show
@@ -178,6 +179,7 @@ export function BentoWidgetDock<
               <Show when={visibleCategories().length > 0}>
                 <ToggleGroup
                   aria-label={props.labels?.categoryGroupAriaLabel ?? "组件分类"}
+                  lang={props.labels?.categoryGroupAriaLabel === undefined ? "zh-CN" : undefined}
                   deselectable={false}
                   value={activeCategory() ? [activeCategory()!] : []}
                   onValueChange={([next]) => {
@@ -245,7 +247,12 @@ export function BentoWidgetDock<
                           {spec.defaultW}×{spec.defaultH}
                         </span>
                         <Show when={spec.allowMultiple}>
-                          <span class="shrink-0 rounded-full bg-st-surface px-1.5 py-0.5 text-[10px] text-st-subtle-foreground">
+                          <span
+                            lang={
+                              props.labels?.allowMultipleBadge === undefined ? "zh-CN" : undefined
+                            }
+                            class="shrink-0 rounded-full bg-st-surface px-1.5 py-0.5 text-[10px] text-st-subtle-foreground"
+                          >
                             {props.labels?.allowMultipleBadge ?? "可多放"}
                           </span>
                         </Show>
@@ -261,6 +268,15 @@ export function BentoWidgetDock<
                       size="xs"
                       disabled={!canAdd()}
                       aria-label={addAriaLabel()}
+                      lang={
+                        (
+                          canAdd()
+                            ? props.labels?.addButton === undefined
+                            : props.labels?.addedButton === undefined
+                        )
+                          ? "zh-CN"
+                          : undefined
+                      }
                       onPointerDown={(e: PointerEvent) => e.stopPropagation()}
                       onClick={(e: MouseEvent) => {
                         e.stopPropagation();

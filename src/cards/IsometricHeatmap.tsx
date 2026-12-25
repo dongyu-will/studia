@@ -459,6 +459,7 @@ export function IsometricHeatmap(props: IsometricHeatmapProps) {
           height="100%"
           role="group"
           aria-label={props.ariaLabel ?? "Activity heatmap"}
+          lang={props.ariaLabel === undefined ? "en" : undefined}
           onDblClick={() => setCamera(initial)}
         >
           <g transform={transform()}>

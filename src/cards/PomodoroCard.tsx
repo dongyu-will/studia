@@ -354,6 +354,15 @@ export function PomodoroCard(props: PomodoroCardProps) {
             ? (props.labels?.soundOn ?? "关闭提示音")
             : (props.labels?.soundOff ?? "开启提示音")
         }
+        lang={
+          (
+            soundEnabled()
+              ? props.labels?.soundOn === undefined
+              : props.labels?.soundOff === undefined
+          )
+            ? "zh-CN"
+            : undefined
+        }
         aria-pressed={soundEnabled() ? "true" : "false"}
         onClick={() => ctrl().toggleSound()}
         class="text-st-subtle-foreground hover:text-st-foreground"
@@ -367,6 +376,7 @@ export function PomodoroCard(props: PomodoroCardProps) {
     <div
       role="group"
       aria-label={props.labels?.presetGroupAriaLabel ?? "番茄时长预设"}
+      lang={props.labels?.presetGroupAriaLabel === undefined ? "zh-CN" : undefined}
       class="flex flex-wrap items-center gap-1.5"
     >
       <For each={ctrl().presets()}>
@@ -399,7 +409,21 @@ export function PomodoroCard(props: PomodoroCardProps) {
         <PauseGlyph />
       </Show>
       <Show when={size !== "xs"}>
-        <span>{primaryActionLabel()}</span>
+        <span
+          lang={
+            (
+              isRunning()
+                ? props.labels?.pause === undefined
+                : isPaused()
+                  ? props.labels?.resume === undefined
+                  : props.labels?.start === undefined
+            )
+              ? "zh-CN"
+              : undefined
+          }
+        >
+          {primaryActionLabel()}
+        </span>
       </Show>
     </Button>
   );
@@ -410,6 +434,7 @@ export function PomodoroCard(props: PomodoroCardProps) {
       size={size}
       iconOnly
       aria-label={resetLabel()}
+      lang={props.labels?.reset === undefined ? "zh-CN" : undefined}
       disabled={status() === "idle" && progress() === 0}
       onClick={() => ctrl().reset()}
       class="text-st-muted hover:text-st-foreground"
@@ -507,6 +532,7 @@ export function PomodoroCard(props: PomodoroCardProps) {
       <button
         type="button"
         aria-label={props.cardClickAriaLabel ?? "Pomodoro settings"}
+        lang={props.cardClickAriaLabel === undefined ? "en" : undefined}
         onClick={() => props.onCardClick?.()}
         class={["st-card-click-trigger", className]}
       >
