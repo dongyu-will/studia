@@ -4,7 +4,9 @@ import { Field, FieldLabel } from "@ui-sdk/solid/field";
 import { cropImage } from "@ui-sdk/solid/image";
 import {
   createImageCropperController,
+  type ImageCrop,
   ImageCropper,
+  type ImageCropperHandlePosition,
   ImageCropperGrid,
   ImageCropperHandle,
   ImageCropperImage,
@@ -126,6 +128,12 @@ export interface DocumentImageCropperLabels {
   enhanceDescription?: string;
   cropAriaLabel?: string;
   cropImageAlt?: string;
+  selectionAriaLabel?: string;
+  selectionRoleDescription?: string;
+  selectionValueText?: (crop: ImageCrop) => string;
+  handleAriaLabels?: Partial<Record<ImageCropperHandlePosition, string>>;
+  handleRoleDescription?: string;
+  handleValueText?: (crop: ImageCrop, position: ImageCropperHandlePosition) => string;
   rotate?: string;
   cancel?: string;
   skip?: string;
@@ -199,6 +207,7 @@ export function DocumentImageCropper(props: DocumentImageCropperProps) {
   const [strokes, setStrokes] = createSignal<WhiteoutStroke[]>([]);
   const [canUndo, setCanUndo] = createSignal(false);
   const [activeStroke, setActiveStroke] = createSignal<WhiteoutStroke | null>(null);
+  const [cropBox, setCropBox] = createSignal<ImageCrop | null>(null);
 
   const undoStack = createUndoStack<WhiteoutStroke[]>([], { limit: 40 });
 
@@ -229,6 +238,7 @@ export function DocumentImageCropper(props: DocumentImageCropperProps) {
       setStrokes([]);
       setCanUndo(false);
       setActiveStroke(null);
+      setCropBox(null);
       undoStack.reset([]);
       enhancedCacheCanvas = null;
       activePointerId = null;
@@ -482,6 +492,20 @@ export function DocumentImageCropper(props: DocumentImageCropperProps) {
     { value: "lg" as const, label: props.labels?.brushLarge ?? "L" },
   ];
 
+  const selectionValueText = () => {
+    const fmt = props.labels?.selectionValueText;
+    if (!fmt) return undefined;
+    const cur = cropBox();
+    return cur ? fmt(cur) : "";
+  };
+
+  const handleValueText = (position: ImageCropperHandlePosition) => {
+    const fmt = props.labels?.handleValueText;
+    if (!fmt) return undefined;
+    const cur = cropBox();
+    return cur ? fmt(cur, position) : "";
+  };
+
   return (
     <>
       <div class="min-w-0">
@@ -542,14 +566,28 @@ export function DocumentImageCropper(props: DocumentImageCropperProps) {
             controller={cropper}
             minWidth={32}
             minHeight={32}
+            onCropChange={(next) => setCropBox(next)}
             class="st-dialog-scroll mt-3.5 flex min-h-0 max-w-none! flex-1 flex-col gap-3"
           >
             <ImageCropperViewport class="mx-auto max-h-[60dvh] w-full rounded-xl bg-st-surface-subtle">
               <ImageCropperImage alt={props.labels?.cropImageAlt ?? "Image to crop"} />
-              <ImageCropperSelection>
+              <ImageCropperSelection
+                aria-label={props.labels?.selectionAriaLabel}
+                aria-roledescription={props.labels?.selectionRoleDescription}
+                aria-valuetext={selectionValueText()}
+              >
                 <ImageCropperGrid />
               </ImageCropperSelection>
-              <For each={CROP_HANDLES}>{(pos) => <ImageCropperHandle position={pos} />}</For>
+              <For each={CROP_HANDLES}>
+                {(pos) => (
+                  <ImageCropperHandle
+                    position={pos}
+                    aria-label={props.labels?.handleAriaLabels?.[pos]}
+                    aria-roledescription={props.labels?.handleRoleDescription}
+                    aria-valuetext={handleValueText(pos)}
+                  />
+                )}
+              </For>
             </ImageCropperViewport>
 
             <div class="flex flex-wrap items-center justify-between gap-2 pt-1">

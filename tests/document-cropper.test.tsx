@@ -81,5 +81,53 @@ describe("studia-ui/document-cropper", () => {
     expect(html).toContain("Crop question");
     expect(html).toContain("1. Crop &amp; rotate");
     expect(html).toContain("Next: Enhance");
+    expect(html).toContain('aria-label="Crop"');
+    expect(html).toContain('aria-roledescription="crop area"');
+    expect(html).toContain('aria-roledescription="resize handle"');
+  });
+
+  it("applies localized ARIA labels, role descriptions, and valuetext override", () => {
+    const html = renderToString(() => (
+      <StudiaProvider platform="desktop">
+        <Dialog open={false}>
+          <DocumentImageCropper
+            src="blob:mock"
+            file={new Blob(["test"])}
+            title="裁切题目"
+            enableDocumentTools
+            onConfirm={() => {}}
+            onSkipOriginal={() => {}}
+            onCancel={() => {}}
+            labels={{
+              selectionAriaLabel: "裁切选区",
+              selectionRoleDescription: "裁切区域",
+              selectionValueText: (crop) => `宽 ${crop.width}、高 ${crop.height} 像素`,
+              handleAriaLabels: {
+                nw: "左上角",
+                n: "上边缘",
+                ne: "右上角",
+                e: "右边缘",
+                se: "右下角",
+                s: "下边缘",
+                sw: "左下角",
+                w: "左边缘",
+              },
+              handleRoleDescription: "缩放手柄",
+              handleValueText: (crop) => `宽 ${crop.width}、高 ${crop.height} 像素`,
+            }}
+          />
+        </Dialog>
+      </StudiaProvider>
+    ));
+    expect(html).toContain('aria-label="裁切选区"');
+    expect(html).toContain('aria-roledescription="裁切区域"');
+    expect(html).toContain('aria-label="左上角"');
+    expect(html).toContain('aria-label="右下角"');
+    expect(html).toContain('aria-roledescription="缩放手柄"');
+    expect(html).toMatch(/aria-valuetext(?:="")?(?=[\s>])/);
+    expect(html).not.toContain('aria-label="Crop"');
+    expect(html).not.toContain('aria-roledescription="crop area"');
+    expect(html).not.toContain('aria-roledescription="resize handle"');
+    expect(html).not.toContain('aria-label="Top left corner"');
   });
 });

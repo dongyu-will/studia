@@ -78,7 +78,10 @@ export interface ImageLightboxLabels {
   prev?: string;
   next?: string;
   carouselAriaLabel?: string;
-  slideAriaLabel?: (index: number) => string;
+  carouselRoleDescription?: string;
+  slideRoleDescription?: string;
+  slideAriaLabel?: (index: number, total?: number) => string;
+  slideItemAriaLabel?: (index: number, total: number) => string;
   thumbAriaLabel?: (index: number) => string;
   darkAdaptOn?: string;
   darkAdaptOff?: string;
@@ -213,6 +216,7 @@ export function ImageLightbox(props: ImageLightboxProps) {
 
         <Carousel
           aria-label={props.labels?.carouselAriaLabel ?? "Image preview carousel"}
+          aria-roledescription={props.labels?.carouselRoleDescription}
           page={safeIndex() + 1}
           onPageChange={(nextPage) => {
             if (nextPage >= 1 && nextPage <= totalCount()) {
@@ -225,7 +229,8 @@ export function ImageLightbox(props: ImageLightboxProps) {
             <CarouselContent class="h-full w-full gap-0!">
               <For each={props.images}>
                 {(img, idx) => {
-                  const alt = () => img.name ?? props.title ?? "Preview image";
+                  const alt = () =>
+                    img.name ?? props.title ?? props.labels?.defaultTitle ?? "Preview image";
                   const imgClass = () => [
                     "m-auto rounded-lg shadow-2xl select-none",
                     img.documentTone ? "st-scan-image" : "",
@@ -238,7 +243,14 @@ export function ImageLightbox(props: ImageLightboxProps) {
                   ];
                   const isDarkAdapt = () => Boolean(img.documentTone && darkAdapt());
                   return (
-                    <CarouselItem class="flex h-full min-w-full overflow-auto p-4">
+                    <CarouselItem
+                      aria-roledescription={props.labels?.slideRoleDescription}
+                      aria-label={
+                        props.labels?.slideItemAriaLabel?.(idx(), totalCount()) ??
+                        props.labels?.slideAriaLabel?.(idx(), totalCount())
+                      }
+                      class="flex h-full min-w-full overflow-auto p-4"
+                    >
                       {props.renderImage ? (
                         props.renderImage({
                           item: img,
@@ -288,7 +300,9 @@ export function ImageLightbox(props: ImageLightboxProps) {
                 {(_, idx) => (
                   <CarouselIndicator
                     page={idx() + 1}
-                    aria-label={props.labels?.slideAriaLabel?.(idx()) ?? `Slide ${idx() + 1}`}
+                    aria-label={
+                      props.labels?.slideAriaLabel?.(idx(), totalCount()) ?? `Slide ${idx() + 1}`
+                    }
                     class="h-1.5 w-4 cursor-pointer rounded-full bg-white/25 transition-colors data-current:bg-white/95!"
                   />
                 )}
@@ -302,7 +316,8 @@ export function ImageLightbox(props: ImageLightboxProps) {
             <For each={props.images}>
               {(img, idx) => {
                 const isActive = () => idx() === safeIndex();
-                const alt = () => img.name ?? `Thumbnail ${idx() + 1}`;
+                const alt = () =>
+                  img.name ?? props.labels?.thumbAriaLabel?.(idx()) ?? `Thumbnail ${idx() + 1}`;
                 return (
                   <Button
                     unstyled

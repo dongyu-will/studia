@@ -128,4 +128,42 @@ describe("studia-ui/media", () => {
     expect(html).toContain("Crop 1");
     expect(html).toContain("Crop 2");
   });
+
+  it("applies localized carousel, slide, and fallback alt ARIA labels without English defaults", () => {
+    const html = renderToString(() => (
+      <StudiaProvider platform="desktop">
+        <ImageLightbox
+          open
+          onOpenChange={() => {}}
+          images={[
+            { id: "1", url: "https://example.com/a.png" },
+            { id: "2", url: "https://example.com/b.png" },
+          ]}
+          index={0}
+          onIndexChange={() => {}}
+          labels={{
+            defaultTitle: "图片预览",
+            carouselAriaLabel: "预览图片轮播",
+            carouselRoleDescription: "轮播图",
+            slideRoleDescription: "幻灯片",
+            slideAriaLabel: (idx) => `第 ${idx + 1} 张`,
+            slideItemAriaLabel: (idx, total) => `第 ${idx + 1} / ${total} 张`,
+            thumbAriaLabel: (idx) => `查看第 ${idx + 1} 张图片`,
+          }}
+        />
+      </StudiaProvider>
+    ));
+
+    expect(html).toContain('aria-label="预览图片轮播"');
+    expect(html).toContain('aria-roledescription="轮播图"');
+    expect(html).toContain('aria-roledescription="幻灯片"');
+    expect(html).toContain('aria-label="第 1 / 2 张"');
+    expect(html).toContain('aria-label="第 2 / 2 张"');
+    expect(html).toContain('alt="图片预览"');
+    expect(html).toContain('alt="查看第 1 张图片"');
+    expect(html).not.toContain('aria-roledescription="carousel"');
+    expect(html).not.toContain('aria-roledescription="slide"');
+    expect(html).not.toContain("Preview image");
+    expect(html).not.toContain("Thumbnail 1");
+  });
 });
