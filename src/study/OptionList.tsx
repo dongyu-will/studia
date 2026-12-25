@@ -274,7 +274,15 @@ export function OptionList(props: OptionListProps) {
   const adaptive = createAdaptiveOptionColumns({
     enabled: isAutoColumns,
     container: listEl,
-    cacheKey: effectiveCacheKey,
+    cacheKey: () => {
+      const key = effectiveCacheKey();
+      if (key === undefined) {
+        // Unkeyed lists cannot rely on effectiveCacheKey transitions to capture
+        // wider trailing chrome when revealed status labels appear.
+        revealed();
+      }
+      return key;
+    },
     observeMutations: true,
     readExternalCache: (key) => props.readExternalCache?.(key),
     writeExternalCache: (key, width) => props.writeExternalCache?.(key, width),
