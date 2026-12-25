@@ -36,12 +36,15 @@ import {
 import {
   applyRichFieldSuggestion,
   applyRichValueSuggestion,
+  buildFieldLookup,
   filterRichFields,
   filterRichOptions,
-  getActiveRichContext,
-  parseRichQuery,
+  getActiveRichContextFromSegments,
+  parseRichQueryFromSegments,
+  scanRichSegments,
   type ActiveRichContext,
   type ParsedRichQuery,
+  type ParsedSegment,
   type RichInputField,
   type RichInputOption,
 } from "./query";
@@ -72,6 +75,11 @@ function resolveFieldOptions(
   if (!field.options) return [];
   const raw = typeof field.options === "function" ? field.options(query, parsed) : field.options;
   return filterRichOptions(raw, query);
+}
+
+function fieldHasPotentialOptions(field: RichInputField): boolean {
+  if (!field.options) return false;
+  return typeof field.options === "function" || field.options.length > 0;
 }
 
 function shouldAutoOpenForContext(ctx: ActiveRichContext): boolean {
@@ -225,6 +233,14 @@ export function RichInput(props: RichInputProps) {
   let inputEl: HTMLInputElement | undefined;
   let mirrorEl: HTMLDivElement | undefined;
   let suppressNextClose = false;
+  let cachedScan:
+    | {
+        value: string;
+        fields: readonly RichInputField[];
+        segments: readonly ParsedSegment[];
+        parsed: ParsedRichQuery;
+      }
+    | undefined;
 
   const rest = omit(
     props,
@@ -294,9 +310,49 @@ export function RichInput(props: RichInputProps) {
     },
   );
 
-  const parsed = createMemo(() => parseRichQuery(currentValue(), props.fields));
+  const fieldLookup = createMemo(() => buildFieldLookup(props.fields));
+
+  function getOrScanForValue(value: string): {
+    segments: readonly ParsedSegment[];
+    parsed: ParsedRichQuery;
+  } {
+    const fields = props.fields;
+    if (cachedScan && cachedScan.value === value && cachedScan.fields === fields) {
+      return cachedScan;
+    }
+    const nextSegments = scanRichSegments(value, fieldLookup());
+    const nextParsed = parseRichQueryFromSegments(value, nextSegments);
+    cachedScan = { value, fields, segments: nextSegments, parsed: nextParsed };
+    return cachedScan;
+  }
+
+  const segments = createMemo(() => {
+    const value = currentValue();
+    const fields = props.fields;
+    const lookup = fieldLookup();
+    if (cachedScan && cachedScan.value === value && cachedScan.fields === fields) {
+      return cachedScan.segments;
+    }
+    return scanRichSegments(value, lookup);
+  });
+
+  const parsed = createMemo(() => {
+    const value = currentValue();
+    const fields = props.fields;
+    const segs = segments();
+    if (
+      cachedScan &&
+      cachedScan.value === value &&
+      cachedScan.fields === fields &&
+      cachedScan.segments === segs
+    ) {
+      return cachedScan.parsed;
+    }
+    return parseRichQueryFromSegments(value, segs);
+  });
+
   const activeContext = createMemo(() =>
-    getActiveRichContext(currentValue(), caret(), props.fields),
+    getActiveRichContextFromSegments(currentValue(), caret(), segments()),
   );
 
   const suggestions = createMemo<readonly SuggestionEntry[]>(() => {
@@ -334,17 +390,27 @@ export function RichInput(props: RichInputProps) {
     return props.fieldsLabel ?? "Filters";
   });
 
+  const anchorOffsets = createMemo(
+    () => {
+      const ctx = activeContext();
+      return { start: ctx.anchorStart, end: ctx.anchorEnd };
+    },
+    {
+      equals: (prev, next) => prev.start === next.start && prev.end === next.end,
+    },
+  );
+
   const popupAnchor = createMemo(() => {
-    const staticCtx = activeContext();
     const staticContainer = groupEl();
     if (isMobile()) return staticContainer ?? null;
+    const staticOffsets = anchorOffsets();
     return {
       getBoundingClientRect: () =>
         measureTokenAnchorRect(
           inputEl,
           mirrorEl,
-          staticCtx.anchorStart,
-          staticCtx.anchorEnd,
+          staticOffsets.start,
+          staticOffsets.end,
           staticContainer,
         ),
     };
@@ -376,12 +442,13 @@ export function RichInput(props: RichInputProps) {
     syncMirrorScroll();
   }
 
-  function commitValue(nextValue: string, nextCaret: number) {
+  function commitValue(nextValue: string, nextCaret: number): ParsedRichQuery {
     if (props.value === undefined) {
       setUncontrolledValue(nextValue);
     }
     setCaret(nextCaret);
-    const nextParsed = parseRichQuery(nextValue, props.fields);
+    const nextParsed =
+      currentValue() === nextValue ? parsed() : getOrScanForValue(nextValue).parsed;
     props.onValueChange?.(nextValue, nextParsed);
 
     onFlush(() => {
@@ -399,6 +466,8 @@ export function RichInput(props: RichInputProps) {
       }
       syncMirrorScroll();
     });
+
+    return nextParsed;
   }
 
   createEffect(
@@ -430,11 +499,11 @@ export function RichInput(props: RichInputProps) {
 
       if (picked.kind === "field") {
         const res = applyRichFieldSuggestion(currentValue(), picked.context, picked.field);
-        const nextParsed = parseRichQuery(res.value, props.fields);
-        const nextOptions = resolveFieldOptions(picked.field, "", nextParsed);
-        suppressNextClose = nextOptions.length > 0;
         commitValue(res.value, res.caret);
-        setPopupOpen(nextOptions.length > 0);
+        const nextHasOptions =
+          currentValue() === res.value ? hasSuggestions() : fieldHasPotentialOptions(picked.field);
+        suppressNextClose = nextHasOptions;
+        setPopupOpen(nextHasOptions);
         return;
       }
 
@@ -458,7 +527,8 @@ export function RichInput(props: RichInputProps) {
         setUncontrolledValue(next);
       }
       setCaret(next.length);
-      props.onValueChange?.(next, parseRichQuery(next, props.fields));
+      const nextParsed = currentValue() === next ? parsed() : getOrScanForValue(next).parsed;
+      props.onValueChange?.(next, nextParsed);
       setPopupOpen(false);
       syncMirrorScroll();
       return;
@@ -470,23 +540,33 @@ export function RichInput(props: RichInputProps) {
         setUncontrolledValue(next);
       }
       setCaret(domCaret);
-      const nextParsed = parseRichQuery(next, props.fields);
+      const scanned = currentValue() === next ? undefined : getOrScanForValue(next);
+      const nextSegments = scanned ? scanned.segments : segments();
+      const nextParsed = scanned ? scanned.parsed : parsed();
       props.onValueChange?.(next, nextParsed);
       syncMirrorScroll();
 
       if (!details.composing) {
-        const nextCtx = getActiveRichContext(next, domCaret, props.fields);
-        const nextHasItems =
-          nextCtx.mode === "value"
-            ? resolveFieldOptions(nextCtx.field, nextCtx.query, nextParsed).length > 0
+        const useLiveMemos = currentValue() === next;
+        const nextCtx = useLiveMemos
+          ? activeContext()
+          : getActiveRichContextFromSegments(next, domCaret, nextSegments);
+        if (nextCtx.mode === "value") {
+          const nextHasItems = useLiveMemos
+            ? hasSuggestions()
+            : fieldHasPotentialOptions(nextCtx.field);
+          if (nextHasItems) {
+            setPopupOpen(true);
+          }
+        } else {
+          const nextHasItems = useLiveMemos
+            ? hasSuggestions()
             : filterRichFields(props.fields, nextCtx.query, nextCtx.negated).length > 0;
-        if (shouldAutoOpenForContext(nextCtx) && nextHasItems) {
-          setPopupOpen(true);
-        } else if (
-          nextCtx.mode === "field" &&
-          (!nextHasItems || (nextCtx.query === "" && !nextCtx.negated))
-        ) {
-          setPopupOpen(false);
+          if (shouldAutoOpenForContext(nextCtx) && nextHasItems) {
+            setPopupOpen(true);
+          } else if (!nextHasItems || (nextCtx.query === "" && !nextCtx.negated)) {
+            setPopupOpen(false);
+          }
         }
       }
     }
@@ -522,7 +602,14 @@ export function RichInput(props: RichInputProps) {
   }
 
   function handleSubmit(submittedValue: string, _details: AutocompleteSubmitDetails) {
-    props.onSubmit?.(submittedValue, parseRichQuery(submittedValue, props.fields));
+    const submittedParsed =
+      currentValue() === submittedValue
+        ? parsed()
+        : parseRichQueryFromSegments(
+            submittedValue,
+            scanRichSegments(submittedValue, fieldLookup()),
+          );
+    props.onSubmit?.(submittedValue, submittedParsed);
   }
 
   return (

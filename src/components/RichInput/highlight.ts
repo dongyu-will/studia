@@ -134,27 +134,46 @@ export function createNativeHighlightSync(): NativeHighlightSync {
   return { update, clear };
 }
 
-function resolveTextOffset(
+interface TextOffsetPosition {
+  node: Node;
+  offset: number;
+}
+
+function resolveTextRangeOffsets(
   root: HTMLElement,
-  offset: number,
-): { node: Node; offset: number } | null {
+  startOffset: number,
+  endOffset: number,
+): { start: TextOffsetPosition; end: TextOffsetPosition } | null {
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-  let remaining = Math.max(0, offset);
+  const targetStart = Math.max(0, startOffset);
+  const targetEnd = Math.max(targetStart, endOffset);
+  let consumed = 0;
+  let startPos: TextOffsetPosition | null = null;
+  let endPos: TextOffsetPosition | null = null;
   let lastText: Text | null = null;
   let current = walker.nextNode() as Text | null;
+
   while (current) {
     lastText = current;
     const len = current.data.length;
-    if (remaining <= len) {
-      return { node: current, offset: remaining };
+    const nextConsumed = consumed + len;
+    if (!startPos && targetStart <= nextConsumed) {
+      startPos = { node: current, offset: targetStart - consumed };
     }
-    remaining -= len;
+    if (!endPos && targetEnd <= nextConsumed) {
+      endPos = { node: current, offset: targetEnd - consumed };
+      break;
+    }
+    consumed = nextConsumed;
     current = walker.nextNode() as Text | null;
   }
-  if (lastText) {
-    return { node: lastText, offset: lastText.data.length };
-  }
-  return null;
+
+  if (!lastText) return null;
+  const fallback: TextOffsetPosition = { node: lastText, offset: lastText.data.length };
+  return {
+    start: startPos ?? fallback,
+    end: endPos ?? fallback,
+  };
 }
 
 export function measureTokenAnchorRect(
@@ -164,11 +183,14 @@ export function measureTokenAnchorRect(
   anchorEnd: number,
   fallbackEl: HTMLElement | undefined,
 ): DOMRect {
+  if (input && mirrorEl && mirrorEl.scrollLeft !== input.scrollLeft) {
+    mirrorEl.scrollLeft = input.scrollLeft;
+  }
+
   const boxEl = fallbackEl ?? input;
   const baseRect = boxEl ? boxEl.getBoundingClientRect() : new DOMRect(0, 0, 240, 32);
   if (!input) return baseRect;
 
-  const inputRect = input.getBoundingClientRect();
   const minLeft = baseRect.left;
   const maxLeft = Math.max(minLeft, baseRect.right - 24);
 
@@ -194,15 +216,12 @@ export function measureTokenAnchorRect(
   }
 
   if (mirrorEl) {
-    mirrorEl.scrollLeft = input.scrollLeft;
-    const len = mirrorEl.textContent?.length ?? 0;
-    const startPos = resolveTextOffset(mirrorEl, Math.min(anchorStart, len));
-    const endPos = resolveTextOffset(mirrorEl, Math.min(Math.max(anchorStart, anchorEnd), len));
-    if (startPos && endPos) {
+    const rangeOffsets = resolveTextRangeOffsets(mirrorEl, anchorStart, anchorEnd);
+    if (rangeOffsets) {
       try {
         const range = document.createRange();
-        range.setStart(startPos.node, startPos.offset);
-        range.setEnd(endPos.node, endPos.offset);
+        range.setStart(rangeOffsets.start.node, rangeOffsets.start.offset);
+        range.setEnd(rangeOffsets.end.node, rangeOffsets.end.offset);
         const rect = range.getBoundingClientRect();
         if (rect && Number.isFinite(rect.left) && (rect.width > 0 || rect.height > 0)) {
           return clampRect(rect.left, rect.width);
@@ -211,7 +230,7 @@ export function measureTokenAnchorRect(
         // Fall back to input left edge.
       }
     }
-    return clampRect(inputRect.left, 1);
+    return clampRect(input.getBoundingClientRect().left, 1);
   }
 
   return baseRect;
