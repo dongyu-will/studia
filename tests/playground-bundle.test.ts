@@ -44,6 +44,17 @@ describe("playground production bundle boundaries", () => {
     expect(entryJs).not.toContain("st-dialog-backdrop");
     expect(entryJs).not.toContain("st-sheet-backdrop");
 
+    // Heavy SVG optics engine must stay out of the solid-mode entry chunk.
+    expect(entryJs).not.toContain("data-st-filter-pool");
+    expect(entryJs).not.toContain("toDataURL");
+    const filterPoolChunkName = assetFiles.find(
+      (file) => file.startsWith("filterPool-") && file.endsWith(".js"),
+    );
+    expect(filterPoolChunkName).toBeDefined();
+    const filterPoolChunk = readFileSync(resolve(ASSETS_DIR, filterPoolChunkName!), "utf8");
+    expect(filterPoolChunk).toContain("feDisplacementMap");
+    expect(filterPoolChunk).toContain("toDataURL");
+
     // Lazy overlay chunks must be emitted separately.
     expect(
       assetFiles.some((file) => file.startsWith("CommandPalette-") && file.endsWith(".js")),

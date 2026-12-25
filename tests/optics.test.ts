@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { acquireLiquidGlassFilter, getActiveFilterPoolStats } from "../src/optics/filterPool";
 import {
@@ -535,5 +537,23 @@ describe("bezel-only map generation equivalence", () => {
     } finally {
       globalThis.document = prevDocument;
     }
+  });
+});
+
+describe("lazy optics module boundaries", () => {
+  it("keeps liquidGlass.ts free of static filterPool/refraction imports and keeps ExpandableSearch/OptionList free of src/optics", () => {
+    const rootDir = resolve(import.meta.dirname, "..");
+    const liquidGlassSrc = readFileSync(resolve(rootDir, "src/optics/liquidGlass.ts"), "utf8");
+    const expandableSearchSrc = readFileSync(
+      resolve(rootDir, "src/components/ExpandableSearch/ExpandableSearch.tsx"),
+      "utf8",
+    );
+    const optionListSrc = readFileSync(resolve(rootDir, "src/study/OptionList.tsx"), "utf8");
+
+    expect(liquidGlassSrc).not.toMatch(/\bimport\s+[^;]*from\s+["']\.\/filterPool["']/);
+    expect(liquidGlassSrc).not.toMatch(/\bimport\s+[^;]*from\s+["']\.\/refraction["']/);
+    expect(liquidGlassSrc).toContain('import("./filterPool")');
+    expect(expandableSearchSrc).not.toMatch(/from\s+["'][^"']*optics["']/);
+    expect(optionListSrc).not.toMatch(/from\s+["'][^"']*optics["']/);
   });
 });

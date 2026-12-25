@@ -189,3 +189,284 @@ describe("createLiquidGlassRef resize debouncing and pointer rect caching (clien
     dispose();
   });
 });
+
+describe("lazy optics engine & gated reactive lifecycle (client)", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.resetModules();
+    vi.doUnmock("../src/optics/filterPool");
+  });
+
+  function makeDomRect(width: number, height: number): DOMRect {
+    return {
+      left: 0,
+      top: 0,
+      right: width,
+      bottom: height,
+      width,
+      height,
+      x: 0,
+      y: 0,
+      toJSON: () => ({}),
+    };
+  }
+
+  function stubChromiumOpticsEnvironment() {
+    const prevCssDesc = Object.getOwnPropertyDescriptor(globalThis, "CSS");
+    const prevNavigatorDesc = Object.getOwnPropertyDescriptor(globalThis, "navigator");
+    const prevCreateElement = document.createElement.bind(document);
+
+    Object.defineProperty(globalThis, "CSS", {
+      value: { supports: () => true },
+      configurable: true,
+    });
+    Object.defineProperty(globalThis, "navigator", {
+      value: {
+        userAgent:
+          "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36",
+      },
+      configurable: true,
+    });
+    const createElementSpy = vi.spyOn(document, "createElement").mockImplementation(((
+      tag: string,
+      options?: ElementCreationOptions,
+    ) => {
+      if (tag === "canvas") {
+        return {
+          width: 0,
+          height: 0,
+          getContext: () => ({
+            createImageData: (w: number, h: number) => ({
+              data: new Uint8ClampedArray(w * h * 4),
+            }),
+            putImageData: () => {},
+          }),
+          toDataURL: () => "data:image/png;base64,AA==",
+        } as unknown as HTMLCanvasElement;
+      }
+      return prevCreateElement(tag, options);
+    }) as typeof document.createElement);
+
+    return () => {
+      createElementSpy.mockRestore();
+      if (prevCssDesc) {
+        Object.defineProperty(globalThis, "CSS", prevCssDesc);
+      }
+      if (prevNavigatorDesc) {
+        Object.defineProperty(globalThis, "navigator", prevNavigatorDesc);
+      }
+    };
+  }
+
+  it("does not load filterPool, allocate ResizeObserver, or read options on theme toggles in solid mode", async () => {
+    vi.resetModules();
+    const filterPoolLoaded = vi.fn();
+    vi.doMock("../src/optics/filterPool", () => {
+      filterPoolLoaded();
+      return {
+        acquireLiquidGlassFilter: vi.fn(() => null),
+        getActiveFilterPoolStats: () => ({ filterCount: 0, totalRefs: 0 }),
+      };
+    });
+
+    const prevResizeObserver = globalThis.ResizeObserver;
+    const resizeObserverCtor = vi.fn();
+    class SpyResizeObserver {
+      constructor() {
+        resizeObserverCtor();
+      }
+      observe() {}
+      disconnect() {}
+    }
+    globalThis.ResizeObserver = SpyResizeObserver as unknown as typeof ResizeObserver;
+
+    const { createComponent, createSignal, flush: freshFlush } = await import("solid-js");
+    const { render } = await import("@solidjs/web");
+    const { StudiaProvider } = await import("../src/provider/StudiaProvider");
+    const { liquidGlass } = await import("../src/optics/liquidGlass");
+
+    const mountHost = document.createElement("div");
+    document.body.appendChild(mountHost);
+    const readOptsSpy = vi.fn(() => ({ enabled: true, interactive: true }));
+    const [appearance, setAppearance] = createSignal<"light" | "dark">("light");
+
+    let targetEl: HTMLDivElement | undefined;
+    const dispose = render(
+      () =>
+        createComponent(StudiaProvider, {
+          get appearance() {
+            return appearance();
+          },
+          get children() {
+            const glassRef = liquidGlass(readOptsSpy);
+            const el = document.createElement("div");
+            targetEl = el;
+            glassRef(el);
+            return el;
+          },
+        }),
+      mountHost,
+    );
+
+    try {
+      freshFlush();
+      await Promise.resolve();
+
+      expect(readOptsSpy).toHaveBeenCalledTimes(0);
+      expect(resizeObserverCtor).toHaveBeenCalledTimes(0);
+      expect(filterPoolLoaded).toHaveBeenCalledTimes(0);
+      expect(targetEl?.hasAttribute("data-st-refract")).toBe(false);
+
+      // Toggle theme 10 times in solid mode: zero option recomputations
+      for (let i = 0; i < 10; i += 1) {
+        setAppearance(i % 2 === 0 ? "dark" : "light");
+        freshFlush();
+      }
+
+      expect(readOptsSpy).toHaveBeenCalledTimes(0);
+      expect(resizeObserverCtor).toHaveBeenCalledTimes(0);
+      expect(filterPoolLoaded).toHaveBeenCalledTimes(0);
+    } finally {
+      dispose();
+      mountHost.remove();
+      globalThis.ResizeObserver = prevResizeObserver;
+    }
+  });
+
+  it("loads filterPool when switching StudiaProvider from solid to glass and releases on switch back to solid", async () => {
+    vi.resetModules();
+    const restoreEnv = stubChromiumOpticsEnvironment();
+
+    const { createComponent, createSignal, flush: freshFlush } = await import("solid-js");
+    const { render } = await import("@solidjs/web");
+    const { StudiaProvider } = await import("../src/provider/StudiaProvider");
+    const { liquidGlass } = await import("../src/optics/liquidGlass");
+    const { getActiveFilterPoolStats } = await import("../src/optics/filterPool");
+
+    const mountHost = document.createElement("div");
+    document.body.appendChild(mountHost);
+    const [material, setMaterial] = createSignal<"solid" | "glass">("solid");
+
+    let directEl: HTMLDivElement | undefined;
+    let varEl: HTMLDivElement | undefined;
+
+    const dispose = render(
+      () =>
+        createComponent(StudiaProvider, {
+          get material() {
+            return material();
+          },
+          get children() {
+            const directRef = liquidGlass({ enabled: true });
+            const varRef = liquidGlass({ enabled: true }, "--st-test-filter");
+
+            const el1 = document.createElement("div");
+            vi.spyOn(el1, "getBoundingClientRect").mockReturnValue(makeDomRect(120, 48));
+            directEl = el1;
+            directRef(el1);
+
+            const el2 = document.createElement("div");
+            vi.spyOn(el2, "getBoundingClientRect").mockReturnValue(makeDomRect(120, 48));
+            varEl = el2;
+            varRef(el2);
+
+            return [el1, el2];
+          },
+        }),
+      mountHost,
+    );
+
+    try {
+      freshFlush();
+      expect(directEl?.hasAttribute("data-st-refract")).toBe(false);
+      expect(varEl?.style.getPropertyValue("--st-test-filter")).toBe("");
+      expect(getActiveFilterPoolStats()).toEqual({ filterCount: 0, totalRefs: 0 });
+
+      // Switch to glass: dynamically loads filterPool and attaches refraction
+      setMaterial("glass");
+      freshFlush();
+      await vi.waitFor(() => {
+        expect(directEl?.getAttribute("data-st-refract")).toBe("true");
+        expect(varEl?.style.getPropertyValue("--st-test-filter")).toMatch(/^url\(#st-pool-\d+\)$/);
+      });
+      expect(getActiveFilterPoolStats().totalRefs).toBe(2);
+
+      // Switch back to solid: disposes effects, releases filters, and clears DOM attributes
+      setMaterial("solid");
+      freshFlush();
+      expect(directEl?.hasAttribute("data-st-refract")).toBe(false);
+      expect(directEl?.style.backdropFilter).toBe("");
+      expect(varEl?.style.getPropertyValue("--st-test-filter")).toBe("");
+      expect(getActiveFilterPoolStats()).toEqual({ filterCount: 0, totalRefs: 0 });
+    } finally {
+      dispose();
+      mountHost.remove();
+      restoreEnv();
+    }
+  });
+
+  it("cancels pending filterPool resolution without leaking handles or DOM attributes on unmount or switch to solid", async () => {
+    vi.resetModules();
+
+    let resolveFilterPool!: (mod: {
+      acquireLiquidGlassFilter: () => { id: string; release: () => void };
+      getActiveFilterPoolStats: () => { filterCount: number; totalRefs: number };
+    }) => void;
+    const acquireSpy = vi.fn(() => ({
+      id: "st-pool-pending",
+      release: vi.fn(),
+    }));
+
+    vi.doMock("../src/optics/filterPool", () => {
+      return new Promise((resolve) => {
+        resolveFilterPool = resolve;
+      });
+    });
+
+    const { createRoot: freshRoot, createSignal, flush: freshFlush } = await import("solid-js");
+    const { createLiquidGlassRef } = await import("../src/optics/liquidGlass");
+
+    const elA = document.createElement("div");
+    vi.spyOn(elA, "getBoundingClientRect").mockReturnValue(makeDomRect(100, 44));
+    const elB = document.createElement("div");
+    vi.spyOn(elB, "getBoundingClientRect").mockReturnValue(makeDomRect(100, 44));
+
+    const [enabledB, setEnabledB] = createSignal(true);
+
+    const disposeA = freshRoot((d) => {
+      const refA = createLiquidGlassRef(() => ({ enabled: true }));
+      refA(elA);
+      return d;
+    });
+    const disposeB = freshRoot((d) => {
+      const refB = createLiquidGlassRef(() => ({ enabled: enabledB() }), "--st-pending-filter");
+      refB(elB);
+      return d;
+    });
+
+    freshFlush();
+    await vi.waitFor(() => {
+      expect(typeof resolveFilterPool).toBe("function");
+    });
+
+    // Unmount elA and disable elB while dynamic import("./filterPool") is still pending
+    disposeA();
+    setEnabledB(false);
+    freshFlush();
+
+    // Resolve the pending module import now
+    resolveFilterPool({
+      acquireLiquidGlassFilter: acquireSpy,
+      getActiveFilterPoolStats: () => ({ filterCount: 0, totalRefs: 0 }),
+    });
+    await Promise.resolve();
+    await Promise.resolve();
+
+    expect(acquireSpy).toHaveBeenCalledTimes(0);
+    expect(elA.hasAttribute("data-st-refract")).toBe(false);
+    expect(elA.style.backdropFilter).toBe("");
+    expect(elB.style.getPropertyValue("--st-pending-filter")).toBe("");
+
+    disposeB();
+  });
+});

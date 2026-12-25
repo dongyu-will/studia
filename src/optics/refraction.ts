@@ -24,9 +24,12 @@ export interface LiquidGlassMapResult {
   specUrl: string;
 }
 
+import { quantizeGlassDimension } from "../internal/opticsCapability";
+
 export {
   detectSvgBackdropSupport,
   evaluateOpticsSupport,
+  quantizeGlassDimension,
   type BrowserCapabilityInput,
 } from "../internal/opticsCapability";
 
@@ -38,10 +41,6 @@ const mapCache = new Map<string, LiquidGlassMapResult>();
 
 function clamp(val: number, min: number, max: number): number {
   return val < min ? min : val > max ? max : val;
-}
-
-export function quantizeGlassDimension(value: number): number {
-  return Math.max(8, Math.round(value / 8) * 8);
 }
 
 /**

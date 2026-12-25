@@ -17,7 +17,7 @@ import {
   useContext,
 } from "solid-js";
 import { createOptionEliminateGesture } from "./optionEliminateGesture";
-import { composeRefs } from "../optics";
+import { composeRefs } from "../internal/compose";
 import { createAdaptiveOptionColumns, type OptionColumnsMode } from "./optionLayout";
 import { resolveOptionStatus, type OptionSelectionMode, type OptionStatus } from "./state";
 
