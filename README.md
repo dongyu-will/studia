@@ -196,15 +196,15 @@ For a smaller build, replace the full `src/app.css` above with the layers your h
 @source "../node_modules/studia-ui/src";
 ```
 
-| Entry | Includes |
-| --- | --- |
-| `studia-ui/core.css` | Tokens, themes, controls, sheet, materials and surfaces, including `.st-header-frost`, `.st-composer` and `.st-toast-inverted` |
-| `studia-ui/shell.css` | Tokens, themes, base, controls, `forms-basic.css`, `overlays-basic.css`, and shell surfaces (including settings navigation tabs and search) |
-| `studia-ui/mobile.css` | Mobile glass, sliding loupes and trigger menus |
-| `studia-ui/cards.css` | Dashboard cards and layout editors |
-| `studia-ui/study.css` | Study cards and reading annotations |
-| `studia-ui/icons.css` | Luminous and animated feature icons (`@layer components`, safe to import directly alongside Tailwind 4) |
-| `studia-ui/styles.css` | Existing combined entry for core and study only |
+| Entry                  | Includes                                                                                                                                    |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `studia-ui/core.css`   | Tokens, themes, controls, sheet, materials and surfaces, including `.st-header-frost`, `.st-composer` and `.st-toast-inverted`              |
+| `studia-ui/shell.css`  | Tokens, themes, base, controls, `forms-basic.css`, `overlays-basic.css`, and shell surfaces (including settings navigation tabs and search) |
+| `studia-ui/mobile.css` | Mobile glass, sliding loupes and trigger menus                                                                                              |
+| `studia-ui/cards.css`  | Dashboard cards and layout editors                                                                                                          |
+| `studia-ui/study.css`  | Study cards and reading annotations                                                                                                         |
+| `studia-ui/icons.css`  | Luminous and animated feature icons (`@layer components`, safe to import directly alongside Tailwind 4)                                     |
+| `studia-ui/styles.css` | Existing combined entry for core and study only                                                                                             |
 
 If you also use bare `@ui-sdk/solid` controls, append these optional imports in order. The SDK rules target shared slots and can change control dimensions. SDK triggers can use `st-button-primary`, `st-button-secondary` or `st-button-ghost`.
 
@@ -223,8 +223,15 @@ export function SearchExample() {
   const [query, setQuery] = createSignal("notes");
   return (
     <StudiaProvider>
-      <Input type="search" aria-label="Search notes" value={query()} onValueChange={(next) => setQuery(next)} />
-      <p><HighlightedText text="Weekly reading notes" query={query()} /></p>
+      <Input
+        type="search"
+        aria-label="Search notes"
+        value={query()}
+        onValueChange={(next) => setQuery(next)}
+      />
+      <p>
+        <HighlightedText text="Weekly reading notes" query={query()} />
+      </p>
     </StudiaProvider>
   );
 }
@@ -240,13 +247,13 @@ export function SearchExample() {
 
 ## Shared controls
 
-| Import | Usage |
-| --- | --- |
-| `studia-ui/button` | `Button` accepts Solid class lists, `fullWidth`, `iconOnly`, sizes from `xs` to `lg` and a `tinted` variant. Give icon buttons an accessible name. Use `unstyled` for a custom host surface with SDK behavior and your own focus styles. Glass buttons keep the label still while the background responds to presses. Set `optics={false}` to skip that enhancement. |
-| `studia-ui/segmented-control` | Use `SegmentedControl` and `SegmentedControlItem` for custom content. The root renders its indicator. For equal widths and drag selection, pass `options`, `value`, `onValueChange` and `aria-label` to `SegmentedOptions`. Each option can include a numeric `count`, including zero. A custom `renderLabel` controls the entire label. |
-| `studia-ui/sheet` | `<Sheet expandable>` adds 50% and 85% stops on bottom sheets. Keep long content in an inner `min-h-0 flex-1 overflow-y-auto` region below the handle. Explicit `snapPoints` take precedence. Desktop inspectors still open from the side. |
-| `studia-ui/optics` | Use `liquidGlass` and `createDomSpring` inside a provider. Hosts with their own theme can use `createLiquidGlassRef(() => ({ enabled: true, theme: "light" }), "--glass-filter")` and apply the variable to a background pseudo-element. |
-| `studia-ui/optics/math` | Pure refraction and spring math calculations with no JSX or Solid runtime dependency. |
+| Import                        | Usage                                                                                                                                                                                                                                                                                                                                                                |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `studia-ui/button`            | `Button` accepts Solid class lists, `fullWidth`, `iconOnly`, sizes from `xs` to `lg` and a `tinted` variant. Give icon buttons an accessible name. Use `unstyled` for a custom host surface with SDK behavior and your own focus styles. Glass buttons keep the label still while the background responds to presses. Set `optics={false}` to skip that enhancement. |
+| `studia-ui/segmented-control` | Use `SegmentedControl` and `SegmentedControlItem` for custom content. The root renders its indicator. For equal widths and drag selection, pass `options`, `value`, `onValueChange` and `aria-label` to `SegmentedOptions`. Each option can include a numeric `count`, including zero. A custom `renderLabel` controls the entire label.                             |
+| `studia-ui/sheet`             | `<Sheet expandable>` adds 50% and 85% stops on bottom sheets. Keep long content in an inner `min-h-0 flex-1 overflow-y-auto` region below the handle. Explicit `snapPoints` take precedence. Desktop inspectors still open from the side.                                                                                                                            |
+| `studia-ui/optics`            | Use `liquidGlass` and `createDomSpring` inside a provider. Hosts with their own theme can use `createLiquidGlassRef(() => ({ enabled: true, theme: "light" }), "--glass-filter")` and apply the variable to a background pseudo-element.                                                                                                                             |
+| `studia-ui/optics/math`       | Pure refraction and spring math calculations with no JSX or Solid runtime dependency.                                                                                                                                                                                                                                                                                |
 
 ## Study icons
 
@@ -267,11 +274,10 @@ import { IsometricHeatmap } from "studia-ui/cards";
     onActiveDayChange={setPreviewDay}
     formatDayAriaLabel={(day) => `${day.date}, ${day.count} reviews`}
   />
-</div>
+</div>;
 ```
 
 Supply unique day IDs or dates. Drag to rotate, Shift-drag to pan, use the wheel or +/− to zoom and 0 to reset. Touch users can pan after zooming in. Arrow keys skip disabled days, Home/End move to the first/last enabled day and Enter/Space select. Localize the toolbar with `resetViewLabel`, `zoomInLabel` and `zoomOutLabel`.
-
 
 Use `studia-ui/cards` to render individual cards on desktop or mobile. The module includes ten templates and the [desktop grid editor](#desktop-dashboard). The full Tailwind entry includes all card styles. For modular builds, add `studia-ui/cards.css` after `studia-ui/core.css`.
 
@@ -329,8 +335,12 @@ export function StudyExample() {
             revealed={revealed()}
             correctValues={["b"]}
           >
-            <OptionItem value="a" label="A" shortcut="1">0</OptionItem>
-            <OptionItem value="b" label="B" shortcut="2">1</OptionItem>
+            <OptionItem value="a" label="A" shortcut="1">
+              0
+            </OptionItem>
+            <OptionItem value="b" label="B" shortcut="2">
+              1
+            </OptionItem>
           </OptionList>
         </QuestionCardBody>
       </QuestionCard>
@@ -353,7 +363,7 @@ To localize the study controls, pass `statusLabels={{ correct: "Correct", incorr
 
 ## Companion project: Figra
 
-[**Figra**](https://github.com/dongyu-will/figra) (*Mermaid for Math & STEM*) is an open-source (MIT / Apache-2.0), AI-native diagram language and Rust/WASM engine that compiles concise declarative text into interactive, verifiable 2D and 3D scientific diagrams. Because `studia-ui/study` stays renderer-agnostic, you can drop Figra's `<figra-diagram>` Web Component straight into `QuestionCardStem` or `QuestionCardBody` slots without coupling Studia to any diagram runtime.
+[**Figra**](https://github.com/dongyu-will/figra) (_Mermaid for Math & STEM_) is an open-source (MIT / Apache-2.0), AI-native diagram language and Rust/WASM engine that compiles concise declarative text into interactive, verifiable 2D and 3D scientific diagrams. Because `studia-ui/study` stays renderer-agnostic, you can drop Figra's `<figra-diagram>` Web Component straight into `QuestionCardStem` or `QuestionCardBody` slots without coupling Studia to any diagram runtime.
 
 - [Figra Live Playground](https://dongyu-will.github.io/figra/) · [GitHub](https://github.com/dongyu-will/figra) · [npm (`figra`)](https://www.npmjs.com/package/figra)
 

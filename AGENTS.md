@@ -19,12 +19,12 @@ Studia（`studia-ui`）是面向 SolidJS 2 的基础组件与学习工具组件�
 
 每次实现组件前按以下顺序检查：浏览器原生能力 → UI SDK 对应组件/行为 → 仓库现有组件与样式 → Solid UI 等参考源码 → 最小必要的自定义实现。
 
-| 参考 | 借鉴内容 | 不应照搬 |
-| --- | --- | --- |
-| [Solid UI](https://github.com/stefan-karger/solid-ui) | Solid 2 + UI SDK 组合、类型、状态样式 | shadcn 默认视觉、CLI、完整 registry |
-| [applecn](https://github.com/STiXzoOR/applecn) | Apple HIG 研究、语义 Token、平台差异 | React/Base UI、图标及 Token 生成工程 |
-| [Puppertino](https://github.com/codedgar/Puppertino) | 双端 CSS、控件形态、材质与降级 | 整套 CSS 框架、重复的 JS 行为 |
-| [Apple HIG](https://developer.apple.com/design/human-interface-guidelines/) | 设计原则与平台交互 | 专有资产、系统控件的逐像素复制 |
+| 参考                                                                        | 借鉴内容                              | 不应照搬                             |
+| --------------------------------------------------------------------------- | ------------------------------------- | ------------------------------------ |
+| [Solid UI](https://github.com/stefan-karger/solid-ui)                       | Solid 2 + UI SDK 组合、类型、状态样式 | shadcn 默认视觉、CLI、完整 registry  |
+| [applecn](https://github.com/STiXzoOR/applecn)                              | Apple HIG 研究、语义 Token、平台差异  | React/Base UI、图标及 Token 生成工程 |
+| [Puppertino](https://github.com/codedgar/Puppertino)                        | 双端 CSS、控件形态、材质与降级        | 整套 CSS 框架、重复的 JS 行为        |
+| [Apple HIG](https://developer.apple.com/design/human-interface-guidelines/) | 设计原则与平台交互                    | 专有资产、系统控件的逐像素复制       |
 
 参考项目不作为运行时依赖。复用前检查当前提交的 LICENSE、文件级版权和第三方资产条款；保留需要的许可证全文及版权声明，记录来源 URL、提交或版本及实际复用文件到 `THIRD_PARTY_NOTICES.md`（首次实际复用时建立）。MIT 不代表可以无条件使用仓库内所有素材。不要重新发布 Apple 专有字体、SF Symbols 或系统 artwork。
 
@@ -86,10 +86,11 @@ PRODUCT.md
 ## 8. Studia 仓库现有约定
 
 本仓库（**Studia**，`studia-ui`，MIT 协议）为面向 SolidJS 2 的开源基础组件与学习工具组件库，采用单包仓库结构（`src/`、`playground/`、`tests/`、`scripts/`）：
+
 - **公开 API 形态**：统一自适应组件 API（`<StudiaProvider>`、`useStudia`、`<Button>`、`<Switch>` 等 34 个精选核心原语）与独立领域/模块子入口 `studia-ui/split-pane`、`studia-ui/file-dropzone`、`studia-ui/cards`、`studia-ui/study`、`studia-ui/icons`、`studia-ui/mobile`、`studia-ui/shell`、`studia-ui/media`、`studia-ui/document-cropper`、`studia-ui/virtual-list`，通用无头控件直接采用 `@ui-sdk/solid` + `studia-ui/ui-sdk.css`，不拆分为两套独立的桌面 / 移动公开组件库。
 - **领域解耦（Domain-Agnostic Study Layer）**：`studia-ui/study` 仅封装学习交互与视觉语义，必须采用插槽（`JSX.Element`）和数据驱动 Props；严禁在库内硬编码特定考纲分类、FSRS/SM-2 排程计算、后端 Schema 或固定的 Markdown / LaTeX / 图标库依赖。
 - **内容实色红线（Content Surface Redline）**：阅读正文、题干、选项与解析表面保持实色高对比，不对正文卡片使用毛玻璃或模糊；玻璃材质与 `optics` 按需作用于浮动导航、操作栏、弹层和控件指示器。
 - **Solid 2.0 具体约束**：Never destructure `props`. Read reactive props inside JSX, `createMemo`, or 2-argument `createEffect(compute, apply)`. Use `<Show>` instead of early returns. Prefer `@ui-sdk/solid/*` primitives over bare interactive HTML elements.
 - **图标零依赖（Icon Independence）**：`studia-ui` core must not depend on any third-party icon package (inline SVGs for default chrome + `JSX.Element` icon slots); optional feature icons live in zero-dependency `studia-ui/icons` (`24×24` integer grid, `stroke-width: 2`, guarded by `scripts/check-icons.mjs`).
 - **CSS 规范（CSS Hygiene）**：Keep hex literals strictly in `src/styles/tokens.css`, keep Light/Dark parity across `--st-*` tokens, and wrap `:hover` rules in `@media (hover: hover) { ... }`.
-- **验证门禁（Verification Gate）**：Run `pnpm format && pnpm check` (`typecheck`, `oxlint`, `check-tokens.mjs`, `check-icons.mjs`, `oxfmt --check`, `vitest`, `vite build`) before finishing edits. For browser E2E regression verification, run `pnpm test:e2e` (full Chromium/WebKit suite, matching CI) or `pnpm test:e2e:chromium` (Chromium-only).
+- **验证门禁（Verification Gate）**：Run `pnpm format && pnpm check` (`typecheck` including root `*.config.ts`, repo-wide `oxlint .`, `check-tokens.mjs` across `src/styles` and `playground/src`, `check-icons.mjs`, `check-portal-scope.mjs`, repo-wide `oxfmt --check .` via `.oxfmtrc.json`, `vitest`, `vite build`, `test:pack`) before finishing edits. For browser E2E regression verification, run `pnpm test:e2e` (full Chromium/WebKit suite, matching CI) or `pnpm test:e2e:chromium` (Chromium-only).
