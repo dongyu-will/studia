@@ -451,8 +451,20 @@
 
   .st-split-pane-steppers {
     position: absolute;
+    bottom: 0.5rem;
+    left: 50%;
     z-index: 2;
+    transform: translateX(-50%);
     cursor: default;
+  }
+
+  .st-split-pane-handle[data-slot="resizable-handle"][data-orientation="vertical"]
+    .st-split-pane-steppers {
+    top: 50%;
+    right: 0.5rem;
+    bottom: auto;
+    left: auto;
+    transform: translateY(-50%);
   }
 
   /* FileDropzone */

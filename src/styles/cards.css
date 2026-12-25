@@ -436,6 +436,50 @@
     max-height: 100%;
   }
 
+  .st-iso-controls .st-step-pad {
+    display: grid;
+    grid-template-columns: auto auto;
+    align-items: center;
+    justify-items: center;
+    gap: 2px;
+    padding: 2px;
+  }
+
+  .st-iso-controls .st-step-mode-group {
+    width: auto;
+    padding: 0;
+    border-bottom: 0;
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .st-iso-controls .st-step-zoom-group {
+    width: auto;
+    padding: 0;
+    border-top: 0;
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .st-iso-controls .st-step-grid {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .st-iso-controls .st-step-grid > span[aria-hidden="true"] {
+    display: none;
+  }
+
+  @media (pointer: coarse) {
+    .st-isometric-heatmap {
+      min-height: 5rem;
+    }
+  }
+
   .st-heatmap-cell {
     display: block;
     width: 100%;
