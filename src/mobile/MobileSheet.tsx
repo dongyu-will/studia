@@ -6,6 +6,7 @@ import {
   SheetContent,
   SheetHandle,
   SheetTitle,
+  type SheetProps,
 } from "../components/Sheet/Sheet";
 
 export interface MobileSheetProps {
@@ -17,6 +18,8 @@ export interface MobileSheetProps {
   titleAction?: JSX.Element;
   expandable?: boolean;
   handleAriaLabel?: string;
+  /** Controls modal isolation (`aria-modal`, outside `inert`, scroll lock). Defaults to `true`. */
+  modal?: SheetProps["modal"];
   finalFocus?: () => HTMLElement | undefined;
   class?: string;
   /** Additional classes for the scrollable content below the fixed heading. */
@@ -29,7 +32,7 @@ export function MobileSheet(props: MobileSheetProps) {
   return (
     <Sheet
       side="bottom"
-      modal="trap-focus"
+      modal={props.modal ?? true}
       expandable={props.expandable}
       open={props.open}
       onOpenChange={props.onOpenChange}

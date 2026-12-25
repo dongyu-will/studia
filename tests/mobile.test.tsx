@@ -117,10 +117,23 @@ describe("studia-ui/mobile", () => {
 
     expect(html).toContain("st-mobile-sheet-surface");
     expect(html).toContain("st-sheet-inset");
+    expect(html).toContain('aria-modal="true"');
     expect(html).toContain('class="st-sheet-body"');
     expect(html).toContain("Settings");
     expect(html).toContain("Appearance &amp; exam target");
     expect(html).toContain("Sheet content");
+  });
+
+  it("allows opting out of modal isolation on MobileSheet", () => {
+    const html = renderToString(() => (
+      <StudiaProvider platform="mobile">
+        <MobileSheet open modal="trap-focus" onOpenChange={() => {}} ariaLabel="Non-modal sheet">
+          <div>Sheet body</div>
+        </MobileSheet>
+      </StudiaProvider>
+    ));
+
+    expect(html).not.toContain('aria-modal="true"');
   });
 
   it("applies MobileSheet body classes to the scroll container independently of the surface", () => {
