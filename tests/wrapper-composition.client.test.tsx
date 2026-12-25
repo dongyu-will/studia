@@ -209,6 +209,6 @@ describe("wrapper prop, ref, and event handler composition", () => {
     const pomo = host.querySelector<HTMLElement>('[data-slot="pomodoro-card"]')!;
     pomo.click();
     expect(pomoClickTuple).toHaveBeenCalledWith("p-click", expect.any(MouseEvent));
-    expect(cardClick).toHaveBeenCalledTimes(5);
+    expect(cardClick).toHaveBeenCalledTimes(3);
   });
 });

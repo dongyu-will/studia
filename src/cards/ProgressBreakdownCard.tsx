@@ -109,17 +109,39 @@ function ProgressBreakdownRow(props: { item: ProgressBreakdownItem }) {
   const metaText = () =>
     props.item.meta ??
     (props.item.max !== undefined ? `${props.item.value}/${props.item.max}` : undefined);
+  const isInteractive = () => props.item.onClick !== undefined;
+
+  const titleInner = () => (
+    <>
+      <Show when={props.item.icon !== undefined}>
+        <span class="flex shrink-0 items-center text-st-muted" aria-hidden="true">
+          {props.item.icon}
+        </span>
+      </Show>
+      <span class="truncate">{props.item.label}</span>
+    </>
+  );
+
   const renderRowBody = () => (
     <div class="flex w-full min-w-0 flex-col gap-1">
       <div class="flex items-center justify-between gap-2 text-xs">
-        <span class="flex min-w-0 items-center gap-1.5 font-medium text-st-foreground">
-          <Show when={props.item.icon !== undefined}>
-            <span class="flex shrink-0 items-center text-st-muted" aria-hidden="true">
-              {props.item.icon}
+        <Show
+          when={isInteractive()}
+          fallback={
+            <span class="flex min-w-0 items-center gap-1.5 font-medium text-st-foreground">
+              {titleInner()}
             </span>
-          </Show>
-          <span class="truncate">{props.item.label}</span>
-        </span>
+          }
+        >
+          <Button
+            unstyled
+            type="button"
+            onClick={() => props.item.onClick?.()}
+            class="st-plain-button st-home-row-trigger min-w-0 gap-1.5 font-medium text-st-foreground"
+          >
+            {titleInner()}
+          </Button>
+        </Show>
         <span class="shrink-0 text-st-subtle-foreground tabular-nums">
           <strong class="font-semibold text-st-foreground">{percent()}%</strong>
           <Show when={metaText() !== undefined}>
@@ -134,6 +156,7 @@ function ProgressBreakdownRow(props: { item: ProgressBreakdownItem }) {
         size="sm"
         tone={props.item.tone ?? "accent"}
         aria-label={props.item.ariaLabel ?? props.item.label}
+        class={isInteractive() ? "st-home-row-meter" : undefined}
       >
         <MeterTrack>
           <MeterIndicator />
@@ -144,17 +167,10 @@ function ProgressBreakdownRow(props: { item: ProgressBreakdownItem }) {
 
   return (
     <Show
-      when={props.item.onClick !== undefined}
+      when={isInteractive()}
       fallback={<div class="flex items-center py-0.5">{renderRowBody()}</div>}
     >
-      <Button
-        unstyled
-        type="button"
-        onClick={() => props.item.onClick?.()}
-        class="st-plain-button st-home-row"
-      >
-        {renderRowBody()}
-      </Button>
+      <div class="st-home-row">{renderRowBody()}</div>
     </Show>
   );
 }

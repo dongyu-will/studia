@@ -99,44 +99,65 @@ export interface MobileListRowProps {
 /** Interactive row inside `MobileListGroup` with 56px min height, optional badge, chevron, and trailing action. */
 export function MobileListRow(props: MobileListRowProps) {
   const row = () => (
-    <Button
+    <div
       data-mobile-list-row=""
-      unstyled
-      variant="ghost"
-      type="button"
-      disabled={props.disabled}
-      aria-current={props.current ? "true" : undefined}
-      onClick={() => props.onClick()}
+      data-disabled={props.disabled ? "" : undefined}
       class={[
-        "st-plain-button flex! min-h-[56px] w-full cursor-pointer items-center! justify-between! gap-3 rounded-none! px-4! py-3! text-left! transition-colors active:bg-st-surface-subtle",
+        "st-mobile-list-row flex min-h-[56px] w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors",
+        props.disabled
+          ? "cursor-not-allowed opacity-45"
+          : "cursor-pointer active:bg-st-surface-subtle",
         props.class,
-        "disabled:cursor-not-allowed disabled:opacity-45",
       ]}
     >
       <div class="flex min-w-0 flex-1 items-center gap-3">
-        <Show when={props.leading}>{props.leading}</Show>
+        <Show when={props.leading}>
+          <span class="st-mobile-list-row-slot inline-flex shrink-0 items-center">
+            {props.leading}
+          </span>
+        </Show>
         <div class="min-w-0 flex-1">
           <div class="flex items-center gap-1.5">
-            <span class="truncate text-sm font-medium text-st-foreground">{props.title}</span>
-            {props.badge}
+            <Button
+              unstyled
+              variant="ghost"
+              type="button"
+              disabled={props.disabled}
+              aria-current={props.current ? "true" : undefined}
+              onClick={() => props.onClick()}
+              class="st-plain-button st-mobile-list-row-trigger min-w-0 max-w-full"
+            >
+              <span class="block truncate text-sm font-medium text-st-foreground">
+                {props.title}
+              </span>
+            </Button>
+            <Show when={props.badge}>
+              <span class="st-mobile-list-row-slot inline-flex shrink-0 items-center">
+                {props.badge}
+              </span>
+            </Show>
           </div>
           <Show when={props.subtitle}>
-            <div class="mt-0.5 flex items-center gap-1.5 truncate text-xs text-st-subtle-foreground">
+            <span class="mt-0.5 flex items-center gap-1.5 truncate text-xs text-st-subtle-foreground">
               {props.subtitle}
-            </div>
+            </span>
           </Show>
         </div>
       </div>
 
       <div class="flex shrink-0 items-center gap-2">
-        {props.trailing}
+        <Show when={props.trailing}>
+          <span class="st-mobile-list-row-slot inline-flex items-center">{props.trailing}</span>
+        </Show>
         <Show when={props.chevron !== false}>
-          <Show when={props.chevronIcon} fallback={<ChevronRightSvg />}>
-            {props.chevronIcon}
-          </Show>
+          <span class="inline-flex shrink-0 items-center" aria-hidden="true">
+            <Show when={props.chevronIcon} fallback={<ChevronRightSvg />}>
+              {props.chevronIcon}
+            </Show>
+          </span>
         </Show>
       </div>
-    </Button>
+    </div>
   );
   return (
     <Show when={props.trailingAction} fallback={row()}>
