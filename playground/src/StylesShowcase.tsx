@@ -30,7 +30,6 @@ import {
 import { AiIcon, BellIcon, HomeIcon, KnowledgeIcon, SearchIcon, StarIcon } from "studia-ui/icons";
 import "studia-ui/mobile.css";
 import "studia-ui/study.css";
-import "./StylesShowcase.css";
 import { t } from "./language";
 
 export function ExpandableSearchExample() {
