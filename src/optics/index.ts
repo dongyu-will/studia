@@ -5,11 +5,7 @@ export {
   type LiquidGlassFilterHandle,
   type LiquidGlassFilterParams,
 } from "./filterPool";
-export {
-  composeRefs,
-  createLiquidGlassRef,
-  liquidGlass,
-  type LiquidGlassDirectiveOptions,
-} from "./liquidGlass";
+export { composeRefs } from "../internal/compose";
+export { createLiquidGlassRef, liquidGlass, type LiquidGlassDirectiveOptions } from "./liquidGlass";
 export { createLoupeTrack, type CreateLoupeTrackOptions, type LoupeTrackHandle } from "./loupe";
 export * from "./math";

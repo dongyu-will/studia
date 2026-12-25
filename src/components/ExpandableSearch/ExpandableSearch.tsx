@@ -1,7 +1,7 @@
 import type { JSX } from "@solidjs/web";
 import { Input, InputClear, InputGroup } from "@ui-sdk/solid/input";
 import { createEffect, createMemo, createSignal, Show, untrack } from "solid-js";
-import { composeRefs } from "../../optics";
+import { composeRefs } from "../../internal/compose";
 import { Button } from "../Button/Button";
 import { HintTooltip } from "../Tooltip/Tooltip";
 

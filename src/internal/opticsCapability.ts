@@ -43,3 +43,7 @@ export function detectSvgBackdropSupport(): boolean {
     reducedTransparency,
   });
 }
+
+export function quantizeGlassDimension(value: number): number {
+  return Math.max(8, Math.round(value / 8) * 8);
+}
