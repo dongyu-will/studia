@@ -77,6 +77,11 @@ function resolveFieldOptions(
   return filterRichOptions(raw, query);
 }
 
+function fieldHasPotentialOptions(field: RichInputField): boolean {
+  if (!field.options) return false;
+  return typeof field.options === "function" || field.options.length > 0;
+}
+
 function shouldAutoOpenForContext(ctx: ActiveRichContext): boolean {
   if (ctx.mode === "value") return true;
   return ctx.query.length > 0 || ctx.negated;
@@ -236,14 +241,6 @@ export function RichInput(props: RichInputProps) {
         parsed: ParsedRichQuery;
       }
     | undefined;
-  let cachedOptions:
-    | {
-        field: RichInputField;
-        query: string;
-        parsed: ParsedRichQuery;
-        options: readonly RichInputOption[];
-      }
-    | undefined;
 
   const rest = omit(
     props,
@@ -358,24 +355,6 @@ export function RichInput(props: RichInputProps) {
     getActiveRichContextFromSegments(currentValue(), caret(), segments()),
   );
 
-  function getOrResolveFieldOptions(
-    field: RichInputField,
-    query: string,
-    parsedQuery: ParsedRichQuery,
-  ): readonly RichInputOption[] {
-    if (
-      cachedOptions &&
-      cachedOptions.field === field &&
-      cachedOptions.query === query &&
-      cachedOptions.parsed === parsedQuery
-    ) {
-      return cachedOptions.options;
-    }
-    const options = resolveFieldOptions(field, query, parsedQuery);
-    cachedOptions = { field, query, parsed: parsedQuery, options };
-    return options;
-  }
-
   const suggestions = createMemo<readonly SuggestionEntry[]>(() => {
     const ctx = activeContext();
     if (ctx.mode === "field") {
@@ -387,7 +366,7 @@ export function RichInput(props: RichInputProps) {
         context: ctx,
       }));
     }
-    const options = getOrResolveFieldOptions(ctx.field, ctx.query, parsed());
+    const options = resolveFieldOptions(ctx.field, ctx.query, parsed());
     return options.map((option, index) => ({
       id: `${VALUE_PREFIX}${index}:${option.value}`,
       kind: "value",
@@ -520,11 +499,9 @@ export function RichInput(props: RichInputProps) {
 
       if (picked.kind === "field") {
         const res = applyRichFieldSuggestion(currentValue(), picked.context, picked.field);
-        const nextParsed = commitValue(res.value, res.caret);
+        commitValue(res.value, res.caret);
         const nextHasOptions =
-          currentValue() === res.value
-            ? hasSuggestions()
-            : getOrResolveFieldOptions(picked.field, "", nextParsed).length > 0;
+          currentValue() === res.value ? hasSuggestions() : fieldHasPotentialOptions(picked.field);
         suppressNextClose = nextHasOptions;
         setPopupOpen(nextHasOptions);
         return;
@@ -574,18 +551,22 @@ export function RichInput(props: RichInputProps) {
         const nextCtx = useLiveMemos
           ? activeContext()
           : getActiveRichContextFromSegments(next, domCaret, nextSegments);
-        const nextHasItems = useLiveMemos
-          ? hasSuggestions()
-          : nextCtx.mode === "value"
-            ? getOrResolveFieldOptions(nextCtx.field, nextCtx.query, nextParsed).length > 0
+        if (nextCtx.mode === "value") {
+          const nextHasItems = useLiveMemos
+            ? hasSuggestions()
+            : fieldHasPotentialOptions(nextCtx.field);
+          if (nextHasItems) {
+            setPopupOpen(true);
+          }
+        } else {
+          const nextHasItems = useLiveMemos
+            ? hasSuggestions()
             : filterRichFields(props.fields, nextCtx.query, nextCtx.negated).length > 0;
-        if (shouldAutoOpenForContext(nextCtx) && nextHasItems) {
-          setPopupOpen(true);
-        } else if (
-          nextCtx.mode === "field" &&
-          (!nextHasItems || (nextCtx.query === "" && !nextCtx.negated))
-        ) {
-          setPopupOpen(false);
+          if (shouldAutoOpenForContext(nextCtx) && nextHasItems) {
+            setPopupOpen(true);
+          } else if (!nextHasItems || (nextCtx.query === "" && !nextCtx.negated)) {
+            setPopupOpen(false);
+          }
         }
       }
     }

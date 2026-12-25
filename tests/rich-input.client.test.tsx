@@ -158,7 +158,7 @@ describe("RichInput deduplication & anchor measurement (client)", () => {
       "status:o",
       expect.objectContaining({ raw: "status:o" }),
     );
-    expect(optionsSpy).toHaveBeenCalledTimes(1);
+    expect(optionsSpy).toHaveBeenCalledTimes(0);
   });
 
   it("measures token anchor rect in a single TreeWalker pass and avoids redundant scrollLeft writes", () => {
@@ -260,5 +260,48 @@ describe("RichInput deduplication & anchor measurement (client)", () => {
       "op",
       expect.objectContaining({ raw: "status:open extra" }),
     );
+  });
+
+  it("reactively updates suggestions when a signal read inside dynamic field.options changes", () => {
+    const [remoteOptions, setRemoteOptions] = createSignal<
+      readonly { value: string; label: string }[]
+    >([]);
+    const optionsSpy = vi.fn();
+    const fields: readonly RichInputField[] = [
+      {
+        key: "status",
+        label: "Status",
+        options: (query, parsed) => {
+          optionsSpy(query, parsed);
+          return remoteOptions();
+        },
+      },
+    ];
+
+    const host = mount(() => <RichInput aria-label="Search" fields={fields} />);
+    flush();
+
+    const input = host.querySelector("input")!;
+    input.focus();
+    flush();
+
+    typeText(input, "status:");
+    typeText(input, "status:o");
+    expect(optionsSpy).toHaveBeenCalledTimes(2);
+    expect(document.querySelectorAll('[role="option"]')).toHaveLength(0);
+
+    // Simulate asynchronously loaded options arriving without changing the input value
+    setRemoteOptions([
+      { value: "open", label: "Open" },
+      { value: "overdue", label: "Overdue" },
+      { value: "draft", label: "Draft" },
+    ]);
+    flush();
+
+    expect(optionsSpy).toHaveBeenCalledTimes(3);
+    const renderedLabels = Array.from(document.querySelectorAll('[role="option"]')).map((el) =>
+      el.textContent?.trim(),
+    );
+    expect(renderedLabels).toEqual(["Open", "Overdue"]);
   });
 });
