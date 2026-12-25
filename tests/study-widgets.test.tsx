@@ -104,7 +104,5 @@ describe("InlineTimerControl & AttemptBarcode SSR", () => {
     expect(html).not.toContain("opacity-45");
     expect(html).toContain("12-01 · Again · 00:45");
     expect(html).toContain("12-04 · Good · 02:00 · 距上次 3 天");
-    expect(html).toContain("overflow-x-auto");
-    expect(html).toContain("min-w-6");
   });
 });

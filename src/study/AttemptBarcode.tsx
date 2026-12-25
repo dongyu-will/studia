@@ -172,7 +172,7 @@ export function AttemptBarcode(props: AttemptBarcodeProps) {
       <div
         role="group"
         aria-label={props.labels?.ariaLabel ?? "练习时长与掌握条形码"}
-        class="inline-flex h-9 max-w-full select-none items-start gap-[3px] overflow-x-auto"
+        class="inline-flex h-9 max-w-full select-none items-start gap-[3px] overflow-hidden"
       >
         <div class="flex h-full shrink-0 items-stretch gap-[2px]" aria-hidden="true">
           <span class="w-0.5 rounded-xs bg-st-border" />
@@ -204,7 +204,7 @@ export function AttemptBarcode(props: AttemptBarcodeProps) {
                   <span
                     {...nonButtonTooltipProps(tp)}
                     aria-label={item.tooltip}
-                    class="group relative inline-flex h-full min-w-6 shrink-0 items-start justify-center focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-st-focus"
+                    class="group relative inline-flex h-full shrink-0 items-start before:absolute before:-inset-x-0.5 before:inset-y-0 focus-visible:outline-2 focus-visible:outline-st-focus"
                   >
                     <span
                       style={{ height: `${item.heightPx}px` }}

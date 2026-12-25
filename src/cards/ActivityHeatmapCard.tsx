@@ -45,11 +45,11 @@ export function computeActivityHeatmapCellLayout(
   const safeW = Number.isFinite(width) && width > 0 ? width : 0;
   const safeH = Number.isFinite(height) && height > 0 ? height : 0;
 
-  const minCell = 24;
+  const minCell = 6;
   const maxCell = 28;
 
   if (safeW <= 0 && safeH <= 0) {
-    return { cellPx: 24, gapPx: 4 };
+    return { cellPx: 12, gapPx: 3 };
   }
 
   // Choose the roomiest gap tier that fits the resulting square cell size monotonically.
@@ -68,7 +68,7 @@ export function computeActivityHeatmapCellLayout(
     }
   }
 
-  return { cellPx: minCell, gapPx: 4 };
+  return { cellPx: minCell, gapPx: 2 };
 }
 
 /**
@@ -136,10 +136,10 @@ export function computeAdaptiveActivityHeatmapGrid(
 ): ActivityHeatmapAdaptiveGrid {
   const safeW = Number.isFinite(width) && width > 0 ? width : 0;
   const safeH = Number.isFinite(height) && height > 0 ? height : 0;
-  const gapPx = 4;
-  const targetCell = 24;
-  const minCell = 24;
-  const maxCell = 28;
+  const gapPx = 3;
+  const targetCell = 14;
+  const minCell = 8;
+  const maxCell = 16;
 
   if (safeW <= 0 || safeH <= 0) {
     return { rows: 7, cols: 1, cellPx: targetCell, gapPx };
@@ -250,7 +250,7 @@ export function ActivityHeatmapCard(props: ActivityHeatmapCardProps) {
 
   const cellLayout = createMemo((): ActivityHeatmapCellLayout => {
     if (isFixedSize()) {
-      const cellPx = Math.max(24, Math.floor(props.cellSize!));
+      const cellPx = Math.max(4, Math.floor(props.cellSize!));
       const gapPx =
         props.cellGap !== undefined && Number.isFinite(props.cellGap) && props.cellGap >= 0
           ? Math.floor(props.cellGap)

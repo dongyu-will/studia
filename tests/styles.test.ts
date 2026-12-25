@@ -475,7 +475,6 @@ describe("extracted stylesheet architecture & token integrity", () => {
     const tokensCss = readStyle("tokens.css");
     const formsCss = readStyle("components/forms-basic.css");
     const navCss = readStyle("components/surfaces-nav.css");
-    const cardsCss = readStyle("cards.css");
 
     expect(tokensCss).toMatch(
       /--st-switch-width:\s*38px;\s*--st-switch-height:\s*24px;\s*--st-switch-thumb-width:\s*18px;\s*--st-switch-thumb-height:\s*18px;\s*--st-switch-pad:\s*3px;/,
@@ -502,10 +501,6 @@ describe("extracted stylesheet architecture & token integrity", () => {
     );
     expect(navCss).toMatch(
       /@media \(pointer: coarse\)\s*\{[\s\S]*?inset:\s*0 -0\.5rem;[\s\S]*?inset:\s*-0\.5rem 0;/,
-    );
-
-    expect(cardsCss).toMatch(
-      /\.st-heatmap-cell\s*\{[^}]*min-width:\s*1\.5rem;[^}]*min-height:\s*1\.5rem;/,
     );
   });
 });
