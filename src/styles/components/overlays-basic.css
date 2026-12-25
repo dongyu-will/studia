@@ -189,7 +189,8 @@
     color: var(--st-foreground);
     cursor: pointer;
     user-select: none;
-    outline: none;
+    outline: 2px solid transparent;
+    outline-offset: -2px;
     transition:
       background-color var(--st-motion-state) var(--st-ease-state),
       color var(--st-motion-state) var(--st-ease-state);
@@ -197,6 +198,16 @@
 
   .st-menu-item[data-highlighted] {
     background-color: var(--st-item-highlight);
+  }
+
+  @media (forced-colors: active) {
+    .st-menu-item:not([data-highlighted], :focus-visible) {
+      outline-style: none;
+    }
+
+    .st-menu-item:is([data-highlighted], :focus-visible) {
+      outline-color: Highlight;
+    }
   }
 
   .st-menu-item[data-destructive="true"] {

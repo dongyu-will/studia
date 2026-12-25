@@ -313,7 +313,7 @@ export function BentoPlacedCard<TWidgetId extends string = string>(
         "--st-grid-col": `${props.item.col + 1} / span ${props.item.colSpan}`,
       }}
       class={[
-        "st-bento-cell group/card relative flex min-w-0 flex-col transition-opacity focus-visible:outline-none",
+        "st-bento-cell st-focus-ring group/card relative flex min-w-0 flex-col rounded-2xl transition-opacity",
         props.editor.editMode()
           ? "min-h-0 [grid-row:var(--st-grid-row)] [grid-column:var(--st-grid-col)]"
           : [

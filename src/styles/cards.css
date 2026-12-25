@@ -829,6 +829,12 @@
     min-width: 0;
   }
 
+  .st-bento-cell:focus-visible {
+    outline: 2px solid var(--st-focus);
+    outline-offset: 2px;
+    border-radius: 1rem;
+  }
+
   /* Card settings dialog (`CardSettingsDialog`) */
   .st-card-settings-trigger {
     color: var(--st-subtle-foreground);

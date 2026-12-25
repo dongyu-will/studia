@@ -520,7 +520,8 @@
     color: var(--st-foreground);
     cursor: pointer;
     user-select: none;
-    outline: none;
+    outline: 2px solid transparent;
+    outline-offset: -2px;
   }
 
   .st-select-item-label {
@@ -551,6 +552,16 @@
 
   .st-select-item[data-highlighted] {
     background-color: var(--st-item-highlight);
+  }
+
+  @media (forced-colors: active) {
+    .st-select-item:not([data-highlighted], :focus-visible) {
+      outline-style: none;
+    }
+
+    .st-select-item:is([data-highlighted], :focus-visible) {
+      outline-color: Highlight;
+    }
   }
 
   .st-select-item[data-selected] {

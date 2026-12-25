@@ -15,7 +15,11 @@
   color: var(--st-foreground);
   font-family: inherit;
   font-size: var(--st-font-size-body);
-  outline: none;
+}
+
+.pg-command-palette [data-slot="command-input"]:focus-visible {
+  outline: 2px solid var(--st-focus);
+  outline-offset: -2px;
 }
 
 .pg-command-palette [data-slot="command-input"]::placeholder {

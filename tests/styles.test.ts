@@ -415,4 +415,59 @@ describe("extracted stylesheet architecture & token integrity", () => {
       /@media \(prefers-reduced-motion: no-preference\)\s*\{[\s\S]*?\.st-interactive\[data-st-pressed="true"\]:not\(\[data-disabled\]\):not\(\[data-pending\]\)\s*\{\s*transform:\s*scale\(1\.015\);/,
     );
   });
+
+  it("restores visible keyboard focus rings and forced-colors fallbacks across interactive controls", () => {
+    const widgetsCss = readStyle("surfaces-widgets.css");
+    const sheetCss = readStyle("sheet.css");
+    const cardsCss = readStyle("cards.css");
+    const overlaysCss = readStyle("components/overlays-basic.css");
+    const formsCss = readStyle("components/forms-basic.css");
+    const commandPaletteCss = readFileSync(
+      join(ROOT_DIR, "playground/src/CommandPalette.css"),
+      "utf8",
+    ).replaceAll("\r\n", "\n");
+    const bentoGridTsx = readFileSync(
+      join(ROOT_DIR, "src/cards/BentoGridCanvas.tsx"),
+      "utf8",
+    ).replaceAll("\r\n", "\n");
+
+    expect(widgetsCss).not.toMatch(/\.st-inline-editable-input\s*\{[^}]*outline:\s*none;/);
+    expect(widgetsCss).toMatch(
+      /\.st-inline-editable-input:focus-visible\s*\{[^}]*outline:\s*2px solid var\(--st-focus\);[^}]*outline-offset:\s*2px;/,
+    );
+
+    expect(widgetsCss).not.toMatch(/\.st-command-input\s*\{[^}]*outline:\s*none;/);
+    expect(widgetsCss).toMatch(
+      /\.st-command-input:focus-visible\s*\{[^}]*outline:\s*2px solid var\(--st-focus\);[^}]*outline-offset:\s*2px;/,
+    );
+
+    expect(commandPaletteCss).not.toMatch(
+      /\.pg-command-palette \[data-slot="command-input"\]\s*\{[^}]*outline:\s*none;/,
+    );
+    expect(commandPaletteCss).toMatch(
+      /\.pg-command-palette \[data-slot="command-input"\]:focus-visible\s*\{[^}]*outline:\s*2px solid var\(--st-focus\);/,
+    );
+
+    expect(sheetCss).toMatch(
+      /\.st-sheet-content:focus-visible\s*\{[^}]*outline:\s*2px solid var\(--st-focus\);[^}]*outline-offset:\s*-2px;/,
+    );
+
+    expect(cardsCss).toMatch(
+      /\.st-bento-cell:focus-visible\s*\{[^}]*outline:\s*2px solid var\(--st-focus\);/,
+    );
+    expect(bentoGridTsx).not.toContain("focus-visible:outline-none");
+    expect(bentoGridTsx).toContain("st-bento-cell st-focus-ring");
+
+    expect(overlaysCss).not.toMatch(/\.st-menu-item\s*\{[^}]*outline:\s*none;/);
+    expect(overlaysCss).toMatch(/\.st-menu-item\s*\{[^}]*outline:\s*2px solid transparent;/);
+    expect(overlaysCss).toMatch(
+      /@media \(forced-colors: active\)\s*\{[\s\S]*?\.st-menu-item:is\(\[data-highlighted\],\s*:focus-visible\)\s*\{\s*outline-color:\s*Highlight;/,
+    );
+
+    expect(formsCss).not.toMatch(/\.st-select-item\s*\{[^}]*outline:\s*none;/);
+    expect(formsCss).toMatch(/\.st-select-item\s*\{[^}]*outline:\s*2px solid transparent;/);
+    expect(formsCss).toMatch(
+      /@media \(forced-colors: active\)\s*\{[\s\S]*?\.st-select-item:is\(\[data-highlighted\],\s*:focus-visible\)\s*\{\s*outline-color:\s*Highlight;/,
+    );
+  });
 });
