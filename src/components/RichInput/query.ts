@@ -99,7 +99,7 @@ function isOperatorChar(ch: string): boolean {
   return ch === ":" || ch === "：";
 }
 
-function buildFieldLookup(fields: readonly RichInputField[]): Map<string, RichInputField> {
+export function buildFieldLookup(fields: readonly RichInputField[]): Map<string, RichInputField> {
   const map = new Map<string, RichInputField>();
   for (const field of fields) {
     const keyLower = field.key.trim().toLowerCase();
@@ -194,7 +194,7 @@ function findOperatorIndex(input: string, start: number, end: number): number {
   return -1;
 }
 
-interface ParsedSegment {
+export interface ParsedSegment {
   start: number;
   end: number;
   whitespace: boolean;
@@ -208,7 +208,10 @@ interface ParsedSegment {
   invalid: boolean;
 }
 
-function scanSegments(input: string, lookup: Map<string, RichInputField>): ParsedSegment[] {
+export function scanRichSegments(
+  input: string,
+  lookup: ReadonlyMap<string, RichInputField>,
+): ParsedSegment[] {
   const segments: ParsedSegment[] = [];
   let i = 0;
   while (i < input.length) {
@@ -278,9 +281,10 @@ function scanSegments(input: string, lookup: Map<string, RichInputField>): Parse
   return segments;
 }
 
-export function parseRichQuery(input: string, fields: readonly RichInputField[]): ParsedRichQuery {
-  const lookup = buildFieldLookup(fields);
-  const segments = scanSegments(input, lookup);
+export function parseRichQueryFromSegments(
+  input: string,
+  segments: readonly ParsedSegment[],
+): ParsedRichQuery {
   const tokens: RichToken[] = [];
   const terms: string[] = [];
   const filters: RichFilterEntry[] = [];
@@ -386,14 +390,18 @@ export function parseRichQuery(input: string, fields: readonly RichInputField[])
   };
 }
 
-export function getActiveRichContext(
+export function parseRichQuery(input: string, fields: readonly RichInputField[]): ParsedRichQuery {
+  const lookup = buildFieldLookup(fields);
+  const segments = scanRichSegments(input, lookup);
+  return parseRichQueryFromSegments(input, segments);
+}
+
+export function getActiveRichContextFromSegments(
   input: string,
   caret: number,
-  fields: readonly RichInputField[],
+  segments: readonly ParsedSegment[],
 ): ActiveRichContext {
   const clampedCaret = Math.max(0, Math.min(caret, input.length));
-  const lookup = buildFieldLookup(fields);
-  const segments = scanSegments(input, lookup);
 
   const activeSeg = segments.find(
     (seg) => !seg.whitespace && clampedCaret >= seg.start && clampedCaret <= seg.end,
@@ -456,6 +464,16 @@ export function getActiveRichContext(
     anchorStart: replaceStart,
     anchorEnd: clampedCaret,
   };
+}
+
+export function getActiveRichContext(
+  input: string,
+  caret: number,
+  fields: readonly RichInputField[],
+): ActiveRichContext {
+  const lookup = buildFieldLookup(fields);
+  const segments = scanRichSegments(input, lookup);
+  return getActiveRichContextFromSegments(input, caret, segments);
 }
 
 export function filterRichFields(

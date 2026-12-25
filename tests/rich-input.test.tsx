@@ -11,6 +11,12 @@ import {
   RichInput,
   type RichInputField,
 } from "../src/components/RichInput";
+import {
+  buildFieldLookup,
+  getActiveRichContextFromSegments,
+  parseRichQueryFromSegments,
+  scanRichSegments,
+} from "../src/components/RichInput/query";
 
 const SAMPLE_FIELDS: readonly RichInputField[] = [
   {
@@ -107,6 +113,30 @@ describe("RichInput query parser", () => {
       "key:subject",
       "operator::",
     ]);
+  });
+
+  it("matches parseRichQuery and getActiveRichContext when reusing scanned segments", () => {
+    const lookup = buildFieldLookup(SAMPLE_FIELDS);
+    const queries = [
+      "",
+      '极限 学科：高数 章节:"中值 定理" -状态:已掌握',
+      String.raw`章节:"a\"b\\c" -year:2024 unknown:foo`,
+      "极值 subject:",
+      '章节:"中值',
+      "极限 -状",
+    ];
+
+    for (const raw of queries) {
+      const segments = scanRichSegments(raw, lookup);
+      expect(parseRichQueryFromSegments(raw, segments)).toEqual(parseRichQuery(raw, SAMPLE_FIELDS));
+
+      const caretPositions = [0, Math.floor(raw.length / 2), raw.length];
+      for (const caret of caretPositions) {
+        expect(getActiveRichContextFromSegments(raw, caret, segments)).toEqual(
+          getActiveRichContext(raw, caret, SAMPLE_FIELDS),
+        );
+      }
+    }
   });
 });
 
