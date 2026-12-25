@@ -1,6 +1,11 @@
 import type { JSX } from "@solidjs/web";
 import { createMemo, createSignal, For, omit, Show } from "solid-js";
-import { HeatmapCell, HeatmapGrid, type GridCell } from "../components/HeatmapGrid/HeatmapGrid";
+import {
+  HeatmapCell,
+  HeatmapGrid,
+  HeatmapRow,
+  type GridCell,
+} from "../components/HeatmapGrid/HeatmapGrid";
 import { createCardBoxSize } from "./cardContainerSize";
 import { isCardInteractiveTarget } from "./CardSettingsDialog";
 
@@ -10,6 +15,7 @@ import {
   type ActivityHeatmapDay,
   type ActivityHeatmapLevel,
   type ActivityHeatmapMatrix,
+  type ActivityHeatmapMatrixCell,
   type ActivityHeatmapTone,
 } from "./activityMatrix";
 export * from "./activityMatrix";
@@ -180,6 +186,17 @@ export interface ActivityHeatmapCardProps extends Omit<JSX.HTMLAttributes<HTMLEl
 }
 
 const LEGEND_LEVELS: readonly ActivityHeatmapLevel[] = [0, 1, 2, 3, 4];
+
+function groupBandCellsByRow(band: ActivityHeatmapMatrix): ActivityHeatmapMatrixCell[][] {
+  const rows: ActivityHeatmapMatrixCell[][] = Array.from({ length: band.rows }, () => []);
+  for (const cell of band.cells) {
+    rows[cell.row]?.push(cell);
+  }
+  for (const rowCells of rows) {
+    rowCells.sort((a, b) => a.col - b.col);
+  }
+  return rows;
+}
 
 export function ActivityHeatmapCard(props: ActivityHeatmapCardProps) {
   const rest = omit(
@@ -501,36 +518,47 @@ export function ActivityHeatmapCard(props: ActivityHeatmapCardProps) {
                     }
                     style={{
                       "grid-template-rows": `repeat(${band.rows}, ${cellLayout().cellPx}px)`,
-                      "grid-template-columns": `repeat(${band.cols}, ${cellLayout().cellPx}px)`,
                       gap: `${cellLayout().gapPx}px`,
                     }}
                   >
-                    <For each={band.cells}>
-                      {(cell) => (
-                        <HeatmapCell
-                          id={cell.id}
-                          row={cell.row}
-                          col={cell.col}
-                          disabled={cell.disabled}
-                          aria-label={cell.day ? dayAriaLabel(cell.day) : undefined}
-                          aria-hidden={cell.day ? undefined : "true"}
-                          data-tone={tone()}
-                          data-level={String(cell.level)}
-                          data-placeholder={cell.day ? undefined : "true"}
-                          class="st-heatmap-cell"
-                          onPointerEnter={() => {
-                            if (cell.day && !cell.disabled) setActiveDay(cell.day);
+                    <For each={groupBandCellsByRow(band)}>
+                      {(rowCells) => (
+                        <HeatmapRow
+                          class="st-heatmap-row"
+                          style={{
+                            "grid-template-columns": `repeat(${band.cols}, ${cellLayout().cellPx}px)`,
+                            gap: `${cellLayout().gapPx}px`,
                           }}
-                          onFocus={() => {
-                            if (cell.day && !cell.disabled) setActiveDay(cell.day);
-                          }}
-                          onClick={() => {
-                            if (cell.day && !cell.disabled) {
-                              setActiveDay(cell.day);
-                              props.onSelectDay?.(cell.day);
-                            }
-                          }}
-                        />
+                        >
+                          <For each={rowCells}>
+                            {(cell) => (
+                              <HeatmapCell
+                                id={cell.id}
+                                row={cell.row}
+                                col={cell.col}
+                                disabled={cell.disabled}
+                                aria-label={cell.day ? dayAriaLabel(cell.day) : undefined}
+                                aria-hidden={cell.day ? undefined : "true"}
+                                data-tone={tone()}
+                                data-level={String(cell.level)}
+                                data-placeholder={cell.day ? undefined : "true"}
+                                class="st-heatmap-cell"
+                                onPointerEnter={() => {
+                                  if (cell.day && !cell.disabled) setActiveDay(cell.day);
+                                }}
+                                onFocus={() => {
+                                  if (cell.day && !cell.disabled) setActiveDay(cell.day);
+                                }}
+                                onClick={() => {
+                                  if (cell.day && !cell.disabled) {
+                                    setActiveDay(cell.day);
+                                    props.onSelectDay?.(cell.day);
+                                  }
+                                }}
+                              />
+                            )}
+                          </For>
+                        </HeatmapRow>
                       )}
                     </For>
                   </HeatmapGrid>

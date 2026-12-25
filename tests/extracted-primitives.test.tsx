@@ -16,6 +16,7 @@ import {
   GraphCanvas,
   HeatmapCell,
   HeatmapGrid,
+  HeatmapRow,
   HintTooltip,
   InlineEditableText,
   nonButtonTooltipProps,
@@ -325,12 +326,14 @@ describe("extracted primitives pure logic & SSR", () => {
       <div>
         <InlineEditableText id="row-1" value="Linear Algebra" onCommit={() => {}} />
         <HeatmapGrid rows={2} cols={2} defaultActive={{ row: 0, col: 1 }} aria-label="Activity">
-          <HeatmapCell id="c-0-0" row={0} col={0}>
-            0
-          </HeatmapCell>
-          <HeatmapCell id="c-0-1" row={0} col={1}>
-            1
-          </HeatmapCell>
+          <HeatmapRow>
+            <HeatmapCell id="c-0-0" row={0} col={0}>
+              0
+            </HeatmapCell>
+            <HeatmapCell id="c-0-1" row={0} col={1}>
+              1
+            </HeatmapCell>
+          </HeatmapRow>
         </HeatmapGrid>
         <GraphCanvas aria-label="Concept graph" overlay={<span>HUD</span>}>
           <div data-graph-node="">Node 1</div>
@@ -354,6 +357,7 @@ describe("extracted primitives pure logic & SSR", () => {
 
     expect(html).toContain("Linear Algebra");
     expect(html).toContain('role="grid"');
+    expect(html).toContain('role="row"');
     expect(html).toContain('role="gridcell"');
     expect(html).toContain("Node 1");
     expect(html).toContain("HUD");
@@ -384,8 +388,10 @@ describe("extracted primitives pure logic & SSR", () => {
       </div>
     ));
 
-    expect(html).toMatch(/tabindex="0"[^>]*>Enabled</);
+    expect(html).toMatch(/role="button"[^>]*tabindex="0"[^>]*>Enabled</);
+    expect(html).toMatch(/role="button"[^>]*aria-disabled="true"[^>]*>Disabled</);
     expect(html).not.toMatch(/tabindex="0"[^>]*>Disabled</);
+    expect(html).not.toMatch(/role="button"[^>]*>Manual Row</);
     expect(html).not.toMatch(/tabindex="0"[^>]*>Manual Row</);
     expect(html).not.toMatch(/aria-label="Manual Row"/);
 

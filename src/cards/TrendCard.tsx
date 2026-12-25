@@ -205,6 +205,7 @@ export function TrendCard(props: TrendCardProps) {
   const deltaTone = (): TrendTone => props.deltaTone ?? tone();
 
   const [hoveredIdx, setHoveredIdx] = createSignal<number | null>(null);
+  const [chartFocused, setChartFocused] = createSignal(false);
 
   const svgWidth = () =>
     chartBox.size().width > 0 ? Math.max(80, chartBox.size().width) : isCompact() ? 180 : 240;
@@ -250,12 +251,63 @@ export function TrendCard(props: TrendCardProps) {
     return Math.max(4, Math.min(18, Math.floor((available / count) * 0.62)));
   });
 
-  const activeCaption = () => {
-    const pt = activePoint();
-    if (!pt) return props.caption;
+  const formatPointSummary = (pt: TrendPoint): string => {
     if (props.formatPointValue) return props.formatPointValue(pt);
     return pt.meta ? `${pt.label} · ${pt.value} (${pt.meta})` : `${pt.label} · ${pt.value}`;
   };
+
+  const activePointSummary = createMemo(() => {
+    const pt = activePoint();
+    return pt ? formatPointSummary(pt) : undefined;
+  });
+
+  const activeCaption = () => activePointSummary() ?? props.caption;
+
+  const chartFocusAriaLabel = createMemo(() => {
+    const summary = activePointSummary();
+    return summary ? `${chartLabel()} — ${summary}` : chartLabel();
+  });
+
+  function handleChartFocus() {
+    setChartFocused(true);
+    const coords = geometry().coords;
+    if (coords.length === 0) return;
+    setHoveredIdx((prev) => {
+      if (prev === null || prev < 0 || prev >= coords.length) {
+        return coords.length - 1;
+      }
+      return prev;
+    });
+  }
+
+  function handleChartBlur() {
+    setChartFocused(false);
+    setHoveredIdx(null);
+  }
+
+  function handleChartKeyDown(event: KeyboardEvent) {
+    const coords = geometry().coords;
+    if (coords.length === 0) return;
+    const lastIdx = coords.length - 1;
+    const raw = hoveredIdx();
+    const current = raw !== null && raw >= 0 && raw <= lastIdx ? raw : lastIdx;
+
+    let next: number | null = null;
+    if (event.key === "ArrowLeft") {
+      next = Math.max(0, current - 1);
+    } else if (event.key === "ArrowRight") {
+      next = Math.min(lastIdx, current + 1);
+    } else if (event.key === "Home") {
+      next = 0;
+    } else if (event.key === "End") {
+      next = lastIdx;
+    }
+
+    if (next === null) return;
+    event.preventDefault();
+    event.stopPropagation();
+    setHoveredIdx(next);
+  }
 
   const renderChart = () => (
     <Show
@@ -269,9 +321,24 @@ export function TrendCard(props: TrendCardProps) {
       <div
         class="st-trend-chart flex h-full min-h-0 min-w-0 flex-1 flex-col gap-1"
         data-tone={tone()}
-        onPointerLeave={() => setHoveredIdx(null)}
+        onPointerLeave={() => {
+          if (!chartFocused()) {
+            setHoveredIdx(null);
+          }
+        }}
       >
-        <div ref={chartBox.ref} class="min-h-9 w-full flex-1">
+        <div
+          ref={chartBox.ref}
+          tabindex={0}
+          role="group"
+          data-slot="trend-chart-viewport"
+          data-card-click-ignore=""
+          aria-label={chartFocusAriaLabel()}
+          onFocus={handleChartFocus}
+          onBlur={handleChartBlur}
+          onKeyDown={handleChartKeyDown}
+          class="st-trend-chart-viewport min-h-9 w-full flex-1 rounded-md"
+        >
           <svg
             role="img"
             aria-label={chartLabel()}
@@ -358,6 +425,9 @@ export function TrendCard(props: TrendCardProps) {
               </Show>
             </Show>
           </svg>
+          <span class="sr-only" aria-live="polite" aria-atomic="true">
+            {activePointSummary() ?? ""}
+          </span>
         </div>
 
         <Show when={!isCompact() && firstLabel() !== undefined}>
@@ -393,6 +463,17 @@ export function TrendCard(props: TrendCardProps) {
     }
   }
 
+  const titleInner = () => (
+    <>
+      <Show when={props.icon !== undefined}>
+        <span class={["flex shrink-0 items-center", TONE_TEXT_CLASS[tone()]]} aria-hidden="true">
+          {props.icon}
+        </span>
+      </Show>
+      <span class="truncate">{props.title}</span>
+    </>
+  );
+
   return (
     <section
       {...rest}
@@ -403,15 +484,6 @@ export function TrendCard(props: TrendCardProps) {
       data-kind={kind()}
       data-tone={tone()}
       data-interactive={isInteractive() ? "true" : undefined}
-      role={isInteractive() ? (rest.role ?? "button") : rest.role}
-      tabindex={isInteractive() ? (rest.tabindex ?? 0) : rest.tabindex}
-      aria-label={
-        isInteractive()
-          ? (props.cardClickAriaLabel ??
-            rest["aria-label"] ??
-            (typeof props.title === "string" ? props.title : undefined))
-          : rest["aria-label"]
-      }
       onClick={handleCardClick}
       onKeyDown={handleCardKeyDown}
       class={[
@@ -421,17 +493,26 @@ export function TrendCard(props: TrendCardProps) {
       ]}
     >
       <div class="flex shrink-0 items-center justify-between gap-2">
-        <span class="flex min-w-0 items-center gap-1.5 text-sm font-semibold text-st-foreground">
-          <Show when={props.icon !== undefined}>
-            <span
-              class={["flex shrink-0 items-center", TONE_TEXT_CLASS[tone()]]}
-              aria-hidden="true"
-            >
-              {props.icon}
+        <Show
+          when={isInteractive()}
+          fallback={
+            <span class="flex min-w-0 items-center gap-1.5 text-sm font-semibold text-st-foreground">
+              {titleInner()}
             </span>
-          </Show>
-          <span class="truncate">{props.title}</span>
-        </span>
+          }
+        >
+          <button
+            type="button"
+            aria-label={
+              props.cardClickAriaLabel ??
+              (typeof props.title === "string" ? props.title : "Card settings")
+            }
+            onClick={() => props.onCardClick?.()}
+            class="st-card-click-trigger text-sm font-semibold text-st-foreground"
+          >
+            {titleInner()}
+          </button>
+        </Show>
         <Show when={props.delta !== undefined || props.headerAction !== undefined}>
           <div class="flex shrink-0 items-center gap-1">
             <Show when={props.delta !== undefined}>

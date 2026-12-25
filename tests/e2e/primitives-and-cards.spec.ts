@@ -467,4 +467,125 @@ test.describe("extracted primitives and dashboard card customizer", () => {
 
     tracker.assertNoErrors();
   });
+
+  test("hardened primitives support keyboard operability and valid ARIA semantics", async ({
+    page,
+  }) => {
+    const tracker = trackPageErrors(page);
+
+    // 1. TruncatedTextTooltip: focusable when overflowing, opens tooltip on keyboard focus, Escape dismisses.
+    await page.goto("/#/components/tooltips");
+    const tooltipSection = page.locator('[data-example-id="tooltips"]');
+    const truncated = tooltipSection
+      .locator("span.truncate")
+      .filter({ hasText: /Mean Value Theorem & Taylor Expansion Summary Notes/ });
+    await expect(truncated).toBeVisible();
+    await expect(truncated).toHaveAttribute("tabindex", "0");
+
+    // Focus previous button and press Tab so keyboard modality triggers focus tooltip.
+    const highlightBtn = tooltipSection.getByRole("button", { name: "H", exact: true });
+    await highlightBtn.focus();
+    await page.keyboard.press("Tab");
+    await expect(truncated).toBeFocused();
+    const overflowTip = page.getByRole("tooltip", {
+      name: /Mean Value Theorem & Taylor Expansion Summary Notes/,
+    });
+    await expect(overflowTip).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(overflowTip).toBeHidden();
+    await expect(truncated).toBeFocused();
+
+    // 2. InlineEditableText: exposes role="button" and activates edit mode on Enter and Space.
+    await page.goto("/#/components/inline-editable");
+    const editableSection = page.locator('[data-example-id="inline-editable"]');
+    const editableBtn = editableSection
+      .locator('[role="button"]')
+      .filter({ hasText: "Calculus — Limits & Continuity" })
+      .first();
+    await expect(editableBtn).toBeVisible();
+    await editableBtn.focus();
+    await page.keyboard.press("Enter");
+    const enterInput = editableSection.getByRole("textbox", {
+      name: "Edit Calculus — Limits & Continuity",
+    });
+    await expect(enterInput).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(enterInput).toBeHidden();
+
+    await editableBtn.focus();
+    await page.keyboard.press("Space");
+    await expect(enterInput).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(enterInput).toBeHidden();
+
+    // 3. ActivityHeatmapCard: every gridcell is inside a role="row" under role="grid" with non-contents layout and roving focus.
+    await page.goto("/#/components/activity-heatmap-card");
+    const heatmapSection = page.locator('[data-example-id="activity-heatmap-card"]');
+    const heatmapGrid = heatmapSection.locator('[role="grid"]').first();
+    await expect(heatmapGrid).toBeVisible();
+    const gridAudit = await heatmapGrid.evaluate((grid) => {
+      const rows = Array.from(grid.querySelectorAll<HTMLElement>('[role="row"]'));
+      const cells = Array.from(grid.querySelectorAll<HTMLElement>('[role="gridcell"]'));
+      const invalidCells = cells.filter(
+        (cell) => cell.parentElement?.getAttribute("role") !== "row",
+      ).length;
+      const contentsRows = rows.filter(
+        (row) => getComputedStyle(row).display === "contents",
+      ).length;
+      const firstCellRect = cells[0]?.getBoundingClientRect();
+      return {
+        rowCount: rows.length,
+        cellCount: cells.length,
+        invalidCells,
+        contentsRows,
+        cellWidth: firstCellRect?.width ?? 0,
+        cellHeight: firstCellRect?.height ?? 0,
+      };
+    });
+    expect(gridAudit.rowCount).toBeGreaterThan(0);
+    expect(gridAudit.cellCount).toBeGreaterThan(0);
+    expect(gridAudit.invalidCells).toBe(0);
+    expect(gridAudit.contentsRows).toBe(0);
+    expect(Math.abs(gridAudit.cellWidth - gridAudit.cellHeight)).toBeLessThanOrEqual(1);
+
+    const enabledCells = heatmapGrid.locator('[role="gridcell"]:not([disabled])');
+    const firstEnabled = enabledCells.first();
+    await firstEnabled.focus();
+    await expect(firstEnabled).toBeFocused();
+    await page.keyboard.press("ArrowRight");
+    await expect(firstEnabled).not.toBeFocused();
+    const focusedRole = await page.evaluate(() => document.activeElement?.getAttribute("role"));
+    expect(focusedRole).toBe("gridcell");
+
+    // 4. TrendCard: focusable chart viewport navigates points with ArrowLeft/ArrowRight/Home/End without nested-interactive conflicts.
+    await page.goto("/#/components/trend-card");
+    const trendSection = page.locator('[data-example-id="trend-card"]');
+    const trendCard = trendSection.locator('[data-slot="trend-card"]').first();
+    await expect(trendCard).toBeVisible();
+    await expect(trendCard).not.toHaveAttribute("role", "button");
+
+    const chartViewport = trendCard.locator('[data-slot="trend-chart-viewport"]');
+    const liveRegion = chartViewport.locator('[aria-live="polite"]');
+    await chartViewport.focus();
+    await expect(chartViewport).toBeFocused();
+    const initialSummary = (await liveRegion.textContent())?.trim() ?? "";
+    expect(initialSummary.length).toBeGreaterThan(0);
+
+    await page.keyboard.press("Home");
+    const firstSummary = (await liveRegion.textContent())?.trim() ?? "";
+    expect(firstSummary.length).toBeGreaterThan(0);
+    expect(firstSummary).not.toBe(initialSummary);
+
+    await page.keyboard.press("ArrowRight");
+    const secondSummary = (await liveRegion.textContent())?.trim() ?? "";
+    expect(secondSummary).not.toBe(firstSummary);
+
+    await page.keyboard.press("End");
+    await expect(liveRegion).toHaveText(initialSummary);
+
+    // Settings dialog did not open during chart keyboard navigation.
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+
+    tracker.assertNoErrors();
+  });
 });

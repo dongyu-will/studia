@@ -113,6 +113,7 @@ const EXPECTED_CORE_EXPORTS = [
   "createInlineEditableController",
   "InlineEditableText",
   "HeatmapGrid",
+  "HeatmapRow",
   "HeatmapCell",
   "GraphCanvas",
   "SelectionFloatingToolbar",

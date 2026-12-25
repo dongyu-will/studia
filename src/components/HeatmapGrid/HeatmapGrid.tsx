@@ -108,6 +108,9 @@ const heatmapGridPrimitive = definePrimitive({
       role: "grid",
       keys: { none: "Focus stays on a cell, whose keydown handles them." },
     }),
+    row: slot({
+      role: "row",
+    }),
     cell: slot<{ id: string; row: number; col: number; disabled?: boolean }>({
       props: { id: "string", row: "number", col: "number", disabled: "boolean" },
       role: "gridcell",
@@ -162,6 +165,10 @@ export function HeatmapGrid(props: HeatmapGridOptions & PartProps<"div", Heatmap
   }));
   const rest = omit(props, "rows", "cols", "defaultActive", "isCellDisabled", "onActiveChange");
   return usePart(handle, "grid", undefined, rest, "div");
+}
+
+export function HeatmapRow(props: PartProps<"div", HeatmapGridState>) {
+  return usePart(heatmapGridPrimitive, "row", undefined, props, "div");
 }
 
 export function HeatmapCell(

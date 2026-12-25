@@ -527,6 +527,7 @@ export {
 export {
   HeatmapCell,
   HeatmapGrid,
+  HeatmapRow,
   type GridCell,
   type GridFocusReason,
   type HeatmapGridOptions,
