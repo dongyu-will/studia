@@ -12,6 +12,7 @@ import {
 import type { MaterialMode, ResolvedPlatform } from "studia-ui";
 import type { ExamplePlatformMode } from "./CatalogDirectory";
 import { MonitorIcon, SmartphoneIcon } from "./ChromeIcons";
+import "./ExampleStage.css";
 import { t } from "./language";
 import { PgBadge } from "./PlaygroundPrimitives";
 

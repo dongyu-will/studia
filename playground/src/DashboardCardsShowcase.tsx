@@ -8,6 +8,8 @@ import {
   Switch as StSwitch,
 } from "studia-ui";
 import { PgBadge } from "./PlaygroundPrimitives";
+import "studia-ui/cards.css";
+import "./DashboardCardsShowcase.css";
 import {
   ACTION_LIST_LAYOUTS,
   ActionListCard,

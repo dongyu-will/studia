@@ -8,6 +8,7 @@ import {
   Switch,
   useStudia,
 } from "studia-ui";
+import "studia-ui/icons-motion.css";
 import {
   AiIcon,
   AnnotateIcon,
