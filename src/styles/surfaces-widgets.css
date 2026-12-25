@@ -349,7 +349,11 @@
     font-size: var(--st-font-size-muted);
     font-weight: 500;
     color: var(--st-foreground);
-    outline: none;
+  }
+
+  .st-inline-editable-input:focus-visible {
+    outline: 2px solid var(--st-focus);
+    outline-offset: 2px;
   }
 
   /* SelectionFloatingToolbar */
@@ -485,7 +489,12 @@
     background: transparent;
     color: var(--st-foreground);
     font-size: var(--st-font-size-control);
-    outline: none;
+  }
+
+  .st-command-input:focus-visible {
+    outline: 2px solid var(--st-focus);
+    outline-offset: 2px;
+    border-radius: 0.375rem;
   }
 
   .st-command-input::placeholder {

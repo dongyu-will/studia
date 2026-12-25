@@ -132,6 +132,11 @@
     outline: none;
   }
 
+  .st-sheet-content:focus-visible {
+    outline: 2px solid var(--st-focus);
+    outline-offset: -2px;
+  }
+
   .st-sheet-content::after {
     position: absolute;
     content: "";
