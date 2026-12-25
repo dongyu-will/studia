@@ -78,6 +78,7 @@ const EXPECTED_CORE_EXPORTS = [
   "Tooltip",
   "HintTooltip",
   "nonButtonTooltipProps",
+  "createDelegatedTooltip",
   "createSharedTooltip",
   "SharedTooltip",
   "SharedTooltipTrigger",

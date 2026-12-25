@@ -453,6 +453,7 @@ export {
   type ToolbarVariant,
 } from "./Toolbar/Toolbar";
 export {
+  createDelegatedTooltip,
   createSharedTooltip,
   createTooltipController,
   HintTooltip,
@@ -465,9 +466,12 @@ export {
   TooltipShortcut,
   TooltipTrigger,
   TruncatedTextTooltip,
+  type DelegatedTooltip,
+  type DelegatedTooltipOptions,
   type HintTooltipProps,
   type SharedTooltipController,
   type SharedTooltipPayload,
+  type SharedTooltipProps,
   type TooltipAlign,
   type TooltipArrowState,
   type TooltipContentProps,

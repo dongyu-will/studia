@@ -14,7 +14,7 @@ import {
   type TooltipShortcutState,
   type TooltipTriggerState,
 } from "@ui-sdk/solid/tooltip";
-import { createMemo, For, omit, Show } from "solid-js";
+import { createMemo, For, getOwner, omit, onCleanup, Show } from "solid-js";
 import { useOptionalStudia } from "../../provider/StudiaProvider";
 
 export { UiTooltip as Tooltip, UiTooltipTrigger as TooltipTrigger };
@@ -166,7 +166,7 @@ export function createSharedTooltip(): SharedTooltipController {
   return createTooltipController<SharedTooltipPayload>();
 }
 
-export function SharedTooltip(props: {
+export interface SharedTooltipProps {
   controller: SharedTooltipController;
   side?: TooltipSide;
   align?: TooltipAlign;
@@ -176,7 +176,13 @@ export function SharedTooltip(props: {
   closeOnPress?: boolean;
   type?: "label" | "description";
   contentClass?: string;
-}) {
+  onOpenChange?: TooltipProps["onOpenChange"];
+  onOpenChangeComplete?: TooltipProps["onOpenChangeComplete"];
+  onContentPointerEnter?: (event: PointerEvent) => void;
+  onContentPointerLeave?: (event: PointerEvent) => void;
+}
+
+export function SharedTooltip(props: SharedTooltipProps) {
   return (
     <UiTooltip
       controller={props.controller}
@@ -184,12 +190,16 @@ export function SharedTooltip(props: {
       closeDelay={props.closeDelay}
       closeOnPress={props.closeOnPress}
       type={props.type}
+      onOpenChange={props.onOpenChange}
+      onOpenChangeComplete={props.onOpenChangeComplete}
     >
       <TooltipContent<SharedTooltipPayload>
         side={props.side ?? "top"}
         align={props.align ?? "center"}
         sideOffset={props.sideOffset ?? 6}
         class={props.contentClass}
+        onPointerEnter={props.onContentPointerEnter}
+        onPointerLeave={props.onContentPointerLeave}
       >
         {(state) => (
           <>
@@ -200,6 +210,176 @@ export function SharedTooltip(props: {
       </TooltipContent>
     </UiTooltip>
   );
+}
+
+export interface DelegatedTooltipOptions {
+  /** Milliseconds before pointer hover opens the tooltip. Defaults to 450. */
+  openDelay?: number;
+  /** Milliseconds before leaving trigger closes the tooltip so pointer can enter it. Defaults to 120. */
+  closeDelay?: number;
+  /** Detects keyboard-originated focus so clicks/taps never pin a focus tooltip. Defaults to `:focus-visible`. */
+  isKeyboardFocus?: (el: HTMLElement) => boolean;
+}
+
+export interface DelegatedTooltip {
+  controller: SharedTooltipController;
+  tooltipProps: Pick<
+    SharedTooltipProps,
+    "controller" | "onOpenChange" | "onContentPointerEnter" | "onContentPointerLeave"
+  >;
+  openFromPointer: (
+    el: HTMLElement,
+    payload: SharedTooltipPayload,
+    opts?: { pointerType?: string; validate?: () => boolean },
+  ) => void;
+  openFromFocus: (
+    el: HTMLElement,
+    payload: SharedTooltipPayload,
+    opts?: { keyboardOnly?: boolean },
+  ) => void;
+  scheduleClose: (pointerType?: string) => void;
+  clear: () => void;
+}
+
+function defaultIsKeyboardFocus(el: HTMLElement): boolean {
+  try {
+    return el.matches(":focus-visible");
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Imperative hover/focus coordinator for delegated SharedTooltip containers
+ * (e.g. trees, heatmaps), supporting WCAG 2.2 SC 1.4.13 hover persistence,
+ * Escape dismissal reset, touch ignore, and keyboard-only focus triggers.
+ */
+export function createDelegatedTooltip(options?: DelegatedTooltipOptions): DelegatedTooltip {
+  const openDelay = options?.openDelay ?? 450;
+  const closeDelay = options?.closeDelay ?? 120;
+  const isKeyboardFocus = options?.isKeyboardFocus ?? defaultIsKeyboardFocus;
+  const controller = createSharedTooltip();
+
+  let activeEl: HTMLElement | null = null;
+  let source: "pointer" | "focus" | null = null;
+  let pointerInTooltip = false;
+  let openTimer: ReturnType<typeof setTimeout> | undefined;
+  let closeTimer: ReturnType<typeof setTimeout> | undefined;
+
+  const clearOpenTimer = () => {
+    if (openTimer !== undefined) {
+      clearTimeout(openTimer);
+      openTimer = undefined;
+    }
+  };
+
+  const clearCloseTimer = () => {
+    if (closeTimer !== undefined) {
+      clearTimeout(closeTimer);
+      closeTimer = undefined;
+    }
+  };
+
+  const resetState = () => {
+    clearOpenTimer();
+    clearCloseTimer();
+    activeEl = null;
+    source = null;
+    pointerInTooltip = false;
+  };
+
+  const clear = () => {
+    resetState();
+    controller.close();
+  };
+
+  const openFromPointer: DelegatedTooltip["openFromPointer"] = (el, payload, opts) => {
+    if (opts?.pointerType === "touch") return;
+    clearCloseTimer();
+    if (source === "focus" && el === activeEl) return;
+    if (el === activeEl && (controller.isOpen() || openTimer !== undefined)) return;
+    clearOpenTimer();
+    activeEl = el;
+    source = "pointer";
+    if (controller.isOpen()) {
+      void controller.open({ anchor: el, payload });
+      return;
+    }
+    openTimer = setTimeout(() => {
+      openTimer = undefined;
+      if (activeEl === el && el.isConnected && (!opts?.validate || opts.validate())) {
+        void controller.open({ anchor: el, payload });
+      }
+    }, openDelay);
+  };
+
+  const openFromFocus: DelegatedTooltip["openFromFocus"] = (el, payload, opts) => {
+    if (opts?.keyboardOnly !== false && !isKeyboardFocus(el)) {
+      clear();
+      return;
+    }
+    clearOpenTimer();
+    clearCloseTimer();
+    activeEl = el;
+    source = "focus";
+    void controller.open({ anchor: el, payload });
+  };
+
+  const scheduleClose: DelegatedTooltip["scheduleClose"] = (pointerType) => {
+    if (pointerType === "touch") return;
+    clearOpenTimer();
+    if (source === "focus" || pointerInTooltip) return;
+    if (!controller.isOpen()) {
+      activeEl = null;
+      source = null;
+      return;
+    }
+    clearCloseTimer();
+    closeTimer = setTimeout(() => {
+      closeTimer = undefined;
+      if (!pointerInTooltip && source !== "focus") {
+        clear();
+      }
+    }, closeDelay);
+  };
+
+  const handleContentPointerEnter = (event: PointerEvent) => {
+    if (event.pointerType === "touch") return;
+    pointerInTooltip = true;
+    clearCloseTimer();
+  };
+
+  const handleContentPointerLeave = (event: PointerEvent) => {
+    if (event.pointerType === "touch") return;
+    pointerInTooltip = false;
+    if (source !== "focus") {
+      scheduleClose();
+    }
+  };
+
+  const handleOpenChange: NonNullable<SharedTooltipProps["onOpenChange"]> = (open) => {
+    if (!open) {
+      resetState();
+    }
+  };
+
+  if (getOwner()) {
+    onCleanup(clear);
+  }
+
+  return {
+    controller,
+    tooltipProps: {
+      controller,
+      onOpenChange: handleOpenChange,
+      onContentPointerEnter: handleContentPointerEnter,
+      onContentPointerLeave: handleContentPointerLeave,
+    },
+    openFromPointer,
+    openFromFocus,
+    scheduleClose,
+    clear,
+  };
 }
 
 export function SharedTooltipTrigger(props: {
