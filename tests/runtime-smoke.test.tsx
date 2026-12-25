@@ -511,7 +511,7 @@ describe("portal scope forwarding & packaging invariants", () => {
     expect(glassSelectorMatches.length).toBeGreaterThanOrEqual(3);
   });
 
-  it("keeps package.json files allowlist and vite.config.ts subpath aliases aligned", () => {
+  it("keeps package.json files allowlist and vite.config.ts subpath aliases aligned", async () => {
     const pkg = JSON.parse(readFileSync(resolve(ROOT_DIR, "package.json"), "utf8")) as {
       files?: string[];
     };
@@ -520,11 +520,22 @@ describe("portal scope forwarding & packaging invariants", () => {
     expect(pkg.files).not.toContain("tests");
     expect(pkg.files).not.toContain("scripts");
 
-    const viteConfig = readFileSync(resolve(ROOT_DIR, "vite.config.ts"), "utf8");
-    expect(viteConfig).toContain("studia-ui/study");
-    expect(viteConfig).toContain("studia-ui/cards");
-    expect(viteConfig).toContain("studia-ui/icons");
-    expect(viteConfig).toContain("studia-ui/optics");
-    expect(viteConfig).toContain("studia-ui/provider");
+    const { default: viteConfig } = await import("../vite.config");
+    const aliases = Array.isArray(viteConfig.resolve?.alias) ? viteConfig.resolve.alias : [];
+    const resolveAlias = (specifier: string) => {
+      for (const entry of aliases) {
+        if (entry.find instanceof RegExp && entry.find.test(specifier)) {
+          return specifier.replace(entry.find, entry.replacement);
+        }
+      }
+      return undefined;
+    };
+
+    expect(resolveAlias("studia-ui/study")).toBe(resolve(ROOT_DIR, "src/study/index.ts"));
+    expect(resolveAlias("studia-ui/cards")).toBe(resolve(ROOT_DIR, "src/cards/index.ts"));
+    expect(resolveAlias("studia-ui/icons")).toBe(resolve(ROOT_DIR, "src/icons/index.ts"));
+    expect(resolveAlias("studia-ui/optics")).toBe(resolve(ROOT_DIR, "src/optics/index.ts"));
+    expect(resolveAlias("studia-ui/optics/math")).toBe(resolve(ROOT_DIR, "src/optics/math.ts"));
+    expect(resolveAlias("studia-ui/provider")).toBe(resolve(ROOT_DIR, "src/provider/index.ts"));
   });
 });

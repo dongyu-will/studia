@@ -7,7 +7,7 @@ import {
   useContext,
   type Accessor,
 } from "solid-js";
-import { detectSvgBackdropSupport } from "../optics/refraction";
+import { detectSvgBackdropSupport } from "../internal/opticsCapability";
 import {
   buildStudiaScopeAttrs,
   readMaterialCapabilities,

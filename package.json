@@ -35,6 +35,10 @@
       "types": "./src/components/Command/Command.tsx",
       "default": "./src/components/Command/Command.tsx"
     },
+    "./dialog": {
+      "types": "./src/components/Dialog/Dialog.tsx",
+      "default": "./src/components/Dialog/Dialog.tsx"
+    },
     "./dialog-parts": {
       "types": "./src/components/Dialog/DialogParts.tsx",
       "default": "./src/components/Dialog/DialogParts.tsx"
@@ -47,13 +51,53 @@
       "types": "./src/components/HoverCard/HoverCard.tsx",
       "default": "./src/components/HoverCard/HoverCard.tsx"
     },
+    "./input": {
+      "types": "./src/components/Input/Input.tsx",
+      "default": "./src/components/Input/Input.tsx"
+    },
     "./like-button": {
       "types": "./src/components/LikeButton/LikeButton.tsx",
       "default": "./src/components/LikeButton/LikeButton.tsx"
     },
+    "./menu": {
+      "types": "./src/components/Menu/Menu.tsx",
+      "default": "./src/components/Menu/Menu.tsx"
+    },
+    "./meter": {
+      "types": "./src/components/Meter/Meter.tsx",
+      "default": "./src/components/Meter/Meter.tsx"
+    },
+    "./navigation-bar": {
+      "types": "./src/components/NavigationBar/NavigationBar.tsx",
+      "default": "./src/components/NavigationBar/NavigationBar.tsx"
+    },
+    "./popover": {
+      "types": "./src/components/Popover/Popover.tsx",
+      "default": "./src/components/Popover/Popover.tsx"
+    },
     "./range-select": {
       "types": "./src/components/RangeSelect/RangeSelect.tsx",
       "default": "./src/components/RangeSelect/RangeSelect.tsx"
+    },
+    "./slider": {
+      "types": "./src/components/Slider/Slider.tsx",
+      "default": "./src/components/Slider/Slider.tsx"
+    },
+    "./switch": {
+      "types": "./src/components/Switch/Switch.tsx",
+      "default": "./src/components/Switch/Switch.tsx"
+    },
+    "./tab-bar": {
+      "types": "./src/components/TabBar/TabBar.tsx",
+      "default": "./src/components/TabBar/TabBar.tsx"
+    },
+    "./toggle": {
+      "types": "./src/components/Toggle/Toggle.tsx",
+      "default": "./src/components/Toggle/Toggle.tsx"
+    },
+    "./toolbar": {
+      "types": "./src/components/Toolbar/Toolbar.tsx",
+      "default": "./src/components/Toolbar/Toolbar.tsx"
     },
     "./copy-button/state": {
       "types": "./src/components/CopyButton/copyState.ts",
@@ -223,15 +267,17 @@
     "format": "oxfmt src playground tests scripts oxlint.config.ts vite.config.ts vitest.config.ts playwright.config.ts",
     "format:check": "oxfmt --check src playground tests scripts oxlint.config.ts vite.config.ts vitest.config.ts playwright.config.ts",
     "test": "vitest run",
+    "test:pack": "node scripts/pack-smoke.mjs",
     "test:e2e": "playwright test",
     "test:e2e:chromium": "playwright test --project=chromium",
-    "check": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm test && pnpm build"
+    "check": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm test && pnpm build && pnpm test:pack"
   },
   "peerDependencies": {
     "@solidjs/web": "^2.0.0",
-    "@ui-sdk/core": ">=0.1.0-beta.24",
-    "@ui-sdk/solid": ">=0.1.0-beta.24",
-    "solid-js": "^2.0.0"
+    "@ui-sdk/core": ">=0.1.0-beta.26",
+    "@ui-sdk/solid": ">=0.1.0-beta.26",
+    "solid-js": "^2.0.0",
+    "tailwindcss": "^4.0.0"
   },
   "devDependencies": {
     "@playwright/test": "1.65.1",

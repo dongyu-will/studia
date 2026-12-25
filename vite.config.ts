@@ -1,7 +1,31 @@
+import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import tailwindcss from "@tailwindcss/vite";
 import solid from "@solidjs/vite-plugin";
-import { defineConfig } from "vite";
+import { defineConfig, type Alias } from "vite";
+
+function escapeRegex(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function createPackageExportAliases(rootDir: string): Alias[] {
+  const pkg = JSON.parse(readFileSync(resolve(rootDir, "package.json"), "utf8")) as {
+    name: string;
+    exports: Record<string, string | { default?: string; types?: string }>;
+  };
+
+  const aliases: Alias[] = [];
+  for (const [subpath, target] of Object.entries(pkg.exports)) {
+    const targetPath = typeof target === "string" ? target : target.default;
+    if (!targetPath) continue;
+    const specifier = subpath === "." ? pkg.name : `${pkg.name}/${subpath.slice(2)}`;
+    aliases.push({
+      find: new RegExp(`^${escapeRegex(specifier)}$`),
+      replacement: resolve(rootDir, targetPath),
+    });
+  }
+  return aliases;
+}
 
 export default defineConfig({
   root: resolve(import.meta.dirname, "playground"),
@@ -11,35 +35,7 @@ export default defineConfig({
     exclude: ["@ui-sdk/core"],
   },
   resolve: {
-    alias: [
-      { find: "studia-ui/study", replacement: resolve(import.meta.dirname, "src/study/index.ts") },
-      { find: "studia-ui/cards", replacement: resolve(import.meta.dirname, "src/cards/index.ts") },
-      {
-        find: "studia-ui/optics",
-        replacement: resolve(import.meta.dirname, "src/optics/index.ts"),
-      },
-      {
-        find: "studia-ui/provider",
-        replacement: resolve(import.meta.dirname, "src/provider/index.ts"),
-      },
-      {
-        find: "studia-ui/icons",
-        replacement: resolve(import.meta.dirname, "src/icons/index.ts"),
-      },
-      {
-        find: "studia-ui/rich-input",
-        replacement: resolve(import.meta.dirname, "src/components/RichInput/index.ts"),
-      },
-      {
-        find: "studia-ui/scratchpad/core",
-        replacement: resolve(import.meta.dirname, "src/components/Scratchpad/core.ts"),
-      },
-      {
-        find: "studia-ui/scratchpad",
-        replacement: resolve(import.meta.dirname, "src/components/Scratchpad/index.ts"),
-      },
-      { find: /^studia-ui$/, replacement: resolve(import.meta.dirname, "src/index.ts") },
-    ],
+    alias: createPackageExportAliases(import.meta.dirname),
   },
   server: {
     port: 4173,
