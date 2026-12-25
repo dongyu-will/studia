@@ -13,7 +13,9 @@ import {
   Button,
   SegmentedControl,
   SegmentedControlItem,
+  SkipLink,
   StudiaProvider,
+  useRouteFocus,
   type AppearanceMode,
 } from "studia-ui";
 import { PgKbd, PgSkeleton } from "./PlaygroundPrimitives";
@@ -27,6 +29,7 @@ import {
   isPlainLeftClick,
   parseHashToSelection,
   readInitialSelection,
+  resolveSelectionFocusTarget,
   scrollToDocSection,
   sectionLabel,
   selectionToHash,
@@ -242,6 +245,11 @@ export function App() {
   const [cmdkOpen, setCmdkOpen] = createSignal(false);
   const [cmdkMounted, setCmdkMounted] = createSignal(false);
 
+  useRouteFocus(selection, {
+    resolveTarget: () => resolveSelectionFocusTarget(selection()),
+    fallbackTarget: "#main-content",
+  });
+
   const openCmdk = () => {
     setCmdkMounted(true);
     setCmdkOpen(true);
@@ -260,7 +268,7 @@ export function App() {
         window.location.hash = targetHash;
       }
       if (next.kind === "docs" && next.activeSectionId) {
-        scrollToDocSection(next.activeSectionId);
+        scrollToDocSection(next.activeSectionId, { focus: false });
       } else {
         window.scrollTo({ top: 0 });
       }
@@ -272,7 +280,7 @@ export function App() {
       const parsed = parseHashToSelection(window.location.hash);
       setSelection(parsed);
       if (parsed.kind === "docs" && parsed.activeSectionId) {
-        scrollToDocSection(parsed.activeSectionId);
+        scrollToDocSection(parsed.activeSectionId, { focus: false });
       } else {
         window.scrollTo({ top: 0 });
       }
@@ -290,7 +298,7 @@ export function App() {
     onCleanup(() => window.removeEventListener("keydown", handleKeyDown));
 
     if (initialSelection.kind === "docs" && initialSelection.activeSectionId) {
-      scrollToDocSection(initialSelection.activeSectionId);
+      scrollToDocSection(initialSelection.activeSectionId, { focus: false });
     }
   }
 
@@ -318,6 +326,8 @@ export function App() {
       optics
       class="relative min-h-screen overflow-x-clip bg-st-background text-st-foreground"
     >
+      <SkipLink targetId="main-content">{t("Skip to main content", "跳到主内容")}</SkipLink>
+
       <AppHeader
         selection={selection()}
         onSelect={navigate}
@@ -329,7 +339,11 @@ export function App() {
       <div class="mx-auto flex min-h-[calc(100dvh-3.5rem)] w-full max-w-[90rem]">
         <CatalogDirectory selection={selection()} onSelect={navigate} />
 
-        <main class="min-w-0 flex-1 px-4 py-6 sm:px-8 sm:py-8 lg:px-10">
+        <main
+          id="main-content"
+          tabindex={-1}
+          class="min-w-0 flex-1 px-4 py-6 outline-none sm:px-8 sm:py-8 lg:px-10"
+        >
           <div
             class={
               selection().kind === "overview"

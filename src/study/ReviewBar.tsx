@@ -107,7 +107,12 @@ export function ReviewBar<T extends string = string>(props: ReviewBarProps<T>) {
           isFloating() ? "st-glass" : "st-surface",
         ]}
       >
-        <span class="st-review-completed-label">{props.completedLabel ?? "已完成本次练习"}</span>
+        <span
+          class="st-review-completed-label"
+          lang={props.completedLabel === undefined ? "zh-CN" : undefined}
+        >
+          {props.completedLabel ?? "已完成本次练习"}
+        </span>
         <Show when={props.completedActionLabel !== undefined}>
           <Button
             variant="primary"
@@ -139,6 +144,7 @@ export function ReviewBar<T extends string = string>(props: ReviewBarProps<T>) {
         class={["st-review-mobile-ratings", isFloating() ? "st-glass" : "st-surface"]}
         role="group"
         aria-label={props.ratingsLabel ?? "掌握度评分"}
+        lang={props.ratingsLabel === undefined ? "zh-CN" : undefined}
       >
         <For each={props.ratings}>
           {(item) => (
@@ -151,7 +157,9 @@ export function ReviewBar<T extends string = string>(props: ReviewBarProps<T>) {
               onClick={() => props.onRate?.(item.value)}
               class="st-review-mobile-rate-btn st-focus-ring"
             >
-              <span class="st-review-rate-label">{item.label}</span>
+              <span class="st-review-rate-label" lang={item.lang}>
+                {item.label}
+              </span>
               <Show when={item.hint}>
                 <span class="st-review-rate-hint">{item.hint}</span>
               </Show>
@@ -167,6 +175,7 @@ export function ReviewBar<T extends string = string>(props: ReviewBarProps<T>) {
       ref={glassRef}
       role="toolbar"
       aria-label={props["aria-label"] ?? "学习操作栏"}
+      lang={props["aria-label"] === undefined ? "zh-CN" : undefined}
       data-slot="review-bar"
       data-floating={isFloating() ? "true" : "false"}
       data-revealed={props.revealed ? "true" : "false"}
@@ -185,6 +194,7 @@ export function ReviewBar<T extends string = string>(props: ReviewBarProps<T>) {
               <Show when={props.onPrev !== undefined}>
                 <UiButton
                   aria-label={props.prevLabel ?? "上一题"}
+                  lang={props.prevLabel === undefined ? "zh-CN" : undefined}
                   disabled={props.canPrev === false}
                   onClick={() => props.onPrev?.()}
                   class="st-review-nav-btn st-focus-ring"
@@ -196,6 +206,7 @@ export function ReviewBar<T extends string = string>(props: ReviewBarProps<T>) {
               <Show when={props.onNext !== undefined}>
                 <UiButton
                   aria-label={props.nextLabel ?? "下一题"}
+                  lang={props.nextLabel === undefined ? "zh-CN" : undefined}
                   disabled={props.canNext === false}
                   onClick={() => props.onNext?.()}
                   class="st-review-nav-btn st-focus-ring"
@@ -211,7 +222,10 @@ export function ReviewBar<T extends string = string>(props: ReviewBarProps<T>) {
                 when={!props.completed}
                 fallback={
                   <div class="st-review-completed">
-                    <span class="st-review-completed-label">
+                    <span
+                      class="st-review-completed-label"
+                      lang={props.completedLabel === undefined ? "zh-CN" : undefined}
+                    >
                       {props.completedLabel ?? "已完成本次练习"}
                     </span>
                     <Show when={props.completedActionLabel !== undefined}>
@@ -233,7 +247,9 @@ export function ReviewBar<T extends string = string>(props: ReviewBarProps<T>) {
                       onClick={() => props.onReveal?.()}
                       class="st-review-reveal-btn st-focus-ring"
                     >
-                      <span>{props.revealLabel ?? "查看解析"}</span>
+                      <span lang={props.revealLabel === undefined ? "zh-CN" : undefined}>
+                        {props.revealLabel ?? "查看解析"}
+                      </span>
                       <Show when={props.revealShortcut}>
                         <kbd class="st-study-kbd st-study-kbd-on-accent">
                           {props.revealShortcut}
@@ -246,6 +262,7 @@ export function ReviewBar<T extends string = string>(props: ReviewBarProps<T>) {
                     class="st-review-ratings"
                     role="group"
                     aria-label={props.ratingsLabel ?? "掌握度评分"}
+                    lang={props.ratingsLabel === undefined ? "zh-CN" : undefined}
                   >
                     <For each={props.ratings}>
                       {(item) => (
@@ -258,7 +275,9 @@ export function ReviewBar<T extends string = string>(props: ReviewBarProps<T>) {
                           onClick={() => props.onRate?.(item.value)}
                           class="st-review-rate-btn st-focus-ring"
                         >
-                          <span class="st-review-rate-label">{item.label}</span>
+                          <span class="st-review-rate-label" lang={item.lang}>
+                            {item.label}
+                          </span>
                           <Show when={item.hint}>
                             <span class="st-review-rate-hint">{item.hint}</span>
                           </Show>
@@ -288,6 +307,7 @@ export function ReviewBar<T extends string = string>(props: ReviewBarProps<T>) {
               shape="capsule"
               optics={props.optics}
               aria-label={props.prevLabel ?? "上一题"}
+              lang={props.prevLabel === undefined ? "zh-CN" : undefined}
               disabled={props.canPrev === false}
               onClick={() => props.onPrev?.()}
             >
@@ -301,6 +321,7 @@ export function ReviewBar<T extends string = string>(props: ReviewBarProps<T>) {
                 <Button
                   variant="primary"
                   shape="capsule"
+                  lang={props.revealLabel === undefined ? "zh-CN" : undefined}
                   class="st-review-mobile-reveal"
                   onClick={() => props.onReveal?.()}
                 >
@@ -319,6 +340,7 @@ export function ReviewBar<T extends string = string>(props: ReviewBarProps<T>) {
               shape="capsule"
               optics={props.optics}
               aria-label={props.nextLabel ?? "下一题"}
+              lang={props.nextLabel === undefined ? "zh-CN" : undefined}
               disabled={props.canNext === false}
               onClick={() => props.onNext?.()}
             >

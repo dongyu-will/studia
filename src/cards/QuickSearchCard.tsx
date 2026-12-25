@@ -183,6 +183,12 @@ export function QuickSearchCard(props: QuickSearchCardProps) {
             aria-label={
               props.ariaLabel ?? (typeof props.title === "string" ? props.title : "Quick search")
             }
+            lang={
+              props.placeholder === undefined ||
+              (props.ariaLabel === undefined && typeof props.title !== "string")
+                ? "en"
+                : undefined
+            }
             leading={props.title === undefined && props.icon !== null ? renderIcon() : undefined}
             clearable
             clearLabel={props.clearLabel ?? "Clear search"}
@@ -196,6 +202,7 @@ export function QuickSearchCard(props: QuickSearchCardProps) {
             type="submit"
             variant="primary"
             size="md"
+            lang={props.submitLabel === undefined ? "en" : undefined}
             class="shrink-0 whitespace-nowrap px-2.5 @[300px]/st-card:px-3.5"
           >
             {props.submitLabel ?? "Search"}

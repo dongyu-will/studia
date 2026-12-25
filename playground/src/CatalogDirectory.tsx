@@ -9,7 +9,7 @@ import {
   Loading,
   Show,
 } from "solid-js";
-import { Button } from "studia-ui";
+import { Button, focusRouteTarget, prefersReducedMotion } from "studia-ui";
 import { ListIcon } from "studia-ui/icons";
 import { ChevronRightIcon } from "./ChromeIcons";
 import { t } from "./language";
@@ -1106,12 +1106,30 @@ export function isPlainLeftClick(event: MouseEvent): boolean {
   return !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && event.button === 0;
 }
 
-export function scrollToDocSection(id: DocSectionId) {
+export function resolveSelectionFocusTarget(selection: CatalogSelection): HTMLElement | null {
+  if (typeof document === "undefined") return null;
+  if (selection.kind === "docs" && selection.activeSectionId) {
+    const section = document.getElementById(`doc-${selection.activeSectionId}`);
+    if (section) {
+      return section.querySelector<HTMLElement>("h2, h3") ?? section;
+    }
+  }
+  return document.getElementById("main-content") ?? document.querySelector<HTMLElement>("main");
+}
+
+export function scrollToDocSection(id: DocSectionId, options?: { focus?: boolean }) {
   requestAnimationFrame(() => {
-    document.getElementById(`doc-${id}`)?.scrollIntoView({
-      behavior: "smooth",
+    const section = document.getElementById(`doc-${id}`);
+    if (!section) return;
+    section.scrollIntoView({
+      behavior: prefersReducedMotion() ? "auto" : "smooth",
       block: "start",
     });
+    if (options?.focus !== false) {
+      focusRouteTarget(section.querySelector<HTMLElement>("h2, h3") ?? section, {
+        preventScroll: true,
+      });
+    }
   });
 }
 

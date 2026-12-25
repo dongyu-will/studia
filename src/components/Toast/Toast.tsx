@@ -87,7 +87,7 @@ function ToastStatusIcons() {
       </svg>
       <svg
         data-show="loading"
-        class="animate-spin"
+        class="motion-safe:animate-spin"
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"

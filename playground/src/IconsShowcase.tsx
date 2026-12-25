@@ -418,7 +418,7 @@ function FloatingNavSim() {
 
 export function IconsMotionLabExample() {
   const studia = useStudia();
-  const [aiMode, setAiMode] = createSignal<AiStageMode>("loading");
+  const [aiMode, setAiMode] = createSignal<AiStageMode>("idle");
   const [copied, setCopied] = createSignal(false);
   const [bellCount, setBellCount] = createSignal(0);
   const [starActive, setStarActive] = createSignal(false);

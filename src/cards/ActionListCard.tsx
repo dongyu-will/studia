@@ -323,6 +323,7 @@ export function ActionListCard(props: ActionListCardProps) {
                 size="sm"
                 tone={props.progress?.tone ?? "accent"}
                 aria-label={props.progress?.ariaLabel ?? "Progress"}
+                lang={props.progress?.ariaLabel === undefined ? "en" : undefined}
               >
                 <MeterTrack>
                   <MeterIndicator />

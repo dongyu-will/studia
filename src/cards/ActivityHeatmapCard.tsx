@@ -470,7 +470,10 @@ export function ActivityHeatmapCard(props: ActivityHeatmapCardProps) {
       <Show
         when={bands().length > 0}
         fallback={
-          <div class="flex min-h-14 flex-1 items-center justify-center rounded-[10px] bg-st-surface-subtle/60 px-3 py-2 text-center text-xs text-st-subtle-foreground">
+          <div
+            lang={props.emptyText === undefined ? "en" : undefined}
+            class="flex min-h-14 flex-1 items-center justify-center rounded-[10px] bg-st-surface-subtle/60 px-3 py-2 text-center text-xs text-st-subtle-foreground"
+          >
             {props.emptyText ?? "No activity yet"}
           </div>
         }

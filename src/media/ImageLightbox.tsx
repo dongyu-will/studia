@@ -178,6 +178,15 @@ export function ImageLightbox(props: ImageLightboxProps) {
                 pressed={!darkAdapt()}
                 onPressedChange={(pressed) => setDarkAdapt(!pressed)}
                 data-size="sm"
+                lang={
+                  (
+                    darkAdapt()
+                      ? props.labels?.darkAdaptOn === undefined
+                      : props.labels?.darkAdaptOff === undefined
+                  )
+                    ? "en"
+                    : undefined
+                }
                 class="st-toggle st-focus-ring hidden border-white/15 bg-white/8 text-white/85 shadow-none hover:bg-white/16 data-pressed:border-white/30 data-pressed:bg-white/20 data-pressed:text-white dark:inline-flex"
               >
                 {darkAdapt()
@@ -189,6 +198,15 @@ export function ImageLightbox(props: ImageLightboxProps) {
               pressed={actualSize()}
               onPressedChange={setActualSize}
               data-size="sm"
+              lang={
+                (
+                  actualSize()
+                    ? props.labels?.fitWindow === undefined
+                    : props.labels?.actualSize === undefined
+                )
+                  ? "en"
+                  : undefined
+              }
               class="st-toggle st-focus-ring border-white/15 bg-white/8 text-white/85 shadow-none hover:bg-white/16 data-pressed:border-white/30 data-pressed:bg-white/20 data-pressed:text-white"
             >
               {actualSize()
@@ -200,6 +218,7 @@ export function ImageLightbox(props: ImageLightboxProps) {
               fallback={
                 <DialogClose
                   aria-label={props.labels?.close ?? "Close image preview"}
+                  lang={props.labels?.close === undefined ? "en" : undefined}
                   data-icon-only="true"
                   class="st-button st-button-sm st-focus-ring bg-transparent text-white/70 hover:bg-white/12 hover:text-white"
                 >
@@ -216,6 +235,7 @@ export function ImageLightbox(props: ImageLightboxProps) {
 
         <Carousel
           aria-label={props.labels?.carouselAriaLabel ?? "Image preview carousel"}
+          lang={props.labels?.carouselAriaLabel === undefined ? "en" : undefined}
           aria-roledescription={props.labels?.carouselRoleDescription}
           page={safeIndex() + 1}
           onPageChange={(nextPage) => {
@@ -279,6 +299,7 @@ export function ImageLightbox(props: ImageLightboxProps) {
           <Show when={totalCount() > 1}>
             <CarouselPrevious
               aria-label={props.labels?.prev ?? "Previous image"}
+              lang={props.labels?.prev === undefined ? "en" : undefined}
               data-icon-only="true"
               class="st-button st-button-capsule st-focus-ring absolute top-1/2 left-4 z-10 -translate-y-1/2 border-white/15 bg-black/60 text-white/90 backdrop-blur-sm hover:bg-black/80 disabled:opacity-25"
             >
@@ -288,6 +309,7 @@ export function ImageLightbox(props: ImageLightboxProps) {
             </CarouselPrevious>
             <CarouselNext
               aria-label={props.labels?.next ?? "Next image"}
+              lang={props.labels?.next === undefined ? "en" : undefined}
               data-icon-only="true"
               class="st-button st-button-capsule st-focus-ring absolute top-1/2 right-4 z-10 -translate-y-1/2 border-white/15 bg-black/60 text-white/90 backdrop-blur-sm hover:bg-black/80 disabled:opacity-25"
             >
@@ -303,6 +325,7 @@ export function ImageLightbox(props: ImageLightboxProps) {
                     aria-label={
                       props.labels?.slideAriaLabel?.(idx(), totalCount()) ?? `Slide ${idx() + 1}`
                     }
+                    lang={props.labels?.slideAriaLabel === undefined ? "en" : undefined}
                     class="st-focus-ring inline-flex min-h-6 min-w-6 cursor-pointer items-center justify-center rounded-full after:block after:h-1.5 after:w-4 after:rounded-full after:bg-white/50 after:transition-colors data-current:after:bg-white/95!"
                   />
                 )}
@@ -323,6 +346,7 @@ export function ImageLightbox(props: ImageLightboxProps) {
                     unstyled
                     type="button"
                     aria-label={props.labels?.thumbAriaLabel?.(idx()) ?? `View image ${idx() + 1}`}
+                    lang={props.labels?.thumbAriaLabel === undefined ? "en" : undefined}
                     onClick={() => props.onIndexChange(idx())}
                     class={[
                       "st-plain-button relative h-11 w-14 shrink-0 overflow-hidden rounded-md border transition-all",

@@ -6,6 +6,7 @@ import {
   SheetContent,
   SheetHandle,
   SheetTitle,
+  type SheetContentProps,
   type SheetProps,
 } from "../components/Sheet/Sheet";
 
@@ -20,6 +21,8 @@ export interface MobileSheetProps {
   handleAriaLabel?: string;
   /** Controls modal isolation (`aria-modal`, outside `inert`, scroll lock). Defaults to `true`. */
   modal?: SheetProps["modal"];
+  /** Initial focus target forwarded to `SheetContent`. Defaults to `"content"`. */
+  initialFocus?: SheetContentProps["initialFocus"];
   finalFocus?: () => HTMLElement | undefined;
   class?: string;
   /** Additional classes for the scrollable content below the fixed heading. */
@@ -42,7 +45,7 @@ export function MobileSheet(props: MobileSheetProps) {
       <SheetContent
         hideHandle
         aria-label={props.ariaLabel}
-        initialFocus="content"
+        initialFocus={props.initialFocus ?? "content"}
         finalFocus={props.finalFocus}
         class={["st-mobile-sheet-surface st-sheet-inset", props.class ?? ""]}
       >
@@ -50,7 +53,10 @@ export function MobileSheet(props: MobileSheetProps) {
           when={props.expandable}
           fallback={<div class="st-sheet-grabber" aria-hidden="true" />}
         >
-          <SheetHandle aria-label={props.handleAriaLabel ?? "调整面板高度"} />
+          <SheetHandle
+            aria-label={props.handleAriaLabel ?? "调整面板高度"}
+            lang={props.handleAriaLabel === undefined ? "zh-CN" : undefined}
+          />
         </Show>
 
         <div class="st-sheet-heading flex items-center justify-between gap-2">

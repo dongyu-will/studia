@@ -460,6 +460,7 @@ function OptionItemBody(props: {
   label: string;
   status: OptionStatus;
   statusText: string | undefined;
+  statusTextLang?: string;
   shortcut: string | undefined;
   revealed: boolean;
   trailing: JSX.Element | undefined;
@@ -491,7 +492,9 @@ function OptionItemBody(props: {
       <Show when={props.trailing !== undefined || props.statusText !== undefined || props.shortcut}>
         <span class="st-option-trailing">
           <Show when={props.statusText}>
-            <span class="st-option-status-text">{props.statusText}</span>
+            <span class="st-option-status-text" lang={props.statusTextLang}>
+              {props.statusText}
+            </span>
           </Show>
           {props.trailing}
           <Show when={props.shortcut && !props.revealed}>
@@ -542,6 +545,22 @@ export function OptionItem(props: OptionItemProps) {
         return props.statusLabels?.incorrect ?? "错选";
       case "missed":
         return props.statusLabels?.missed ?? "漏选";
+      default:
+        return undefined;
+    }
+  });
+
+  const statusTextLang = createMemo(() => {
+    if (ctx.isEliminated(props.value)) {
+      return props.statusLabels?.eliminated === undefined ? "zh-CN" : undefined;
+    }
+    switch (status()) {
+      case "correct":
+        return props.statusLabels?.correct === undefined ? "zh-CN" : undefined;
+      case "incorrect":
+        return props.statusLabels?.incorrect === undefined ? "zh-CN" : undefined;
+      case "missed":
+        return props.statusLabels?.missed === undefined ? "zh-CN" : undefined;
       default:
         return undefined;
     }
@@ -616,6 +635,7 @@ export function OptionItem(props: OptionItemProps) {
             label={props.label}
             status={status()}
             statusText={statusText()}
+            statusTextLang={statusTextLang()}
             shortcut={props.shortcut}
             revealed={ctx.revealed()}
             trailing={props.trailing}
@@ -645,6 +665,7 @@ export function OptionItem(props: OptionItemProps) {
             label={props.label}
             status={status()}
             statusText={statusText()}
+            statusTextLang={statusTextLang()}
             shortcut={props.shortcut}
             revealed={ctx.revealed()}
             trailing={props.trailing}
@@ -673,6 +694,7 @@ export function OptionItem(props: OptionItemProps) {
             label={props.label}
             status={status()}
             statusText={statusText()}
+            statusTextLang={statusTextLang()}
             shortcut={props.shortcut}
             revealed={ctx.revealed()}
             trailing={props.trailing}

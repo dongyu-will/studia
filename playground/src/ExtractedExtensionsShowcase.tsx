@@ -85,6 +85,9 @@ export function ShellPrimitivesExample() {
           onCollapsedChange={setRail}
           brand={<span class="text-xs font-semibold">S</span>}
           title="Studia"
+          expandLabel={t("Expand sidebar", "展开侧栏")}
+          collapseLabel={t("Collapse sidebar", "收起侧栏")}
+          navAriaLabel={t("Primary navigation", "主导航")}
           fixed={false}
         >
           <SidebarNavItem

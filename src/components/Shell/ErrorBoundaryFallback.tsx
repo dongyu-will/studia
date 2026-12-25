@@ -85,7 +85,10 @@ export function ErrorBoundaryFallback(props: ErrorBoundaryFallbackProps) {
             {props.icon}
           </Show>
         </div>
-        <h2 class="mt-3.5 text-[15px] font-semibold tracking-[-0.015em] text-st-foreground md:text-sm">
+        <h2
+          lang={props.label === undefined ? "en" : undefined}
+          class="mt-3.5 text-[15px] font-semibold tracking-[-0.015em] text-st-foreground md:text-sm"
+        >
           {props.label ?? "Something went wrong"}
         </h2>
         <Show when={detail()}>
@@ -97,6 +100,7 @@ export function ErrorBoundaryFallback(props: ErrorBoundaryFallbackProps) {
           <Button
             variant="primary"
             size="md"
+            lang={props.retryLabel === undefined ? "en" : undefined}
             leadingIcon={
               <Show when={props.retryIcon} fallback={<RefreshSvg />}>
                 {props.retryIcon}

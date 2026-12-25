@@ -172,6 +172,7 @@ export function AttemptBarcode(props: AttemptBarcodeProps) {
       <div
         role="group"
         aria-label={props.labels?.ariaLabel ?? "练习时长与掌握条形码"}
+        lang={props.labels?.ariaLabel === undefined ? "zh-CN" : undefined}
         class="inline-flex h-9 max-w-full select-none items-start gap-[3px] overflow-hidden"
       >
         <div class="flex h-full shrink-0 items-stretch gap-[2px]" aria-hidden="true">

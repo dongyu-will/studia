@@ -28,7 +28,7 @@ function SpinnerIcon() {
   return (
     <svg
       aria-hidden="true"
-      class="size-[1em] shrink-0 animate-spin"
+      class="size-[1em] shrink-0 motion-safe:animate-spin"
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"

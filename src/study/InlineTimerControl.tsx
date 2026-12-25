@@ -119,6 +119,13 @@ export function InlineTimerControl(props: InlineTimerControlProps) {
       : (props.labels?.resumeAriaLabel ?? "继续计时");
   };
 
+  const toggleUsesDefaultLang = () => {
+    if (!props.paused) return props.labels?.pauseAriaLabel === undefined;
+    return props.elapsedSec === 0
+      ? props.labels?.startAriaLabel === undefined
+      : props.labels?.resumeAriaLabel === undefined;
+  };
+
   return (
     <div
       data-study-timer=""
@@ -145,6 +152,7 @@ export function InlineTimerControl(props: InlineTimerControlProps) {
               size="xs"
               iconOnly
               aria-label={toggleAriaLabel()}
+              lang={toggleUsesDefaultLang() ? "zh-CN" : undefined}
               class="size-5! shrink-0 rounded-md! p-0! text-st-muted hover:text-st-foreground [@media(pointer:coarse)]:size-6!"
             >
               <Show when={!props.paused} fallback={props.playIcon ?? <DefaultPlayIcon />}>
@@ -164,6 +172,7 @@ export function InlineTimerControl(props: InlineTimerControlProps) {
                 size="xs"
                 iconOnly
                 aria-label={props.labels?.resetAriaLabel ?? "重置本次计时"}
+                lang={props.labels?.resetAriaLabel === undefined ? "zh-CN" : undefined}
                 class="size-5! shrink-0 rounded-md! p-0! text-st-subtle-foreground hover:text-st-foreground [@media(pointer:coarse)]:size-6!"
               >
                 {props.resetIcon ?? <DefaultResetIcon />}

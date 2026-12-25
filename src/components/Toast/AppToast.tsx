@@ -20,7 +20,7 @@ function DefaultToastIcon(props: { type: ToastData<JSX.Element>["type"] }) {
       fallback={
         <svg
           aria-hidden="true"
-          class="st-toast-inverted-icon animate-spin"
+          class="st-toast-inverted-icon motion-safe:animate-spin"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
