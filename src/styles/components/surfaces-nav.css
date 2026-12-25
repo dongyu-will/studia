@@ -445,8 +445,38 @@
     min-width: 0;
   }
 
+  .st-split-pane[data-stacked="true"] > .st-split-pane-handle-shell,
   .st-split-pane[data-stacked="true"] > [data-slot="resizable-handle"] {
     display: none !important;
+  }
+
+  .st-split-pane-handle-shell {
+    position: relative;
+    flex: none;
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+  }
+
+  .st-split-pane-handle-shell[data-orientation="vertical"] {
+    flex-direction: column;
+  }
+
+  .st-split-pane-steppers {
+    position: absolute;
+    bottom: 0.5rem;
+    left: 50%;
+    z-index: 2;
+    transform: translateX(-50%);
+    cursor: default;
+  }
+
+  .st-split-pane-handle-shell[data-orientation="vertical"] .st-split-pane-steppers {
+    top: 50%;
+    right: 0.5rem;
+    bottom: auto;
+    left: auto;
+    transform: translateY(-50%);
   }
 
   /* FileDropzone */

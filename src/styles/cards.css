@@ -466,29 +466,55 @@
     overflow: hidden;
   }
   .st-iso-controls {
-    flex-direction: column;
-    max-height: 100%;
     display: flex;
-    border-radius: var(--st-capsule-radius);
-    background: var(--st-surface);
-    color: var(--st-muted);
+    flex-direction: column;
+    justify-content: center;
+    align-self: center;
+    flex-shrink: 0;
+    max-height: 100%;
   }
-  .st-iso-controls button {
-    min-width: 26px;
-    min-height: 24px;
-    height: 28px;
-    cursor: pointer;
-    font-size: 14px;
-    border-radius: 50%;
+
+  .st-iso-controls .st-step-pad {
+    display: grid;
+    grid-template-columns: auto auto;
+    align-items: center;
+    justify-items: center;
+    gap: 2px;
+    padding: 2px;
   }
-  .st-iso-controls button:focus-visible {
-    outline-offset: -2px;
-    outline: 2px solid var(--st-accent);
+
+  .st-iso-controls .st-step-mode-group {
+    width: auto;
+    padding: 0;
+    border-bottom: 0;
+    grid-column: 1;
+    grid-row: 1;
   }
+
+  .st-iso-controls .st-step-zoom-group {
+    width: auto;
+    padding: 0;
+    border-top: 0;
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .st-iso-controls .st-step-grid {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .st-iso-controls .st-step-grid > span[aria-hidden="true"] {
+    display: none;
+  }
+
   @media (pointer: coarse) {
-    .st-iso-controls button {
-      min-width: 34px;
-      height: 36px;
+    .st-isometric-heatmap {
+      min-height: 5rem;
     }
   }
 

@@ -30,6 +30,12 @@ import { Button } from "../Button/Button";
 import { DialogDescription, DialogTitle } from "../Dialog/Dialog";
 import { SegmentedOptions } from "../SegmentedControl/SegmentedControl";
 import {
+  createStepAnnouncer,
+  StepDirectionalPad,
+  StepLiveRegion,
+  StepPairControl,
+} from "../StepControls";
+import {
   type DocumentScanPreset,
   drawWhiteoutStrokes,
   exportProcessedCanvasBlob,
@@ -135,6 +141,17 @@ export interface DocumentImageCropperLabels {
   handleRoleDescription?: string;
   handleValueText?: (crop: ImageCrop, position: ImageCropperHandlePosition) => string;
   rotate?: string;
+  moveCropControlsLabel?: string;
+  moveCropLeft?: string;
+  moveCropRight?: string;
+  moveCropUp?: string;
+  moveCropDown?: string;
+  cropWidthControlsLabel?: string;
+  decreaseCropWidth?: string;
+  increaseCropWidth?: string;
+  cropHeightControlsLabel?: string;
+  decreaseCropHeight?: string;
+  increaseCropHeight?: string;
   cancel?: string;
   skip?: string;
   confirm?: string;
@@ -208,6 +225,7 @@ export function DocumentImageCropper(props: DocumentImageCropperProps) {
   const [canUndo, setCanUndo] = createSignal(false);
   const [activeStroke, setActiveStroke] = createSignal<WhiteoutStroke | null>(null);
   const [cropBox, setCropBox] = createSignal<ImageCrop | null>(null);
+  const announcer = createStepAnnouncer();
 
   const undoStack = createUndoStack<WhiteoutStroke[]>([], { limit: 40 });
 
@@ -506,6 +524,26 @@ export function DocumentImageCropper(props: DocumentImageCropperProps) {
     return cur ? fmt(cur, position) : "";
   };
 
+  const CROP_STEP_PX = 16;
+
+  function stepCropBounds(delta: { dx?: number; dy?: number; dw?: number; dh?: number }) {
+    const cur = cropper.getCrop() ?? cropBox();
+    if (!cur) return;
+    const next: ImageCrop = {
+      ...cur,
+      x: Math.max(0, cur.x + (delta.dx ?? 0)),
+      y: Math.max(0, cur.y + (delta.dy ?? 0)),
+      width: Math.max(32, cur.width + (delta.dw ?? 0)),
+      height: Math.max(32, cur.height + (delta.dh ?? 0)),
+    };
+    if (cropper.setCrop(next, { reason: "imperative" })) {
+      const applied = cropper.getCrop() ?? next;
+      announcer.announce(
+        `Crop ${Math.round(applied.width)}×${Math.round(applied.height)} at ${Math.round(applied.x)}, ${Math.round(applied.y)}`,
+      );
+    }
+  }
+
   return (
     <>
       <div class="min-w-0">
@@ -591,12 +629,46 @@ export function DocumentImageCropper(props: DocumentImageCropperProps) {
             </ImageCropperViewport>
 
             <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-              <ImageCropperRotate class="st-button st-button-sm st-button-secondary st-focus-ring gap-1.5 text-st-muted hover:text-st-foreground">
-                <Show when={props.rotateIcon} fallback={<RotateCwSvg />}>
-                  {props.rotateIcon}
-                </Show>
-                <span>{props.labels?.rotate ?? "Rotate 90°"}</span>
-              </ImageCropperRotate>
+              <div class="flex flex-wrap items-center gap-2">
+                <ImageCropperRotate class="st-button st-button-sm st-button-secondary st-focus-ring gap-1.5 text-st-muted hover:text-st-foreground">
+                  <Show when={props.rotateIcon} fallback={<RotateCwSvg />}>
+                    {props.rotateIcon}
+                  </Show>
+                  <span>{props.labels?.rotate ?? "Rotate 90°"}</span>
+                </ImageCropperRotate>
+
+                <StepDirectionalPad
+                  floating={false}
+                  ariaLabel={props.labels?.moveCropControlsLabel ?? "Move crop selection"}
+                  upLabel={props.labels?.moveCropUp ?? "Move crop up"}
+                  downLabel={props.labels?.moveCropDown ?? "Move crop down"}
+                  leftLabel={props.labels?.moveCropLeft ?? "Move crop left"}
+                  rightLabel={props.labels?.moveCropRight ?? "Move crop right"}
+                  onStep={(dx, dy) =>
+                    stepCropBounds({ dx: dx * CROP_STEP_PX, dy: dy * CROP_STEP_PX })
+                  }
+                />
+
+                <StepPairControl
+                  ariaLabel={props.labels?.cropWidthControlsLabel ?? "Adjust crop width"}
+                  iconStyle="plus-minus"
+                  decreaseLabel={props.labels?.decreaseCropWidth ?? "Decrease crop width"}
+                  increaseLabel={props.labels?.increaseCropWidth ?? "Increase crop width"}
+                  onDecrease={() => stepCropBounds({ dw: -CROP_STEP_PX })}
+                  onIncrease={() => stepCropBounds({ dw: CROP_STEP_PX })}
+                />
+
+                <StepPairControl
+                  ariaLabel={props.labels?.cropHeightControlsLabel ?? "Adjust crop height"}
+                  iconStyle="vertical-arrows"
+                  decreaseLabel={props.labels?.decreaseCropHeight ?? "Decrease crop height"}
+                  increaseLabel={props.labels?.increaseCropHeight ?? "Increase crop height"}
+                  onDecrease={() => stepCropBounds({ dh: -CROP_STEP_PX })}
+                  onIncrease={() => stepCropBounds({ dh: CROP_STEP_PX })}
+                />
+              </div>
+
+              <StepLiveRegion message={announcer.message()} />
 
               <div class="flex flex-wrap items-center justify-end gap-2">
                 <Button variant="secondary" size="sm" onClick={() => props.onCancel()}>

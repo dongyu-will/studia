@@ -1,6 +1,12 @@
 import { bindDrag, dragThreshold } from "@ui-sdk/core";
 import { createMemo, createSignal, For, onCleanup } from "solid-js";
 import {
+  createStepAnnouncer,
+  handleDirectionalKeyStep,
+  StepDirectionalPad,
+  StepLiveRegion,
+} from "../components/StepControls";
+import {
   buildActivityHeatmapMatrix,
   type ActivityHeatmapDay,
   type ActivityHeatmapMatrixCell,
@@ -33,6 +39,8 @@ export function IsometricHeatmap(props: IsometricHeatmapProps) {
   );
   const box = createCardBoxSize();
   const [camera, setCamera] = createSignal(initial);
+  const [controlMode, setControlMode] = createSignal<"orbit" | "pan">("orbit");
+  const announcer = createStepAnnouncer();
   const [focusId, setFocusId] = createSignal<string>();
   const [hover, setHover] = createSignal<string>();
   const enabled = createMemo(() => matrix().cells.filter((c) => !c.disabled));
@@ -111,6 +119,25 @@ export function IsometricHeatmap(props: IsometricHeatmapProps) {
       return { ...prev, zoom: next, x: x + (prev.x - x) * ratio, y: y + (prev.y - y) * ratio };
     });
   }
+  function orbitBy(dyaw: number, dpitch: number) {
+    setCamera((prev) => ({
+      ...prev,
+      yaw: prev.yaw + dyaw,
+      pitch: clamp(prev.pitch + dpitch, 0.22, 1.45),
+    }));
+  }
+  function panBy(dx: number, dy: number) {
+    const w = box.size().width || 320;
+    const h = box.size().height || 160;
+    setCamera((prev) => ({
+      ...prev,
+      x: clamp(prev.x + dx, -w, w),
+      y: clamp(prev.y + dy, -h, h),
+    }));
+  }
+  function resetCamera() {
+    setCamera(initial);
+  }
   function drag(event: PointerEvent & { currentTarget: HTMLDivElement }) {
     if (
       !event.isPrimary ||
@@ -170,6 +197,7 @@ export function IsometricHeatmap(props: IsometricHeatmapProps) {
       case "ArrowRight":
       case "ArrowUp":
       case "ArrowDown": {
+        if (e.shiftKey || e.altKey) return;
         const horizontal = e.key === "ArrowLeft" || e.key === "ArrowRight";
         const delta = e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 1;
         const candidates = delta === 1 ? list : [...list].reverse();
@@ -196,6 +224,32 @@ export function IsometricHeatmap(props: IsometricHeatmapProps) {
     e.preventDefault();
     if (next) nodes.get(next.id)?.focus();
   }
+  function handleContainerKeyDown(e: KeyboardEvent) {
+    if (e.target instanceof HTMLElement && e.target.closest("button")) return;
+    if (
+      handleDirectionalKeyStep(e, {
+        shiftKey: true,
+        altKey: false,
+        onStep: (dx, dy) => {
+          orbitBy(dx * 0.18, dy * 0.12);
+          const dir = dx < 0 ? "left" : dx > 0 ? "right" : dy < 0 ? "up" : "down";
+          announcer.announce(`Orbited ${dir}`);
+          return true;
+        },
+      })
+    ) {
+      return;
+    }
+    handleDirectionalKeyStep(e, {
+      altKey: true,
+      onStep: (dx, dy) => {
+        panBy(dx * 24, dy * 24);
+        const dir = dx < 0 ? "left" : dx > 0 ? "right" : dy < 0 ? "up" : "down";
+        announcer.announce(`Panned ${dir}`);
+        return true;
+      },
+    });
+  }
   function clearActive() {
     setHover(undefined);
     props.onActiveDayChange?.(null);
@@ -205,6 +259,7 @@ export function IsometricHeatmap(props: IsometricHeatmapProps) {
       class={["st-isometric-heatmap", props.class]}
       data-tone={props.tone ?? "success"}
       onPointerDown={drag}
+      onKeyDown={handleContainerKeyDown}
       onClick={(event) => event.stopPropagation()}
       onPointerLeave={clearActive}
       onFocusOut={clearActive}
@@ -286,27 +341,50 @@ export function IsometricHeatmap(props: IsometricHeatmapProps) {
         </svg>
       </div>
       <div class="st-iso-controls">
-        <button
-          type="button"
-          aria-label={props.zoomOutLabel ?? "Zoom out"}
-          onClick={() => zoom(1 / 1.25)}
-        >
-          −
-        </button>
-        <button
-          type="button"
-          aria-label={props.resetViewLabel ?? "Reset view"}
-          onClick={() => setCamera(initial)}
-        >
-          ↺
-        </button>
-        <button
-          type="button"
-          aria-label={props.zoomInLabel ?? "Zoom in"}
-          onClick={() => zoom(1.25)}
-        >
-          +
-        </button>
+        <StepDirectionalPad
+          floating={false}
+          ariaLabel="3D camera controls"
+          modes={[
+            { value: "orbit", label: "Orbit", ariaLabel: "Orbit camera mode" },
+            { value: "pan", label: "Pan", ariaLabel: "Pan camera mode" },
+          ]}
+          activeMode={controlMode()}
+          onModeChange={(mode) => {
+            const next = mode === "pan" ? "pan" : "orbit";
+            setControlMode(next);
+            announcer.announce(next === "orbit" ? "Orbit mode" : "Pan mode");
+          }}
+          upLabel={controlMode() === "orbit" ? "Orbit up" : "Pan up"}
+          downLabel={controlMode() === "orbit" ? "Orbit down" : "Pan down"}
+          leftLabel={controlMode() === "orbit" ? "Orbit left" : "Pan left"}
+          rightLabel={controlMode() === "orbit" ? "Orbit right" : "Pan right"}
+          resetLabel={props.resetViewLabel ?? "Reset view"}
+          zoomInLabel={props.zoomInLabel ?? "Zoom in"}
+          zoomOutLabel={props.zoomOutLabel ?? "Zoom out"}
+          onStep={(dx, dy) => {
+            const dir = dx < 0 ? "left" : dx > 0 ? "right" : dy < 0 ? "up" : "down";
+            if (controlMode() === "orbit") {
+              orbitBy(dx * 0.18, dy * 0.12);
+              announcer.announce(`Orbited ${dir}`);
+            } else {
+              panBy(dx * 24, dy * 24);
+              announcer.announce(`Panned ${dir}`);
+            }
+          }}
+          onReset={() => {
+            resetCamera();
+            announcer.announce("View reset");
+          }}
+          onZoomIn={() => {
+            zoom(1.25);
+            announcer.announce(`Zoom ${Math.round(camera().zoom * 100)}%`);
+          }}
+          onZoomOut={() => {
+            zoom(1 / 1.25);
+            announcer.announce(`Zoom ${Math.round(camera().zoom * 100)}%`);
+          }}
+        />
+        <StepLiveRegion message={announcer.message()} />
       </div>
     </div>
   );
