@@ -478,7 +478,7 @@
     justify-content: center;
     gap: 0.625rem;
     padding: 1rem;
-    border: 1px dashed var(--st-border);
+    border: 1px dashed var(--st-control-border);
     border-radius: var(--st-panel-radius);
     background-color: color-mix(in oklab, var(--st-surface-subtle) 65%, transparent);
     color: var(--st-foreground);

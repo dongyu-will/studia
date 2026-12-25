@@ -66,6 +66,18 @@
     }
   }
 
+  @media (prefers-contrast: more) {
+    [data-material="glass"] {
+      --st-mobile-surface-bg: var(--st-mobile-glass-solid);
+      --st-mobile-surface-panel-bg: var(--st-mobile-glass-solid);
+      --st-mobile-surface-shadow: var(--st-popover-shadow);
+      --st-mobile-surface-backdrop: none;
+      --st-mobile-surface-pressed: none;
+      --st-mobile-disabled-opacity: 1;
+      --st-mobile-disabled-icon-opacity: 0.45;
+    }
+  }
+
   .st-mobile-glass::before {
     border: 0;
     background: var(--st-mobile-surface-bg, var(--st-mobile-glass-solid));

@@ -166,7 +166,7 @@ export function ImageLightbox(props: ImageLightboxProps) {
               </span>
             </Show>
             <Show when={currentImage()?.width && currentImage()?.height}>
-              <span class="hidden shrink-0 text-xs text-white/45 tabular-nums sm:inline">
+              <span class="hidden shrink-0 text-xs text-white/65 tabular-nums sm:inline">
                 {currentImage()!.width} × {currentImage()!.height}
               </span>
             </Show>
@@ -303,7 +303,7 @@ export function ImageLightbox(props: ImageLightboxProps) {
                     aria-label={
                       props.labels?.slideAriaLabel?.(idx(), totalCount()) ?? `Slide ${idx() + 1}`
                     }
-                    class="h-1.5 w-4 cursor-pointer rounded-full bg-white/25 transition-colors data-current:bg-white/95!"
+                    class="h-1.5 w-4 cursor-pointer rounded-full bg-white/50 transition-colors data-current:bg-white/95!"
                   />
                 )}
               </For>

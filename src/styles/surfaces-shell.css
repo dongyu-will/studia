@@ -981,7 +981,7 @@
     display: flex;
     align-items: center;
     height: 2rem;
-    border: 1px solid var(--st-separator);
+    border: 1px solid var(--st-control-border);
     border-radius: var(--st-capsule-radius);
     background-color: color-mix(in oklab, var(--st-surface) 82%, transparent);
     box-shadow: none;

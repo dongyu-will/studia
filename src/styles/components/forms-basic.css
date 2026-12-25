@@ -311,7 +311,7 @@
     height: 100%;
     border-radius: var(--st-capsule-radius);
     background-color: var(--st-switch-thumb);
-    border: 1px solid var(--st-border);
+    border: 1px solid var(--st-control-border);
     box-shadow: var(--st-switch-thumb-shadow);
     transform: scale(1);
     transition:
