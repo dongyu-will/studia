@@ -150,13 +150,13 @@ describe("first-screen data card pure helpers", () => {
     expect(computeHeatmapLevel(15, 20)).toBe(3);
     expect(computeHeatmapLevel(20, 20)).toBe(4);
     expect(ACTIVITY_HEATMAP_LAYOUTS).toEqual(["1x1", "1x2", "2x1", "2x2", "3x2"]);
-    expect(computeActivityHeatmapCellLayout(512, 72, 7, 12)).toEqual({ cellPx: 8, gapPx: 2 });
+    expect(computeActivityHeatmapCellLayout(512, 72, 7, 12)).toEqual({ cellPx: 24, gapPx: 4 });
     expect(computeActivityHeatmapCellLayout(512, 206, 7, 12)).toEqual({ cellPx: 26, gapPx: 4 });
-    expect(computeActivityHeatmapCellLayout(237, 206, 7, 12)).toEqual({ cellPx: 17, gapPx: 3 });
-    expect(computeActivityHeatmapCellLayout(512, 206, 7, 26)).toEqual({ cellPx: 16, gapPx: 3 });
-    expect(computeActivityHeatmapCellLayout(512, 340, 7, 26)).toEqual({ cellPx: 16, gapPx: 3 });
+    expect(computeActivityHeatmapCellLayout(237, 206, 7, 12)).toEqual({ cellPx: 24, gapPx: 4 });
+    expect(computeActivityHeatmapCellLayout(512, 206, 7, 26)).toEqual({ cellPx: 24, gapPx: 4 });
+    expect(computeActivityHeatmapCellLayout(512, 340, 7, 26)).toEqual({ cellPx: 24, gapPx: 4 });
     expect(computeActivityHeatmapCellLayout(512, 340, 7, 16)).toEqual({ cellPx: 28, gapPx: 4 });
-    expect(computeActivityHeatmapCellLayout(0, 0, 7, 12)).toEqual({ cellPx: 12, gapPx: 3 });
+    expect(computeActivityHeatmapCellLayout(0, 0, 7, 12)).toEqual({ cellPx: 24, gapPx: 4 });
     expect(computeActivityHeatmapColumnCapacity(512, 8, 2)).toBe(51);
     expect(computeActivityHeatmapColumnCapacity(237, 8, 2)).toBe(23);
     expect(computeActivityHeatmapColumnCapacity(512, 26, 4)).toBe(17);
@@ -169,40 +169,40 @@ describe("first-screen data card pure helpers", () => {
     expect(computeActivityHeatmapBandCapacity(206, 7, 8, 2, 8)).toBe(2);
     expect(computeActivityHeatmapBandCapacity(340, 7, 8, 2, 8)).toBe(4);
     expect(computeAdaptiveActivityHeatmapGrid(237, 72)).toEqual({
-      rows: 4,
-      cols: 14,
-      cellPx: 14,
-      gapPx: 3,
+      rows: 2,
+      cols: 8,
+      cellPx: 26,
+      gapPx: 4,
     });
     expect(computeAdaptiveActivityHeatmapGrid(512, 72)).toEqual({
-      rows: 4,
-      cols: 30,
-      cellPx: 14,
-      gapPx: 3,
+      rows: 2,
+      cols: 18,
+      cellPx: 24,
+      gapPx: 4,
     });
     expect(computeAdaptiveActivityHeatmapGrid(237, 206)).toEqual({
-      rows: 12,
-      cols: 14,
-      cellPx: 14,
-      gapPx: 3,
+      rows: 7,
+      cols: 8,
+      cellPx: 26,
+      gapPx: 4,
     });
     expect(computeAdaptiveActivityHeatmapGrid(512, 206)).toEqual({
-      rows: 12,
-      cols: 30,
-      cellPx: 14,
-      gapPx: 3,
+      rows: 7,
+      cols: 18,
+      cellPx: 24,
+      gapPx: 4,
     });
     expect(computeAdaptiveActivityHeatmapGrid(512, 340)).toEqual({
-      rows: 20,
-      cols: 30,
-      cellPx: 14,
-      gapPx: 3,
+      rows: 12,
+      cols: 18,
+      cellPx: 24,
+      gapPx: 4,
     });
     expect(computeAdaptiveActivityHeatmapGrid(0, 0)).toEqual({
       rows: 7,
       cols: 1,
-      cellPx: 14,
-      gapPx: 3,
+      cellPx: 24,
+      gapPx: 4,
     });
     expect(computePomodoroCardMetrics(0, 0)).toEqual({
       mode: "inline",
@@ -558,8 +558,8 @@ describe("first-screen data card SSR across desktop & mobile", () => {
       ));
       expect(heatmapHtml).toContain('data-slot="activity-heatmap-card"');
       expect(heatmapHtml).toContain('data-layout="1x2"');
-      expect(heatmapHtml).toContain("grid-template-rows:repeat(7, 12px)");
-      expect(heatmapHtml).toContain("grid-template-columns:repeat(1, 12px)");
+      expect(heatmapHtml).toContain("grid-template-rows:repeat(7, 24px)");
+      expect(heatmapHtml).toContain("grid-template-columns:repeat(1, 24px)");
       expect(heatmapHtml).toContain('role="grid"');
       expect(heatmapHtml).toContain('role="row"');
 
@@ -573,9 +573,9 @@ describe("first-screen data card SSR across desktop & mobile", () => {
           ]}
         />
       ));
-      expect(fixedHtml).toContain("grid-template-rows:repeat(7, 10px)");
-      expect(fixedHtml).toContain("grid-template-columns:repeat(1, 10px)");
-      expect(fixedHtml).toContain("gap:3px");
+      expect(fixedHtml).toContain("grid-template-rows:repeat(7, 24px)");
+      expect(fixedHtml).toContain("grid-template-columns:repeat(1, 24px)");
+      expect(fixedHtml).toContain("gap:4px");
       expect(heatmapHtml).toContain('role="gridcell"');
       expect(heatmapHtml).toContain("14d streak");
       expect(heatmapHtml).toContain("st-heatmap-legend-dot");

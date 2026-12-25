@@ -470,4 +470,42 @@ describe("extracted stylesheet architecture & token integrity", () => {
       /@media \(forced-colors: active\)\s*\{[\s\S]*?\.st-select-item:is\(\[data-highlighted\],\s*:focus-visible\)\s*\{\s*outline-color:\s*Highlight;/,
     );
   });
+
+  it("enforces 24px minimum desktop hit targets while preserving mobile and coarse-pointer overrides", () => {
+    const tokensCss = readStyle("tokens.css");
+    const formsCss = readStyle("components/forms-basic.css");
+    const navCss = readStyle("components/surfaces-nav.css");
+    const cardsCss = readStyle("cards.css");
+
+    expect(tokensCss).toMatch(
+      /--st-switch-width:\s*38px;\s*--st-switch-height:\s*24px;\s*--st-switch-thumb-width:\s*18px;\s*--st-switch-thumb-height:\s*18px;\s*--st-switch-pad:\s*3px;/,
+    );
+    expect(tokensCss).toMatch(
+      /\[data-platform="mobile"\][\s\S]*?--st-switch-height:\s*28px;[\s\S]*?--st-switch-pad:\s*2px;/,
+    );
+
+    expect(formsCss).toMatch(
+      /\.st-input-clear\s*\{[^}]*min-width:\s*1\.5rem;[^}]*min-height:\s*1\.5rem;/,
+    );
+    expect(formsCss).toMatch(
+      /\.st-slider-thumb\s*\{[^}]*display:\s*inline-flex;[^}]*align-items:\s*center;[^}]*justify-content:\s*center;[^}]*width:\s*max\(1\.5rem,\s*var\(--st-slider-thumb-width\)\);[^}]*height:\s*max\(1\.5rem,\s*var\(--st-slider-thumb-height\)\);[^}]*min-width:\s*1\.5rem;[^}]*min-height:\s*1\.5rem;/,
+    );
+    expect(formsCss).toMatch(
+      /\.st-slider-thumb-lens\s*\{[^}]*width:\s*var\(--st-slider-thumb-width\);[^}]*height:\s*var\(--st-slider-thumb-height\);/,
+    );
+
+    expect(navCss).toMatch(
+      /\.st-split-pane-handle\[data-slot="resizable-handle"\]::before\s*\{[^}]*inset:\s*0 -0\.375rem;/,
+    );
+    expect(navCss).toMatch(
+      /\.st-split-pane-handle\[data-slot="resizable-handle"\]\[data-orientation="vertical"\]::before\s*\{[^}]*inset:\s*-0\.375rem 0;/,
+    );
+    expect(navCss).toMatch(
+      /@media \(pointer: coarse\)\s*\{[\s\S]*?inset:\s*0 -0\.5rem;[\s\S]*?inset:\s*-0\.5rem 0;/,
+    );
+
+    expect(cardsCss).toMatch(
+      /\.st-heatmap-cell\s*\{[^}]*min-width:\s*1\.5rem;[^}]*min-height:\s*1\.5rem;/,
+    );
+  });
 });
