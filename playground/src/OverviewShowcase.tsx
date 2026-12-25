@@ -10,7 +10,9 @@ import {
 } from "studia-ui";
 import { PgBadge, PgStatusDot } from "./PlaygroundPrimitives";
 import { MetricCard, ProgressBreakdownCard } from "studia-ui/cards";
+import "studia-ui/cards.css";
 import { AiIcon, CalendarIcon, StudyHistoryIcon, TargetIcon } from "studia-ui/icons";
+import "studia-ui/icons-motion.css";
 import {
   CATALOG_CATEGORIES,
   firstComponentSelection,

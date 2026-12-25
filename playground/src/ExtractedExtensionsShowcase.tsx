@@ -31,6 +31,7 @@ import {
   MobileSheet,
   MobileSubpage,
 } from "studia-ui/mobile";
+import "studia-ui/mobile.css";
 import { VirtualList, type VirtualListController } from "studia-ui/virtual-list";
 import { t } from "./language";
 

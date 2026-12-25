@@ -8,7 +8,7 @@ import {
   CommandItemText,
   CommandList,
 } from "@ui-sdk/solid/command";
-import { For, onCleanup } from "solid-js";
+import { For } from "solid-js";
 import { Dialog, DialogBackdrop, DialogContent, DialogTitle } from "studia-ui";
 import {
   CATALOG_CATEGORIES,
@@ -16,6 +16,7 @@ import {
   type CatalogSelection,
   type DocSectionId,
 } from "./CatalogDirectory";
+import "./CommandPalette.css";
 import { t } from "./language";
 
 export interface CommandPaletteProps {
@@ -25,17 +26,6 @@ export interface CommandPaletteProps {
 }
 
 export function CommandPalette(props: CommandPaletteProps) {
-  if (typeof window !== "undefined") {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
-        event.preventDefault();
-        props.onOpenChange(!props.open);
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    onCleanup(() => window.removeEventListener("keydown", handleKeyDown));
-  }
-
   function handleAction(value: string) {
     if (value === "__overview__") {
       props.onSelect({ kind: "overview" });
