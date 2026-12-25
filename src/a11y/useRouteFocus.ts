@@ -67,11 +67,16 @@ export function useRouteFocus(
   const preventScroll = options?.preventScroll ?? true;
 
   let pendingFrame: number | undefined;
+  let stopListeningFocus: (() => void) | undefined;
 
   const cancelPending = () => {
     if (pendingFrame !== undefined && typeof window !== "undefined") {
       window.cancelAnimationFrame(pendingFrame);
       pendingFrame = undefined;
+    }
+    if (stopListeningFocus) {
+      stopListeningFocus();
+      stopListeningFocus = undefined;
     }
   };
 
@@ -100,8 +105,19 @@ export function useRouteFocus(
         }
         if (typeof window === "undefined") return;
         cancelPending();
+        if (typeof document !== "undefined") {
+          const onFocusIn = () => {
+            cancelPending();
+          };
+          document.addEventListener("focusin", onFocusIn, true);
+          stopListeningFocus = () => document.removeEventListener("focusin", onFocusIn, true);
+        }
         pendingFrame = window.requestAnimationFrame(() => {
           pendingFrame = undefined;
+          if (stopListeningFocus) {
+            stopListeningFocus();
+            stopListeningFocus = undefined;
+          }
           focusTarget();
         });
       },

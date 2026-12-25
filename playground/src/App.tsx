@@ -268,7 +268,7 @@ export function App() {
         window.location.hash = targetHash;
       }
       if (next.kind === "docs" && next.activeSectionId) {
-        scrollToDocSection(next.activeSectionId);
+        scrollToDocSection(next.activeSectionId, { focus: false });
       } else {
         window.scrollTo({ top: 0 });
       }
@@ -280,7 +280,7 @@ export function App() {
       const parsed = parseHashToSelection(window.location.hash);
       setSelection(parsed);
       if (parsed.kind === "docs" && parsed.activeSectionId) {
-        scrollToDocSection(parsed.activeSectionId);
+        scrollToDocSection(parsed.activeSectionId, { focus: false });
       } else {
         window.scrollTo({ top: 0 });
       }

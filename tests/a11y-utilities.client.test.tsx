@@ -156,6 +156,38 @@ describe("standalone a11y utilities", () => {
     expect(heading?.getAttribute("tabindex")).toBe("-1");
   });
 
+  it("useRouteFocus cancels pending focus transfer if another element receives focus before the frame runs", async () => {
+    const [route, setRoute] = createSignal("overview");
+    const host = mount(() => {
+      useRouteFocus(route, {
+        resolveTarget: () => (route() === "docs" ? "#doc-install-heading" : "#main-content"),
+      });
+      return (
+        <StudiaProvider>
+          <button id="user-target" type="button">
+            User target
+          </button>
+          <main id="main-content">
+            <h2 id="doc-install-heading">Install</h2>
+          </main>
+        </StudiaProvider>
+      );
+    });
+
+    const userTarget = host.querySelector<HTMLButtonElement>("#user-target");
+    expect(userTarget).not.toBeNull();
+
+    setRoute("docs");
+    flush();
+
+    userTarget?.focus();
+    expect(document.activeElement).toBe(userTarget);
+
+    await new Promise((resolve) => requestAnimationFrame(() => resolve(undefined)));
+
+    expect(document.activeElement).toBe(userTarget);
+  });
+
   it("MobileSheet forwards initialFocus prop to SheetContent and defaults to content", async () => {
     let customInput: HTMLInputElement | undefined;
     const [open, setOpen] = createSignal(true);
