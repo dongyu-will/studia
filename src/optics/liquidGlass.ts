@@ -2,8 +2,11 @@ import { createEffect, createMemo, createSignal, type Accessor } from "solid-js"
 import { composeRefs } from "../internal/compose";
 import { useOptionalStudia } from "../provider/StudiaProvider";
 import { acquireLiquidGlassFilter } from "./filterPool";
+import { quantizeGlassDimension } from "./refraction";
 
 export { composeRefs };
+
+const RESIZE_DEBOUNCE_MS = 120;
 
 export interface LiquidGlassDirectiveOptions {
   enabled?: boolean;
@@ -20,8 +23,7 @@ export interface LiquidGlassDirectiveOptions {
   specular?: number;
 }
 
-function updatePointerCoords(el: HTMLElement, clientX: number, clientY: number) {
-  const rect = el.getBoundingClientRect();
+function updatePointerCoords(el: HTMLElement, rect: DOMRect, clientX: number, clientY: number) {
   if (rect.width <= 0 || rect.height <= 0) return;
   const px = Math.min(100, Math.max(0, ((clientX - rect.left) / rect.width) * 100));
   const py = Math.min(100, Math.max(0, ((clientY - rect.top) / rect.height) * 100));
@@ -65,6 +67,7 @@ export function createLiquidGlassRef(
   });
   const activeHost = createMemo(() => (readOpts().enabled === false ? undefined : hostEl()));
   const [box, setBox] = createSignal<{ el: HTMLElement; w: number; h: number } | null>(null);
+  let invalidatePointerRect: (() => void) | null = null;
 
   createEffect(
     () => activeHost(),
@@ -76,19 +79,37 @@ export function createLiquidGlassRef(
 
       const updateRect = () => {
         const rect = el.getBoundingClientRect();
-        const w = Math.round(rect.width);
-        const h = Math.round(rect.height);
+        const rawW = Math.round(rect.width);
+        const rawH = Math.round(rect.height);
         setBox((prev) => {
-          if (w < 8 || h < 8) return null;
+          if (rawW < 8 || rawH < 8) return null;
+          const w = quantizeGlassDimension(rawW);
+          const h = quantizeGlassDimension(rawH);
           return prev?.el === el && prev.w === w && prev.h === h ? prev : { el, w, h };
         });
       };
 
       updateRect();
       if (typeof ResizeObserver === "undefined") return;
-      const ro = new ResizeObserver(updateRect);
+      let resizeTimer: ReturnType<typeof setTimeout> | undefined;
+      const ro = new ResizeObserver(() => {
+        invalidatePointerRect?.();
+        if (resizeTimer !== undefined) {
+          clearTimeout(resizeTimer);
+        }
+        resizeTimer = setTimeout(() => {
+          resizeTimer = undefined;
+          updateRect();
+        }, RESIZE_DEBOUNCE_MS);
+      });
       ro.observe(el);
-      return () => ro.disconnect();
+      return () => {
+        if (resizeTimer !== undefined) {
+          clearTimeout(resizeTimer);
+          resizeTimer = undefined;
+        }
+        ro.disconnect();
+      };
     },
   );
 
@@ -159,31 +180,64 @@ export function createLiquidGlassRef(
         el.classList.add("st-interactive");
       }
 
+      let cachedRect: DOMRect | null = null;
+      const invalidateRect = () => {
+        cachedRect = null;
+      };
+      const readRect = (): DOMRect => {
+        if (!cachedRect) {
+          cachedRect = el.getBoundingClientRect();
+        }
+        return cachedRect;
+      };
+      invalidatePointerRect = invalidateRect;
+
+      const onEnter = () => {
+        cachedRect = el.getBoundingClientRect();
+      };
       const onDown = (e: PointerEvent) => {
-        updatePointerCoords(el, e.clientX, e.clientY);
+        cachedRect = el.getBoundingClientRect();
+        updatePointerCoords(el, cachedRect, e.clientX, e.clientY);
         el.setAttribute("data-st-pressed", "true");
       };
       const onMove = (e: PointerEvent) => {
         if (e.buttons > 0 || e.pointerType === "mouse") {
-          updatePointerCoords(el, e.clientX, e.clientY);
+          updatePointerCoords(el, readRect(), e.clientX, e.clientY);
         }
       };
       const onRelease = () => {
         el.removeAttribute("data-st-pressed");
       };
+      const onLeave = () => {
+        onRelease();
+        invalidateRect();
+      };
 
+      el.addEventListener("pointerenter", onEnter, { passive: true });
       el.addEventListener("pointerdown", onDown, { passive: true });
       el.addEventListener("pointermove", onMove, { passive: true });
       el.addEventListener("pointerup", onRelease, { passive: true });
       el.addEventListener("pointercancel", onRelease, { passive: true });
-      el.addEventListener("pointerleave", onRelease, { passive: true });
+      el.addEventListener("pointerleave", onLeave, { passive: true });
+      if (typeof window !== "undefined") {
+        window.addEventListener("resize", invalidateRect, { passive: true });
+        window.addEventListener("scroll", invalidateRect, { passive: true, capture: true });
+      }
 
       return () => {
+        if (invalidatePointerRect === invalidateRect) {
+          invalidatePointerRect = null;
+        }
+        el.removeEventListener("pointerenter", onEnter);
         el.removeEventListener("pointerdown", onDown);
         el.removeEventListener("pointermove", onMove);
         el.removeEventListener("pointerup", onRelease);
         el.removeEventListener("pointercancel", onRelease);
-        el.removeEventListener("pointerleave", onRelease);
+        el.removeEventListener("pointerleave", onLeave);
+        if (typeof window !== "undefined") {
+          window.removeEventListener("resize", invalidateRect);
+          window.removeEventListener("scroll", invalidateRect, { capture: true });
+        }
         el.removeAttribute("data-st-pressed");
         el.style.removeProperty("--st-px");
         el.style.removeProperty("--st-py");
