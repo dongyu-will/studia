@@ -451,18 +451,6 @@ export function TrendCard(props: TrendCardProps) {
     props.onCardClick();
   }
 
-  function handleCardKeyDown(
-    event: KeyboardEvent & { currentTarget: HTMLElement; target: Element },
-  ) {
-    callEventHandler(rest.onKeyDown, event);
-    if (!props.onCardClick || event.defaultPrevented) return;
-    if (event.target !== event.currentTarget) return;
-    if (event.key === "Enter" || event.key === " ") {
-      event.preventDefault();
-      props.onCardClick();
-    }
-  }
-
   const titleInner = () => (
     <>
       <Show when={props.icon !== undefined}>
@@ -485,7 +473,6 @@ export function TrendCard(props: TrendCardProps) {
       data-tone={tone()}
       data-interactive={isInteractive() ? "true" : undefined}
       onClick={handleCardClick}
-      onKeyDown={handleCardKeyDown}
       class={[
         "@container/st-card st-home-card justify-between gap-1.5",
         surfaceMode() === "card" ? "st-surface" : "",

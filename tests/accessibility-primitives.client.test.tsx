@@ -99,6 +99,50 @@ describe("shared primitive keyboard & ARIA hardening", () => {
     }
   });
 
+  it("TruncatedTextTooltip mounts child components only once and re-measures on child DOM mutations", async () => {
+    let mountCount = 0;
+    let overflowWidth = 240;
+
+    function ChildLabel(props: { text: string }) {
+      mountCount += 1;
+      return <span data-child-label="">{props.text}</span>;
+    }
+
+    const [label, setLabel] = createSignal("Initial very long truncated label");
+    const [childText, setChildText] = createSignal("Initial very long truncated label");
+
+    const host = mount(() => (
+      <TruncatedTextTooltip as="div" label={label()} class="truncate">
+        <ChildLabel text={childText()} />
+      </TruncatedTextTooltip>
+    ));
+    flush();
+
+    expect(mountCount).toBe(1);
+
+    const trigger = host.querySelector<HTMLElement>("div.truncate")!;
+    Object.defineProperty(trigger, "clientWidth", { configurable: true, get: () => 120 });
+    Object.defineProperty(trigger, "scrollWidth", {
+      configurable: true,
+      get: () => overflowWidth,
+    });
+
+    // Updating label triggers the effect without remounting ChildLabel.
+    setLabel("Updated very long truncated label");
+    flush();
+    expect(mountCount).toBe(1);
+    expect(trigger.getAttribute("tabindex")).toBe("0");
+
+    // Mutating child DOM text triggers MutationObserver to re-measure overflow without remounting.
+    overflowWidth = 80;
+    setChildText("Short");
+    flush();
+    await Promise.resolve();
+    flush();
+    expect(mountCount).toBe(1);
+    expect(trigger.getAttribute("tabindex")).toBeNull();
+  });
+
   it("InlineEditableText exposes role=button in default mode and starts editing on Enter, Space, and F2", () => {
     const onCommit = vi.fn();
     const host = mount(() => (
@@ -192,6 +236,7 @@ describe("shared primitive keyboard & ARIA hardening", () => {
 
   it("TrendCard supports keyboard point inspection for line and bar charts without nested-interactive conflicts", () => {
     const onCardClick = vi.fn();
+    const onSectionKeyDown = vi.fn();
     const points = [
       { label: "12-18", value: 10 },
       { label: "12-19", value: 22 },
@@ -206,6 +251,7 @@ describe("shared primitive keyboard & ARIA hardening", () => {
           value={35}
           points={points}
           onCardClick={onCardClick}
+          onKeyDown={onSectionKeyDown}
           cardClickAriaLabel="Open bar settings"
           formatPointValue={(pt) => `${pt.label}: ${pt.value} Qs`}
         />
@@ -262,6 +308,11 @@ describe("shared primitive keyboard & ARIA hardening", () => {
     expect(barLive.textContent).toBe("12-20: 35 Qs");
 
     // Keyboard chart navigation never triggers onCardClick.
+    expect(onCardClick).not.toHaveBeenCalled();
+
+    // Caller onKeyDown is forwarded directly to <section> without spurious card activation.
+    barCard.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+    expect(onSectionKeyDown).toHaveBeenCalledTimes(1);
     expect(onCardClick).not.toHaveBeenCalled();
 
     // Clicking the title trigger activates onCardClick once.

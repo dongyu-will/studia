@@ -443,13 +443,30 @@ export function TruncatedTextTooltip(props: {
   };
 
   createEffect(
-    () => [textEl(), props.label, props.children] as const,
+    () => [textEl(), props.label] as const,
     ([el]) => {
       measureOverflow(el);
-      if (!el || typeof ResizeObserver === "undefined") return;
-      const observer = new ResizeObserver(() => measureOverflow(el));
-      observer.observe(el);
-      return () => observer.disconnect();
+      if (!el) return;
+
+      const cleanups: Array<() => void> = [];
+      if (typeof ResizeObserver !== "undefined") {
+        const resizeObserver = new ResizeObserver(() => measureOverflow(el));
+        resizeObserver.observe(el);
+        cleanups.push(() => resizeObserver.disconnect());
+      }
+      if (typeof MutationObserver !== "undefined") {
+        const mutationObserver = new MutationObserver(() => measureOverflow(el));
+        mutationObserver.observe(el, {
+          characterData: true,
+          childList: true,
+          subtree: true,
+        });
+        cleanups.push(() => mutationObserver.disconnect());
+      }
+
+      return () => {
+        for (const cleanup of cleanups) cleanup();
+      };
     },
   );
 
