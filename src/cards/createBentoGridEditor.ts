@@ -554,6 +554,44 @@ export function createBentoGridEditor<TWidgetId extends string = string>(
     return commit(reorderBentoItem(options.items(), instanceId, dir, gridConfig));
   }
 
+  function resolveResizeTarget(
+    instanceId: string,
+    dw: number,
+    dh: number,
+  ): { colSpan: number; rowSpan: number } | null {
+    const current = options.items();
+    const originItem = current.find((item) => item.instanceId === instanceId);
+    if (!originItem) return null;
+    const clamped = clampBentoResizeToFreeSpace(
+      current,
+      originItem,
+      originItem.colSpan + dw,
+      originItem.rowSpan + dh,
+      gridConfig,
+    );
+    if (clamped.colSpan === originItem.colSpan && clamped.rowSpan === originItem.rowSpan) {
+      return null;
+    }
+    return clamped;
+  }
+
+  function canResizeWidget(instanceId: string, dw: number, dh: number): boolean {
+    return resolveResizeTarget(instanceId, dw, dh) !== null;
+  }
+
+  function resizeWidget(instanceId: string, dw: number, dh: number): boolean {
+    const clamped = resolveResizeTarget(instanceId, dw, dh);
+    if (!clamped) return false;
+    const next = options
+      .items()
+      .map((item) =>
+        item.instanceId === instanceId
+          ? { ...item, colSpan: clamped.colSpan, rowSpan: clamped.rowSpan }
+          : item,
+      );
+    return commit(next);
+  }
+
   return {
     items: options.items,
     widgets: options.widgets,
@@ -580,6 +618,8 @@ export function createBentoGridEditor<TWidgetId extends string = string>(
     removeWidget,
     nudgeWidget,
     reorderWidget,
+    canResizeWidget,
+    resizeWidget,
     enterEditMode,
     toggleEditMode,
     focusSelectedCard,

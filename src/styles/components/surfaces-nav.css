@@ -449,6 +449,12 @@
     display: none !important;
   }
 
+  .st-split-pane-steppers {
+    position: absolute;
+    z-index: 2;
+    cursor: default;
+  }
+
   /* FileDropzone */
   .st-file-dropzone-root[data-slot="file-input"] {
     display: flex;

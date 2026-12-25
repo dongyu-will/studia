@@ -428,30 +428,12 @@
     overflow: hidden;
   }
   .st-iso-controls {
-    flex-direction: column;
-    max-height: 100%;
     display: flex;
-    border-radius: var(--st-capsule-radius);
-    background: var(--st-surface);
-    color: var(--st-muted);
-  }
-  .st-iso-controls button {
-    min-width: 26px;
-    min-height: 24px;
-    height: 28px;
-    cursor: pointer;
-    font-size: 14px;
-    border-radius: 50%;
-  }
-  .st-iso-controls button:focus-visible {
-    outline-offset: -2px;
-    outline: 2px solid var(--st-accent);
-  }
-  @media (pointer: coarse) {
-    .st-iso-controls button {
-      min-width: 34px;
-      height: 36px;
-    }
+    flex-direction: column;
+    justify-content: center;
+    align-self: center;
+    flex-shrink: 0;
+    max-height: 100%;
   }
 
   .st-heatmap-cell {

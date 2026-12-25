@@ -10,7 +10,13 @@ import {
   type ViewportReason,
 } from "@ui-sdk/core";
 import { usePart, usePrimitive, type PartProps } from "@ui-sdk/solid/primitive";
-import { createEffect, createSignal, merge, omit, onSettled } from "solid-js";
+import { createEffect, createSignal, merge, omit, onSettled, Show } from "solid-js";
+import {
+  createStepAnnouncer,
+  handleDirectionalKeyStep,
+  StepDirectionalPad,
+  StepLiveRegion,
+} from "../StepControls";
 
 export type { CanvasRect, Viewport, ViewportReason };
 
@@ -103,6 +109,7 @@ export interface GraphCanvasOptions {
   onResize?: (size: { width: number; height: number }) => void;
   interactiveSelector?: string;
   formatZoomMessage?: (zoom: number) => string;
+  onStepAnnounce?: (message: string) => void;
 }
 
 export interface GraphCanvasState {
@@ -137,6 +144,7 @@ const graphCanvasPrimitive = definePrimitive({
     onResize: "callback",
     interactiveSelector: "string",
     formatZoomMessage: "callback",
+    onStepAnnounce: "callback",
   },
   state: (_options: GraphCanvasOptions): GraphCanvasState => ({
     viewport: { x: 0, y: 0, zoom: 1 },
@@ -181,6 +189,10 @@ const graphCanvasPrimitive = definePrimitive({
     const interactiveSelector = () =>
       context.options().interactiveSelector ?? DEFAULT_INTERACTIVE_SELECTOR;
 
+    const announceStep = (message: string) => {
+      context.options().onStepAnnounce?.(message);
+    };
+
     function fitReadable(options: ReadableFitOptions) {
       const surface = context.element("root");
       const plan = resolveReadableFitPlan({
@@ -205,12 +217,15 @@ const graphCanvasPrimitive = definePrimitive({
       centerOnRect,
       fitReadable,
       interactiveSelector,
+      announceStep,
     };
   },
   slots: (slot) => ({
     root: slot({
       attrs: () => ({
         tabindex: "0",
+        role: "region",
+        "aria-label": "Graph canvas",
         style: css({
           position: "relative",
           overflow: "clip",
@@ -238,6 +253,16 @@ const graphCanvasPrimitive = definePrimitive({
               return;
             }
           }
+          const handled = handleDirectionalKeyStep(event, {
+            onStep: (dx, dy, ev) => {
+              const step = ev.shiftKey ? 120 : 48;
+              api.viewport.panBy(-dx * step, -dy * step, { reason: "imperative", event: ev });
+              const dir = dx < 0 ? "left" : dx > 0 ? "right" : dy < 0 ? "up" : "down";
+              api.announceStep(`Panned ${dir}`);
+              return true;
+            },
+          });
+          if (handled) return;
           api.viewport.keydown(event);
         },
       },
@@ -289,9 +314,12 @@ export function GraphCanvas(
       children: JSX.Element;
       overlay?: JSX.Element;
       worldClass?: string;
+      showViewportControls?: boolean;
+      viewportControlsLabel?: string;
       onApiReady?: (api: GraphCanvasApi) => void;
     },
 ) {
+  const announcer = createStepAnnouncer();
   const handle = usePrimitive(graphCanvasPrimitive, () => ({
     minZoom: props.minZoom,
     maxZoom: props.maxZoom,
@@ -300,6 +328,10 @@ export function GraphCanvas(
     onDraggingChange: props.onDraggingChange,
     interactiveSelector: props.interactiveSelector,
     formatZoomMessage: props.formatZoomMessage,
+    onStepAnnounce: (msg: string) => {
+      announcer.announce(msg);
+      props.onStepAnnounce?.(msg);
+    },
   }));
 
   createEffect(
@@ -319,9 +351,12 @@ export function GraphCanvas(
     "onResize",
     "interactiveSelector",
     "formatZoomMessage",
+    "onStepAnnounce",
     "children",
     "overlay",
     "worldClass",
+    "showViewportControls",
+    "viewportControlsLabel",
     "onApiReady",
     "onPointerDown",
     "onPointerMove",
@@ -457,6 +492,55 @@ export function GraphCanvas(
             "div",
           )}
           {props.overlay}
+          <Show when={props.showViewportControls !== false}>
+            <StepDirectionalPad
+              data-viewport-control=""
+              ariaLabel={props.viewportControlsLabel ?? "Canvas viewport controls"}
+              upLabel="Pan up"
+              downLabel="Pan down"
+              leftLabel="Pan left"
+              rightLabel="Pan right"
+              resetLabel="Reset view"
+              zoomInLabel="Zoom in"
+              zoomOutLabel="Zoom out"
+              onStep={(dx, dy, event) => {
+                const step = event.shiftKey ? 120 : 48;
+                handle.api.viewport.panBy(-dx * step, -dy * step, {
+                  reason: "imperative",
+                  event,
+                });
+                const dir = dx < 0 ? "left" : dx > 0 ? "right" : dy < 0 ? "up" : "down";
+                announcer.announce(`Panned ${dir}`);
+              }}
+              onReset={(event) => {
+                handle.api.viewport.setViewport(
+                  { x: 0, y: 0, zoom: 1 },
+                  { reason: "imperative", event },
+                );
+                announcer.announce("View reset");
+              }}
+              onZoomIn={(event) => {
+                handle.api.viewport.zoomBy(1.2, undefined, { reason: "imperative", event });
+                const zoom = handle.api.viewport.get().zoom;
+                announcer.announce(
+                  props.formatZoomMessage
+                    ? props.formatZoomMessage(zoom)
+                    : defaultZoomMessage(zoom),
+                );
+              }}
+              onZoomOut={(event) => {
+                handle.api.viewport.zoomBy(1 / 1.2, undefined, { reason: "imperative", event });
+                const zoom = handle.api.viewport.get().zoom;
+                announcer.announce(
+                  props.formatZoomMessage
+                    ? props.formatZoomMessage(zoom)
+                    : defaultZoomMessage(zoom),
+                );
+              }}
+              class="absolute bottom-3 left-3 z-10"
+            />
+          </Show>
+          <StepLiveRegion message={announcer.message()} />
         </>
       );
     },

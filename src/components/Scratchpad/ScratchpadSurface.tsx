@@ -12,6 +12,12 @@ import {
 } from "solid-js";
 import { Button } from "../Button/Button";
 import {
+  createStepAnnouncer,
+  handleDirectionalKeyStep,
+  StepDirectionalPad,
+  StepLiveRegion,
+} from "../StepControls";
+import {
   createTouchGestureController,
   isStylusEraserPointer,
   shouldRejectPalmTouch,
@@ -60,6 +66,7 @@ import {
 type DrawMode = "idle" | "draw" | "erase-stroke" | "lasso-select" | "lasso-drag";
 
 export interface ScratchpadSurfaceApi {
+  panBy: (dx: number, dy: number) => void;
   zoomStep: (direction: 1 | -1) => void;
   resetViewport: () => void;
   getViewport: () => ScratchpadViewport;
@@ -106,6 +113,8 @@ export interface ScratchpadSurfaceProps {
   onResize?: (size: { width: number; height: number }) => void;
   apiRef?: (api: ScratchpadSurfaceApi) => void;
   formatZoomMessage?: (zoom: number) => string;
+  ariaLabel?: string;
+  showViewportControls?: boolean;
   emptyHint?: JSX.Element;
   renderSelectionAction?: (ctx: ScratchpadSelectionActionContext) => JSX.Element;
   children?: JSX.Element;
@@ -295,6 +304,12 @@ export function ScratchpadSurface(props: ScratchpadSurfaceProps) {
     return "";
   };
   const paperStyle = createMemo(() => computePaperBackgroundStyle(paper(), viewport()));
+
+  const announcer = createStepAnnouncer();
+
+  function handlePanBy(dx: number, dy: number) {
+    viewportApi().panBy(dx, dy, { reason: "imperative" });
+  }
 
   function handleResetViewport() {
     viewportApi().setViewport(DEFAULT_SCRATCHPAD_VIEWPORT, { reason: "imperative" });
@@ -1962,12 +1977,41 @@ export function ScratchpadSurface(props: ScratchpadSurfaceProps) {
   };
 
   const surfaceApi: ScratchpadSurfaceApi = {
+    panBy: handlePanBy,
     zoomStep: handleZoomStep,
     resetViewport: handleResetViewport,
     getViewport: viewport,
     getSize: canvasSize,
     clearSelection: () => clearSelection(),
   };
+
+  function handleContainerKeyDown(event: KeyboardEvent) {
+    if (event.target !== event.currentTarget || isEditableElement(event.target)) return;
+    handleDirectionalKeyStep(event, {
+      onStep: (dx, dy, ev) => {
+        const step = ev.shiftKey ? 120 : 48;
+        handlePanBy(-dx * step, -dy * step);
+        const dir = dx < 0 ? "left" : dx > 0 ? "right" : dy < 0 ? "up" : "down";
+        announcer.announce(`Panned ${dir}`);
+        return true;
+      },
+      onZoomIn: () => {
+        handleZoomStep(1);
+        announcer.announce(`Zoom ${Math.round(viewport().zoom * 100)}%`);
+        return true;
+      },
+      onZoomOut: () => {
+        handleZoomStep(-1);
+        announcer.announce(`Zoom ${Math.round(viewport().zoom * 100)}%`);
+        return true;
+      },
+      onReset: () => {
+        handleResetViewport();
+        announcer.announce("Viewport reset");
+        return true;
+      },
+    });
+  }
 
   createEffect(
     () => props.apiRef,
@@ -1981,6 +2025,10 @@ export function ScratchpadSurface(props: ScratchpadSurfaceProps) {
       ref={(el) => {
         containerEl = el;
       }}
+      tabindex={0}
+      role="region"
+      aria-label={props.ariaLabel ?? "Scratchpad canvas"}
+      onKeyDown={handleContainerKeyDown}
       class={["relative min-h-0 flex-1 overflow-hidden bg-st-surface", paperClass(), props.class]}
       style={paperStyle()}
     >
@@ -2064,6 +2112,40 @@ export function ScratchpadSurface(props: ScratchpadSurfaceProps) {
           </Show>
         )}
       </Show>
+
+      <Show when={props.showViewportControls !== false}>
+        <StepDirectionalPad
+          data-viewport-control=""
+          ariaLabel="Scratchpad viewport controls"
+          upLabel="Pan up"
+          downLabel="Pan down"
+          leftLabel="Pan left"
+          rightLabel="Pan right"
+          resetLabel="Reset viewport"
+          zoomInLabel="Zoom in"
+          zoomOutLabel="Zoom out"
+          onStep={(dx, dy, event) => {
+            const step = event.shiftKey ? 120 : 48;
+            handlePanBy(-dx * step, -dy * step);
+            const dir = dx < 0 ? "left" : dx > 0 ? "right" : dy < 0 ? "up" : "down";
+            announcer.announce(`Panned ${dir}`);
+          }}
+          onReset={() => {
+            handleResetViewport();
+            announcer.announce("Viewport reset");
+          }}
+          onZoomIn={() => {
+            handleZoomStep(1);
+            announcer.announce(`Zoom ${Math.round(viewport().zoom * 100)}%`);
+          }}
+          onZoomOut={() => {
+            handleZoomStep(-1);
+            announcer.announce(`Zoom ${Math.round(viewport().zoom * 100)}%`);
+          }}
+          class="absolute bottom-3 left-3 z-20"
+        />
+      </Show>
+      <StepLiveRegion message={announcer.message()} />
 
       {props.children}
     </div>
