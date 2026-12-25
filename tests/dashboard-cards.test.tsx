@@ -1,6 +1,15 @@
 import { renderToString } from "@solidjs/web";
 import { describe, expect, it } from "vitest";
 import {
+  buildIsometricBarGrid,
+  computeIsometricAngle,
+  computeIsometricBarFaces,
+  computeIsometricProjection,
+  computeIsometricQuadrant,
+  createFrameCoalescer,
+  orderIsometricBars,
+} from "../src/cards/IsometricHeatmap";
+import {
   ACTION_LIST_LAYOUTS,
   ActionListCard,
   ACTIVITY_HEATMAP_LAYOUTS,
@@ -999,5 +1008,244 @@ describe("Bento grid math, editor controller, and BentoWidgetDock SSR", () => {
     const editHtml = renderCanvas(true);
     expect(editHtml).toContain("data-edit-remove");
     expect(editHtml).toContain("data-edit-resize");
+  });
+});
+
+describe("IsometricHeatmap quadrant order, scalar faces, and rAF coalescing", () => {
+  it("orders bars back-to-front across all four yaw quadrants and reuses bar references", () => {
+    const matrix = buildActivityHeatmapMatrix(
+      [
+        { id: "c0r0", date: "2026-01-01", count: 0 },
+        { id: "c0r1", date: "2026-01-02", count: 4 },
+        { id: "c1r0", date: "2026-01-03", count: 9 },
+        { id: "c1r1", date: "2026-01-04", count: 16 },
+        { id: "c2r0", date: "2026-01-05", count: 25 },
+      ],
+      2,
+    );
+    const barGrid = buildIsometricBarGrid(matrix);
+    const baseOffset = computeIsometricAngle(0, matrix.cols);
+
+    // Choose yaw values placing total angle in each of the four 90-degree quadrants
+    // Q0: angle = pi/4 (sin > 0, cos > 0) -> col 0..2, row 0..1
+    // Q1: angle = -pi/4 (sin < 0, cos > 0) -> col 2..0, row 0..1
+    // Q2: angle = 3*pi/4 (sin > 0, cos < 0) -> col 0..2, row 1..0
+    // Q3: angle = -3*pi/4 (sin < 0, cos < 0) -> col 2..0, row 1..0
+    const cases = [
+      {
+        yaw: Math.PI / 4 - baseOffset,
+        quadrant: 0,
+        ids: ["c0r0", "c0r1", "c1r0", "c1r1", "c2r0"],
+      },
+      {
+        yaw: -Math.PI / 4 - baseOffset,
+        quadrant: 1,
+        ids: ["c2r0", "c1r0", "c1r1", "c0r0", "c0r1"],
+      },
+      {
+        yaw: (3 * Math.PI) / 4 - baseOffset,
+        quadrant: 2,
+        ids: ["c0r1", "c0r0", "c1r1", "c1r0", "c2r0"],
+      },
+      {
+        yaw: (-3 * Math.PI) / 4 - baseOffset,
+        quadrant: 3,
+        ids: ["c2r0", "c1r1", "c1r0", "c0r1", "c0r0"],
+      },
+    ];
+
+    const firstById = new Map(orderIsometricBars(barGrid, 0).map((item) => [item.cell.id, item]));
+    for (const tc of cases) {
+      const q = computeIsometricQuadrant(tc.yaw, matrix.cols);
+      expect(q).toBe(tc.quadrant);
+      const ordered = orderIsometricBars(barGrid, q);
+      expect(ordered.map((b) => b.cell.id)).toEqual(tc.ids);
+      // Every bar reuses the exact precomputed object reference
+      for (const bar of ordered) {
+        expect(bar).toBe(firstById.get(bar.cell.id));
+      }
+      // Within any column or row, depth is non-decreasing along traversal order
+      const proj = computeIsometricProjection(tc.yaw, 0.72, matrix.cols, matrix.rows);
+      for (let i = 0; i < ordered.length; i += 1) {
+        for (let j = i + 1; j < ordered.length; j += 1) {
+          const a = ordered[i].cell;
+          const b = ordered[j].cell;
+          if (a.col === b.col || a.row === b.row) {
+            const depthA = proj.sin * a.col + proj.cos * a.row;
+            const depthB = proj.sin * b.col + proj.cos * b.row;
+            expect(depthB).toBeGreaterThanOrEqual(depthA - 1e-12);
+          }
+        }
+      }
+    }
+
+    // Boundary angles where sin === 0 or cos === 0 align with dx/dy sign checks (< 0)
+    expect(computeIsometricQuadrant(-baseOffset, matrix.cols)).toBe(0);
+    expect(computeIsometricQuadrant(Math.PI - baseOffset, matrix.cols)).toBe(2);
+
+    // Empty days matrix produces an empty ordered list across all quadrants
+    const emptyGrid = buildIsometricBarGrid(buildActivityHeatmapMatrix([], 7));
+    for (let q = 0; q < 4; q += 1) {
+      expect(orderIsometricBars(emptyGrid, q)).toEqual([]);
+    }
+  });
+
+  it("keeps quadrant and bar ordering stable across pitch-only and same-quadrant yaw changes", () => {
+    const matrix = buildActivityHeatmapMatrix(
+      [
+        { id: "a", date: "2026-01-01", count: 2 },
+        { id: "b", date: "2026-01-02", count: 8 },
+        { id: "c", date: "2026-01-03", count: 5 },
+      ],
+      2,
+    );
+    const barGrid = buildIsometricBarGrid(matrix);
+    const initialQuadrant = computeIsometricQuadrant(0, matrix.cols);
+    const initialIds = orderIsometricBars(barGrid, initialQuadrant).map((b) => b.cell.id);
+
+    // Pitch-only updates change projection tilt/rise while quadrant depends solely on yaw & cols
+    const p1 = computeIsometricProjection(0, 0.35, matrix.cols, matrix.rows);
+    const p2 = computeIsometricProjection(0, 1.3, matrix.cols, matrix.rows);
+    expect(p1.tilt).toBeCloseTo(Math.sin(0.35), 12);
+    expect(p2.tilt).toBeCloseTo(Math.sin(1.3), 12);
+    expect(computeIsometricQuadrant(0, matrix.cols)).toBe(initialQuadrant);
+
+    // Same-quadrant yaw updates keep the same quadrant and identical bar order
+    expect(computeIsometricQuadrant(0.15, matrix.cols)).toBe(initialQuadrant);
+    expect(
+      orderIsometricBars(barGrid, computeIsometricQuadrant(0.15, matrix.cols)).map(
+        (b) => b.cell.id,
+      ),
+    ).toEqual(initialIds);
+
+    // Crossing into another quadrant changes the quadrant and bar order
+    const nextQuadrant = computeIsometricQuadrant(-1.2, matrix.cols);
+    expect(nextQuadrant).not.toBe(initialQuadrant);
+    expect(orderIsometricBars(barGrid, nextQuadrant).map((b) => b.cell.id)).not.toEqual(initialIds);
+  });
+
+  it("produces scalar polygon coordinates matching reference point projection across all quadrants", () => {
+    const matrix = buildActivityHeatmapMatrix(
+      [
+        { id: "z", date: "2026-01-01", count: 0 },
+        { id: "m", date: "2026-01-02", count: 9 },
+        { id: "h", date: "2026-01-03", count: 16 },
+      ],
+      2,
+    );
+    const barGrid = buildIsometricBarGrid(matrix);
+    const bars = orderIsometricBars(barGrid, 0);
+
+    const parsePoints = (poly: string) =>
+      poly.split(" ").map((pair) => pair.split(",").map(Number));
+
+    const yaws = [0.2, -1.1, 2.2, -2.5];
+    const pitches = [0.25, 0.72, 1.35];
+
+    for (const yaw of yaws) {
+      for (const pitch of pitches) {
+        const proj = computeIsometricProjection(yaw, pitch, matrix.cols, matrix.rows);
+        const angle = computeIsometricAngle(yaw, matrix.cols);
+        const cos = Math.cos(angle);
+        const sin = Math.sin(angle);
+        const tilt = Math.sin(pitch);
+        const rise = Math.cos(pitch);
+        const dx = sin < 0 ? -0.43 : 0.43;
+        const dy = cos < 0 ? -0.43 : 0.43;
+        const refPoint = (x: number, y: number, z: number): [number, number] => [
+          cos * x - sin * y,
+          (sin * x + cos * y) * tilt - z * rise,
+        ];
+
+        for (const bar of bars) {
+          const faces = computeIsometricBarFaces(bar, proj);
+          const count = bar.day.count;
+          const h = count > 0 ? 2.8 * Math.sqrt(count / matrix.maxCount) : 0.04;
+          const x = bar.cell.col + 0.5;
+          const y = bar.cell.row + 0.5;
+
+          const a = refPoint(x + dx, y + dy, h);
+          const b = refPoint(x - dx, y + dy, h);
+          const c = refPoint(x - dx, y - dy, h);
+          const d = refPoint(x + dx, y - dy, h);
+          const b0 = refPoint(x - dx, y + dy, 0);
+          const d0 = refPoint(x + dx, y - dy, 0);
+          const base = refPoint(x + dx, y + dy, 0);
+
+          const expected = {
+            top: [a, b, c, d],
+            left: [a, b, b0, base],
+            right: [a, d, d0, base],
+          };
+
+          for (const face of ["top", "left", "right"] as const) {
+            const actual = parsePoints(faces[face]);
+            expect(actual).toHaveLength(4);
+            for (let i = 0; i < 4; i += 1) {
+              expect(actual[i][0]).toBeCloseTo(expected[face][i][0], 12);
+              expect(actual[i][1]).toBeCloseTo(expected[face][i][1], 12);
+            }
+          }
+        }
+      }
+    }
+  });
+
+  it("coalesces rapid drag updates per animation frame, flushes on normal end, and cancels on escape", () => {
+    const committed: Array<{ yaw: number; pitch: number }> = [];
+    const queue = new Map<number, FrameRequestCallback>();
+    let nextId = 1;
+    const cancelledIds: number[] = [];
+
+    const coalescer = createFrameCoalescer<{ yaw: number; pitch: number }>(
+      (cam) => committed.push(cam),
+      (cb) => {
+        const id = nextId++;
+        queue.set(id, cb);
+        return id;
+      },
+      (id) => {
+        cancelledIds.push(id);
+        queue.delete(id);
+      },
+    );
+
+    // Multiple rapid pointermove events schedule only one rAF callback
+    coalescer.schedule({ yaw: 0.1, pitch: 0.72 });
+    coalescer.schedule({ yaw: 0.2, pitch: 0.74 });
+    coalescer.schedule({ yaw: 0.35, pitch: 0.78 });
+    expect(queue.size).toBe(1);
+    expect(committed).toEqual([]);
+
+    // Running the frame commits only the latest camera target
+    const firstCb = queue.get(1)!;
+    queue.delete(1);
+    firstCb(16);
+    expect(committed).toEqual([{ yaw: 0.35, pitch: 0.78 }]);
+
+    // Normal drag completion flushes a pending target and cancels its frame
+    coalescer.schedule({ yaw: 0.5, pitch: 0.8 });
+    expect(queue.size).toBe(1);
+    coalescer.flush();
+    expect(queue.size).toBe(0);
+    expect(cancelledIds).toEqual([2]);
+    expect(committed).toEqual([
+      { yaw: 0.35, pitch: 0.78 },
+      { yaw: 0.5, pitch: 0.8 },
+    ]);
+
+    // Escape/cancel drops the pending update and cancels the scheduled frame
+    coalescer.schedule({ yaw: 0.9, pitch: 0.9 });
+    expect(queue.size).toBe(1);
+    const staleCb = queue.get(3)!;
+    coalescer.cancel();
+    expect(queue.size).toBe(0);
+    expect(cancelledIds).toEqual([2, 3]);
+    // Even if a stale callback were invoked, it must not commit
+    staleCb(32);
+    expect(committed).toEqual([
+      { yaw: 0.35, pitch: 0.78 },
+      { yaw: 0.5, pitch: 0.8 },
+    ]);
   });
 });

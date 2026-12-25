@@ -9,6 +9,7 @@ import {
 import {
   buildActivityHeatmapMatrix,
   type ActivityHeatmapDay,
+  type ActivityHeatmapMatrix,
   type ActivityHeatmapMatrixCell,
   type ActivityHeatmapTone,
 } from "./activityMatrix";
@@ -28,6 +29,206 @@ export interface IsometricHeatmapProps {
   onActiveDayChange?: (day: ActivityHeatmapDay | null) => void;
   onSelectDay?: (day: ActivityHeatmapDay) => void;
   class?: string;
+}
+
+export interface IsometricBarItem {
+  cell: ActivityHeatmapMatrixCell;
+  day: ActivityHeatmapDay;
+  x: number;
+  y: number;
+  h: number;
+}
+
+export interface IsometricBarGrid {
+  cols: number;
+  rows: number;
+  grid: Array<IsometricBarItem | null>;
+}
+
+export interface IsometricProjection {
+  width: number;
+  height: number;
+  cos: number;
+  sin: number;
+  tilt: number;
+  rise: number;
+  ux: number;
+  uy: number;
+  vx: number;
+  vy: number;
+}
+
+export interface IsometricBarFaces {
+  top: string;
+  left: string;
+  right: string;
+}
+
+export function buildIsometricBarGrid(matrix: ActivityHeatmapMatrix): IsometricBarGrid {
+  const { cols, rows, maxCount, cells } = matrix;
+  const grid = Array.from({ length: cols * rows }, (): IsometricBarItem | null => null);
+  for (let i = 0; i < cells.length; i += 1) {
+    const cell = cells[i];
+    const day = cell.day;
+    if (!day) continue;
+    const count = day.count;
+    const h = Number.isFinite(count) && count > 0 ? 2.8 * Math.sqrt(count / maxCount) : 0.04;
+    grid[cell.col * rows + cell.row] = {
+      cell,
+      day,
+      x: cell.col + 0.5,
+      y: cell.row + 0.5,
+      h,
+    };
+  }
+  return { cols, rows, grid };
+}
+
+export function computeIsometricAngle(yaw: number, cols: number): number {
+  // Keep wide, shallow cards readable by reducing foreshortening as columns grow.
+  return yaw + Math.min(0.38, 3.2 / Math.max(1, cols));
+}
+
+export function computeIsometricQuadrant(yaw: number, cols: number): number {
+  const angle = computeIsometricAngle(yaw, cols);
+  return (Math.sin(angle) < 0 ? 1 : 0) | (Math.cos(angle) < 0 ? 2 : 0);
+}
+
+export function orderIsometricBars(
+  barGrid: IsometricBarGrid,
+  quadrant: number,
+): IsometricBarItem[] {
+  const { cols, rows, grid } = barGrid;
+  const revCol = (quadrant & 1) !== 0;
+  const revRow = (quadrant & 2) !== 0;
+  const cStart = revCol ? cols - 1 : 0;
+  const cEnd = revCol ? -1 : cols;
+  const cStep = revCol ? -1 : 1;
+  const rStart = revRow ? rows - 1 : 0;
+  const rEnd = revRow ? -1 : rows;
+  const rStep = revRow ? -1 : 1;
+  const ordered: IsometricBarItem[] = [];
+  for (let col = cStart; col !== cEnd; col += cStep) {
+    const colOffset = col * rows;
+    for (let row = rStart; row !== rEnd; row += rStep) {
+      const item = grid[colOffset + row];
+      if (item) ordered.push(item);
+    }
+  }
+  return ordered;
+}
+
+export function computeIsometricProjection(
+  yaw: number,
+  pitch: number,
+  cols: number,
+  rows: number,
+): IsometricProjection {
+  const angle = computeIsometricAngle(yaw, cols);
+  const cos = Math.cos(angle),
+    sin = Math.sin(angle),
+    tilt = Math.sin(pitch),
+    rise = Math.cos(pitch);
+  const width = Math.abs(cos) * cols + Math.abs(sin) * rows;
+  const height = (Math.abs(sin) * cols + Math.abs(cos) * rows) * tilt + 3 * rise;
+  const dx = sin < 0 ? -0.43 : 0.43,
+    dy = cos < 0 ? -0.43 : 0.43;
+  return {
+    width,
+    height,
+    cos,
+    sin,
+    tilt,
+    rise,
+    ux: cos * dx,
+    uy: sin * dx * tilt,
+    vx: sin * dy,
+    vy: cos * dy * tilt,
+  };
+}
+
+export function computeIsometricBarFaces(
+  bar: Pick<IsometricBarItem, "x" | "y" | "h">,
+  proj: IsometricProjection,
+): IsometricBarFaces {
+  const { cos, sin, tilt, rise, ux, uy, vx, vy } = proj;
+  const px = cos * bar.x - sin * bar.y;
+  const py = (sin * bar.x + cos * bar.y) * tilt;
+  const dz = bar.h * rise;
+
+  const ax = px + ux - vx;
+  const ay0 = py + uy + vy;
+  const ay = ay0 - dz;
+
+  const bx = px - ux - vx;
+  const by0 = py - uy + vy;
+  const by = by0 - dz;
+
+  const cx = px - ux + vx;
+  const cy = py - uy - vy - dz;
+
+  const ex = px + ux + vx;
+  const ey0 = py + uy - vy;
+  const ey = ey0 - dz;
+
+  const a = `${ax},${ay}`;
+  const b = `${bx},${by}`;
+  const d = `${ex},${ey}`;
+  const base = `${ax},${ay0}`;
+  return {
+    top: `${a} ${b} ${cx},${cy} ${d}`,
+    left: `${a} ${b} ${bx},${by0} ${base}`,
+    right: `${a} ${d} ${ex},${ey0} ${base}`,
+  };
+}
+
+export interface FrameCoalescer<T> {
+  schedule: (value: T) => void;
+  flush: () => void;
+  cancel: () => void;
+}
+
+export function createFrameCoalescer<T>(
+  commit: (value: T) => void,
+  scheduleFrame: (cb: FrameRequestCallback) => number = (cb) => requestAnimationFrame(cb),
+  cancelFrame: (id: number) => void = (id) => cancelAnimationFrame(id),
+): FrameCoalescer<T> {
+  let frameId: number | undefined;
+  let pending: T | undefined;
+  let hasPending = false;
+
+  const cancel = () => {
+    if (frameId !== undefined) {
+      cancelFrame(frameId);
+      frameId = undefined;
+    }
+    pending = undefined;
+    hasPending = false;
+  };
+
+  return {
+    schedule(value: T) {
+      pending = value;
+      hasPending = true;
+      if (frameId === undefined) {
+        frameId = scheduleFrame(() => {
+          frameId = undefined;
+          if (!hasPending) return;
+          const next = pending as T;
+          pending = undefined;
+          hasPending = false;
+          commit(next);
+        });
+      }
+    },
+    flush() {
+      const shouldCommit = hasPending;
+      const next = pending as T;
+      cancel();
+      if (shouldCommit) commit(next);
+    },
+    cancel,
+  };
 }
 
 const initial = { yaw: 0, pitch: 0.72, zoom: 1, x: 0, y: 0 };
@@ -51,65 +252,36 @@ export function IsometricHeatmap(props: IsometricHeatmapProps) {
       enabled()[0],
   );
   const nodes = new Map<string, SVGGElement>();
+  const dragCoalescer = createFrameCoalescer<typeof initial>((next) => setCamera(next));
   let stopDrag: (() => void) | undefined;
   let dragged = false;
-  onCleanup(() => stopDrag?.());
+  onCleanup(() => {
+    dragCoalescer.cancel();
+    stopDrag?.();
+  });
 
-  // Project a column-major grid onto two screen axes. Order by depth so front faces occlude rear bars.
+  // Project a column-major grid onto two screen axes. Traverse by quadrant sign order so front faces occlude rear bars.
+  const barGrid = createMemo(() => buildIsometricBarGrid(matrix()));
   const yawAngle = createMemo(() => camera().yaw);
   const pitchAngle = createMemo(() => camera().pitch);
+  const quadrant = createMemo(() => computeIsometricQuadrant(yawAngle(), matrix().cols));
   const projection = createMemo(() => {
-    const yaw = yawAngle(),
-      pitch = pitchAngle();
-    // Keep wide, shallow cards readable by reducing foreshortening as columns grow.
-    const angle = yaw + Math.min(0.38, 3.2 / Math.max(1, matrix().cols));
-    const cos = Math.cos(angle),
-      sin = Math.sin(angle),
-      tilt = Math.sin(pitch),
-      rise = Math.cos(pitch);
     const { cols, rows } = matrix();
-    const width = Math.abs(cos) * cols + Math.abs(sin) * rows;
-    const height = (Math.abs(sin) * cols + Math.abs(cos) * rows) * tilt + 3 * rise;
-    const point = (x: number, y: number, z: number) =>
-      [cos * x - sin * y, (sin * x + cos * y) * tilt - z * rise].join(",");
-    const depth = (cell: ActivityHeatmapMatrixCell) => sin * cell.col + cos * cell.row;
-    return { width, height, point, depth, cos, sin };
+    return computeIsometricProjection(yawAngle(), pitchAngle(), cols, rows);
   });
-  const bars = createMemo(() => {
-    const { depth } = projection();
-    return matrix()
-      .cells.filter((c) => c.day)
-      .sort((a, b) => depth(a) - depth(b));
-  });
-  function faces(cell: ActivityHeatmapMatrixCell) {
-    const { point, cos, sin } = projection();
-    const x = cell.col + 0.5,
-      y = cell.row + 0.5;
-    const dx = sin < 0 ? -0.43 : 0.43,
-      dy = cos < 0 ? -0.43 : 0.43;
-    const count = cell.day?.count ?? 0;
-    const h =
-      Number.isFinite(count) && count > 0 ? 2.8 * Math.sqrt(count / matrix().maxCount) : 0.04;
-    const a = point(x + dx, y + dy, h),
-      b = point(x - dx, y + dy, h),
-      c = point(x - dx, y - dy, h),
-      d = point(x + dx, y - dy, h);
-    const base = point(x + dx, y + dy, 0);
-    return {
-      top: [a, b, c, d].join(" "),
-      left: [a, b, point(x - dx, y + dy, 0), base].join(" "),
-      right: [a, d, point(x + dx, y - dy, 0), base].join(" "),
-    };
+  const bars = createMemo(() => orderIsometricBars(barGrid(), quadrant()));
+  function faces(bar: IsometricBarItem) {
+    return computeIsometricBarFaces(bar, projection());
   }
   const transform = createMemo(() => {
-    const { width, height, cos, sin } = projection();
+    const { width, height, cos, sin, tilt, rise } = projection();
     const { cols, rows } = matrix();
     const w = box.size().width || 320,
       h = box.size().height || 160;
     const cam = camera();
     const scale = 0.94 * cam.zoom * Math.min(w / width, h / height);
     const cx = (cols * cos - rows * sin) / 2,
-      cy = ((cols * sin + rows * cos) * Math.sin(cam.pitch) - 3 * Math.cos(cam.pitch)) / 2;
+      cy = ((cols * sin + rows * cos) * tilt - 3 * rise) / 2;
     return `translate(${w / 2 + cam.x} ${h / 2 + cam.y}) scale(${scale}) translate(${-cx} ${-cy})`;
   });
   function zoom(factor: number, x = 0, y = 0) {
@@ -145,6 +317,7 @@ export function IsometricHeatmap(props: IsometricHeatmapProps) {
       (event.target instanceof Element && event.target.closest("button"))
     )
       return;
+    dragCoalescer.cancel();
     stopDrag?.();
     dragged = false;
     const start = camera(),
@@ -160,22 +333,28 @@ export function IsometricHeatmap(props: IsometricHeatmapProps) {
       onMove: ({ x, y }) => {
         const dx = x - event.clientX,
           dy = y - event.clientY;
-        if (event.shiftKey || (event.pointerType === "touch" && start.zoom > 1)) {
-          setCamera({
-            ...start,
-            x: clamp(start.x + dx, -el.clientWidth, el.clientWidth),
-            y: clamp(start.y + dy, -el.clientHeight, el.clientHeight),
-          });
-        } else
-          setCamera({
-            ...start,
-            yaw: start.yaw + dx * 0.009,
-            pitch: clamp(start.pitch + dy * 0.007, 0.22, 1.45),
-          });
+        dragCoalescer.schedule(
+          event.shiftKey || (event.pointerType === "touch" && start.zoom > 1)
+            ? {
+                ...start,
+                x: clamp(start.x + dx, -el.clientWidth, el.clientWidth),
+                y: clamp(start.y + dy, -el.clientHeight, el.clientHeight),
+              }
+            : {
+                ...start,
+                yaw: start.yaw + dx * 0.009,
+                pitch: clamp(start.pitch + dy * 0.007, 0.22, 1.45),
+              },
+        );
       },
       onEnd: (_, cancelled) => {
         stopDrag = undefined;
-        if (cancelled) setCamera(start);
+        if (cancelled) {
+          dragCoalescer.cancel();
+          setCamera(start);
+        } else {
+          dragCoalescer.flush();
+        }
       },
     });
   }
@@ -284,10 +463,10 @@ export function IsometricHeatmap(props: IsometricHeatmapProps) {
         >
           <g transform={transform()}>
             <For each={bars()}>
-              {(cell) => {
+              {(bar) => {
+                const { cell, day } = bar;
                 onCleanup(() => nodes.delete(cell.id));
-                const shape = createMemo(() => faces(cell));
-                const day = () => cell.day!;
+                const shape = createMemo(() => faces(bar));
                 return (
                   <g
                     ref={(node) => {
@@ -304,30 +483,27 @@ export function IsometricHeatmap(props: IsometricHeatmapProps) {
                           : "false"
                     }
                     aria-label={
-                      props.formatDayAriaLabel?.(day()) ??
-                      day().label ??
-                      `${day().date}: ${day().count}`
+                      props.formatDayAriaLabel?.(day) ?? day.label ?? `${day.date}: ${day.count}`
                     }
                     data-level={cell.level}
                     data-active={hover() === cell.id ? "true" : undefined}
                     onPointerEnter={() => {
                       if (!cell.disabled && !stopDrag) {
                         setHover(cell.id);
-                        props.onActiveDayChange?.(day());
+                        props.onActiveDayChange?.(day);
                       }
                     }}
                     onFocus={() => {
                       if (!cell.disabled) {
                         setFocusId(cell.id);
-                        props.onActiveDayChange?.(day());
+                        props.onActiveDayChange?.(day);
                       }
                     }}
                     onKeyDown={(e) => {
                       if (!cell.disabled) navigate(e, cell);
                     }}
                     onClick={(e) => {
-                      if (!cell.disabled && (!dragged || e.detail === 0))
-                        props.onSelectDay?.(day());
+                      if (!cell.disabled && (!dragged || e.detail === 0)) props.onSelectDay?.(day);
                     }}
                   >
                     <polygon points={shape().left} class="st-iso-left" />
