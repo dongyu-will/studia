@@ -207,11 +207,7 @@ export function SidebarShell(props: SidebarShellProps) {
                 </div>
               </Show>
 
-              <nav
-                aria-label={props.navAriaLabel ?? "主导航"}
-                lang={props.navAriaLabel === undefined ? "zh-CN" : undefined}
-                class="flex flex-col gap-3.5"
-              >
+              <nav aria-label={props.navAriaLabel ?? "主导航"} class="flex flex-col gap-3.5">
                 <div class="flex flex-col gap-1">{props.children}</div>
                 <Show when={props.secondary}>
                   <div class="flex flex-col gap-1 border-t border-st-separator/75 pt-3">

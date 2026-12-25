@@ -29,10 +29,6 @@ test.describe("WCAG 2.2 accessibility audit (skip link, focus order, reduced mot
       expect(box!.width).toBeGreaterThan(40);
       expect(box!.height).toBeGreaterThan(20);
 
-      if (route.name === "overview") {
-        await page.screenshot({ path: "/tmp/skiplink-focus.png" });
-      }
-
       const hashBefore = await page.evaluate(() => window.location.hash);
       await page.keyboard.press("Enter");
 
@@ -129,8 +125,6 @@ test.describe("WCAG 2.2 accessibility audit (skip link, focus order, reduced mot
     await expect(main.getByRole("button", { name: "Collapse sidebar" })).toBeVisible();
     await expect(main.getByRole("navigation", { name: "Primary navigation" })).toBeVisible();
     await expect(main.locator('[aria-label="收起侧栏"], [aria-label="主导航"]')).toHaveCount(0);
-
-    await page.screenshot({ path: "/tmp/extracted-extensions-en.png" });
 
     tracker.assertNoErrors();
   });

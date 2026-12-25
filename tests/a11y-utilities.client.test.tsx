@@ -5,6 +5,7 @@ import {
   SkipLink,
   StudiaProvider,
   createLiquidGlassRef,
+  liquidGlass,
   useReducedMotion,
   useRouteFocus,
 } from "../src/index";
@@ -212,20 +213,46 @@ describe("standalone a11y utilities", () => {
     expect(document.activeElement).toBe(customInput);
   });
 
-  it("createLiquidGlassRef disables interactive pointer glow under prefers-reduced-motion: reduce", () => {
-    mockMatchMedia(true);
+  it("registers zero matchMedia listeners in solid mode and reactively guards interactive glass under prefers-reduced-motion", () => {
+    const media = mockMatchMedia(true);
+
+    mount(() => (
+      <button
+        ref={createLiquidGlassRef(() => ({ enabled: false, interactive: false }))}
+        type="button"
+      >
+        Inactive
+      </button>
+    ));
+    flush();
+    expect(media.listenerCount()).toBe(0);
+
+    // StudiaProvider itself subscribes once; solid-mode liquidGlass buttons must add 0 listeners.
+    mount(() => (
+      <StudiaProvider material="solid">
+        <button ref={liquidGlass({ interactive: true })} type="button">
+          Solid 1
+        </button>
+        <button ref={liquidGlass({ interactive: true })} type="button">
+          Solid 2
+        </button>
+      </StudiaProvider>
+    ));
+    flush();
+    const providerBaseline = media.listenerCount();
+    expect(providerBaseline).toBe(1);
+
     const host = mount(() => {
       const ref = createLiquidGlassRef(() => ({ enabled: false, interactive: true }));
       return (
-        <StudiaProvider>
-          <button ref={ref} type="button">
-            Glass
-          </button>
-        </StudiaProvider>
+        <button ref={ref} type="button">
+          Glass
+        </button>
       );
     });
 
     flush();
+    expect(media.listenerCount()).toBe(providerBaseline + 1);
     const button = host.querySelector<HTMLButtonElement>("button");
     expect(button).not.toBeNull();
     expect(button?.classList.contains("st-interactive")).toBe(false);
@@ -235,5 +262,13 @@ describe("standalone a11y utilities", () => {
     );
     expect(button?.getAttribute("data-st-pressed")).toBeNull();
     expect(button?.style.getPropertyValue("--st-px")).toBe("");
+
+    media.setMatches(false);
+    flush();
+    expect(button?.classList.contains("st-interactive")).toBe(true);
+
+    media.setMatches(true);
+    flush();
+    expect(button?.classList.contains("st-interactive")).toBe(false);
   });
 });

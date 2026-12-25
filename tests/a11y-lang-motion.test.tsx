@@ -3,13 +3,15 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { QuickNoteCard, TrendCard } from "../src/cards";
+import { Sheet, SheetClose, SheetContent } from "../src/components/Sheet/Sheet";
 import { ErrorBoundaryFallback, SidebarShell } from "../src/components/Shell";
+import { AppToastHost } from "../src/components/Toast/AppToast";
 import { FileDropzone } from "../src/media";
 import { StudiaProvider } from "../src/provider";
 import { DEFAULT_MASTERY_RATINGS, FSRS_FOUR_RATINGS, ReviewBar } from "../src/study";
 
 describe("WCAG 3.1.2 language of parts & reduced-motion CSS guards", () => {
-  it("tags unoverridden zh-CN defaults with lang='zh-CN' and omits lang when overridden", () => {
+  it("tags leaf zh-CN controls without stamping lang='zh-CN' onto consumer-wrapping containers", () => {
     const defaultHtml = renderToString(() => (
       <StudiaProvider>
         <SidebarShell
@@ -21,10 +23,13 @@ describe("WCAG 3.1.2 language of parts & reduced-motion CSS guards", () => {
         >
           <span>Nav</span>
         </SidebarShell>
+        <AppToastHost />
       </StudiaProvider>
     ));
     expect(defaultHtml).toContain('aria-label="主导航"');
-    expect(defaultHtml).toContain('lang="zh-CN"');
+    expect(defaultHtml).not.toMatch(/<nav[^>]*lang="zh-CN"/);
+    expect(defaultHtml).toMatch(/<button[^>]*aria-label="收起侧栏"[^>]*lang="zh-CN"/);
+    expect(defaultHtml).not.toMatch(/st-toast-region[^>]*lang="zh-CN"/);
 
     const overriddenHtml = renderToString(() => (
       <StudiaProvider>
@@ -44,6 +49,22 @@ describe("WCAG 3.1.2 language of parts & reduced-motion CSS guards", () => {
     ));
     expect(overriddenHtml).toContain('aria-label="Primary navigation"');
     expect(overriddenHtml).not.toContain('lang="zh-CN"');
+  });
+
+  it("preserves caller-provided lang on SheetClose while defaulting icon-only close buttons to en", () => {
+    const html = renderToString(() => (
+      <StudiaProvider>
+        <Sheet open>
+          <SheetContent>
+            <SheetClose icon />
+            <SheetClose icon lang="fr" />
+          </SheetContent>
+        </Sheet>
+      </StudiaProvider>
+    ));
+
+    expect(html).toMatch(/aria-label="Close sheet"[^>]*lang="en"/);
+    expect(html).toMatch(/aria-label="Close sheet"[^>]*lang="fr"/);
   });
 
   it("tags unoverridden en defaults with lang='en' and FSRS/mastery ratings with their respective langs", () => {

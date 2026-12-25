@@ -201,12 +201,12 @@ export interface SheetCloseProps extends Omit<
 }
 
 export function SheetClose(props: SheetCloseProps) {
-  const rest = omit(props, "icon", "class", "children");
+  const rest = omit(props, "icon", "class", "children", "lang");
   return (
     <UiDrawerClose
       {...rest}
       aria-label={props["aria-label"] ?? (props.icon ? "Close sheet" : undefined)}
-      lang={props["aria-label"] === undefined && props.icon ? "en" : undefined}
+      lang={props.lang ?? (props["aria-label"] === undefined && props.icon ? "en" : undefined)}
       class={() => {
         const base = props.icon ? "st-sheet-close-icon st-focus-ring" : "st-focus-ring";
         return props.class ? `${base} ${props.class}` : base;
