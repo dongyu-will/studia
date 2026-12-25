@@ -24,6 +24,32 @@ interface SavedInlineStyles {
   overflow: string;
 }
 
+interface ResolvedMeasureSelectors {
+  itemSelector: string;
+  contentSelector: string;
+  markerSelector: string;
+  trailingSelector: string;
+  requireContentChildren: boolean;
+}
+
+interface PreparedOptionListMeasurement {
+  contentEls: HTMLElement[];
+  optionChromePx: number;
+  gridGap: number;
+}
+
+type PrepareMeasurementResult =
+  | { kind: "immediate"; value: number | null }
+  | { kind: "prepared"; measurement: PreparedOptionListMeasurement };
+
+interface OptionListMeasureJob {
+  cancelled: boolean;
+  retried: boolean;
+  resolveTarget: () => HTMLElement | null;
+  measureOptions: OptionListMeasureOptions | undefined;
+  onResult: (measured: number) => void;
+}
+
 const MAX_OPTION_LAYOUT_CACHE = 800;
 const MAX_COMPACT_MATRIX_ROWS = 4;
 const MAX_COMPACT_MATRIX_COLS = 4;
@@ -39,7 +65,8 @@ const LATEX_NOISE_RE =
 const LATEX_CMD_RE = /\\[a-zA-Z]+/g;
 
 const [optionLayoutFontsVersion, setOptionLayoutFontsVersion] = createSignal(0);
-let fontsReady = typeof document === "undefined" || document.fonts?.status === "loaded";
+let fontsReady =
+  typeof document === "undefined" || !document.fonts?.ready || document.fonts.status === "loaded";
 let fontTrackerAttached = false;
 
 type WidthListener = (width: number) => void;
@@ -59,6 +86,119 @@ function getSharedContainerResizeObserver(): ResizeObserver | undefined {
     });
   }
   return sharedContainerResizeObserver;
+}
+
+const pendingMeasureJobs = new Set<OptionListMeasureJob>();
+let measureFlushScheduled = false;
+let scheduledMeasureRafId = 0;
+
+function scheduleMeasureFlush(): void {
+  if (measureFlushScheduled || pendingMeasureJobs.size === 0) return;
+  measureFlushScheduled = true;
+  if (typeof requestAnimationFrame === "function") {
+    scheduledMeasureRafId = requestAnimationFrame(() => {
+      scheduledMeasureRafId = 0;
+      flushMeasureBatch();
+    });
+  } else {
+    queueMicrotask(() => {
+      flushMeasureBatch();
+    });
+  }
+}
+
+function enqueueOptionListMeasure(job: OptionListMeasureJob): void {
+  if (job.cancelled) return;
+  pendingMeasureJobs.add(job);
+  scheduleMeasureFlush();
+}
+
+function cancelOptionListMeasure(job: OptionListMeasureJob): void {
+  job.cancelled = true;
+  pendingMeasureJobs.delete(job);
+  if (pendingMeasureJobs.size === 0 && scheduledMeasureRafId !== 0) {
+    if (typeof cancelAnimationFrame === "function") {
+      cancelAnimationFrame(scheduledMeasureRafId);
+    }
+    scheduledMeasureRafId = 0;
+    measureFlushScheduled = false;
+  }
+}
+
+function flushMeasureBatch(): void {
+  measureFlushScheduled = false;
+  scheduledMeasureRafId = 0;
+  if (pendingMeasureJobs.size === 0) return;
+
+  const jobs = Array.from(pendingMeasureJobs);
+  pendingMeasureJobs.clear();
+
+  const canRetry = typeof requestAnimationFrame === "function";
+  const preparedJobs: Array<{
+    job: OptionListMeasureJob;
+    measurement: PreparedOptionListMeasurement;
+  }> = [];
+  const resolvedResults: Array<{ job: OptionListMeasureJob; width: number }> = [];
+  const retryJobs: OptionListMeasureJob[] = [];
+
+  // Phase 1: Read chrome styles and metrics across all queued lists before any style writes.
+  for (const job of jobs) {
+    if (job.cancelled) continue;
+    const target = job.resolveTarget();
+    if (!target) {
+      if (canRetry && !job.retried) {
+        retryJobs.push(job);
+      }
+      continue;
+    }
+    const prepared = prepareOptionListMeasurement(target, job.measureOptions);
+    if (prepared.kind === "immediate") {
+      if (prepared.value === null) {
+        if (canRetry && !job.retried) {
+          retryJobs.push(job);
+        }
+      } else {
+        resolvedResults.push({ job, width: prepared.value });
+      }
+    } else {
+      preparedJobs.push({ job, measurement: prepared.measurement });
+    }
+  }
+
+  // Phases 2-4: Write all probe styles, read all content widths (1 reflow), then restore all styles.
+  if (preparedJobs.length > 0) {
+    const saved: SavedInlineStyles[] = [];
+    try {
+      for (const entry of preparedJobs) {
+        applyProbeInlineStyles(entry.measurement.contentEls, saved);
+      }
+      for (const entry of preparedJobs) {
+        const width = readMeasuredOptionListWidth(entry.measurement);
+        if (width === null) {
+          if (canRetry && !entry.job.retried) {
+            retryJobs.push(entry.job);
+          }
+        } else {
+          resolvedResults.push({ job: entry.job, width });
+        }
+      }
+    } finally {
+      restoreProbeInlineStyles(saved);
+    }
+  }
+
+  for (const { job, width } of resolvedResults) {
+    if (!job.cancelled) {
+      job.onResult(width);
+    }
+  }
+
+  for (const job of retryJobs) {
+    if (!job.cancelled && !job.retried) {
+      job.retried = true;
+      enqueueOptionListMeasure(job);
+    }
+  }
 }
 
 export { optionLayoutFontsVersion };
@@ -213,27 +353,97 @@ export function resolveAdaptiveOptionColumns(
   return 1;
 }
 
-/**
- * Measures the minimum container width (px) needed to render option items in 2 columns
- * without wrapping or horizontal overflow.
- */
-export function measureOptionListMinTwoColWidth(
+function resolveMeasureSelectors(options: OptionListMeasureOptions = {}): ResolvedMeasureSelectors {
+  return {
+    itemSelector: options.itemSelector ?? ".st-option-item",
+    contentSelector: options.contentSelector ?? ".st-option-content",
+    markerSelector: options.markerSelector ?? ".st-option-marker",
+    trailingSelector: options.trailingSelector ?? ".st-option-trailing",
+    requireContentChildren: options.requireContentChildren ?? false,
+  };
+}
+
+function isElementLike(node: Node | null | undefined): node is Element {
+  return (
+    node !== null &&
+    node !== undefined &&
+    typeof (node as Element).matches === "function" &&
+    typeof (node as Element).closest === "function"
+  );
+}
+
+function getClosestElement(node: Node | null | undefined): Element | null {
+  if (!node) return null;
+  if (isElementLike(node)) return node;
+  const parent = node.parentElement ?? node.parentNode;
+  return isElementLike(parent) ? parent : null;
+}
+
+function isInsideChrome(el: Element, selectors: ResolvedMeasureSelectors): boolean {
+  return (
+    el.closest(selectors.markerSelector) !== null || el.closest(selectors.trailingSelector) !== null
+  );
+}
+
+function nodeTouchesOptionItemOrContent(node: Node, selectors: ResolvedMeasureSelectors): boolean {
+  if (!isElementLike(node)) return false;
+  if (node.matches(selectors.markerSelector) || node.matches(selectors.trailingSelector)) {
+    return false;
+  }
+  if (node.matches(selectors.itemSelector) || node.matches(selectors.contentSelector)) {
+    return true;
+  }
+  if (typeof node.querySelector === "function") {
+    return (
+      node.querySelector(selectors.itemSelector) !== null ||
+      node.querySelector(selectors.contentSelector) !== null
+    );
+  }
+  return false;
+}
+
+function isRelevantOptionMutation(
+  record: MutationRecord,
+  selectors: ResolvedMeasureSelectors,
+): boolean {
+  const targetEl = getClosestElement(record.target);
+  if (!targetEl) return false;
+  if (isInsideChrome(targetEl, selectors)) return false;
+  if (targetEl.closest(selectors.contentSelector) !== null) return true;
+  if (record.type !== "childList") return false;
+  for (const node of record.addedNodes) {
+    if (nodeTouchesOptionItemOrContent(node, selectors)) return true;
+  }
+  for (const node of record.removedNodes) {
+    if (nodeTouchesOptionItemOrContent(node, selectors)) return true;
+  }
+  return false;
+}
+
+/** Phase 1: Validate option elements and read chrome styles/metrics before any style writes. */
+function prepareOptionListMeasurement(
   listEl: HTMLElement,
   options: OptionListMeasureOptions = {},
-): number | null {
-  const itemSelector = options.itemSelector ?? ".st-option-item";
-  const contentSelector = options.contentSelector ?? ".st-option-content";
-  const markerSelector = options.markerSelector ?? ".st-option-marker";
-  const trailingSelector = options.trailingSelector ?? ".st-option-trailing";
-  const requireContentChildren = options.requireContentChildren ?? false;
+): PrepareMeasurementResult {
+  const {
+    itemSelector,
+    contentSelector,
+    markerSelector,
+    trailingSelector,
+    requireContentChildren,
+  } = resolveMeasureSelectors(options);
 
   const buttons = Array.from(listEl.querySelectorAll<HTMLElement>(itemSelector));
-  if (buttons.length < 2) return Number.POSITIVE_INFINITY;
+  if (buttons.length < 2) {
+    return { kind: "immediate", value: Number.POSITIVE_INFINITY };
+  }
 
   const contentEls: HTMLElement[] = [];
   for (const button of buttons) {
     const contentEl = button.querySelector<HTMLElement>(contentSelector);
-    if (!contentEl || (requireContentChildren && contentEl.childNodes.length === 0)) return null;
+    if (!contentEl || (requireContentChildren && contentEl.childNodes.length === 0)) {
+      return { kind: "immediate", value: null };
+    }
     contentEls.push(contentEl);
   }
 
@@ -260,40 +470,78 @@ export function measureOptionListMinTwoColWidth(
   const listStyle = getComputedStyle(listEl);
   const gridGap = parseFloat(listStyle.columnGap || listStyle.gap) || 10;
 
-  const saved: SavedInlineStyles[] = [];
-  let maxContentPx = 0;
-  try {
-    for (const el of contentEls) {
-      saved.push({
-        el,
-        flex: el.style.flex,
-        width: el.style.width,
-        maxWidth: el.style.maxWidth,
-        whiteSpace: el.style.whiteSpace,
-        overflow: el.style.overflow,
-      });
-      el.style.flex = "0 0 auto";
-      el.style.width = "max-content";
-      el.style.maxWidth = "none";
-      el.style.whiteSpace = "nowrap";
-      el.style.overflow = "visible";
-    }
-    for (const el of contentEls) {
-      const w = el.getBoundingClientRect().width;
-      if (w > maxContentPx) maxContentPx = w;
-    }
-  } finally {
-    for (const item of saved) {
-      item.el.style.flex = item.flex;
-      item.el.style.width = item.width;
-      item.el.style.maxWidth = item.maxWidth;
-      item.el.style.whiteSpace = item.whiteSpace;
-      item.el.style.overflow = item.overflow;
-    }
-  }
+  return {
+    kind: "prepared",
+    measurement: {
+      contentEls,
+      optionChromePx,
+      gridGap,
+    },
+  };
+}
 
+/** Phase 2: Save existing inline styles and apply intrinsic-width probe styles. */
+function applyProbeInlineStyles(
+  contentEls: readonly HTMLElement[],
+  saved: SavedInlineStyles[],
+): void {
+  for (const el of contentEls) {
+    saved.push({
+      el,
+      flex: el.style.flex,
+      width: el.style.width,
+      maxWidth: el.style.maxWidth,
+      whiteSpace: el.style.whiteSpace,
+      overflow: el.style.overflow,
+    });
+    el.style.flex = "0 0 auto";
+    el.style.width = "max-content";
+    el.style.maxWidth = "none";
+    el.style.whiteSpace = "nowrap";
+    el.style.overflow = "visible";
+  }
+}
+
+/** Phase 3: Measure intrinsic content widths after probe styles have been applied. */
+function readMeasuredOptionListWidth(prepared: PreparedOptionListMeasurement): number | null {
+  let maxContentPx = 0;
+  for (const el of prepared.contentEls) {
+    const w = el.getBoundingClientRect().width;
+    if (w > maxContentPx) maxContentPx = w;
+  }
   if (maxContentPx <= 0) return null;
-  return Math.ceil(2 * (maxContentPx + optionChromePx + 12) + gridGap);
+  return Math.ceil(2 * (maxContentPx + prepared.optionChromePx + 12) + prepared.gridGap);
+}
+
+/** Phase 4: Restore saved inline styles. */
+function restoreProbeInlineStyles(saved: readonly SavedInlineStyles[]): void {
+  for (const item of saved) {
+    item.el.style.flex = item.flex;
+    item.el.style.width = item.width;
+    item.el.style.maxWidth = item.maxWidth;
+    item.el.style.whiteSpace = item.whiteSpace;
+    item.el.style.overflow = item.overflow;
+  }
+}
+
+/**
+ * Measures the minimum container width (px) needed to render option items in 2 columns
+ * without wrapping or horizontal overflow.
+ */
+export function measureOptionListMinTwoColWidth(
+  listEl: HTMLElement,
+  options: OptionListMeasureOptions = {},
+): number | null {
+  const prepared = prepareOptionListMeasurement(listEl, options);
+  if (prepared.kind === "immediate") return prepared.value;
+
+  const saved: SavedInlineStyles[] = [];
+  try {
+    applyProbeInlineStyles(prepared.measurement.contentEls, saved);
+    return readMeasuredOptionListWidth(prepared.measurement);
+  } finally {
+    restoreProbeInlineStyles(saved);
+  }
 }
 
 export interface AdaptiveOptionColumnsOptions {
@@ -345,6 +593,8 @@ export function createAdaptiveOptionColumns(
     options.enabled() ? resolveAdaptiveOptionColumns(containerWidth(), minTwoColWidth()) : 1,
   );
 
+  let activeMutationObserver: MutationObserver | undefined;
+
   createEffect(
     () => ({ auto: options.enabled(), el: options.container() }),
     ({ auto, el }) => {
@@ -368,9 +618,13 @@ export function createAdaptiveOptionColumns(
 
       let mutationObserver: MutationObserver | undefined;
       if (options.observeMutations && typeof MutationObserver !== "undefined") {
-        mutationObserver = new MutationObserver(() => {
-          setContentVersion((v) => v + 1);
+        const selectors = resolveMeasureSelectors(options.measureOptions);
+        mutationObserver = new MutationObserver((records) => {
+          if (records.some((record) => isRelevantOptionMutation(record, selectors))) {
+            setContentVersion((v) => v + 1);
+          }
         });
+        activeMutationObserver = mutationObserver;
         mutationObserver.observe(el, {
           childList: true,
           subtree: true,
@@ -382,6 +636,9 @@ export function createAdaptiveOptionColumns(
         if (ro) {
           containerWidthListeners.delete(el);
           ro.unobserve(el);
+        }
+        if (activeMutationObserver === mutationObserver) {
+          activeMutationObserver = undefined;
         }
         mutationObserver?.disconnect();
       };
@@ -426,49 +683,37 @@ export function createAdaptiveOptionColumns(
             cached = extCached;
           }
         }
-        if (cached !== undefined) return;
+        if (cached !== undefined) {
+          if (keyChanged) {
+            activeMutationObserver?.takeRecords?.();
+          }
+          return;
+        }
       }
       if (!hasWidth || !el) return;
 
-      let cancelled = false;
-      let rafId = 0;
-      let retryRafId = 0;
-
-      const applyMeasured = () => {
-        if (cancelled) return false;
-        const target = options.resolveListElement ? options.resolveListElement(el) : el;
-        if (!target) return false;
-        const measured = measureOptionListMinTwoColWidth(target, options.measureOptions);
-        if (measured === null) return false;
-        setMeasuredState((prev) =>
-          prev && prev.key === cacheKey && prev.width === measured
-            ? prev
-            : { key: cacheKey, width: measured },
-        );
-        if (cacheKey && isOptionLayoutFontsReady()) {
-          setCachedOptionMinTwoColWidth(cacheKey, measured);
-          options.writeExternalCache?.(cacheKey, measured);
-        }
-        return true;
+      const job: OptionListMeasureJob = {
+        cancelled: false,
+        retried: false,
+        resolveTarget: () => (options.resolveListElement ? options.resolveListElement(el) : el),
+        measureOptions: options.measureOptions,
+        onResult: (measured) => {
+          setMeasuredState((prev) =>
+            prev && prev.key === cacheKey && prev.width === measured
+              ? prev
+              : { key: cacheKey, width: measured },
+          );
+          if (cacheKey && isOptionLayoutFontsReady()) {
+            setCachedOptionMinTwoColWidth(cacheKey, measured);
+            options.writeExternalCache?.(cacheKey, measured);
+          }
+        },
       };
 
-      if (typeof requestAnimationFrame === "function") {
-        rafId = requestAnimationFrame(() => {
-          if (cancelled || applyMeasured()) return;
-          retryRafId = requestAnimationFrame(() => {
-            applyMeasured();
-          });
-        });
-      } else {
-        queueMicrotask(() => {
-          applyMeasured();
-        });
-      }
+      enqueueOptionListMeasure(job);
 
       return () => {
-        cancelled = true;
-        if (rafId) cancelAnimationFrame(rafId);
-        if (retryRafId) cancelAnimationFrame(retryRafId);
+        cancelOptionListMeasure(job);
       };
     },
   );
