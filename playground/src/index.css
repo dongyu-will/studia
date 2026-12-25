@@ -1,7 +1,7 @@
 @import "@ui-sdk/core/layer.css";
 @import "tailwindcss";
 @import "studia-ui/core.css";
-@import "studia-ui/icons-base.css" layer(components);
+@import "studia-ui/icons-base.css";
 
 @source "../../src/**/*.{ts,tsx}";
 
