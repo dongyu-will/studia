@@ -1,4 +1,8 @@
-import { buildLiquidGlassMaps, detectSvgBackdropSupport } from "./refraction";
+import {
+  buildLiquidGlassMaps,
+  detectSvgBackdropSupport,
+  quantizeGlassDimension,
+} from "./refraction";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 
@@ -76,8 +80,6 @@ function buildFilterElement(
   params: LiquidGlassFilterParams,
   dispUrl: string,
   specUrl: string,
-  width: number,
-  height: number,
   scale: number,
 ): SVGFilterElement {
   const d = params.dispersion;
@@ -103,8 +105,8 @@ function buildFilterElement(
       href: dispUrl,
       x: 0,
       y: 0,
-      width,
-      height,
+      width: "100%",
+      height: "100%",
       preserveAspectRatio: "none",
       result: "dispMap",
     }),
@@ -168,8 +170,8 @@ function buildFilterElement(
       href: specUrl,
       x: 0,
       y: 0,
-      width,
-      height,
+      width: "100%",
+      height: "100%",
       preserveAspectRatio: "none",
       result: "specMap",
     }),
@@ -197,8 +199,8 @@ export function acquireLiquidGlassFilter(
     return null;
   }
 
-  const w = Math.max(8, Math.round(params.width));
-  const h = Math.max(8, Math.round(params.height));
+  const w = quantizeGlassDimension(params.width);
+  const h = quantizeGlassDimension(params.height);
   const r = Math.max(0, Math.round(params.radius));
   const bezel = Math.max(2, Math.round(params.bezelWidth));
   const key = [
@@ -235,7 +237,7 @@ export function acquireLiquidGlassFilter(
     if (!defs) return null;
 
     const id = `st-pool-${++filterSeq}`;
-    const el = buildFilterElement(id, params, maps.dispUrl, maps.specUrl, w, h, maps.scale);
+    const el = buildFilterElement(id, params, maps.dispUrl, maps.specUrl, maps.scale);
     defs.appendChild(el);
     entry = { key, id, el, refs: 0 };
     pool.set(key, entry);
