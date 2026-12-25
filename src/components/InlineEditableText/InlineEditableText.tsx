@@ -128,7 +128,9 @@ const inlineEditablePrimitive = definePrimitive({
     }),
     display: slot({
       attrs: (_state, { api }) => ({
+        role: api.manual() ? undefined : "button",
         tabindex: api.disabled() || api.manual() ? undefined : "0",
+        "aria-disabled": !api.manual() && api.disabled() ? "true" : undefined,
       }),
       on: {
         dblclick: (event, { api }) => {
@@ -137,9 +139,21 @@ const inlineEditablePrimitive = definePrimitive({
           api.edit.dblclick(event, api.itemKey());
         },
         keydown: (event, { api }) => {
-          if (api.manual()) return;
-          if (event.key === "F2" && api.edit.keydown(event, api.itemKey())) {
-            event.preventDefault();
+          if (api.manual() || api.disabled()) return;
+          if (event.ctrlKey || event.metaKey || event.altKey) return;
+          if (event.key === "F2" || event.key === "Enter") {
+            if (api.edit.keydown(event, api.itemKey())) {
+              event.preventDefault();
+            }
+            return;
+          }
+          if (event.key === " " || event.key === "Spacebar") {
+            if (
+              !event.defaultPrevented &&
+              api.edit.start(api.itemKey(), { reason: "edit-key", event })
+            ) {
+              event.preventDefault();
+            }
           }
         },
       },

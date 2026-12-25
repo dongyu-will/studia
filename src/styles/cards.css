@@ -399,12 +399,18 @@
 
   .st-heatmap-board {
     display: grid;
-    grid-auto-flow: column;
     gap: 3px;
     width: max-content;
     height: max-content;
     margin-inline: auto;
     align-content: center;
+  }
+
+  .st-heatmap-row {
+    display: grid;
+    gap: 3px;
+    width: max-content;
+    height: 100%;
   }
 
   .st-isometric-heatmap {
@@ -653,6 +659,11 @@
 
   .st-trend-chart[data-tone="neutral"] {
     color: var(--st-muted);
+  }
+
+  .st-trend-chart-viewport:focus-visible {
+    outline: 2px solid var(--st-focus);
+    outline-offset: 2px;
   }
 
   .st-trend-dot {

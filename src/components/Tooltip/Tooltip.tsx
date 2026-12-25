@@ -14,7 +14,16 @@ import {
   type TooltipShortcutState,
   type TooltipTriggerState,
 } from "@ui-sdk/solid/tooltip";
-import { createMemo, For, getOwner, omit, onCleanup, Show } from "solid-js";
+import {
+  createEffect,
+  createMemo,
+  createSignal,
+  For,
+  getOwner,
+  omit,
+  onCleanup,
+  Show,
+} from "solid-js";
 import { useOptionalStudia } from "../../provider/StudiaProvider";
 
 export { UiTooltip as Tooltip, UiTooltipTrigger as TooltipTrigger };
@@ -422,7 +431,46 @@ export function TruncatedTextTooltip(props: {
   contentClass?: string;
   children?: JSX.Element;
 }) {
-  let textEl: HTMLElement | undefined;
+  const [textEl, setTextEl] = createSignal<HTMLElement | undefined>(undefined);
+  const [isTruncated, setIsTruncated] = createSignal(false);
+
+  const measureOverflow = (el: HTMLElement | undefined) => {
+    if (!el) {
+      setIsTruncated(false);
+      return;
+    }
+    setIsTruncated(el.scrollWidth > el.clientWidth);
+  };
+
+  createEffect(
+    () => [textEl(), props.label] as const,
+    ([el]) => {
+      measureOverflow(el);
+      if (!el) return;
+
+      const cleanups: Array<() => void> = [];
+      if (typeof ResizeObserver !== "undefined") {
+        const resizeObserver = new ResizeObserver(() => measureOverflow(el));
+        resizeObserver.observe(el);
+        cleanups.push(() => resizeObserver.disconnect());
+      }
+      if (typeof MutationObserver !== "undefined") {
+        const mutationObserver = new MutationObserver(() => measureOverflow(el));
+        mutationObserver.observe(el, {
+          characterData: true,
+          childList: true,
+          subtree: true,
+        });
+        cleanups.push(() => mutationObserver.disconnect());
+      }
+
+      return () => {
+        for (const cleanup of cleanups) cleanup();
+      };
+    },
+  );
+
+  const focusableTabIndex = () => (isTruncated() && props.label.trim().length > 0 ? 0 : undefined);
 
   return (
     <UiTooltip
@@ -430,8 +478,13 @@ export function TruncatedTextTooltip(props: {
       disabled={!props.label.trim()}
       type="label"
       onOpenChange={(open, details) => {
-        if (open && textEl && textEl.scrollWidth <= textEl.clientWidth) {
-          details.cancel();
+        const el = textEl();
+        if (open && el) {
+          const truncated = el.scrollWidth > el.clientWidth;
+          setIsTruncated(truncated);
+          if (!truncated) {
+            details.cancel();
+          }
         }
       }}
     >
@@ -439,7 +492,7 @@ export function TruncatedTextTooltip(props: {
         render={(tp) => {
           const clean = nonButtonTooltipProps(tp);
           const refHandler = (el: HTMLElement) => {
-            textEl = el;
+            setTextEl(el);
             const tpRef = (clean as { ref?: (el: HTMLElement) => void }).ref;
             if (typeof tpRef === "function") {
               tpRef(el);
@@ -450,6 +503,7 @@ export function TruncatedTextTooltip(props: {
               <h1
                 {...(clean as JSX.HTMLAttributes<HTMLHeadingElement>)}
                 ref={refHandler}
+                tabindex={focusableTabIndex()}
                 class={props.class}
               >
                 {props.children ?? props.label}
@@ -461,6 +515,7 @@ export function TruncatedTextTooltip(props: {
               <div
                 {...(clean as JSX.HTMLAttributes<HTMLDivElement>)}
                 ref={refHandler}
+                tabindex={focusableTabIndex()}
                 class={props.class}
               >
                 {props.children ?? props.label}
@@ -471,6 +526,7 @@ export function TruncatedTextTooltip(props: {
             <span
               {...(clean as JSX.HTMLAttributes<HTMLSpanElement>)}
               ref={refHandler}
+              tabindex={focusableTabIndex()}
               class={props.class}
             >
               {props.children ?? props.label}

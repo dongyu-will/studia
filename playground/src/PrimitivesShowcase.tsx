@@ -11,6 +11,7 @@ import {
   GraphCanvas,
   HeatmapCell,
   HeatmapGrid,
+  HeatmapRow,
   HintTooltip,
   InlineEditableText,
   SegmentedControl,
@@ -127,8 +128,8 @@ export function InlineEditableExample() {
     <div class="flex flex-col gap-2.5">
       <span class="text-xs text-st-muted">
         {t(
-          "Double-click, press F2, or trigger rename via controller.",
-          "双击、聚焦按 F2，或通过控制器按钮触发重命名。",
+          "Double-click, press Enter, Space, or F2, or trigger rename via controller.",
+          "双击、聚焦按 Enter / Space / F2，或通过控制器按钮触发重命名。",
         )}
       </span>
       <div class="flex flex-col gap-1.5">
@@ -274,7 +275,7 @@ export function HeatmapGridExample() {
       >
         <For each={HEATMAP_LEVELS}>
           {(rowItems, r) => (
-            <div role="row" class="grid grid-cols-7 gap-1.5">
+            <HeatmapRow class="grid grid-cols-7 gap-1.5">
               <For each={rowItems}>
                 {(level, c) => (
                   <HeatmapCell
@@ -292,7 +293,7 @@ export function HeatmapGridExample() {
                   />
                 )}
               </For>
-            </div>
+            </HeatmapRow>
           )}
         </For>
       </HeatmapGrid>

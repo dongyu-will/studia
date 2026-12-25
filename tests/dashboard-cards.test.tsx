@@ -552,6 +552,7 @@ describe("first-screen data card SSR across desktop & mobile", () => {
       expect(heatmapHtml).toContain("grid-template-rows:repeat(7, 12px)");
       expect(heatmapHtml).toContain("grid-template-columns:repeat(1, 12px)");
       expect(heatmapHtml).toContain('role="grid"');
+      expect(heatmapHtml).toContain('role="row"');
 
       const fixedHtml = renderInProvider(platform, () => (
         <ActivityHeatmapCard
@@ -589,6 +590,8 @@ describe("first-screen data card SSR across desktop & mobile", () => {
             />
           ));
           expect(trendHtml).toContain('data-slot="trend-card"');
+          expect(trendHtml).toContain('data-slot="trend-chart-viewport"');
+          expect(trendHtml).toContain('aria-live="polite"');
           expect(trendHtml).toContain(`data-layout="${size}"`);
           expect(trendHtml).toContain(`data-kind="${kind}"`);
           expect(trendHtml).toContain('role="img"');
