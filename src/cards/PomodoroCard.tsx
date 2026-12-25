@@ -1,6 +1,7 @@
 import type { JSX } from "@solidjs/web";
 import { createMemo, For, Match, onCleanup, omit, Show, Switch } from "solid-js";
 import { Button } from "../components/Button/Button";
+import { callEventHandler } from "../internal/compose";
 import { createCardBoxSize, isMeasuredBox, mergeElementRefs } from "./cardContainerSize";
 import { isCardInteractiveTarget } from "./CardSettingsDialog";
 import {
@@ -433,9 +434,7 @@ export function PomodoroCard(props: PomodoroCardProps) {
   const isInteractive = () => props.onCardClick !== undefined;
 
   function handleCardClick(event: MouseEvent & { currentTarget: HTMLElement; target: Element }) {
-    if (typeof rest.onClick === "function") {
-      rest.onClick(event);
-    }
+    callEventHandler(rest.onClick, event);
     if (!props.onCardClick || event.defaultPrevented) return;
     if (isCardInteractiveTarget(event.target, event.currentTarget)) return;
     props.onCardClick();

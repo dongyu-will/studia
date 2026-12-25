@@ -10,7 +10,7 @@ import {
   type Toaster,
 } from "@ui-sdk/solid/toast";
 import { Show } from "solid-js";
-import { useStudia } from "../../provider";
+import { useOptionalStudia } from "../../provider";
 import type { ToastAlign, ToastSide } from "./placement";
 
 function DefaultToastIcon(props: { type: ToastData<JSX.Element>["type"] }) {
@@ -114,8 +114,8 @@ export interface AppToastHostProps {
 
 /** Adaptive inverted floating toast host supporting desktop HUD and mobile liquid-glass pill mode. */
 export function AppToastHost(props: AppToastHostProps) {
-  const studia = useStudia();
-  const isMobile = () => studia.platform() === "mobile";
+  const studia = useOptionalStudia();
+  const isMobile = () => (studia?.platform() ?? "desktop") === "mobile";
 
   const renderCard = (item: ToastData<JSX.Element>) => (
     <UiToast
@@ -143,7 +143,7 @@ export function AppToastHost(props: AppToastHostProps) {
   return (
     <UiToastRegion
       toaster={props.toaster}
-      {...studia.scopeAttrs()}
+      {...studia?.scopeAttrs()}
       side={isMobile() ? (props.mobileSide ?? "bottom") : (props.desktopSide ?? "top")}
       align={isMobile() ? (props.mobileAlign ?? "center") : (props.desktopAlign ?? "center")}
       maxVisible={isMobile() ? (props.mobileMaxVisible ?? 1) : (props.desktopMaxVisible ?? 3)}

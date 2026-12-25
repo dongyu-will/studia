@@ -24,8 +24,9 @@ import {
   omit,
   Show,
 } from "solid-js";
+import { callEventHandler } from "../../internal/compose";
 import { composeRefs, liquidGlass } from "../../optics";
-import { useStudia } from "../../provider";
+import { useOptionalStudia } from "../../provider";
 import type { InputSize } from "../Input/Input";
 import {
   createNativeHighlightSync,
@@ -80,17 +81,6 @@ function shouldAutoOpenForContext(ctx: ActiveRichContext): boolean {
 
 function renderSlotContent(slot: JSX.Element | (() => JSX.Element) | undefined): JSX.Element {
   return typeof slot === "function" ? slot() : slot;
-}
-
-function invokeEventHandler<T, E extends Event>(
-  handler: JSX.EventHandlerUnion<T, E> | undefined,
-  event: E & { currentTarget: T; target: Element },
-): void {
-  if (typeof handler === "function") {
-    handler(event);
-  } else if (Array.isArray(handler) && typeof handler[0] === "function") {
-    handler[0](handler[1], event);
-  }
 }
 
 function invokeInputFocusHandler(
@@ -214,13 +204,15 @@ export interface RichInputProps extends Omit<
 }
 
 export function RichInput(props: RichInputProps) {
-  const studia = useStudia();
-  const isMobile = () => studia.platform() === "mobile";
+  const studia = useOptionalStudia();
+  const isMobile = () => (studia?.platform() ?? "desktop") === "mobile";
   const [nativeHighlight, setNativeHighlight] = createSignal(false);
   const highlightSync = createNativeHighlightSync();
   const controller = createAutocompleteController();
 
-  const [uncontrolledValue, setUncontrolledValue] = createSignal(props.defaultValue ?? "");
+  const [uncontrolledValue, setUncontrolledValue] = createSignal<string>((prev) =>
+    prev === undefined ? (props.defaultValue ?? "") : prev,
+  );
   const currentValue = () => (props.value !== undefined ? props.value : uncontrolledValue());
 
   const [caret, setCaret] = createSignal(0);
@@ -599,23 +591,23 @@ export function RichInput(props: RichInputProps) {
             class={["st-input-group-control st-rich-input-control", props.inputClass]}
             onCompositionStart={(e) => {
               setComposing(true);
-              invokeEventHandler(props.onCompositionStart, e);
+              callEventHandler(props.onCompositionStart, e);
             }}
             onCompositionEnd={(e) => {
               setComposing(false);
               syncCaretFromDom();
-              invokeEventHandler(props.onCompositionEnd, e);
+              callEventHandler(props.onCompositionEnd, e);
             }}
             onKeyUp={(e) => {
               syncCaretFromDom();
-              invokeEventHandler(props.onKeyUp, e);
+              callEventHandler(props.onKeyUp, e);
             }}
             onClick={(e) => {
               syncCaretFromDom();
               if (isEditable() && activeContext().mode === "value" && hasSuggestions()) {
                 setPopupOpen(true);
               }
-              invokeEventHandler(props.onClick, e);
+              callEventHandler(props.onClick, e);
             }}
             onFocus={(e) => {
               syncCaretFromDom();
@@ -623,11 +615,11 @@ export function RichInput(props: RichInputProps) {
             }}
             onSelect={(e) => {
               syncCaretFromDom();
-              invokeEventHandler(props.onSelect, e);
+              callEventHandler(props.onSelect, e);
             }}
             onScroll={(e) => {
               syncMirrorScroll();
-              invokeEventHandler(props.onScroll, e);
+              callEventHandler(props.onScroll, e);
             }}
           />
         </div>
@@ -644,7 +636,7 @@ export function RichInput(props: RichInputProps) {
       </div>
 
       <UiAutocompleteContent
-        {...studia.scopeAttrs()}
+        {...studia?.scopeAttrs()}
         ref={glassRef}
         anchor={popupAnchor()}
         align="start"

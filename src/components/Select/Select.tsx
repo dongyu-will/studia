@@ -22,8 +22,9 @@ import {
 } from "@ui-sdk/solid/select";
 import type { JSX } from "@solidjs/web";
 import { createMemo, omit, Show } from "solid-js";
-import { composeRefs, liquidGlass } from "../../optics";
-import { useStudia } from "../../provider";
+import { forwardComposedRef } from "../../internal/compose";
+import { liquidGlass } from "../../optics";
+import { useOptionalStudia, useStudia } from "../../provider";
 import { resolveSelectPresentation, type SelectPresentation } from "./presentation";
 
 function ChevronDownIcon() {
@@ -129,17 +130,18 @@ export interface SelectContentProps extends Omit<
 }
 
 export function SelectContent(props: SelectContentProps) {
-  const studia = useStudia();
+  const studia = useOptionalStudia();
+  const platform = () => studia?.platform() ?? "desktop";
   const glassRef = liquidGlass({
     get enabled() {
-      return studia.platform() === "mobile";
+      return platform() === "mobile";
     },
     bezelWidth: 16,
     strength: 0.9,
     blur: 2.0,
     dispersion: 0.06,
     get radius() {
-      return studia.platform() === "mobile" ? 26 : 18;
+      return platform() === "mobile" ? 26 : 18;
     },
   });
   const rest = omit(props, "class", "children", "ref");
@@ -147,8 +149,8 @@ export function SelectContent(props: SelectContentProps) {
   return (
     <UiSelectContent
       {...rest}
-      {...studia.scopeAttrs()}
-      ref={composeRefs(props.ref as ((el: HTMLDivElement) => void) | undefined, glassRef)}
+      {...studia?.scopeAttrs()}
+      ref={forwardComposedRef(() => props.ref as JSX.Ref<HTMLDivElement> | undefined, glassRef)}
       class={["st-select-content st-popover", props.class]}
     >
       {(state) => (

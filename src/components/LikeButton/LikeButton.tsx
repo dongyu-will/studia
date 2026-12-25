@@ -1,6 +1,7 @@
 import type { JSX } from "@solidjs/web";
 import { Toggle as UiToggle } from "@ui-sdk/solid/toggle";
 import { createSignal, omit, Show } from "solid-js";
+import { mergeTriggerProps } from "../../internal/compose";
 import { HintTooltip, type TooltipSide } from "../Tooltip/Tooltip";
 
 export type LikeButtonSize = "xs" | "sm" | "md";
@@ -41,7 +42,9 @@ function DefaultThumbIcon(props: { active: boolean }) {
 }
 
 export function LikeButton(props: LikeButtonProps) {
-  const [internalLiked, setInternalLiked] = createSignal(Boolean(props.defaultLiked));
+  const [internalLiked, setInternalLiked] = createSignal<boolean>((prev) =>
+    prev === undefined ? Boolean(props.defaultLiked) : prev,
+  );
   const rest = omit(
     props,
     "liked",
@@ -70,8 +73,7 @@ export function LikeButton(props: LikeButtonProps) {
 
   const renderToggle = (tp?: Record<string, unknown>) => (
     <UiToggle
-      {...rest}
-      {...(tp ?? {})}
+      {...mergeTriggerProps(rest, tp)}
       pressed={isLiked()}
       onPressedChange={(next) => {
         if (props.disabled) return;

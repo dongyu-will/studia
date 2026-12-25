@@ -14,7 +14,7 @@ import {
   type HoverCardTriggerProps,
 } from "@ui-sdk/solid/hover-card";
 import { omit } from "solid-js";
-import { useStudia } from "../../provider";
+import { useOptionalStudia } from "../../provider";
 
 export {
   createHoverCardController,
@@ -30,13 +30,13 @@ export type HoverCardContentProps<Payload = unknown> = Omit<
 };
 
 export function HoverCardContent<Payload = unknown>(props: HoverCardContentProps<Payload>) {
-  const studia = useStudia();
+  const studia = useOptionalStudia();
   const rest = omit(props, "class");
 
   return (
     <UiHoverCardContent<Payload>
       {...rest}
-      {...studia.scopeAttrs()}
+      {...studia?.scopeAttrs()}
       sideOffset={props.sideOffset ?? 8}
       class={() =>
         props.class

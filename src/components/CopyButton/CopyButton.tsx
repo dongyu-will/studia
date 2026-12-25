@@ -1,6 +1,13 @@
 import type { JSX } from "@solidjs/web";
 import { createSignal, onCleanup, omit, Show } from "solid-js";
-import { Button, type ButtonShape, type ButtonSize, type ButtonVariant } from "../Button/Button";
+import { mergeTriggerProps } from "../../internal/compose";
+import {
+  Button,
+  type ButtonProps,
+  type ButtonShape,
+  type ButtonSize,
+  type ButtonVariant,
+} from "../Button/Button";
 import { HintTooltip, type TooltipSide } from "../Tooltip/Tooltip";
 import { copyTextToClipboard, resolveCopyText } from "./clipboard";
 
@@ -39,7 +46,11 @@ function CheckIcon() {
   );
 }
 
-export interface CopyButtonProps {
+export interface CopyButtonProps extends Omit<
+  JSX.ButtonHTMLAttributes<HTMLButtonElement>,
+  "value" | "onClick" | "children" | "class" | "disabled" | "type" | "style"
+> {
+  style?: ButtonProps["style"];
   value?: string | (() => string);
   copied?: boolean;
   onClick?: (event: MouseEvent) => void;
@@ -170,8 +181,7 @@ export function CopyButton(props: CopyButtonProps) {
 
   const renderButton = (tp?: Record<string, unknown>) => (
     <Button
-      {...rest}
-      {...(tp ?? { onClick: handlePress })}
+      {...mergeTriggerProps(rest, tp ?? { onClick: handlePress })}
       type="button"
       variant={props.variant ?? "ghost"}
       size={props.size ?? "sm"}

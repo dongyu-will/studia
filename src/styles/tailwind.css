@@ -2,6 +2,6 @@
 @import "./mobile.css";
 @import "./cards.css";
 @import "./study.css";
-@import "./icons.css" layer(components);
+@import "./icons.css";
 
 @source "../**/*.{ts,tsx}";

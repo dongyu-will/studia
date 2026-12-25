@@ -1,3 +1,4 @@
+export { createDomSpring, type DomSpringController, type DomSpringFrame } from "./domSpring";
 export {
   acquireLiquidGlassFilter,
   getActiveFilterPoolStats,

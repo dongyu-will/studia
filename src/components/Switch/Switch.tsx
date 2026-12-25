@@ -7,15 +7,8 @@ import {
 } from "@ui-sdk/solid/switch";
 import type { ChangeDetails } from "@ui-sdk/core";
 import type { JSX } from "@solidjs/web";
-import {
-  createEffect,
-  createMemo,
-  createSignal,
-  createUniqueId,
-  omit,
-  Show,
-  untrack,
-} from "solid-js";
+import { createEffect, createMemo, createSignal, createUniqueId, omit, Show } from "solid-js";
+import { callEventHandler } from "../../internal/compose";
 import {
   isSpringSettled,
   liquidGlass,
@@ -43,12 +36,16 @@ export function Switch(props: SwitchProps) {
   });
 
   const [pressed, setPressed] = createSignal(false);
-  const initialChecked = untrack(() => Boolean(props.checked ?? props.defaultChecked ?? false));
-  const [uncontrolledChecked, setUncontrolledChecked] = createSignal(initialChecked);
-  const [springPos, setSpringPos] = createSignal<SpringState>({
-    value: initialChecked ? 1 : 0,
-    velocity: 0,
-  });
+  const [uncontrolledChecked, setUncontrolledChecked] = createSignal<boolean>((prev) =>
+    prev === undefined ? Boolean(props.defaultChecked ?? false) : prev,
+  );
+  const [springPos, setSpringPos] = createSignal<SpringState>(
+    (prev) =>
+      prev ?? {
+        value: (props.checked ?? props.defaultChecked) ? 1 : 0,
+        velocity: 0,
+      },
+  );
   const [engaged, setEngaged] = createSignal(false);
 
   createEffect(
@@ -143,35 +140,30 @@ export function Switch(props: SwitchProps) {
       }
       onCheckedChange={handleCheckedChange}
       data-optics-active={opticsActive() ? "true" : "false"}
-      class={() =>
-        props.trackClass ? `st-switch st-focus-ring ${props.trackClass}` : "st-switch st-focus-ring"
-      }
+      class={() => {
+        const parts = ["st-switch st-focus-ring"];
+        if (props.children === undefined && props.class) parts.push(props.class);
+        if (props.trackClass) parts.push(props.trackClass);
+        return parts.join(" ");
+      }}
       onPointerDown={(event) => {
         if (!props.disabled && !props.readOnly) {
           setPressed(true);
           setEngaged(true);
         }
-        if (typeof props.onPointerDown === "function") {
-          props.onPointerDown(event);
-        }
+        callEventHandler(props.onPointerDown, event);
       }}
       onPointerUp={(event) => {
         setPressed(false);
-        if (typeof props.onPointerUp === "function") {
-          props.onPointerUp(event);
-        }
+        callEventHandler(props.onPointerUp, event);
       }}
       onPointerCancel={(event) => {
         setPressed(false);
-        if (typeof props.onPointerCancel === "function") {
-          props.onPointerCancel(event);
-        }
+        callEventHandler(props.onPointerCancel, event);
       }}
       onPointerLeave={(event) => {
         setPressed(false);
-        if (typeof props.onPointerLeave === "function") {
-          props.onPointerLeave(event);
-        }
+        callEventHandler(props.onPointerLeave, event);
       }}
     >
       <UiSwitchThumb

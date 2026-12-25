@@ -38,8 +38,9 @@ import {
 } from "@ui-sdk/solid/menu";
 import type { JSX } from "@solidjs/web";
 import { omit, Show } from "solid-js";
-import { composeRefs, liquidGlass } from "../../optics";
-import { useStudia } from "../../provider";
+import { forwardComposedRef } from "../../internal/compose";
+import { liquidGlass } from "../../optics";
+import { useOptionalStudia } from "../../provider";
 
 export {
   UiMenu as Menu,
@@ -101,31 +102,32 @@ export type MenuContentProps<Payload = unknown> = Omit<
   class?: string;
 };
 
-function useMenuGlassRef(studia: ReturnType<typeof useStudia>) {
+function useMenuGlassRef(studia: ReturnType<typeof useOptionalStudia>) {
+  const platform = () => studia?.platform() ?? "desktop";
   return liquidGlass({
     get enabled() {
-      return studia.platform() === "mobile";
+      return platform() === "mobile";
     },
     bezelWidth: 16,
     strength: 0.9,
     blur: 2.0,
     dispersion: 0.06,
     get radius() {
-      return studia.platform() === "mobile" ? 22 : 14;
+      return platform() === "mobile" ? 22 : 14;
     },
   });
 }
 
 export function MenuContent<Payload = unknown>(props: MenuContentProps<Payload>) {
-  const studia = useStudia();
+  const studia = useOptionalStudia();
   const glassRef = useMenuGlassRef(studia);
   const rest = omit(props, "class", "ref");
 
   return (
     <UiMenuContent<Payload>
       {...rest}
-      {...studia.scopeAttrs()}
-      ref={composeRefs(props.ref as ((el: HTMLDivElement) => void) | undefined, glassRef)}
+      {...studia?.scopeAttrs()}
+      ref={forwardComposedRef(() => props.ref as JSX.Ref<HTMLDivElement> | undefined, glassRef)}
       class={() =>
         props.class ? `st-menu-content st-popover ${props.class}` : "st-menu-content st-popover"
       }
@@ -134,15 +136,15 @@ export function MenuContent<Payload = unknown>(props: MenuContentProps<Payload>)
 }
 
 export function MenuSubContent<Payload = unknown>(props: MenuContentProps<Payload>) {
-  const studia = useStudia();
+  const studia = useOptionalStudia();
   const glassRef = useMenuGlassRef(studia);
   const rest = omit(props, "class", "ref");
 
   return (
     <UiMenuSubContent<Payload>
       {...rest}
-      {...studia.scopeAttrs()}
-      ref={composeRefs(props.ref as ((el: HTMLDivElement) => void) | undefined, glassRef)}
+      {...studia?.scopeAttrs()}
+      ref={forwardComposedRef(() => props.ref as JSX.Ref<HTMLDivElement> | undefined, glassRef)}
       class={() =>
         props.class ? `st-menu-content st-popover ${props.class}` : "st-menu-content st-popover"
       }

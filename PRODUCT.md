@@ -34,9 +34,9 @@ Studia 是面向 **SolidJS 2** 的多产品共享 UI 与能力底座，包含基
 | `studia-ui/button` | 操作按钮、图标按钮、加载状态和尺寸。自定义表面可用 `unstyled` 保留 SDK 操作语义 |
 | `studia-ui/segmented-control` | 组合式分段选择及等宽可拖动的 `SegmentedOptions`，可显示各选项的 `count` |
 | `studia-ui/sheet` | 自适应侧栏和底部面板，可选两档停靠 |
-| `studia-ui/toast` | 用同一个 `toaster` 连接 `AppToastHost` 和 `createToastFeedback`，每个队列挂载一个通知区域。`progress="action"` 可为带操作的非玻璃通知显示剩余时间。用 `notifyUndo` 提供撤销操作，切换账号时调用 `resetAccountNotices()`（纯 TS 子入口：`studia-ui/toast/feedback`） |
+| `studia-ui/toast` | 用同一个 `toaster` 连接 `AppToastHost` 和 `createToastFeedback`，每个队列挂载一个通知区域。`progress="action"` 可为带操作的非玻璃通知显示剩余时间。用 `notifyUndo` 提供撤销操作，切换账号时调用 `resetAccountNotices()`（无 JSX 纯 TS 子入口：`studia-ui/toast/feedback`） |
 | `studia-ui/split-pane` | 自适应可拖拽分栏（`SplitPane`、`SplitPanePanel`、`SplitPaneHandle`、`createSplitPaneController`、`splitPaneStorageKey`），支持双击复位、键盘微调与移动端单栏降级 |
-| `studia-ui/optics/math` | 供测试和独立计算使用的折射与弹簧函数 |
+| `studia-ui/optics/math` | 无 JSX/Solid 依赖的折射与弹簧纯数学计算（`createDomSpring` 位于 `studia-ui/optics`） |
 | `studia-ui/provider` | 独立使用主题、平台与作用域配置 |
 | `studia-ui/highlighted-text` | 仅接入搜索命中标记。传入 `markClass` 时可以完全复用宿主样式 |
 | `studia-ui/rich-input` | 原生 `<input>` 语义驱动的结构化检索输入（行内语法高亮 + 光标跟随上下文补全）与零 DOM 解析器 |
@@ -48,7 +48,7 @@ Studia 是面向 **SolidJS 2** 的多产品共享 UI 与能力底座，包含基
 | `studia-ui/graph-canvas` | 支持平移、缩放与节点忽略的画布原语 `GraphCanvas` |
 | `studia-ui/selection-floating-toolbar` | 文本选区锚定悬浮工具栏 `SelectionFloatingToolbar` 与 `createSelectionAnchor` |
 | `studia-ui/scratchpad` | 手写演草纸画布 `ScratchpadSurface`，支持笔迹采样、套索、直线吸附、局部裁剪橡皮擦与导出 |
-| `studia-ui/scratchpad/core` | 演草纸纯算法与视口、手势、渲染辅助函数 |
+| `studia-ui/scratchpad/core` | 演草纸纯算法与视口、手势、渲染辅助函数（Node 可安全导入；Canvas 渲染与导出函数带浏览器环境守卫） |
 | `studia-ui/optics` | 按需使用折射与弹簧工具 |
 | `studia-ui/copy-button` | `CopyButton`、剪贴板辅助函数 `copyTextToClipboard` / `resolveCopyText`，以及带自动复位与卸载清理的 `createTransientTimer`、`createCopyFlag`、`createCopyKey`（纯 TS 子入口：`studia-ui/copy-button/state`） |
 | `studia-ui/cards` | 首屏与看板扩展模块（10 个数据卡片：`ProgressBreakdownCard`、`MetricCard`、`ActionListCard`、`QuickSearchCard`、`CalloutCard`、`PomodoroCard`、`ActivityHeatmapCard`、`TrendCard`、`QuickNoteCard`、`ChecklistCard`，以及紧凑型番茄钟控制件 `PomodoroMiniRing`、`PomodoroSidebarBar`、`PomodoroHeaderControl`）。移动首页可直接展示卡片。`ActivityHeatmapCard` 支持 `grid` 和 `isometric`，独立的 `IsometricHeatmap` 复用同一份日期数据。桌面编排由 `createBentoGridEditor` 为 `BentoGridCanvas` 和 `BentoWidgetDock` 提供卡片清单、列数、间距和增删移动操作。宿主提供 `renderWidget` 并通过 `items` 和 `onCommit` 管理布局，独立编辑页可传 `initialEditMode` |
@@ -57,7 +57,7 @@ Studia 是面向 **SolidJS 2** 的多产品共享 UI 与能力底座，包含基
 | `studia-ui/shell` | 通用页面壳层与状态反馈原语（`PageHeader`、`SurfaceCard`、`StatusDot`、`EmptyState`、`ErrorBoundaryFallback`）。用 `SidebarShell` 和 `SidebarNavItem` 组合可折叠导航。`SettingsDialogShell` 从 `items` 中的 `sections` 和 `rows` 同时生成面板和搜索索引。自定义面板沿用 `renderPanel` 和可选的 `searchEntries`，同名行可用 `SettingRow.searchId` 对应搜索项 ID。另提供数据驱动快捷键弹窗 `ShortcutsDialog`、`ShortcutHintChip` 与 WCAG 2.2 单键判定辅助 `isSingleKeyShortcut`（纯 TS 子入口：`studia-ui/shell/shortcuts`） |
 | `studia-ui/media` | 媒体上传与预览原语（`FileDropzone`、`FileDropzoneTrigger`、`FilePickerTrigger`、`ImageLightbox`、`ImageThumbnailStrip`、`DocumentImageList`）；`ImageThumbnailStrip` 支持 `lg` 尺寸及 `itemBadge`、`itemAction`、`removeIcon` 插槽 |
 | `studia-ui/file-dropzone` | 独立导出拖拽与剪贴板粘贴上传区（`FileDropzone`、`FileDropzoneTrigger`、`createFileDropzoneController`、`formatFileSize`） |
-| `studia-ui/document-cropper` | 四点透视裁切与文档黑白/增白处理弹窗 `DocumentImageCropper`（纯算法子入口：`studia-ui/document-cropper/processor`） |
+| `studia-ui/document-cropper` | 四点透视裁切与文档黑白/增白处理弹窗 `DocumentImageCropper`（纯算法子入口：`studia-ui/document-cropper/processor`，Node 可安全导入；Canvas/Image 辅助函数带浏览器环境守卫） |
 | `studia-ui/virtual-list` | 基于 `@ui-sdk/core` `createVirtualizer` 的动态行高虚拟滚动容器 `VirtualList` 与 `VirtualListController` |
 | `studia-ui/mobile` | 移动端液态玻璃与列表交互套件（`MobileGlass`、`MobileList`、`MobileSubpage`、`MobileSearchPill`、`MobileTriggerMenu`、`FilterChipBar`）。`MobileSheet` 通过 `open` 和 `onOpenChange` 控制底部面板，传入 `ariaLabel` 指定可访问名称，`bodyClass` 可直接调整安全区内的滚动内容布局；`MobilePushDrawer` / `MobilePushDrawerOutlet` 提供基于 `@ui-sdk/solid/drawer` 的左侧边缘推拉抽屉 |
 | `studia-ui/icons` | 114 个双态（`duotone` / `luminous`）与微动效图标组件及 `StudiaIcon` 注册表 |

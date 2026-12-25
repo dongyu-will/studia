@@ -55,7 +55,9 @@ export function QuickNoteCard(props: QuickNoteCardProps) {
     "class",
   );
 
-  const [internalValue, setInternalValue] = createSignal(props.defaultValue ?? "");
+  const [internalValue, setInternalValue] = createSignal<string>((prev) =>
+    prev === undefined ? (props.defaultValue ?? "") : prev,
+  );
   const isValueControlled = () => props.value !== undefined;
   const currentValue = () => (isValueControlled() ? (props.value ?? "") : internalValue());
 

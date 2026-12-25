@@ -1,5 +1,6 @@
 import type { JSX } from "@solidjs/web";
 import { createMemo, For, omit, Show } from "solid-js";
+import { forwardComposedRef } from "../internal/compose";
 import {
   createLoupeTrack,
   liquidGlass,
@@ -58,6 +59,7 @@ export function MobileGlassSurface(props: MobileGlassSurfaceProps) {
     "interactive",
     "class",
     "style",
+    "ref",
     "children",
   );
 
@@ -66,7 +68,7 @@ export function MobileGlassSurface(props: MobileGlassSurfaceProps) {
   return (
     <div
       {...rest}
-      ref={glassRef}
+      ref={forwardComposedRef(() => props.ref as JSX.Ref<HTMLDivElement> | undefined, glassRef)}
       style={props.style}
       class={[
         "st-mobile-glass",

@@ -17,6 +17,7 @@ import {
   type ResizableStorage,
 } from "@ui-sdk/solid/resizable";
 import { createContext, createMemo, omit, Show, useContext, type Accessor } from "solid-js";
+import { callEventHandler } from "../../internal/compose";
 import { useStudia } from "../../provider";
 import { HintTooltip, nonButtonTooltipProps } from "../Tooltip/Tooltip";
 
@@ -51,19 +52,6 @@ function mergeClass<S>(
 ): JSX.ClassValue {
   if (custom === undefined) return base;
   return [base, typeof custom === "function" ? custom(state) : custom];
-}
-
-function invokeEventHandler<E extends Event>(
-  handler: JSX.EventHandlerUnion<HTMLDivElement, E> | undefined,
-  event: E & { currentTarget: HTMLDivElement; target: Element },
-): void {
-  if (!handler) return;
-  if (typeof handler === "function") {
-    handler(event);
-  } else if (Array.isArray(handler)) {
-    const [fn, data] = handler;
-    if (typeof fn === "function") fn(data, event);
-  }
 }
 
 export type SplitPaneProps = Omit<Parameters<typeof Resizable>[0], "onReset"> & {
@@ -174,7 +162,7 @@ export function SplitPaneHandle(props: SplitPaneHandleProps) {
       {...rest}
       aria-label={props["aria-label"] ?? "Resize panes"}
       onDblClick={(event) => {
-        invokeEventHandler(props.onDblClick, event);
+        callEventHandler(props.onDblClick, event);
         if (event.defaultPrevented) return;
         if (props.resetOnDoubleClick !== false && ctx?.hasResetLayout()) {
           event.preventDefault();

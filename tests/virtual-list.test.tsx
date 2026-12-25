@@ -34,25 +34,9 @@ describe("VirtualList SSR", () => {
     expect(html.match(/data-virtual-index=/g)).toHaveLength(count);
   });
 
-  it("publishes the controller once and drops queued scroll updates after SSR", async () => {
+  it("renders virtualized viewport items on SSR without invoking onControllerReady synchronously", async () => {
     const onScrollStateChange = vi.fn();
     const onControllerReady = vi.fn((controller: VirtualListController) => controller.refresh());
-    renderToString(() => (
-      <VirtualList
-        items={["one"]}
-        getKey={(item) => item}
-        renderItem={(item) => item}
-        onControllerReady={onControllerReady}
-        onScrollStateChange={onScrollStateChange}
-      />
-    ));
-    expect(onControllerReady).toHaveBeenCalledTimes(1);
-    await Promise.resolve();
-    expect(onScrollStateChange).not.toHaveBeenCalled();
-  });
-
-  it("renders virtualized viewport items with keys and exposes controller", () => {
-    let controller: VirtualListController | undefined;
     const items = Array.from({ length: 20 }, (_, i) => ({
       id: `q-${i + 1}`,
       title: `Question ${i + 1}`,
@@ -64,9 +48,8 @@ describe("VirtualList SSR", () => {
           items={items}
           getKey={(item) => item.id}
           resetKey="list-a"
-          onControllerReady={(ctrl) => {
-            controller = ctrl;
-          }}
+          onControllerReady={onControllerReady}
+          onScrollStateChange={onScrollStateChange}
           renderItem={(item, idx) => (
             <div data-item-id={item.id}>
               #{idx() + 1} {item.title}
@@ -76,9 +59,9 @@ describe("VirtualList SSR", () => {
       </StudiaProvider>
     ));
 
-    expect(controller).toBeDefined();
-    expect(typeof controller!.scrollToIndex).toBe("function");
-    expect(typeof controller!.scrollToKey).toBe("function");
+    expect(onControllerReady).not.toHaveBeenCalled();
+    await Promise.resolve();
+    expect(onScrollStateChange).not.toHaveBeenCalled();
     expect(html).toContain("data-virtual-list");
     expect(html).toContain('data-virtual-index="0"');
     expect(html).toContain("Question 1");

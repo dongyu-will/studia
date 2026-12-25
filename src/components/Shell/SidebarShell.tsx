@@ -1,5 +1,6 @@
 import type { JSX } from "@solidjs/web";
 import { Show } from "solid-js";
+import { callEventHandler } from "../../internal/compose";
 import { Button } from "../Button/Button";
 import { HintTooltip, nonButtonTooltipProps } from "../Tooltip/Tooltip";
 
@@ -363,7 +364,13 @@ export function SidebarNavItem(props: SidebarNavItemProps) {
               aria-description={props.ariaDescription}
               aria-current={props.active ? "page" : undefined}
               data-active={props.active ? "true" : undefined}
-              onClick={props.onClick}
+              onClick={(e) => {
+                callEventHandler(props.onClick, e);
+                callEventHandler(
+                  tp.onClick as JSX.EventHandlerUnion<HTMLAnchorElement, MouseEvent> | undefined,
+                  e,
+                );
+              }}
               class={baseClass()}
             >
               {content()}

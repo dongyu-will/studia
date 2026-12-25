@@ -1,7 +1,7 @@
 import type { JSX } from "@solidjs/web";
 import { createInlineEdit, definePrimitive } from "@ui-sdk/core";
 import { usePart, usePrimitive, type PartProps } from "@ui-sdk/solid/primitive";
-import { createEffect, omit, onCleanup, Show, untrack } from "solid-js";
+import { createEffect, omit, Show } from "solid-js";
 
 export type InlineEditableTriggerMode = "default" | "manual";
 
@@ -193,12 +193,6 @@ function InlineEditableRoot(
     setter(binding);
     return () => setter(null, binding);
   };
-
-  // Bind once synchronously (including SSR) and re-bind cleanly if the controller prop changes.
-  untrack(() => {
-    const initialCleanup = attachController(props.controller);
-    if (initialCleanup) onCleanup(initialCleanup);
-  });
 
   createEffect(
     () => props.controller,

@@ -379,6 +379,7 @@ export {
   type ToastFeedbackController,
   type ToastFeedbackKind,
   type ToastFeedbackOptions,
+  type ToastFeedbackToaster,
   type ToastActionData,
   type ToastActionDetails,
   type ToastActionProps,

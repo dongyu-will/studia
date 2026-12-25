@@ -1,7 +1,8 @@
 import { Button as UiButton, type ButtonState } from "@ui-sdk/solid/button";
 import type { JSX } from "@solidjs/web";
 import { createMemo, omit, Show } from "solid-js";
-import { composeRefs, liquidGlass } from "../../optics";
+import { forwardComposedRef } from "../../internal/compose";
+import { liquidGlass } from "../../optics";
 
 export type ButtonVariant = "primary" | "tinted" | "secondary" | "glass" | "ghost" | "destructive";
 export type ButtonSize = "xs" | "sm" | "md" | "lg";
@@ -83,7 +84,7 @@ export function Button(props: ButtonProps) {
   return (
     <UiButton
       {...rest}
-      ref={composeRefs(props.ref as ((el: HTMLButtonElement) => void) | undefined, glassRef)}
+      ref={forwardComposedRef(() => props.ref as JSX.Ref<HTMLButtonElement> | undefined, glassRef)}
       disabled={isDisabled()}
       data-variant={props.variant ?? "secondary"}
       data-size={props.size ?? "md"}

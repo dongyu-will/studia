@@ -1,8 +1,15 @@
-import type { JSX } from "@solidjs/web";
-import { toast, type Toaster, type ToastOptions } from "@ui-sdk/solid/toast";
+import { toast, type Toaster, type ToastOptions } from "@ui-sdk/core/toast";
 import { createSignal, type Accessor } from "solid-js";
 
 export type ToastFeedbackKind = "default" | "success" | "info" | "warning" | "error";
+
+export type ToastFeedbackToaster = Pick<Toaster<string>, "dismiss"> & {
+  (message: string, options?: ToastOptions<string>): string;
+  success: (message: string, options?: ToastOptions<string>) => string;
+  info: (message: string, options?: ToastOptions<string>) => string;
+  warning: (message: string, options?: ToastOptions<string>) => string;
+  error: (message: string, options?: ToastOptions<string>) => string;
+};
 
 interface UndoEntry {
   id: string;
@@ -10,7 +17,7 @@ interface UndoEntry {
 }
 
 export interface ToastFeedbackOptions {
-  toaster?: Toaster<JSX.Element>;
+  toaster?: ToastFeedbackToaster;
   undoLabel?: string;
 }
 
@@ -37,10 +44,10 @@ export interface ToastFeedbackController {
 }
 
 function dispatchTypedToast(
-  toaster: Toaster<JSX.Element>,
+  toaster: ToastFeedbackToaster,
   type: ToastFeedbackKind,
   title: string,
-  options: ToastOptions<JSX.Element>,
+  options: ToastOptions<string>,
 ): string {
   if (type === "success") return toaster.success(title, options);
   if (type === "info") return toaster.info(title, options);
@@ -49,7 +56,7 @@ function dispatchTypedToast(
   return toaster(title, options);
 }
 
-/** Creates an epoch-guarded notification and undo controller backed by `@ui-sdk/solid/toast`. */
+/** Creates an epoch-guarded notification and undo controller backed by `@ui-sdk/core/toast`. */
 export function createToastFeedback(options: ToastFeedbackOptions = {}): ToastFeedbackController {
   const toaster = options.toaster ?? toast;
   const undoLabel = options.undoLabel ?? "撤销";

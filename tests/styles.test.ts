@@ -67,7 +67,7 @@ describe("extracted stylesheet architecture & token integrity", () => {
       '@import "./mobile.css";',
       '@import "./cards.css";',
       '@import "./study.css";',
-      '@import "./icons.css" layer(components);',
+      '@import "./icons.css";',
     ]);
     expect(tailwind).toContain('@source "../**/*.{ts,tsx}";');
     expect(readStyle("index.css").match(/^@import .+;$/gm)).toEqual([
@@ -98,12 +98,14 @@ describe("extracted stylesheet architecture & token integrity", () => {
     expect(layerIdx).toBeGreaterThan(propIdx);
   });
 
-  it("keeps shell.css minimal and splits surfaces.css and icons.css into ordered entries", () => {
+  it("keeps shell.css self-contained for shell primitives and wraps icon CSS in @layer components", () => {
     expect(readStyle("shell.css").match(/^@import .+;$/gm)).toEqual([
       '@import "./tokens.css";',
       '@import "./theme.css";',
       '@import "./base.css";',
       '@import "./controls.css";',
+      '@import "./components/forms-basic.css";',
+      '@import "./components/overlays-basic.css";',
       '@import "./surfaces-shell.css";',
     ]);
     const shellCss = readStyle("shell.css");
@@ -117,6 +119,18 @@ describe("extracted stylesheet architecture & token integrity", () => {
     ]) {
       expect(shellCss).not.toContain(excluded);
     }
+    const shellBundle = readStyleBundle("shell.css");
+    for (const selector of [
+      ".st-settings-nav-tabs",
+      ".st-settings-nav-icon",
+      ".st-settings-sidebar-search",
+      ".st-dialog-content",
+      ".st-input",
+      ".st-switch",
+      ".st-tooltip-content",
+    ]) {
+      expect(shellBundle).toContain(selector);
+    }
     expect(readStyle("surfaces.css").match(/^@import .+;$/gm)).toEqual([
       '@import "./surfaces-shell.css";',
       '@import "./surfaces-widgets.css";',
@@ -125,6 +139,8 @@ describe("extracted stylesheet architecture & token integrity", () => {
       '@import "./icons-base.css";',
       '@import "./icons-motion.css";',
     ]);
+    expect(readStyle("icons-base.css")).toMatch(/@layer components\s*\{/);
+    expect(readStyle("icons-motion.css")).toMatch(/@layer components\s*\{/);
     expect(readStyle("icons-base.css")).not.toMatch(/var\(\s*--st-[a-z0-9-]+\s*\)/);
     expect(readStyle("icons-motion.css")).not.toMatch(/var\(\s*--st-[a-z0-9-]+\s*\)/);
   });

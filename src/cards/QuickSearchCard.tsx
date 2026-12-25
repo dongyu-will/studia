@@ -90,7 +90,9 @@ export function QuickSearchCard(props: QuickSearchCardProps) {
     "class",
   );
 
-  const [internalValue, setInternalValue] = createSignal(props.defaultValue ?? "");
+  const [internalValue, setInternalValue] = createSignal<string>((prev) =>
+    prev === undefined ? (props.defaultValue ?? "") : prev,
+  );
   const isControlled = () => props.value !== undefined;
   const currentValue = () => (isControlled() ? (props.value ?? "") : internalValue());
 

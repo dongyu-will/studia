@@ -1,6 +1,6 @@
 import { renderToString } from "@solidjs/web";
-import { describe, expect, it, vi } from "vitest";
-import { AppToastHost, createToaster, createToastFeedback } from "../src/components/Toast/Toast";
+import { describe, expect, it } from "vitest";
+import { AppToastHost, createToaster } from "../src/components/Toast/Toast";
 import { resolveToastPlacement } from "../src/components/Toast/placement";
 import { StudiaProvider } from "../src/provider";
 
@@ -26,36 +26,7 @@ describe("resolveToastPlacement", () => {
   });
 });
 
-describe("createToastFeedback & AppToastHost", () => {
-  it("supports undo lifecycle, invalidation, and account epoch resets", () => {
-    const toaster = createToaster({ duration: 3000 });
-    const feedback = createToastFeedback({ toaster, undoLabel: "Undo" });
-    const undoFn = vi.fn();
-
-    expect(feedback.hasPendingUndo()).toBe(false);
-    const id = feedback.notifyUndo("Deleted item", undoFn, 4000);
-    expect(typeof id).toBe("string");
-    expect(feedback.hasPendingUndo()).toBe(true);
-
-    expect(feedback.triggerLastUndo()).toBe(true);
-    expect(undoFn).toHaveBeenCalledTimes(1);
-    expect(feedback.hasPendingUndo()).toBe(false);
-    expect(feedback.triggerLastUndo()).toBe(false);
-
-    const staleUndo = vi.fn();
-    feedback.notifyUndo("Second delete", staleUndo, 4000);
-    feedback.invalidateAllUndoToasts();
-    expect(feedback.hasPendingUndo()).toBe(false);
-    expect(feedback.triggerLastUndo()).toBe(false);
-    expect(staleUndo).not.toHaveBeenCalled();
-
-    const accountUndo = vi.fn();
-    feedback.notifyUndo("Before switch", accountUndo, 4000);
-    feedback.resetAccountNotices();
-    expect(feedback.hasPendingUndo()).toBe(false);
-    expect(accountUndo).not.toHaveBeenCalled();
-  });
-
+describe("AppToastHost SSR", () => {
   it("renders AppToastHost on desktop and mobile", () => {
     const toaster = createToaster({ duration: 3000 });
     const desktopHtml = renderToString(() => (

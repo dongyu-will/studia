@@ -1,5 +1,6 @@
 import type { JSX } from "@solidjs/web";
 import { createMemo, For, Match, omit, Show, Switch } from "solid-js";
+import { callEventHandler } from "../internal/compose";
 import { createCardBoxSize, isMeasuredBox, mergeElementRefs } from "./cardContainerSize";
 import { isCardInteractiveTarget } from "./CardSettingsDialog";
 
@@ -183,9 +184,7 @@ export function MetricCard(props: MetricCardProps) {
   const isInteractive = () => props.onCardClick !== undefined;
 
   function handleCardClick(event: MouseEvent & { currentTarget: HTMLElement; target: Element }) {
-    if (typeof rest.onClick === "function") {
-      rest.onClick(event);
-    }
+    callEventHandler(rest.onClick, event);
     if (!props.onCardClick || event.defaultPrevented) return;
     if (isCardInteractiveTarget(event.target, event.currentTarget)) return;
     props.onCardClick();
@@ -194,9 +193,7 @@ export function MetricCard(props: MetricCardProps) {
   function handleCardKeyDown(
     event: KeyboardEvent & { currentTarget: HTMLElement; target: Element },
   ) {
-    if (typeof rest.onKeyDown === "function") {
-      rest.onKeyDown(event);
-    }
+    callEventHandler(rest.onKeyDown, event);
     if (!props.onCardClick || event.defaultPrevented) return;
     if (event.target !== event.currentTarget) return;
     if (event.key === "Enter" || event.key === " ") {

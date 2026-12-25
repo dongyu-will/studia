@@ -23,7 +23,7 @@ import {
 } from "@ui-sdk/solid/dialog";
 import type { JSX } from "@solidjs/web";
 import { omit, Show } from "solid-js";
-import { useStudia } from "../../provider";
+import { useOptionalStudia } from "../../provider";
 
 export { UiDialog as Dialog, UiDialogTrigger as DialogTrigger, UiDialogViewport as DialogViewport };
 
@@ -50,13 +50,13 @@ export interface DialogBackdropProps extends Omit<Parameters<typeof UiDialogBack
 }
 
 export function DialogBackdrop(props: DialogBackdropProps) {
-  const studia = useStudia();
+  const studia = useOptionalStudia();
   const rest = omit(props, "class");
 
   return (
     <UiDialogBackdrop
       {...rest}
-      {...studia.scopeAttrs()}
+      {...studia?.scopeAttrs()}
       class={() => (props.class ? `st-dialog-backdrop ${props.class}` : "st-dialog-backdrop")}
     />
   );
@@ -71,13 +71,13 @@ export type DialogContentProps<Payload = unknown> = Omit<
 };
 
 export function DialogContent<Payload = unknown>(props: DialogContentProps<Payload>) {
-  const studia = useStudia();
+  const studia = useOptionalStudia();
   const rest = omit(props, "anchored", "class");
 
   return (
     <UiDialogContent<Payload>
       {...rest}
-      {...studia.scopeAttrs()}
+      {...studia?.scopeAttrs()}
       class={() => {
         const base = props.anchored
           ? "st-dialog-content st-popover st-dialog-anchored"

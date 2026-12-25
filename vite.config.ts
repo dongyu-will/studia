@@ -47,5 +47,6 @@ export default defineConfig({
   build: {
     outDir: resolve(import.meta.dirname, "dist-playground"),
     emptyOutDir: true,
+    modulePreload: false,
   },
 });

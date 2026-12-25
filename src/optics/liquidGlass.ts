@@ -1,7 +1,9 @@
-import type { JSX } from "@solidjs/web";
 import { createEffect, createMemo, createSignal, type Accessor } from "solid-js";
+import { composeRefs } from "../internal/compose";
 import { useOptionalStudia } from "../provider/StudiaProvider";
 import { acquireLiquidGlassFilter } from "./filterPool";
+
+export { composeRefs };
 
 export interface LiquidGlassDirectiveOptions {
   enabled?: boolean;
@@ -25,29 +27,6 @@ function updatePointerCoords(el: HTMLElement, clientX: number, clientY: number) 
   const py = Math.min(100, Math.max(0, ((clientY - rect.top) / rect.height) * 100));
   el.style.setProperty("--st-px", `${px.toFixed(1)}%`);
   el.style.setProperty("--st-py", `${py.toFixed(1)}%`);
-}
-
-function invokeRef<T extends HTMLElement>(ref: JSX.Ref<T> | undefined, el: T) {
-  if (!ref) return;
-  if (typeof ref === "function") {
-    ref(el);
-    return;
-  }
-  if (Array.isArray(ref)) {
-    for (const item of ref) {
-      invokeRef(item as JSX.Ref<T> | undefined, el);
-    }
-  }
-}
-
-export function composeRefs<T extends HTMLElement>(
-  ...refs: Array<JSX.Ref<T> | undefined>
-): (el: T) => void {
-  return (el: T) => {
-    for (const ref of refs) {
-      invokeRef(ref, el);
-    }
-  };
 }
 
 /**

@@ -662,6 +662,11 @@ export function renderScratchpadCanvasWithBounds(params: ScratchpadRenderParams)
   canvas: HTMLCanvasElement;
   bounds: ScratchpadExportBounds;
 } {
+  if (typeof document === "undefined") {
+    throw new Error(
+      "renderScratchpadCanvasWithBounds requires a browser environment with document support",
+    );
+  }
   const resolveColor = params.resolveColor ?? defaultResolveScratchpadColor;
   const bounds =
     params.bounds ?? computeScratchpadExportBounds(params.strokes, params.width, params.height);
@@ -767,6 +772,9 @@ export function renderScratchpadWithBounds(
 }
 
 export function exportScratchpadPng(fileName: string, params: ScratchpadRenderParams): void {
+  if (typeof document === "undefined") {
+    throw new Error("exportScratchpadPng requires a browser environment with document support");
+  }
   const { canvas } = renderScratchpadCanvasWithBounds(params);
   const a = document.createElement("a");
   a.href = canvas.toDataURL("image/png");

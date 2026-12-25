@@ -1,7 +1,30 @@
 import { existsSync, readFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { dirname, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import type * as StudiaCore from "../src/index";
+
+function collectLocalImports(entryFile: string, seen = new Set<string>()): string[] {
+  const abs = resolve(entryFile);
+  if (seen.has(abs) || !existsSync(abs)) return [];
+  seen.add(abs);
+  const src = readFileSync(abs, "utf8");
+  const specifiers: string[] = [];
+  for (const match of src.matchAll(
+    /\b(?:import|export)\s+(?:type\s+)?(?:[\s\S]*?\s+from\s+)?["']([^"']+)["']/g,
+  )) {
+    const spec = match[1];
+    specifiers.push(spec);
+    if (spec.startsWith(".")) {
+      const base = resolve(dirname(abs), spec);
+      const candidates = [base, `${base}.ts`, `${base}.tsx`, resolve(base, "index.ts")];
+      const next = candidates.find((c) => existsSync(c));
+      if (next) {
+        specifiers.push(...collectLocalImports(next, seen));
+      }
+    }
+  }
+  return specifiers;
+}
 
 const EXPECTED_CORE_EXPORTS = [
   "StudiaProvider",
@@ -246,5 +269,62 @@ describe("studia-ui public core exports", () => {
       const targetPath = typeof target === "string" ? target : target.default;
       expect(existsSync(resolve(rootDir, targetPath))).toBe(true);
     }
+  });
+
+  it("keeps pure TS subpaths free of Solid JSX/UI runtime leaks and guards DOM helpers in Node", async () => {
+    const rootDir = resolve(import.meta.dirname, "..");
+    const pureEntries = [
+      "src/components/Toast/toastFeedback.ts",
+      "src/optics/math.ts",
+      "src/components/DocumentCropper/processor.ts",
+      "src/components/Scratchpad/core.ts",
+    ];
+
+    for (const rel of pureEntries) {
+      const deps = collectLocalImports(resolve(rootDir, rel));
+      expect(deps, `${rel} must not depend on @ui-sdk/solid`).not.toEqual(
+        expect.arrayContaining([expect.stringMatching(/^@ui-sdk\/solid(\/|$)/)]),
+      );
+      expect(deps, `${rel} must not depend on @solidjs/web`).not.toEqual(
+        expect.arrayContaining([expect.stringMatching(/^@solidjs\/web(\/|$)/)]),
+      );
+      if (rel === "src/optics/math.ts") {
+        expect(deps, `${rel} must not depend on solid-js`).not.toContain("solid-js");
+      }
+    }
+
+    await expect(import("../src/components/Toast/toastFeedback")).resolves.toBeDefined();
+    await expect(import("../src/optics/math")).resolves.toBeDefined();
+    const cropper = await import("../src/components/DocumentCropper/processor");
+    const scratchpad = await import("../src/components/Scratchpad/core");
+
+    await expect(cropper.loadImageFromBlob(new Blob())).rejects.toThrow(
+      /requires a browser environment/,
+    );
+    await expect(
+      cropper.exportProcessedCanvasBlob(
+        {} as HTMLCanvasElement,
+        { preset: "original", strength: 50, removeColorInk: false },
+        [],
+      ),
+    ).rejects.toThrow(/requires a browser environment/);
+    expect(() =>
+      scratchpad.renderScratchpadCanvasWithBounds({
+        strokes: [],
+        width: 100,
+        height: 100,
+        paper: "blank",
+        theme: "light",
+      }),
+    ).toThrow(/requires a browser environment/);
+    expect(() =>
+      scratchpad.exportScratchpadPng("out.png", {
+        strokes: [],
+        width: 100,
+        height: 100,
+        paper: "blank",
+        theme: "light",
+      }),
+    ).toThrow(/requires a browser environment/);
   });
 });

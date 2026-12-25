@@ -199,10 +199,11 @@ For a smaller build, replace the full `src/app.css` above with the layers your h
 | Entry | Includes |
 | --- | --- |
 | `studia-ui/core.css` | Tokens, themes, controls, sheet, materials and surfaces, including `.st-header-frost`, `.st-composer` and `.st-toast-inverted` |
+| `studia-ui/shell.css` | Tokens, themes, base, controls, `forms-basic.css`, `overlays-basic.css`, and shell surfaces (including settings navigation tabs and search) |
 | `studia-ui/mobile.css` | Mobile glass, sliding loupes and trigger menus |
 | `studia-ui/cards.css` | Dashboard cards and layout editors |
 | `studia-ui/study.css` | Study cards and reading annotations |
-| `studia-ui/icons.css` | Luminous and animated feature icons |
+| `studia-ui/icons.css` | Luminous and animated feature icons (`@layer components`, safe to import directly alongside Tailwind 4) |
 | `studia-ui/styles.css` | Existing combined entry for core and study only |
 
 If you also use bare `@ui-sdk/solid` controls, append these optional imports in order. The SDK rules target shared slots and can change control dimensions. SDK triggers can use `st-button-primary`, `st-button-secondary` or `st-button-ghost`.
@@ -244,8 +245,8 @@ export function SearchExample() {
 | `studia-ui/button` | `Button` accepts Solid class lists, `fullWidth`, `iconOnly`, sizes from `xs` to `lg` and a `tinted` variant. Give icon buttons an accessible name. Use `unstyled` for a custom host surface with SDK behavior and your own focus styles. Glass buttons keep the label still while the background responds to presses. Set `optics={false}` to skip that enhancement. |
 | `studia-ui/segmented-control` | Use `SegmentedControl` and `SegmentedControlItem` for custom content. The root renders its indicator. For equal widths and drag selection, pass `options`, `value`, `onValueChange` and `aria-label` to `SegmentedOptions`. Each option can include a numeric `count`, including zero. A custom `renderLabel` controls the entire label. |
 | `studia-ui/sheet` | `<Sheet expandable>` adds 50% and 85% stops on bottom sheets. Keep long content in an inner `min-h-0 flex-1 overflow-y-auto` region below the handle. Explicit `snapPoints` take precedence. Desktop inspectors still open from the side. |
-| `studia-ui/optics` | Use `liquidGlass` inside a provider. Hosts with their own theme can use `createLiquidGlassRef(() => ({ enabled: true, theme: "light" }), "--glass-filter")` and apply the variable to a background pseudo-element. |
-| `studia-ui/optics/math` | Access the optics and spring calculations without importing JSX components. |
+| `studia-ui/optics` | Use `liquidGlass` and `createDomSpring` inside a provider. Hosts with their own theme can use `createLiquidGlassRef(() => ({ enabled: true, theme: "light" }), "--glass-filter")` and apply the variable to a background pseudo-element. |
+| `studia-ui/optics/math` | Pure refraction and spring math calculations with no JSX or Solid runtime dependency. |
 
 ## Study icons
 

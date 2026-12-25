@@ -1,6 +1,7 @@
 import type { JSX } from "@solidjs/web";
 import { bindLayer, position, type VirtualAnchor } from "@ui-sdk/core";
 import { createEffect, createSignal, omit, onSettled, Show } from "solid-js";
+import { callEventHandler, forwardComposedRef } from "../../internal/compose";
 import { Toolbar, type ToolbarProps } from "../Toolbar/Toolbar";
 
 export interface SelectionRect {
@@ -287,19 +288,34 @@ export interface SelectionFloatingToolbarProps<T extends { rect: SelectionRect }
 export function SelectionFloatingToolbar<T extends { rect: SelectionRect }>(
   props: SelectionFloatingToolbarProps<T>,
 ) {
-  const rest = omit(props, "ariaLabel", "selection", "onToolbarRef", "class", "children");
+  const rest = omit(
+    props,
+    "ariaLabel",
+    "selection",
+    "onToolbarRef",
+    "class",
+    "children",
+    "ref",
+    "onMouseDown",
+  );
   return (
     <Show when={props.selection}>
       {(snap) => (
         <Toolbar
           {...rest}
-          ref={(el) => {
-            props.onToolbarRef(el);
-          }}
+          ref={forwardComposedRef(
+            () => props.ref as JSX.Ref<HTMLDivElement> | undefined,
+            (el: HTMLDivElement) => {
+              props.onToolbarRef(el);
+            },
+          )}
           variant="plain"
           floating
           aria-label={props.ariaLabel}
-          onMouseDown={(e) => e.preventDefault()}
+          onMouseDown={(e) => {
+            callEventHandler(props.onMouseDown, e);
+            e.preventDefault();
+          }}
           class={
             props.class
               ? `st-floating st-selection-toolbar ${props.class}`

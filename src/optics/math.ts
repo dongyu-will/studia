@@ -10,12 +10,9 @@ export {
 } from "./refraction";
 export {
   computeLiquidStretch,
-  createDomSpring,
   isSpringSettled,
   SPRING_PRESETS,
   stepSpring,
-  type DomSpringController,
-  type DomSpringFrame,
   type LiquidStretchResult,
   type SpringConfig,
   type SpringState,

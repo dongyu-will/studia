@@ -165,8 +165,8 @@ export function OptionList(props: OptionListProps) {
   const [listEl, setListEl] = createSignal<HTMLDivElement | undefined>(undefined, {
     ownedWrite: true,
   });
-  const [internalValue, setInternalValue] = createSignal<string[]>(
-    props.defaultValue ? [...props.defaultValue] : [],
+  const [internalValue, setInternalValue] = createSignal<string[]>((prev) =>
+    prev === undefined ? (props.defaultValue ? [...props.defaultValue] : []) : prev,
   );
 
   const mode = createMemo<OptionSelectionMode>(() => props.mode ?? "single");
@@ -179,9 +179,13 @@ export function OptionList(props: OptionListProps) {
   const disabled = createMemo(() => Boolean(props.disabled));
   const deselectable = createMemo(() => Boolean(props.deselectable));
 
-  const [localExcluded, setLocalExcluded] = createSignal<string[]>([
-    ...(props.defaultEliminatedValues ?? []),
-  ]);
+  const [localExcluded, setLocalExcluded] = createSignal<string[]>((prev) =>
+    prev === undefined
+      ? props.defaultEliminatedValues
+        ? [...props.defaultEliminatedValues]
+        : []
+      : prev,
+  );
   const excluded = () => props.eliminatedValues ?? localExcluded();
   const canEliminate = () => Boolean(props.eliminable && !disabled() && !revealed());
   const isEliminated = (id: string) =>

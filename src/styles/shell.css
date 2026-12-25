@@ -2,4 +2,6 @@
 @import "./theme.css";
 @import "./base.css";
 @import "./controls.css";
+@import "./components/forms-basic.css";
+@import "./components/overlays-basic.css";
 @import "./surfaces-shell.css";

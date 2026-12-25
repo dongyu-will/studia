@@ -23,6 +23,11 @@ function clamp(val: number, min: number, max: number): number {
 }
 
 export function loadImageFromBlob(blob: Blob): Promise<HTMLImageElement> {
+  if (typeof Image === "undefined" || typeof URL === "undefined") {
+    return Promise.reject(
+      new Error("loadImageFromBlob requires a browser environment with Image and URL support"),
+    );
+  }
   return new Promise((resolve, reject) => {
     const objectUrl = URL.createObjectURL(blob);
     const img = new Image();
@@ -237,6 +242,9 @@ export async function loadBlobToCanvas(
   blob: Blob,
   maxEdge = DEFAULT_MAX_EDGE_PX,
 ): Promise<HTMLCanvasElement> {
+  if (typeof document === "undefined") {
+    throw new Error("loadBlobToCanvas requires a browser environment with document support");
+  }
   const img = await loadImageFromBlob(blob);
   const { width: targetW, height: targetH } = computeScaledImageDimensions(
     img.naturalWidth || img.width || 1,
@@ -292,6 +300,11 @@ export async function exportProcessedCanvasBlob(
   options: DocumentEnhanceOptions,
   strokes: readonly WhiteoutStroke[],
 ): Promise<Blob> {
+  if (typeof document === "undefined") {
+    throw new Error(
+      "exportProcessedCanvasBlob requires a browser environment with document support",
+    );
+  }
   const outCanvas = document.createElement("canvas");
   outCanvas.width = sourceCanvas.width;
   outCanvas.height = sourceCanvas.height;

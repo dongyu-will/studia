@@ -28,7 +28,7 @@ import {
 } from "@ui-sdk/solid/toast";
 import type { JSX } from "@solidjs/web";
 import { createMemo, omit, Show } from "solid-js";
-import { useStudia } from "../../provider";
+import { useOptionalStudia } from "../../provider";
 import { resolveToastPlacement, type ToastAlign, type ToastSide } from "./placement";
 
 function ToastStatusIcons() {
@@ -123,16 +123,16 @@ export interface ToastRegionProps extends Omit<UiToastRegionProps, "class"> {
 }
 
 export function ToastRegion(props: ToastRegionProps) {
-  const studia = useStudia();
+  const studia = useOptionalStudia();
   const rest = omit(props, "side", "align", "class", "children");
   const placement = createMemo(() =>
-    resolveToastPlacement(studia.platform(), props.side, props.align),
+    resolveToastPlacement(studia?.platform() ?? "desktop", props.side, props.align),
   );
 
   return (
     <UiToastRegion
       {...rest}
-      {...studia.scopeAttrs()}
+      {...studia?.scopeAttrs()}
       side={placement().side}
       align={placement().align}
       class={() => (props.class ? `st-toast-region ${props.class}` : "st-toast-region")}
@@ -288,6 +288,7 @@ export {
   type ToastFeedbackController,
   type ToastFeedbackKind,
   type ToastFeedbackOptions,
+  type ToastFeedbackToaster,
 } from "./toastFeedback";
 export {
   createToaster,

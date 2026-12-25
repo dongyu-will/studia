@@ -1,6 +1,7 @@
 import { bindDrag } from "@ui-sdk/core";
 import { createEffect, createMemo, createSignal, onSettled, type Accessor } from "solid-js";
-import { createDomSpring, type DomSpringFrame, type SpringConfig } from "./spring";
+import { createDomSpring, type DomSpringFrame } from "./domSpring";
+import type { SpringConfig } from "./spring";
 
 export interface CreateLoupeTrackOptions {
   count: Accessor<number>;

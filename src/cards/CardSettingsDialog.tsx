@@ -86,7 +86,9 @@ function SettingsGearSvg() {
  * Reusable card-level settings dialog with an optional built-in header gear trigger.
  */
 export function CardSettingsDialog(props: CardSettingsDialogProps) {
-  const [internalOpen, setInternalOpen] = createSignal(Boolean(props.defaultOpen));
+  const [internalOpen, setInternalOpen] = createSignal<boolean>((prev) =>
+    prev === undefined ? Boolean(props.defaultOpen) : prev,
+  );
   const isControlled = () => props.open !== undefined;
   const isOpen = () => (isControlled() ? Boolean(props.open) : internalOpen());
 

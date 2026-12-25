@@ -1,5 +1,6 @@
 export {
   StudiaProvider,
+  useOptionalStudia,
   useStudia,
   type StudiaContextValue,
   type StudiaProviderProps,
