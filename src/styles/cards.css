@@ -61,6 +61,7 @@
   }
 
   .st-home-row {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -75,16 +76,53 @@
     transition: background-color var(--st-motion-hover) var(--st-ease-state);
   }
 
+  .st-home-row[data-disabled] {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
   @media (hover: hover) {
     .st-home-row:not([data-static="true"]):hover:not(:disabled, [data-disabled]) {
       background-color: var(--st-surface-hover);
     }
   }
 
-  .st-home-row:focus-visible {
+  .st-home-row:focus-visible,
+  .st-home-row:has(.st-home-row-trigger:focus-visible) {
     outline: 2px solid var(--st-focus);
     outline-offset: -2px;
     border-radius: 0.625rem;
+  }
+
+  .st-home-row-trigger {
+    display: inline-flex;
+    align-items: center;
+    text-align: left;
+    text-decoration: none;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  .st-home-row-trigger:disabled {
+    cursor: not-allowed;
+  }
+
+  .st-home-row-trigger::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    border-radius: inherit;
+  }
+
+  .st-home-row:has(.st-home-row-trigger:focus-visible) .st-home-row-trigger:focus-visible {
+    outline: none;
+  }
+
+  .st-home-row-meter {
+    position: relative;
+    z-index: 1;
+    pointer-events: none;
   }
 
   .st-home-row-caret {

@@ -381,17 +381,16 @@ export function TrendCard(props: TrendCardProps) {
     props.onCardClick();
   }
 
-  function handleCardKeyDown(
-    event: KeyboardEvent & { currentTarget: HTMLElement; target: Element },
-  ) {
-    callEventHandler(rest.onKeyDown, event);
-    if (!props.onCardClick || event.defaultPrevented) return;
-    if (event.target !== event.currentTarget) return;
-    if (event.key === "Enter" || event.key === " ") {
-      event.preventDefault();
-      props.onCardClick();
-    }
-  }
+  const titleInner = () => (
+    <>
+      <Show when={props.icon !== undefined}>
+        <span class={["flex shrink-0 items-center", TONE_TEXT_CLASS[tone()]]} aria-hidden="true">
+          {props.icon}
+        </span>
+      </Show>
+      <span class="truncate">{props.title}</span>
+    </>
+  );
 
   return (
     <section
@@ -403,17 +402,7 @@ export function TrendCard(props: TrendCardProps) {
       data-kind={kind()}
       data-tone={tone()}
       data-interactive={isInteractive() ? "true" : undefined}
-      role={isInteractive() ? (rest.role ?? "button") : rest.role}
-      tabindex={isInteractive() ? (rest.tabindex ?? 0) : rest.tabindex}
-      aria-label={
-        isInteractive()
-          ? (props.cardClickAriaLabel ??
-            rest["aria-label"] ??
-            (typeof props.title === "string" ? props.title : undefined))
-          : rest["aria-label"]
-      }
       onClick={handleCardClick}
-      onKeyDown={handleCardKeyDown}
       class={[
         "@container/st-card st-home-card justify-between gap-1.5",
         surfaceMode() === "card" ? "st-surface" : "",
@@ -421,17 +410,26 @@ export function TrendCard(props: TrendCardProps) {
       ]}
     >
       <div class="flex shrink-0 items-center justify-between gap-2">
-        <span class="flex min-w-0 items-center gap-1.5 text-sm font-semibold text-st-foreground">
-          <Show when={props.icon !== undefined}>
-            <span
-              class={["flex shrink-0 items-center", TONE_TEXT_CLASS[tone()]]}
-              aria-hidden="true"
-            >
-              {props.icon}
+        <Show
+          when={isInteractive()}
+          fallback={
+            <span class="flex min-w-0 items-center gap-1.5 text-sm font-semibold text-st-foreground">
+              {titleInner()}
             </span>
-          </Show>
-          <span class="truncate">{props.title}</span>
-        </span>
+          }
+        >
+          <button
+            type="button"
+            aria-label={
+              props.cardClickAriaLabel ??
+              (typeof props.title === "string" ? props.title : "Card settings")
+            }
+            onClick={() => props.onCardClick?.()}
+            class="st-card-click-trigger text-sm font-semibold text-st-foreground"
+          >
+            {titleInner()}
+          </button>
+        </Show>
         <Show when={props.delta !== undefined || props.headerAction !== undefined}>
           <div class="flex shrink-0 items-center gap-1">
             <Show when={props.delta !== undefined}>
