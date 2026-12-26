@@ -188,6 +188,39 @@ describe("studia-ui/shell", () => {
     expect(html).not.toContain("st-settings-nav-icon");
   });
 
+  it("renders untitled SettingSection and SettingsPanelSection without a heading row", () => {
+    const items: SettingsPanelItem<"general">[] = [
+      {
+        id: "general",
+        label: "General",
+        sections: [
+          {
+            rows: [
+              {
+                title: "Exam date",
+                renderControl: () => <button type="button">Edit</button>,
+              },
+            ],
+          },
+        ],
+      },
+    ];
+
+    const html = renderToString(() => (
+      <StudiaProvider>
+        <SettingSection>
+          <SettingRow title="Standalone" control={<button type="button">Toggle</button>} />
+        </SettingSection>
+        <SettingsDialogShell open onOpenChange={() => {}} items={items} />
+      </StudiaProvider>
+    ));
+
+    expect(html).toContain("data-settings-card");
+    expect(html).not.toContain("<h3");
+    expect(html).toContain('data-settings-row="Standalone"');
+    expect(html).toContain('data-settings-row="Exam date"');
+  });
+
   it("keeps panel declarations and custom rendering mutually exclusive", () => {
     const items = [{ id: "general", label: "General", icon: () => <span>G</span>, sections: [] }];
     const shell = { open: true, onOpenChange: () => {}, items };

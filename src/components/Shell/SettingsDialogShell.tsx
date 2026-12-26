@@ -32,7 +32,7 @@ export interface SettingsPanelRow {
 }
 
 export interface SettingsPanelSection {
-  title: string;
+  title?: string;
   description?: string;
   rows: readonly SettingsPanelRow[];
 }
@@ -55,7 +55,7 @@ export interface SettingsSearchEntry<TTabId extends string = string> {
 }
 
 export interface SettingSectionProps {
-  title: string;
+  title?: string;
   description?: string;
   children: JSX.Element;
 }
@@ -63,13 +63,17 @@ export interface SettingSectionProps {
 /** Grouped rounded settings card section targeted by `SettingsDialogShell` search highlights. */
 export function SettingSection(props: SettingSectionProps) {
   return (
-    <section class="flex flex-col gap-2" data-settings-section={props.title}>
-      <div class="flex items-baseline justify-between gap-2 px-1">
-        <h3 class="text-xs font-semibold text-st-foreground">{props.title}</h3>
-        <Show when={props.description}>
-          <span class="text-xs text-st-subtle-foreground">{props.description}</span>
-        </Show>
-      </div>
+    <section class="flex flex-col gap-2" data-settings-section={props.title ?? ""}>
+      <Show when={props.title || props.description}>
+        <div class="flex items-baseline justify-between gap-2 px-1">
+          <Show when={props.title}>
+            <h3 class="text-xs font-semibold text-st-foreground">{props.title}</h3>
+          </Show>
+          <Show when={props.description}>
+            <span class="text-xs text-st-subtle-foreground">{props.description}</span>
+          </Show>
+        </div>
+      </Show>
       <div
         data-settings-card=""
         class="divide-y divide-st-separator overflow-hidden rounded-xl border border-st-separator bg-st-background/85 dark:bg-st-surface-subtle/70"
@@ -129,7 +133,7 @@ function panelSearchEntries<TTabId extends string>(
       section.rows.map((row, rowIndex) => ({
         id: panelEntryId(item.id, sectionIndex, rowIndex),
         tab: item.id,
-        section: section.title,
+        section: section.title ?? "",
         title: row.title,
         description: row.description ?? "",
         keywords: [item.label, section.description ?? "", ...(row.keywords ?? [])],
@@ -355,9 +359,11 @@ export function SettingsDialogShell<TTabId extends string = string>(
         `[data-settings-tab="${escapeSelectorAttr(entry.tab)}"]`,
       );
       if (!panel) return;
-      const section = panel.querySelector<HTMLElement>(
-        `[data-settings-section="${escapeSelectorAttr(entry.section)}"]`,
-      );
+      const section = entry.section
+        ? panel.querySelector<HTMLElement>(
+            `[data-settings-section="${escapeSelectorAttr(entry.section)}"]`,
+          )
+        : null;
       const rowSelector = `[data-settings-row="${escapeSelectorAttr(entry.title)}"]`;
       const target =
         panel.querySelector<HTMLElement>(
@@ -565,7 +571,9 @@ export function SettingsDialogShell<TTabId extends string = string>(
                                   {entry.title}
                                 </span>
                                 <span class="text-xs text-st-subtle-foreground">
-                                  {navItem()?.label ?? entry.tab} · {entry.section}
+                                  {entry.section
+                                    ? `${navItem()?.label ?? entry.tab} · ${entry.section}`
+                                    : (navItem()?.label ?? entry.tab)}
                                 </span>
                               </div>
                               <Show when={entry.description}>
