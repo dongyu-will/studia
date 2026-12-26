@@ -143,7 +143,8 @@ describe("studia-ui/shell", () => {
     expect(html).toContain("st-sidebar-floating");
     expect(html).toContain("st-sidebar-spacer");
     expect(html).toContain("--st-sidebar-rail-width:56px");
-    expect(html).toContain("md:fixed");
+    expect(html).toContain("fixed inset-y-2.5 left-2.5 z-[25]");
+    expect(html).not.toContain("md:fixed");
     expect(html).toContain("overscroll-contain");
     expect(html).not.toContain("md:sticky");
     expect(html).toContain("Daguan");
@@ -171,7 +172,21 @@ describe("studia-ui/shell", () => {
     expect(inlineHtml).toContain("st-sidebar-floating");
     expect(inlineHtml).toContain("--st-sidebar-rail-width:64px");
     expect(inlineHtml).not.toContain("st-sidebar-spacer");
-    expect(inlineHtml).not.toContain("md:fixed");
+    expect(inlineHtml).not.toContain("fixed inset-y-2.5");
+    expect(inlineHtml).toContain("my-2 ml-2.5");
+
+    const unscopedHtml = renderToString(() => (
+      <SidebarShell
+        collapsed={false}
+        onCollapsedChange={() => {}}
+        brand={<span>D</span>}
+        title="Daguan"
+      >
+        <SidebarNavItem href="#/" label="Home" icon={<span>H</span>} active />
+      </SidebarShell>
+    ));
+    expect(unscopedHtml).toContain("md:fixed");
+    expect(unscopedHtml).toContain("md:block");
   });
 
   it("renders searchable sections and distinct same-title rows from a single declaration", () => {

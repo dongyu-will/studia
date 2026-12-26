@@ -1,6 +1,7 @@
 import type { JSX } from "@solidjs/web";
 import { Show } from "solid-js";
 import { callEventHandler } from "../../internal/compose";
+import { useOptionalStudia } from "../../provider";
 import { Button } from "../Button/Button";
 import { HintTooltip, nonButtonTooltipProps } from "../Tooltip/Tooltip";
 
@@ -73,6 +74,8 @@ export interface SidebarShellProps {
 
 /** Floating macOS-style collapsible sidebar shell with optional rail mode and contextual sub-panel. */
 export function SidebarShell(props: SidebarShellProps) {
+  const studia = useOptionalStudia();
+  const platform = () => studia?.platform();
   const expandedWidth = () => props.expandedWidth ?? 224;
   const railWidth = () => props.railWidth ?? 56;
   const panelWidth = () => props.panelWidth ?? 256;
@@ -114,7 +117,14 @@ export function SidebarShell(props: SidebarShellProps) {
         <div
           aria-hidden="true"
           style={{ "--st-sidebar-width": `${sidebarWidth()}px` }}
-          class="st-sidebar-spacer pointer-events-none hidden shrink-0 md:ml-2.5 md:block md:w-[var(--st-sidebar-width)]"
+          class={[
+            "st-sidebar-spacer pointer-events-none shrink-0",
+            platform() === "desktop"
+              ? "ml-2.5 block w-[var(--st-sidebar-width)]"
+              : platform() === "mobile"
+                ? "hidden"
+                : "hidden md:ml-2.5 md:block md:w-[var(--st-sidebar-width)]",
+          ]}
         />
       </Show>
       <aside
@@ -129,8 +139,21 @@ export function SidebarShell(props: SidebarShellProps) {
           "--st-sidebar-visual-width": `${sidebarVisualWidth()}px`,
         }}
         class={[
-          "st-sidebar-floating flex w-full shrink-0 flex-col border-b border-st-separator md:w-[var(--st-sidebar-width)] md:rounded-2xl md:border-0",
-          isFixed() ? "md:fixed md:inset-y-2.5 md:left-2.5 md:z-[25]" : "md:my-2 md:ml-2.5",
+          "st-sidebar-floating flex shrink-0 flex-col",
+          platform() === "desktop"
+            ? "w-[var(--st-sidebar-width)] rounded-2xl border-0"
+            : platform() === "mobile"
+              ? "w-full border-b border-st-separator"
+              : "w-full border-b border-st-separator md:w-[var(--st-sidebar-width)] md:rounded-2xl md:border-0",
+          platform() === "desktop"
+            ? isFixed()
+              ? "fixed inset-y-2.5 left-2.5 z-[25]"
+              : "my-2 ml-2.5"
+            : platform() === "mobile"
+              ? ""
+              : isFixed()
+                ? "md:fixed md:inset-y-2.5 md:left-2.5 md:z-[25]"
+                : "md:my-2 md:ml-2.5",
           props.class,
         ]}
       >

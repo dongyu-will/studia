@@ -91,8 +91,15 @@
     flex: 1;
   }
 
+  :where([data-platform="desktop"])
+    .st-responsive-nav-tabs[data-slot="tabs"]:where(
+      :not([data-platform="desktop"] [data-platform="mobile"] *)
+    ) {
+    flex-direction: row;
+  }
+
   @media (min-width: 640px) {
-    .st-responsive-nav-tabs[data-slot="tabs"] {
+    .st-responsive-nav-tabs[data-slot="tabs"]:where(:not([data-platform], [data-platform] *)) {
       flex-direction: row;
     }
   }
@@ -102,8 +109,16 @@
     border-inline-end: 0;
   }
 
+  :where([data-platform="desktop"])
+    .st-responsive-nav-tabs:where(:not([data-platform="desktop"] [data-platform="mobile"] *))
+    [data-slot="tabs-list"] {
+    border-bottom: 0;
+    border-inline-end: 1px solid var(--st-separator);
+  }
+
   @media (min-width: 640px) {
-    .st-responsive-nav-tabs [data-slot="tabs-list"] {
+    .st-responsive-nav-tabs:where(:not([data-platform], [data-platform] *))
+      [data-slot="tabs-list"] {
       border-bottom: 0;
       border-inline-end: 1px solid var(--st-separator);
     }

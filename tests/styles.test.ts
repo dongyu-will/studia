@@ -503,4 +503,36 @@ describe("extracted stylesheet architecture & token integrity", () => {
       /@media \(pointer: coarse\)\s*\{[\s\S]*?inset:\s*0 -0\.5rem;[\s\S]*?inset:\s*-0\.5rem 0;/,
     );
   });
+
+  it("drives shared shell, responsive tabs, and OptionList two-column rules from data-platform with unscoped media fallbacks", () => {
+    const shellCss = readStyle("surfaces-shell.css");
+    const widgetsCss = readStyle("surfaces-widgets.css");
+    const studyCss = readStyle("study.css");
+
+    // SidebarShell nav-pane width and SettingsDialogShell tabs
+    expect(shellCss).toContain(':where([data-platform="desktop"])');
+    expect(shellCss).toMatch(
+      /\.st-sidebar-floating:where\(:not\(\[data-platform\], \[data-platform\] \*\)\)\s+\.st-sidebar-nav-pane/,
+    );
+    expect(shellCss).toMatch(
+      /\.st-settings-nav-tabs\[data-slot="tabs"\]:where\(:not\(\[data-platform\], \[data-platform\] \*\)\)/,
+    );
+
+    // Responsive nav tabs
+    expect(widgetsCss).toContain(':where([data-platform="desktop"])');
+    expect(widgetsCss).toMatch(
+      /\.st-responsive-nav-tabs\[data-slot="tabs"\]:where\(:not\(\[data-platform\], \[data-platform\] \*\)\)/,
+    );
+    expect(widgetsCss).toMatch(
+      /\.st-responsive-nav-tabs:where\(:not\(\[data-platform\], \[data-platform\] \*\)\)\s+\[data-slot="tabs-list"\]/,
+    );
+
+    // OptionList two-column grid
+    expect(studyCss).toMatch(
+      /\.st-option-list\[data-columns="2"\]:where\(\s*:not\(\[data-platform="desktop"\] \[data-platform="mobile"\] \*\)\s*\)/,
+    );
+    expect(studyCss).toMatch(
+      /\.st-option-list\[data-columns="2"\]:where\(:not\(\[data-platform\], \[data-platform\] \*\)\)/,
+    );
+  });
 });
