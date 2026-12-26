@@ -479,9 +479,22 @@ test.describe("extracted primitives and dashboard card customizer", () => {
     await expect(trigger).not.toHaveAttribute("data-icon-only", "true");
     await expect(trigger).toContainText(/Due|待复习/);
 
-    await popover.getByRole("button", { name: /Calculus|微积分/ }).click();
+    const calculusChip = popover.getByRole("button", { name: /Calculus|微积分/ });
+    const algebraChip = popover.getByRole("button", { name: /Linear Algebra|线性代数/ });
+    await calculusChip.click();
+    await expect(calculusChip).toHaveAttribute("aria-pressed", "true");
     await expect(trigger.locator(".st-filter-popover-count")).toHaveText("2");
     await expect(trigger).not.toContainText(/Filters|筛选/);
+
+    await algebraChip.click();
+    await expect(calculusChip).toHaveAttribute("aria-pressed", "true");
+    await expect(algebraChip).toHaveAttribute("aria-pressed", "true");
+    await expect(trigger.locator(".st-filter-popover-count")).toHaveText("3");
+
+    await calculusChip.click();
+    await expect(calculusChip).toHaveAttribute("aria-pressed", "false");
+    await expect(algebraChip).toHaveAttribute("aria-pressed", "true");
+    await expect(trigger.locator(".st-filter-popover-count")).toHaveText("2");
 
     await page.keyboard.press("Escape");
     await expect(popover).toBeHidden();

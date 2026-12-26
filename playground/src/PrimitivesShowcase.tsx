@@ -7,6 +7,7 @@ import {
   createSelectionAnchor,
   createSharedTooltip,
   createSplitPaneController,
+  filterBaselineOption,
   FilterPopover,
   GraphCanvas,
   HeatmapCell,
@@ -40,7 +41,7 @@ import { PgBadge } from "./PlaygroundPrimitives";
 
 export function FilterPopoverExample() {
   const [status, setStatus] = createSignal("all");
-  const [topic, setTopic] = createSignal("all");
+  const [topic, setTopic] = createSignal<string[]>([]);
   const [sort, setSort] = createSignal("recent");
 
   const sections = (): FilterSection[] => [
@@ -59,11 +60,11 @@ export function FilterPopoverExample() {
     {
       id: "topic",
       label: t("Topic", "专题"),
+      multiple: true,
       value: topic(),
-      defaultValue: "all",
       onChange: setTopic,
       options: [
-        { value: "all", label: t("All", "全部"), count: 24 },
+        filterBaselineOption(24),
         { value: "calculus", label: t("Calculus", "微积分"), count: 14 },
         { value: "algebra", label: t("Linear Algebra", "线性代数"), count: 10 },
       ],
@@ -95,7 +96,7 @@ export function FilterPopoverExample() {
           resetLabel={t("Reset filters", "重置筛选")}
           onReset={() => {
             setStatus("all");
-            setTopic("all");
+            setTopic([]);
             setSort("recent");
           }}
         />
@@ -105,7 +106,7 @@ export function FilterPopoverExample() {
           {t("Status", "状态")}: {status()}
         </PgBadge>
         <PgBadge variant="outline">
-          {t("Topic", "专题")}: {topic()}
+          {t("Topic", "专题")}: {topic().length > 0 ? topic().join(", ") : "all"}
         </PgBadge>
         <PgBadge tone="accent">
           {t("Sort", "排序")}: {sort()}

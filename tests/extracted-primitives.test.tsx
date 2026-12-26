@@ -104,6 +104,67 @@ describe("extracted primitives pure logic & SSR", () => {
     expect(visible[0]?.options.map((o) => o.value)).toEqual(["all", "due"]);
   });
 
+  it("resolves visible multi-select filter sections deterministically", () => {
+    const noop = () => {};
+    const sections: FilterSection[] = [
+      {
+        id: "multi-empty",
+        label: "Multi empty",
+        multiple: true,
+        value: [],
+        onChange: noop,
+        options: [filterBaselineOption(4), { value: "none", label: "None", count: 0 }],
+      },
+      {
+        id: "multi-redundant",
+        label: "Multi redundant",
+        multiple: true,
+        value: [],
+        onChange: noop,
+        options: [filterBaselineOption(5), { value: "only", label: "Only", count: 5 }],
+      },
+      {
+        id: "multi-baseline-only",
+        label: "Multi baseline only",
+        multiple: true,
+        value: ["all", "all"],
+        onChange: noop,
+        options: [filterBaselineOption(5), { value: "only", label: "Only", count: 5 }],
+      },
+      {
+        id: "multi-active-zero",
+        label: "Multi active zero",
+        multiple: true,
+        value: ["ghost", "ghost", "all"],
+        onChange: noop,
+        options: [
+          filterBaselineOption(5),
+          { value: "ghost", label: "Ghost", count: 0 },
+          { value: "zero", label: "Zero", count: 0 },
+          { value: "ok", label: "OK", count: 2 },
+        ],
+      },
+      {
+        id: "multi-normal",
+        label: "Multi normal",
+        multiple: true,
+        value: [],
+        onChange: noop,
+        options: [
+          filterBaselineOption(10),
+          { value: "a", label: "A", count: 4 },
+          { value: "b", label: "B", count: 0 },
+          { value: "c", label: "C", count: 6 },
+        ],
+      },
+    ];
+
+    const visible = resolveVisibleFilterSections(sections);
+    expect(visible.map((s) => s.id)).toEqual(["multi-active-zero", "multi-normal"]);
+    expect(visible[0]?.options.map((o) => o.value)).toEqual(["all", "ghost", "ok"]);
+    expect(visible[1]?.options.map((o) => o.value)).toEqual(["all", "a", "c"]);
+  });
+
   it("builds virtual selection anchors and strips button-only tooltip props", () => {
     const anchor = toSelectionVirtualAnchor({ x: 12, y: 24, width: 80, height: 18 });
     expect("getBoundingClientRect" in anchor).toBe(true);

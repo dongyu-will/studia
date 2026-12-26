@@ -513,6 +513,8 @@ export {
   type FilterOption,
   type FilterPopoverProps,
   type FilterSection,
+  type MultiFilterSection,
+  type SingleFilterSection,
 } from "./FilterPopover/FilterPopover";
 export {
   createInlineEditableController,

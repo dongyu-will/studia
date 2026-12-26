@@ -20,15 +20,47 @@ export function filterBaselineOption(count: number, value = "all"): FilterOption
   return { value, label: "", count };
 }
 
-export interface FilterSection {
+interface FilterSectionBase {
   id: string;
   label: string;
   ariaLabel?: string;
+  options: readonly FilterOption[];
+}
+
+export interface SingleFilterSection extends FilterSectionBase {
+  multiple?: false;
   value: string;
   defaultValue: string;
-  options: readonly FilterOption[];
   onChange: (next: string) => void;
   kind?: "filter" | "sort";
+}
+
+export interface MultiFilterSection extends FilterSectionBase {
+  multiple: true;
+  value: readonly string[];
+  defaultValue?: string;
+  onChange: (next: string[]) => void;
+  kind?: "filter";
+}
+
+export type FilterSection = SingleFilterSection | MultiFilterSection;
+
+function getBaselineValue(sec: FilterSection): string | undefined {
+  if (!sec.multiple) return sec.defaultValue;
+  if (sec.defaultValue !== undefined) return sec.defaultValue;
+  return sec.options.find((opt) => opt.label === "")?.value;
+}
+
+function getMultiSelectedValues(sec: MultiFilterSection): string[] {
+  const baseline = getBaselineValue(sec);
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const val of sec.value) {
+    if (val === baseline || seen.has(val)) continue;
+    seen.add(val);
+    out.push(val);
+  }
+  return out;
 }
 
 export function resolveVisibleFilterSections(sections: readonly FilterSection[]): FilterSection[] {
@@ -39,6 +71,43 @@ export function resolveVisibleFilterSections(sections: readonly FilterSection[])
       if (sec.options.length > 1 || sec.value !== sec.defaultValue) {
         result.push(sec);
       }
+      continue;
+    }
+
+    if (sec.multiple) {
+      const baseline = getBaselineValue(sec);
+      const selectedValues = getMultiSelectedValues(sec);
+      const selectedSet = new Set(selectedValues);
+
+      const visibleOptions = sec.options.filter(
+        (opt) =>
+          (baseline !== undefined && opt.value === baseline) ||
+          selectedSet.has(opt.value) ||
+          opt.count === undefined ||
+          opt.count > 0,
+      );
+
+      if (selectedSet.size > 0) {
+        result.push({ ...sec, options: visibleOptions });
+        continue;
+      }
+
+      const nonDefault = visibleOptions.filter((opt) => opt.value !== baseline);
+      if (nonDefault.length === 0) continue;
+
+      if (nonDefault.length === 1) {
+        const defaultOpt =
+          baseline !== undefined ? visibleOptions.find((opt) => opt.value === baseline) : undefined;
+        if (
+          defaultOpt?.count !== undefined &&
+          nonDefault[0].count !== undefined &&
+          nonDefault[0].count >= defaultOpt.count
+        ) {
+          continue;
+        }
+      }
+
+      result.push({ ...sec, options: visibleOptions });
       continue;
     }
 
@@ -138,6 +207,13 @@ export function FilterPopover(props: FilterPopoverProps) {
   const activeEntries = createMemo(() => {
     const entries: { section: FilterSection; option: FilterOption | undefined }[] = [];
     for (const sec of visibleSections()) {
+      if (sec.multiple) {
+        for (const val of getMultiSelectedValues(sec)) {
+          const opt = sec.options.find((o) => o.value === val);
+          entries.push({ section: sec, option: opt });
+        }
+        continue;
+      }
       if (sec.value === sec.defaultValue) continue;
       const opt = sec.options.find((o) => o.value === sec.value);
       entries.push({ section: sec, option: opt });
@@ -201,6 +277,12 @@ export function FilterPopover(props: FilterPopoverProps) {
       return;
     }
     for (const sec of visibleSections()) {
+      if (sec.multiple) {
+        if (getMultiSelectedValues(sec).length > 0) {
+          sec.onChange([]);
+        }
+        continue;
+      }
       if (sec.value !== sec.defaultValue) {
         sec.onChange(sec.defaultValue);
       }
@@ -262,10 +344,22 @@ export function FilterPopover(props: FilterPopoverProps) {
                   <For each={visibleSections()} keyed={(sec) => sec.id}>
                     {(sec, idx) => {
                       const isSort = () => sec().kind === "sort";
-                      const chipOptions = () =>
-                        isSort()
-                          ? sec().options
-                          : sec().options.filter((opt) => opt.value !== sec().defaultValue);
+                      const isMultiple = () => Boolean(sec().multiple);
+                      const baselineValue = () => getBaselineValue(sec());
+                      const chipOptions = () => {
+                        const current = sec();
+                        if (current.kind === "sort") return current.options;
+                        const baseline = baselineValue();
+                        return baseline === undefined
+                          ? current.options
+                          : current.options.filter((opt) => opt.value !== baseline);
+                      };
+                      const groupValue = () => {
+                        const current = sec();
+                        if (current.multiple) return getMultiSelectedValues(current);
+                        if (current.kind === "sort") return [current.value];
+                        return current.value === current.defaultValue ? [] : [current.value];
+                      };
                       const needsSortDivider = () => {
                         const i = idx();
                         if (i <= 0 || !isSort()) return false;
@@ -279,20 +373,20 @@ export function FilterPopover(props: FilterPopoverProps) {
                           <span class="st-filter-popover-section-label">{sec().label}</span>
                           <ToggleGroup
                             aria-label={sec().ariaLabel ?? sec().label}
-                            value={
-                              isSort()
-                                ? [sec().value]
-                                : sec().value === sec().defaultValue
-                                  ? []
-                                  : [sec().value]
-                            }
+                            multiple={isMultiple()}
+                            value={groupValue()}
                             deselectable={!isSort()}
                             onValueChange={(vals) => {
+                              const current = sec();
+                              if (current.multiple) {
+                                current.onChange(vals);
+                                return;
+                              }
                               const next = vals[0];
                               if (next) {
-                                sec().onChange(next);
-                              } else if (!isSort()) {
-                                sec().onChange(sec().defaultValue);
+                                current.onChange(next);
+                              } else if (current.kind !== "sort") {
+                                current.onChange(current.defaultValue);
                               }
                             }}
                             class="st-filter-popover-group"

@@ -19,6 +19,7 @@ import {
   Button,
   ExpandableSearch,
   FilterPopover,
+  filterBaselineOption,
   LikeButton,
   StudiaProvider,
   type FilterSection,
@@ -96,6 +97,94 @@ describe("standardized ARIA roles, names, and states across 13 shared primitives
     flush();
     expect(trigger.textContent).toContain("2");
     expect(trigger.getAttribute("aria-label")).toBe("Filters (2)");
+  });
+
+  it("1b. FilterPopover supports multi-select sections with accurate counts and built-in reset", () => {
+    let latestStatus = "all";
+    let latestTopics: string[] = [];
+    const [status, setStatus] = createSignal("all");
+    const [topics, setTopics] = createSignal<string[]>([]);
+    const sections = (): FilterSection[] => [
+      {
+        id: "status",
+        label: "Status",
+        value: status(),
+        defaultValue: "all",
+        onChange: (next) => {
+          latestStatus = next;
+          setStatus(next);
+        },
+        options: [filterBaselineOption(10), { value: "due", label: "Due", count: 4 }],
+      },
+      {
+        id: "topic",
+        label: "Topic",
+        multiple: true,
+        value: topics(),
+        onChange: (next) => {
+          latestTopics = next;
+          setTopics(next);
+        },
+        options: [
+          filterBaselineOption(10),
+          { value: "calculus", label: "Calculus", count: 6 },
+          { value: "algebra", label: "Linear Algebra", count: 4 },
+        ],
+      },
+    ];
+
+    const host = mount(() => (
+      <FilterPopover sections={sections()} ariaLabel="Filters" resetLabel="Reset filters" />
+    ));
+    const trigger = host.querySelector<HTMLButtonElement>(".st-filter-popover-trigger")!;
+    trigger.click();
+    flush();
+
+    const popover = document.querySelector<HTMLElement>(".st-filter-popover-content")!;
+    const findChip = (label: string) =>
+      Array.from(popover.querySelectorAll<HTMLButtonElement>(".st-filter-popover-chip")).find(
+        (el) => el.textContent?.includes(label),
+      )!;
+
+    findChip("Calculus").click();
+    flush();
+    expect(latestTopics).toEqual(["calculus"]);
+    expect(findChip("Calculus").getAttribute("aria-pressed")).toBe("true");
+    expect(trigger.textContent).toContain("Calculus");
+    expect(trigger.getAttribute("aria-label")).toBe("Filters: Calculus");
+
+    findChip("Linear Algebra").click();
+    flush();
+    expect(latestTopics).toEqual(["calculus", "algebra"]);
+    expect(findChip("Calculus").getAttribute("aria-pressed")).toBe("true");
+    expect(findChip("Linear Algebra").getAttribute("aria-pressed")).toBe("true");
+    expect(trigger.textContent).toContain("2");
+    expect(trigger.getAttribute("aria-label")).toBe("Filters (2)");
+
+    findChip("Calculus").click();
+    flush();
+    expect(latestTopics).toEqual(["algebra"]);
+    expect(findChip("Calculus").getAttribute("aria-pressed")).toBe("false");
+    expect(findChip("Linear Algebra").getAttribute("aria-pressed")).toBe("true");
+    expect(trigger.textContent).toContain("Linear Algebra");
+    expect(trigger.getAttribute("aria-label")).toBe("Filters: Linear Algebra");
+
+    findChip("Due").click();
+    findChip("Calculus").click();
+    flush();
+    expect(latestStatus).toBe("due");
+    expect(latestTopics).toEqual(["calculus", "algebra"]);
+    expect(trigger.getAttribute("aria-label")).toBe("Filters (3)");
+
+    const resetBtn = Array.from(popover.querySelectorAll<HTMLButtonElement>("button")).find(
+      (el) => el.textContent?.trim() === "Reset filters",
+    )!;
+    resetBtn.click();
+    flush();
+    expect(latestStatus).toBe("all");
+    expect(latestTopics).toEqual([]);
+    expect(trigger.getAttribute("data-icon-only")).toBe("true");
+    expect(trigger.getAttribute("aria-label")).toBe("Filters");
   });
 
   it("2. SidebarNavItem omits aria-label when expanded so badges remain accessible, and applies it only in rail mode", () => {
