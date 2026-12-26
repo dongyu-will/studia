@@ -474,6 +474,13 @@ test.describe("extracted primitives and dashboard card customizer", () => {
     await expect(popover).toBeVisible();
     await expect(tooltip).toBeHidden();
 
+    const popoverBox = await popover.boundingBox();
+    expect(popoverBox).not.toBeNull();
+    expect(popoverBox?.width ?? 0).toBeGreaterThan(0);
+    expect(popoverBox?.width ?? 0).toBeLessThanOrEqual(384);
+    const popoverOverflow = await popover.evaluate((el) => el.scrollWidth > el.clientWidth);
+    expect(popoverOverflow).toBe(false);
+
     await popover.getByRole("button", { name: /Due|待复习/ }).click();
     await expect(trigger).toHaveAttribute("data-active", "true");
     await expect(trigger).not.toHaveAttribute("data-icon-only", "true");

@@ -243,9 +243,10 @@
     color: currentColor;
   }
 
-  .st-filter-popover-content {
-    width: 19rem;
-    max-width: calc(100vw - 2rem);
+  .st-popover-content.st-filter-popover-content {
+    width: max-content;
+    min-width: 0;
+    max-width: min(24rem, var(--available-width, calc(100vw - 2rem)));
     padding: 0.875rem;
   }
 
