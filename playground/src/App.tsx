@@ -173,7 +173,11 @@ function AppHeader(props: AppHeaderProps) {
             variant="secondary"
             size="sm"
             aria-label={t("Search components and docs", "搜索组件与文档")}
-            onClick={() => props.onOpenSearch()}
+            onClick={(event) => {
+              // WebKit skips button focus on click. Give the lazy dialog a return target.
+              event.currentTarget.focus({ preventScroll: true });
+              props.onOpenSearch();
+            }}
             class="gap-2 px-2.5 text-st-muted"
           >
             <SearchIcon size={14} />

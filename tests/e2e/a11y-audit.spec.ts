@@ -15,9 +15,11 @@ test.describe("WCAG 2.2 accessibility audit (skip link, focus order, reduced mot
   }) => {
     const tracker = trackPageErrors(page);
 
+    const main = page.locator("#main-content");
     for (const route of PLAYGROUND_ROUTES) {
       await page.goto(route.hash);
-      await expect(page.locator("#main-content")).toBeVisible();
+      await expect(main).toBeVisible();
+      if (route.name !== "overview") await expect(main).toBeFocused();
 
       const skipLink = page.locator("a.st-skip-link");
       await expect(skipLink).toHaveCount(1);
@@ -32,10 +34,11 @@ test.describe("WCAG 2.2 accessibility audit (skip link, focus order, reduced mot
       const hashBefore = await page.evaluate(() => window.location.hash);
       await page.keyboard.press("Enter");
 
-      const activeId = await page.evaluate(() => document.activeElement?.id ?? "");
-      expect(activeId).toBe("main-content");
+      await expect(main).toBeFocused();
       const hashAfter = await page.evaluate(() => window.location.hash);
       expect(hashAfter).toBe(hashBefore);
+      // The next hash navigation reuses this landmark and must focus it again.
+      await main.blur();
     }
 
     tracker.assertNoErrors();
@@ -51,7 +54,8 @@ test.describe("WCAG 2.2 accessibility audit (skip link, focus order, reduced mot
 
     // CatalogDirectory click moves focus to target doc-* heading
     const dirNav = page.getByRole("navigation", { name: "Section directory" });
-    await dirNav.getByRole("link", { name: "Styles" }).click();
+    const stylesLink = dirNav.getByRole("link", { name: "Styles" });
+    await stylesLink.click();
     await expect(page).toHaveURL(/#\/docs\/styles$/);
     await expect
       .poll(() =>
@@ -71,10 +75,18 @@ test.describe("WCAG 2.2 accessibility audit (skip link, focus order, reduced mot
     await expect(dialog).toBeHidden();
     await expect(searchBtn).toBeFocused();
 
+    // A shortcut should restore the interrupted control even after a button launch.
+    await stylesLink.focus();
+    await page.keyboard.press("Control+k");
+    const input = dialog.getByRole("combobox", { name: "Search components" });
+    await expect(input).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    await expect(stylesLink).toBeFocused();
+
     // CommandPalette selection moves focus to main-content
     await searchBtn.click();
     await expect(dialog).toBeVisible();
-    const input = dialog.getByRole("combobox", { name: "Search components" });
     await input.fill("Buttons");
     await dialog
       .getByRole("option", { name: /Buttons/i })
@@ -119,7 +131,9 @@ test.describe("WCAG 2.2 accessibility audit (skip link, focus order, reduced mot
     const tracker = trackPageErrors(page);
 
     await page.goto("/#/components/shell-primitives");
-    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Shell primitives", exact: true }),
+    ).toBeVisible();
 
     const main = page.locator("#main-content");
     await expect(main.getByRole("button", { name: "Collapse sidebar" })).toBeVisible();
