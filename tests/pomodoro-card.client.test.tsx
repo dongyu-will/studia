@@ -1,10 +1,12 @@
 import { render } from "@solidjs/web";
-import { flush } from "solid-js";
-import { describe, expect, it } from "vitest";
+import { createSignal, flush } from "solid-js";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   createPomodoroTimer,
+  PomodoroCard,
   PomodoroHeaderControl,
   PomodoroSidebarBar,
+  type PomodoroController,
   type PomodoroPhaseCompleteEvent,
 } from "../src/cards/index";
 import { StudiaProvider } from "../src/index";
@@ -179,6 +181,123 @@ describe("createPomodoroTimer client reactivity", () => {
     } finally {
       dispose();
       timer.dispose();
+      host.remove();
+    }
+  });
+});
+
+describe("PomodoroCard internal controller lifecycle (client)", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("disposes the internal timer when switching to an external controller and re-initializes if switched back", () => {
+    const activeIntervals = new Set<unknown>();
+    const activeVisibilityListeners = new Set<EventListenerOrEventListenerObject>();
+
+    const origSetInterval = globalThis.setInterval;
+    const origClearInterval = globalThis.clearInterval;
+    const origDocAdd = document.addEventListener.bind(document);
+    const origDocRemove = document.removeEventListener.bind(document);
+
+    vi.spyOn(globalThis, "setInterval").mockImplementation(((
+      fn: TimerHandler,
+      ms?: number,
+      ...args: unknown[]
+    ) => {
+      const id = origSetInterval(fn, ms, ...args);
+      activeIntervals.add(id);
+      return id;
+    }) as typeof setInterval);
+
+    vi.spyOn(globalThis, "clearInterval").mockImplementation(((
+      id: ReturnType<typeof setInterval> | undefined,
+    ) => {
+      if (id !== undefined) {
+        activeIntervals.delete(id);
+      }
+      return origClearInterval(id);
+    }) as typeof clearInterval);
+
+    vi.spyOn(document, "addEventListener").mockImplementation(
+      (
+        type: string,
+        listener: EventListenerOrEventListenerObject,
+        options?: boolean | AddEventListenerOptions,
+      ) => {
+        if (type === "visibilitychange") {
+          activeVisibilityListeners.add(listener);
+        }
+        return origDocAdd(type, listener, options);
+      },
+    );
+
+    vi.spyOn(document, "removeEventListener").mockImplementation(
+      (
+        type: string,
+        listener: EventListenerOrEventListenerObject,
+        options?: boolean | EventListenerOptions,
+      ) => {
+        if (type === "visibilitychange") {
+          activeVisibilityListeners.delete(listener);
+        }
+        return origDocRemove(type, listener, options);
+      },
+    );
+
+    const [externalCtrl, setExternalCtrl] = createSignal<PomodoroController | undefined>(undefined);
+    const host = document.createElement("div");
+    document.body.appendChild(host);
+
+    const dispose = render(
+      () => (
+        <StudiaProvider>
+          <PomodoroCard controller={externalCtrl()} />
+        </StudiaProvider>
+      ),
+      host,
+    );
+
+    const external = createPomodoroTimer({ tickMs: 1000, playSound: () => {} });
+    try {
+      flush();
+      const card = host.querySelector<HTMLElement>('[data-slot="pomodoro-card"]')!;
+      const startBtn = card.querySelector<HTMLButtonElement>("button")!;
+      expect(card.getAttribute("data-status")).toBe("idle");
+      const baseVisibilityCount = activeVisibilityListeners.size;
+
+      // Start the lazily created internal timer.
+      startBtn.click();
+      flush();
+      expect(card.getAttribute("data-status")).toBe("running");
+      expect(activeIntervals.size).toBe(1);
+      expect(activeVisibilityListeners.size).toBe(baseVisibilityCount + 1);
+
+      // Switch to an external controller: the internal timer must be disposed immediately.
+      setExternalCtrl(external);
+      flush();
+      expect(activeIntervals.size).toBe(0);
+      expect(activeVisibilityListeners.size).toBe(baseVisibilityCount);
+      expect(card.getAttribute("data-status")).toBe("idle");
+
+      // Switch back to undefined: a fresh internal timer should initialize and run cleanly.
+      setExternalCtrl(undefined);
+      flush();
+      expect(card.getAttribute("data-status")).toBe("idle");
+      const freshStartBtn = card.querySelector<HTMLButtonElement>("button")!;
+      freshStartBtn.click();
+      flush();
+      expect(card.getAttribute("data-status")).toBe("running");
+      expect(activeIntervals.size).toBe(1);
+      expect(activeVisibilityListeners.size).toBe(baseVisibilityCount + 1);
+
+      // Unmount disposes the fresh internal timer.
+      dispose();
+      flush();
+      expect(activeIntervals.size).toBe(0);
+      expect(activeVisibilityListeners.size).toBeLessThanOrEqual(baseVisibilityCount);
+    } finally {
+      external.dispose();
       host.remove();
     }
   });

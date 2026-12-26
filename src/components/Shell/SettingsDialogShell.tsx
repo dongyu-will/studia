@@ -320,11 +320,8 @@ export function SettingsDialogShell<TTabId extends string = string>(
   onCleanup(clearSectionHighlight);
 
   createEffect(
-    () => ({ open: props.open, initialTab: props.initialTab }),
-    ({ open, initialTab }, prev) => {
-      if (open && (!prev || !prev.open) && initialTab) {
-        setActiveTab(() => initialTab);
-      }
+    () => props.open,
+    (open) => {
       if (!open) {
         setSearchQuery("");
         clearSectionHighlight();

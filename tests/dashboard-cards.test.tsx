@@ -904,6 +904,7 @@ describe("Bento grid math, editor controller, and BentoWidgetDock SSR", () => {
       expect(editor.reorderWidget("timer", -1)).toBe(false);
       expect(editor.removeWidget("timer")).toBe(true);
       expect(editor.removeWidget("timer")).toBe(false);
+      expect(() => editor.focusSelectedCard()).not.toThrow();
       expect(commits).toBe(5);
       expect(current).toMatchObject([{ widgetId: "stats", config: { showPercent: true } }]);
       return null;

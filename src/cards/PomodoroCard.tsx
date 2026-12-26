@@ -279,7 +279,13 @@ export function PomodoroCard(props: PomodoroCardProps) {
 
   let internalController: PomodoroController | undefined;
   const ctrl = createMemo<PomodoroController>(() => {
-    if (props.controller) return props.controller;
+    if (props.controller) {
+      if (internalController) {
+        internalController.dispose();
+        internalController = undefined;
+      }
+      return props.controller;
+    }
     if (!internalController) {
       internalController = createPomodoroTimer();
     }
@@ -288,6 +294,7 @@ export function PomodoroCard(props: PomodoroCardProps) {
 
   onCleanup(() => {
     internalController?.dispose();
+    internalController = undefined;
   });
 
   const surfaceMode = () => props.surface ?? "card";

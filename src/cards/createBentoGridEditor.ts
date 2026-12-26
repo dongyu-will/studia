@@ -131,11 +131,21 @@ export function createBentoGridEditor<TWidgetId extends string = string>(
   let cachedCanvasRect: DOMRect | null = null;
   let cachedCanvasRectRows: number | null = null;
   let noticeTimerId: ReturnType<typeof setTimeout> | undefined;
+  let focusFrameId: number | undefined;
 
   function clearNoticeTimer() {
     if (noticeTimerId !== undefined) {
       clearTimeout(noticeTimerId);
       noticeTimerId = undefined;
+    }
+  }
+
+  function clearFocusFrame() {
+    if (focusFrameId !== undefined) {
+      if (typeof cancelAnimationFrame === "function") {
+        cancelAnimationFrame(focusFrameId);
+      }
+      focusFrameId = undefined;
     }
   }
 
@@ -201,6 +211,7 @@ export function createBentoGridEditor<TWidgetId extends string = string>(
     detachViewportListeners();
     invalidateCachedCanvasRect();
     clearNoticeTimer();
+    clearFocusFrame();
   });
 
   const displayedItems = () =>
@@ -320,11 +331,14 @@ export function createBentoGridEditor<TWidgetId extends string = string>(
   }
 
   function focusSelectedCard() {
-    requestAnimationFrame(() =>
+    clearFocusFrame();
+    if (typeof requestAnimationFrame !== "function") return;
+    focusFrameId = requestAnimationFrame(() => {
+      focusFrameId = undefined;
       gridCanvasEl
         ?.querySelector<HTMLElement>('[data-selected="true"]')
-        ?.focus({ preventScroll: true }),
-    );
+        ?.focus({ preventScroll: true });
+    });
   }
 
   function startPointerInteraction(

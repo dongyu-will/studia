@@ -444,4 +444,74 @@ describe("BentoGridEditor drag caching, cell/span guards, and indexed lookups (c
     flush();
     expect(host.textContent).toContain("timer");
   });
+
+  it("cancels pending focusSelectedCard frames on repeat calls and owner disposal", () => {
+    const queued = new Map<number, FrameRequestCallback>();
+    const cancelled: number[] = [];
+    let nextId = 1;
+
+    vi.spyOn(window, "requestAnimationFrame").mockImplementation((cb) => {
+      const id = nextId++;
+      queued.set(id, cb);
+      return id;
+    });
+    vi.spyOn(window, "cancelAnimationFrame").mockImplementation((id) => {
+      cancelled.push(id);
+      queued.delete(id);
+    });
+
+    const initial: BentoGridItem<WidgetId>[] = [
+      { instanceId: "timer", widgetId: "timer", col: 0, row: 0, colSpan: 1, rowSpan: 1 },
+    ];
+    let editorRef!: BentoGridEditorController<WidgetId>;
+    const host = document.createElement("div");
+    document.body.appendChild(host);
+
+    const dispose = render(() => {
+      const editor = createBentoGridEditor<WidgetId>({
+        items: () => initial,
+        onCommit: () => {},
+        widgets,
+        initialEditMode: true,
+      });
+      editorRef = editor;
+      return (
+        <StudiaProvider platform="desktop">
+          <BentoGridCanvas
+            editor={editor}
+            renderWidget={(item) => <span data-widget={item.instanceId}>{item.instanceId}</span>}
+          />
+        </StudiaProvider>
+      );
+    }, host);
+    let disposed = false;
+    cleanups.push(() => {
+      if (!disposed) {
+        dispose();
+      }
+      host.remove();
+    });
+    flush();
+
+    editorRef.setSelectedInstanceId("timer");
+    flush();
+
+    const selectedEl = host.querySelector<HTMLElement>('[data-selected="true"]')!;
+    const focusSpy = vi.spyOn(selectedEl, "focus");
+
+    // Repeated calls cancel the previously queued frame.
+    editorRef.focusSelectedCard();
+    editorRef.focusSelectedCard();
+    expect(cancelled).toEqual([1]);
+    expect(queued.size).toBe(1);
+    expect(queued.has(2)).toBe(true);
+
+    // Disposing the owner cancels the pending frame before it can run.
+    dispose();
+    disposed = true;
+    flush();
+    expect(cancelled).toEqual([1, 2]);
+    expect(queued.size).toBe(0);
+    expect(focusSpy).not.toHaveBeenCalled();
+  });
 });
