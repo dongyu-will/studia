@@ -1,9 +1,38 @@
+import { renderToString } from "@solidjs/web";
+import { createComponent } from "solid-js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { copyTextToClipboard, resolveCopyText } from "../src/components/CopyButton/clipboard";
+import { CopyButton } from "../src/components/CopyButton/CopyButton";
+import { StudiaProvider } from "../src/provider";
 
 describe("CopyButton clipboard helpers", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
+  });
+
+  it("renders sibling status and alert live regions outside the button without duplicating copied text", () => {
+    const html = renderToString(() =>
+      createComponent(StudiaProvider, {
+        get children() {
+          return createComponent(CopyButton, {
+            copied: true,
+            label: "Copy",
+            copiedLabel: "Copied",
+            copiedAriaLabel: "Copied to clipboard",
+            onClick: () => {},
+          });
+        },
+      }),
+    ).replace(/<!--.*?-->/g, "");
+
+    const buttonMatch = html.match(/<button[^>]*st-copy-button[^>]*>[\s\S]*?<\/button>/);
+    expect(buttonMatch).not.toBeNull();
+    expect(buttonMatch?.[0]).not.toContain("aria-live");
+    expect(buttonMatch?.[0]).not.toContain("st-sr-only");
+    expect(html).toContain(
+      '<span class="st-sr-only" role="status" aria-live="polite" aria-atomic="true">Copied to clipboard</span>',
+    );
+    expect(html).toContain('<span class="st-sr-only" role="alert" aria-atomic="true"></span>');
   });
 
   it("resolves static strings and lazy getter functions", () => {

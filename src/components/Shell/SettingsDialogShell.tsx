@@ -513,13 +513,21 @@ export function SettingsDialogShell<TTabId extends string = string>(
               <h2 class="truncate text-[15px] font-semibold tracking-[-0.015em] text-st-foreground">
                 {isSearching() ? (props.searchResultsTitle ?? "搜索结果") : activeTabLabel()}
               </h2>
-              <Show when={isSearching()}>
-                <span class="shrink-0 text-xs text-st-subtle-foreground tabular-nums">
+              <span
+                role="status"
+                aria-live="polite"
+                aria-atomic="true"
+                class={[
+                  "shrink-0 text-xs text-st-subtle-foreground tabular-nums",
+                  isSearching() ? "" : "st-sr-only",
+                ]}
+              >
+                <Show when={isSearching()}>
                   {props.resultCountLabel
                     ? props.resultCountLabel(searchMatches().length)
                     : `共 ${searchMatches().length} 项`}
-                </span>
-              </Show>
+                </Show>
+              </span>
             </header>
 
             <div
@@ -533,7 +541,12 @@ export function SettingsDialogShell<TTabId extends string = string>(
                   when={searchMatches().length > 0}
                   fallback={
                     <div class="flex flex-col items-center justify-center gap-3 rounded-xl border border-st-separator bg-st-background/85 px-6 py-10 text-center dark:bg-st-surface-subtle/70">
-                      <p class="text-sm text-st-muted">
+                      <p
+                        role="status"
+                        aria-live="polite"
+                        aria-atomic="true"
+                        class="text-sm text-st-muted"
+                      >
                         {props.emptySearchLabel
                           ? props.emptySearchLabel(searchQuery().trim())
                           : `未找到与「${searchQuery().trim()}」相关的设置`}

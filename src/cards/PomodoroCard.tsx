@@ -1,5 +1,15 @@
 import type { JSX } from "@solidjs/web";
-import { createMemo, For, Match, onCleanup, omit, Show, Switch } from "solid-js";
+import {
+  createEffect,
+  createMemo,
+  createSignal,
+  For,
+  Match,
+  onCleanup,
+  omit,
+  Show,
+  Switch,
+} from "solid-js";
 import { Button } from "../components/Button/Button";
 import { callEventHandler } from "../internal/compose";
 import { createCardBoxSize, isMeasuredBox, mergeElementRefs } from "./cardContainerSize";
@@ -348,6 +358,33 @@ export function PomodoroCard(props: PomodoroCardProps) {
   const compactCompletedText = () =>
     [String(completedCount()), completedUnit()].filter(Boolean).join(" ");
 
+  const [liveAnnouncement, setLiveAnnouncement] = createSignal("");
+
+  createEffect(
+    () => ({
+      phase: phase(),
+      status: status(),
+      completed: completedCount(),
+      statusLabel: statusText(),
+      completedLabel: completedText(),
+    }),
+    (next, prev) => {
+      if (prev === undefined) return;
+      if (
+        next.phase === prev.phase &&
+        next.status === prev.status &&
+        next.completed === prev.completed
+      ) {
+        return;
+      }
+      const parts = [next.statusLabel];
+      if (next.completed > 0 && (next.completed !== prev.completed || next.phase !== prev.phase)) {
+        parts.push(next.completedLabel);
+      }
+      setLiveAnnouncement(parts.join(" · "));
+    },
+  );
+
   const phaseToneClass = () => (phase() === "focus" ? "text-st-accent-text" : "text-st-success");
 
   const renderSoundButton = () => (
@@ -692,6 +729,9 @@ export function PomodoroCard(props: PomodoroCardProps) {
           </div>
         </Match>
       </Switch>
+      <span class="st-sr-only" role="status" aria-live="polite" aria-atomic="true">
+        {liveAnnouncement()}
+      </span>
     </section>
   );
 }

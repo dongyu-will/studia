@@ -150,6 +150,7 @@ describe("studia-ui/shell", () => {
     expect(html).toContain("12");
     expect(html).toContain("st-sidebar-panel-stage");
     expect(html).toContain("st-settings-nav-tabs");
+    expect(html).toContain('role="status" aria-live="polite" aria-atomic="true"');
     expect(html).toContain('data-settings-section="Schedule"');
     expect(html).toContain('data-settings-row="Exam date"');
 

@@ -180,6 +180,9 @@ describe("extracted primitives pure logic & SSR", () => {
     expect(collapsed).toContain('data-expanded="false"');
     expect(collapsed).toContain('data-trigger-variant="ghost"');
     expect(collapsed).toContain('aria-label="Search items"');
+    expect(collapsed).toContain(
+      '<span class="st-sr-only" role="status" aria-live="polite" aria-atomic="true"></span>',
+    );
 
     const expanded = renderInProvider(() => (
       <ExpandableSearch
@@ -238,6 +241,9 @@ describe("extracted primitives pure logic & SSR", () => {
     expect(idleTrigger).not.toContain("<span");
     expect(idleTrigger).not.toContain('data-active="true"');
     expect(idleHtml).toContain("<span>Filter items</span>");
+    expect(idleHtml).toContain(
+      '<span class="st-sr-only" role="status" aria-live="polite" aria-atomic="true"></span>',
+    );
 
     const singleHtml = renderInProvider(() => (
       <FilterPopover sections={makeSections("due", "all")} resetLabel="Clear all" />
@@ -312,6 +318,12 @@ describe("extracted primitives pure logic & SSR", () => {
     expect(controlledHtml).toContain('data-copy-fn-icon="active"');
     expect(controlledHtml).toContain("host-copy active");
     expect(controlledHtml).toContain(">Copied!<");
+    expect(controlledHtml).toContain(
+      '<span class="st-sr-only" role="status" aria-live="polite" aria-atomic="true">Copied question</span>',
+    );
+    expect(controlledHtml).toContain(
+      '<span class="st-sr-only" role="alert" aria-atomic="true"></span>',
+    );
 
     const nativeDisabledTooltipHtml = renderInProvider(() => (
       <CopyButton disabled tooltip="Copy question" copyAriaLabel="Copy question" />

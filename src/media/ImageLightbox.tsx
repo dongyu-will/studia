@@ -161,7 +161,12 @@ export function ImageLightbox(props: ImageLightboxProps) {
               {props.title || currentImage()?.name || props.labels?.defaultTitle || "Image preview"}
             </DialogTitle>
             <Show when={totalCount() > 1}>
-              <span class="shrink-0 rounded-md bg-white/10 px-2 py-0.5 text-xs font-medium text-white/80 tabular-nums">
+              <span
+                role="status"
+                aria-live="polite"
+                aria-atomic="true"
+                class="shrink-0 rounded-md bg-white/10 px-2 py-0.5 text-xs font-medium text-white/80 tabular-nums"
+              >
                 {safeIndex() + 1} / {totalCount()}
               </span>
             </Show>
