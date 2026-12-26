@@ -1,5 +1,6 @@
 import type { JSX } from "@solidjs/web";
 import { Show } from "solid-js";
+import { useOptionalStudia } from "../../provider";
 import { TruncatedTextTooltip } from "../Tooltip/Tooltip";
 
 export interface PageHeaderProps {
@@ -19,6 +20,8 @@ export interface PageHeaderProps {
 
 /** Sticky / overlay stage header with truncated title tooltips, container-query metadata, and frosted scroll edge. */
 export function PageHeader(props: PageHeaderProps) {
+  const studia = useOptionalStudia();
+  const platform = () => studia?.platform();
   const hasTitle = () => Boolean(props.title?.trim());
   const hasMeta = () => hasTitle() || Boolean((props.chapter || props.subtitle) && !props.center);
 
@@ -31,7 +34,11 @@ export function PageHeader(props: PageHeaderProps) {
       class={[
         "z-20 w-full shrink-0 pt-5 pb-2.5",
         props.overlay
-          ? "sticky top-0 md:absolute md:inset-x-0 md:top-0"
+          ? platform() === "desktop"
+            ? "absolute inset-x-0 top-0"
+            : platform() === "mobile"
+              ? "sticky top-0"
+              : "sticky top-0 md:absolute md:inset-x-0 md:top-0"
           : "sticky top-0 bg-st-background",
         props.class,
       ]}
@@ -45,7 +52,15 @@ export function PageHeader(props: PageHeaderProps) {
           ]}
         />
       </Show>
-      <div class="w-full px-5 sm:px-7">
+      <div
+        class={
+          platform() === "desktop"
+            ? "w-full px-7"
+            : platform() === "mobile"
+              ? "w-full px-5"
+              : "w-full px-5 sm:px-7"
+        }
+      >
         <div
           data-page-header-bar=""
           class="@container/header relative flex h-10 w-full items-center justify-between gap-3"
@@ -65,7 +80,13 @@ export function PageHeader(props: PageHeaderProps) {
                 <Show when={props.chapter && !props.center}>
                   <Show when={hasTitle()}>
                     <span
-                      class="hidden shrink-0 text-xs text-st-subtle-foreground/60 sm:inline"
+                      class={
+                        platform() === "desktop"
+                          ? "inline shrink-0 text-xs text-st-subtle-foreground/60"
+                          : platform() === "mobile"
+                            ? "hidden shrink-0 text-xs text-st-subtle-foreground/60"
+                            : "hidden shrink-0 text-xs text-st-subtle-foreground/60 sm:inline"
+                      }
                       aria-hidden="true"
                     >
                       /
@@ -75,11 +96,25 @@ export function PageHeader(props: PageHeaderProps) {
                     as="span"
                     label={props.chapter ?? ""}
                     side="bottom"
-                    class="hidden min-w-0 truncate text-xs font-medium text-st-muted sm:inline"
+                    class={
+                      platform() === "desktop"
+                        ? "inline min-w-0 truncate text-xs font-medium text-st-muted"
+                        : platform() === "mobile"
+                          ? "hidden min-w-0 truncate text-xs font-medium text-st-muted"
+                          : "hidden min-w-0 truncate text-xs font-medium text-st-muted sm:inline"
+                    }
                   />
                 </Show>
                 <Show when={props.subtitle && !props.center}>
-                  <p class="page-header-secondary hidden max-w-[24cqw] truncate text-xs text-st-subtle-foreground tabular-nums md:block">
+                  <p
+                    class={
+                      platform() === "desktop"
+                        ? "page-header-secondary block max-w-[24cqw] truncate text-xs text-st-subtle-foreground tabular-nums"
+                        : platform() === "mobile"
+                          ? "page-header-secondary hidden max-w-[24cqw] truncate text-xs text-st-subtle-foreground tabular-nums"
+                          : "page-header-secondary hidden max-w-[24cqw] truncate text-xs text-st-subtle-foreground tabular-nums md:block"
+                    }
+                  >
                     {props.subtitle}
                   </p>
                 </Show>

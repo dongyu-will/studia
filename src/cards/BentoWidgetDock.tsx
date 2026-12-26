@@ -3,6 +3,7 @@ import { For, Show, createMemo, createSignal } from "solid-js";
 import { Button } from "../components/Button/Button";
 import { Popover, PopoverContent, PopoverTrigger } from "../components/Popover/Popover";
 import { Toggle, ToggleGroup } from "../components/Toggle/Toggle";
+import { useOptionalStudia } from "../provider";
 import type { BentoWidgetSpec } from "./bentoGridMath";
 import type { BentoGridEditorController } from "./createBentoGridEditor";
 
@@ -83,6 +84,8 @@ export function BentoWidgetDock<
   TWidgetId extends string = string,
   TCategory extends string = string,
 >(props: BentoWidgetDockProps<TWidgetId, TCategory>) {
+  const studia = useOptionalStudia();
+  const platform = () => studia?.platform();
   const [galleryOpen, setGalleryOpen] = createSignal(false);
   const widgets = () => props.widgets ?? props.editor.widgetList;
 
@@ -134,7 +137,13 @@ export function BentoWidgetDock<
             role="status"
             aria-live="polite"
             style={{ "background-color": "var(--st-destructive-bg)" }}
-            class="hidden rounded-md px-2 py-0.5 text-xs text-st-destructive-text sm:inline"
+            class={
+              platform() === "desktop"
+                ? "inline rounded-md px-2 py-0.5 text-xs text-st-destructive-text"
+                : platform() === "mobile"
+                  ? "hidden rounded-md px-2 py-0.5 text-xs text-st-destructive-text"
+                  : "hidden rounded-md px-2 py-0.5 text-xs text-st-destructive-text sm:inline"
+            }
           >
             {notice()}
           </span>
@@ -216,7 +225,15 @@ export function BentoWidgetDock<
             </div>
           </Show>
 
-          <div class="grid max-h-[min(56dvh,360px)] grid-cols-1 gap-1.5 overflow-y-auto pr-0.5 sm:grid-cols-2">
+          <div
+            class={
+              platform() === "desktop"
+                ? "grid max-h-[min(56dvh,360px)] grid-cols-2 gap-1.5 overflow-y-auto pr-0.5"
+                : platform() === "mobile"
+                  ? "grid max-h-[min(56dvh,360px)] grid-cols-1 gap-1.5 overflow-y-auto pr-0.5"
+                  : "grid max-h-[min(56dvh,360px)] grid-cols-1 gap-1.5 overflow-y-auto pr-0.5 sm:grid-cols-2"
+            }
+          >
             <For each={filteredWidgets()}>
               {(spec) => {
                 const canAdd = () => checkCanAdd(spec.id);

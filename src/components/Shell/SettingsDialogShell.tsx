@@ -1,6 +1,7 @@
 import type { JSX } from "@solidjs/web";
 import { Tabs, TabsList, TabsPanel, TabsTab } from "@ui-sdk/solid/tabs";
 import { For, Show, createEffect, createMemo, createSignal, onCleanup } from "solid-js";
+import { useOptionalStudia } from "../../provider";
 import { Button } from "../Button/Button";
 import { Dialog, DialogBackdrop, DialogContent, DialogTitle } from "../Dialog/Dialog";
 import { Input, InputClear, InputGroup } from "../Input/Input";
@@ -268,6 +269,8 @@ export type SettingsDialogShellProps<TTabId extends string = string> =
 export function SettingsDialogShell<TTabId extends string = string>(
   props: SettingsDialogShellProps<TTabId>,
 ) {
+  const studia = useOptionalStudia();
+  const platform = () => studia?.platform();
   const defaultTab = createMemo(() => props.initialTab ?? props.items[0]?.id);
   const [activeTab, setActiveTab] = createSignal<TTabId>((prev) =>
     props.open ? (defaultTab() ?? prev) : (prev ?? defaultTab()),
@@ -406,7 +409,7 @@ export function SettingsDialogShell<TTabId extends string = string>(
         <DialogTitle class="sr-only">{props.title ?? "设置"}</DialogTitle>
 
         <Tabs
-          orientation="vertical"
+          orientation={platform() === "mobile" ? "horizontal" : "vertical"}
           value={activeTab()}
           data-searching={isSearching() ? "true" : "false"}
           onValueChange={(next) => {
@@ -416,9 +419,23 @@ export function SettingsDialogShell<TTabId extends string = string>(
               setActiveTab(() => next);
             }
           }}
-          class="st-settings-nav-tabs flex min-h-0 flex-1 flex-col sm:flex-row"
+          class={
+            platform() === "desktop"
+              ? "st-settings-nav-tabs flex min-h-0 flex-1 flex-row"
+              : platform() === "mobile"
+                ? "st-settings-nav-tabs flex min-h-0 flex-1 flex-col"
+                : "st-settings-nav-tabs flex min-h-0 flex-1 flex-col sm:flex-row"
+          }
         >
-          <aside class="flex w-full shrink-0 flex-col border-b border-st-separator bg-st-background sm:w-[232px] sm:border-r sm:border-b-0">
+          <aside
+            class={
+              platform() === "desktop"
+                ? "flex w-[232px] shrink-0 flex-col border-r border-b-0 border-st-separator bg-st-background"
+                : platform() === "mobile"
+                  ? "flex w-full shrink-0 flex-col border-b border-st-separator bg-st-background"
+                  : "flex w-full shrink-0 flex-col border-b border-st-separator bg-st-background sm:w-[232px] sm:border-r sm:border-b-0"
+            }
+          >
             <Show when={searchEntries().length > 0}>
               <div class="px-3 pt-3.5 pb-2.5">
                 <InputGroup class="st-settings-sidebar-search w-full gap-1.5">
@@ -454,7 +471,11 @@ export function SettingsDialogShell<TTabId extends string = string>(
             <TabsList
               aria-label={props.navAriaLabel ?? "设置分类"}
               class={[
-                "flex min-h-0 flex-1 flex-row gap-1 overflow-x-auto overscroll-contain px-2.5 pb-2.5 sm:flex-col sm:overflow-y-auto sm:px-2.5 sm:pb-3",
+                platform() === "desktop"
+                  ? "flex min-h-0 flex-1 flex-col gap-1 overflow-x-auto overflow-y-auto overscroll-contain px-2.5 pb-3"
+                  : platform() === "mobile"
+                    ? "flex min-h-0 flex-1 flex-row gap-1 overflow-x-auto overscroll-contain px-2.5 pb-2.5"
+                    : "flex min-h-0 flex-1 flex-row gap-1 overflow-x-auto overscroll-contain px-2.5 pb-2.5 sm:flex-col sm:overflow-y-auto sm:px-2.5 sm:pb-3",
                 searchEntries().length === 0 ? "pt-3" : "",
               ]}
             >
@@ -474,8 +495,19 @@ export function SettingsDialogShell<TTabId extends string = string>(
                         }
                       }}
                       class={[
-                        "flex shrink-0 items-center justify-between gap-2 sm:w-full",
-                        item.groupStart ? "sm:mt-3" : "",
+                        "flex shrink-0 items-center justify-between gap-2",
+                        platform() === "desktop"
+                          ? "w-full"
+                          : platform() === "mobile"
+                            ? ""
+                            : "sm:w-full",
+                        item.groupStart
+                          ? platform() === "desktop"
+                            ? "mt-3"
+                            : platform() === "mobile"
+                              ? ""
+                              : "sm:mt-3"
+                          : "",
                       ]}
                     >
                       <span class="flex min-w-0 items-center gap-2.5">
