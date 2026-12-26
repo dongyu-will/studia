@@ -105,6 +105,7 @@ export function ChecklistCard(props: ChecklistCardProps) {
   );
 
   const [draft, setDraft] = createSignal("");
+  const [addedAnnouncement, setAddedAnnouncement] = createSignal("");
   const surfaceMode = () => props.surface ?? "card";
   const stats = createMemo(() => computeChecklistStats(props.items));
   const showProgress = () => props.showProgress !== false && stats().total > 0;
@@ -122,6 +123,7 @@ export function ChecklistCard(props: ChecklistCardProps) {
     const trimmed = draft().trim();
     if (!trimmed) return;
     props.onAddItem?.(trimmed);
+    setAddedAnnouncement(`Added ${trimmed}`);
     setDraft("");
   }
 
@@ -184,7 +186,12 @@ export function ChecklistCard(props: ChecklistCardProps) {
             </button>
           </Show>
           <div class="flex shrink-0 items-center gap-1.5">
-            <span class="shrink-0 text-xs font-normal text-st-subtle-foreground tabular-nums">
+            <span
+              role="status"
+              aria-live="polite"
+              aria-atomic="true"
+              class="shrink-0 text-xs font-normal text-st-subtle-foreground tabular-nums"
+            >
               <Show
                 when={props.summary !== undefined}
                 fallback={`${stats().completed}/${stats().total}`}
@@ -221,6 +228,9 @@ export function ChecklistCard(props: ChecklistCardProps) {
               when={props.empty !== undefined}
               fallback={
                 <div
+                  role="status"
+                  aria-live="polite"
+                  aria-atomic="true"
                   lang={props.emptyText === undefined ? "en" : undefined}
                   class="flex min-h-16 flex-1 items-center justify-center rounded-[10px] bg-st-surface-subtle/60 px-4 py-3 text-center text-xs text-st-subtle-foreground"
                 >
@@ -299,6 +309,9 @@ export function ChecklistCard(props: ChecklistCardProps) {
       <Show when={props.footer !== undefined}>
         <div class="flex shrink-0 items-center justify-end gap-2">{props.footer}</div>
       </Show>
+      <span class="st-sr-only" role="status" aria-live="polite" aria-atomic="true">
+        {addedAnnouncement()}
+      </span>
     </section>
   );
 }

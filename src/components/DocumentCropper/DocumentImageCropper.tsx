@@ -270,6 +270,7 @@ export function DocumentImageCropper(props: DocumentImageCropperProps) {
       setCanUndo(false);
       setActiveStroke(null);
       setCropBox(null);
+      announcer.clear();
       undoStack.reset([]);
       clearPreviewCache();
       activePointerId = null;
@@ -343,18 +344,22 @@ export function DocumentImageCropper(props: DocumentImageCropperProps) {
     props.isRequestCurrent ? props.isRequestCurrent(reqSrc) : props.src === reqSrc;
 
   async function handleConfirmCropOnly() {
+    if (advancing()) return;
     const current = cropper.getCrop();
     if (!current || current.width < 8 || current.height < 8) {
       props.onConfirm({ blob: props.file });
       return;
     }
 
+    setAdvancing(true);
     try {
       const cropped = await cropImage(props.src, current, { type: "image/png" });
       props.onConfirm({ blob: cropped });
     } catch {
       props.onWarn?.(props.labels?.cropFailedWarning ?? "Crop failed; kept original image");
       props.onConfirm({ blob: props.file });
+    } finally {
+      setAdvancing(false);
     }
   }
 
@@ -493,6 +498,9 @@ export function DocumentImageCropper(props: DocumentImageCropperProps) {
     undoStack.record(nextStrokes);
     setStrokes(nextStrokes);
     setCanUndo(undoStack.canUndo());
+    announcer.announce(
+      props.labels?.whiteoutCountHint?.(nextStrokes.length) ?? `${nextStrokes.length} stroke(s)`,
+    );
   }
 
   function handleUndoWhiteout() {
@@ -500,6 +508,9 @@ export function DocumentImageCropper(props: DocumentImageCropperProps) {
     if (prev !== undefined) {
       setStrokes(prev);
       setCanUndo(undoStack.canUndo());
+      announcer.announce(
+        props.labels?.whiteoutCountHint?.(prev.length) ?? `${prev.length} stroke(s)`,
+      );
     }
   }
 
@@ -508,9 +519,55 @@ export function DocumentImageCropper(props: DocumentImageCropperProps) {
     undoStack.record([]);
     setStrokes([]);
     setCanUndo(undoStack.canUndo());
+    announcer.announce(props.labels?.whiteoutCountHint?.(0) ?? "0 stroke(s)");
   }
 
   const isDocTools = () => Boolean(props.enableDocumentTools);
+
+  createEffect(
+    () => ({
+      enabled: isDocTools(),
+      currentStep: step(),
+      stepLabel:
+        step() === "enhance"
+          ? (props.labels?.stepEnhance ?? "2. Enhance & erase")
+          : (props.labels?.stepCrop ?? "1. Crop & rotate"),
+    }),
+    (next, prev) => {
+      if (prev === undefined || !next.enabled) return;
+      if (next.currentStep !== prev.currentStep) {
+        announcer.announce(next.stepLabel);
+      }
+    },
+  );
+
+  createEffect(
+    () => ({
+      busy: advancing(),
+      label: isDocTools()
+        ? (props.labels?.preparing ?? "Preparing...")
+        : (props.labels?.cropping ?? "Cropping..."),
+    }),
+    (next, prev) => {
+      if (prev === undefined) return;
+      if (next.busy && !prev.busy) {
+        announcer.announce(next.label);
+      }
+    },
+  );
+
+  createEffect(
+    () => ({
+      busy: exporting(),
+      label: props.labels?.exporting ?? "Exporting...",
+    }),
+    (next, prev) => {
+      if (prev === undefined) return;
+      if (next.busy && !prev.busy) {
+        announcer.announce(next.label);
+      }
+    },
+  );
 
   const presetOptions = () => [
     { value: "original" as const, label: props.labels?.presetOriginal ?? "Original" },
@@ -560,6 +617,7 @@ export function DocumentImageCropper(props: DocumentImageCropperProps) {
 
   return (
     <>
+      <StepLiveRegion message={announcer.message()} class="st-sr-only" />
       <div class="min-w-0">
         <div class="flex flex-wrap items-center gap-2.5">
           <DialogTitle class="text-[15px] font-semibold tracking-[-0.015em] text-st-foreground">
@@ -681,8 +739,6 @@ export function DocumentImageCropper(props: DocumentImageCropperProps) {
                   onIncrease={() => stepCropBounds({ dh: CROP_STEP_PX })}
                 />
               </div>
-
-              <StepLiveRegion message={announcer.message()} />
 
               <div class="flex flex-wrap items-center justify-end gap-2">
                 <Button variant="secondary" size="sm" onClick={() => props.onCancel()}>

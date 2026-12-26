@@ -86,6 +86,8 @@ describe("studia-ui/document-cropper", () => {
     expect(html).toContain("Crop question");
     expect(html).toContain("1. Crop &amp; rotate");
     expect(html).toContain("Next: Enhance");
+    expect(html).toContain('role="status" aria-live="polite" aria-atomic="true"');
+    expect(html).toContain("st-sr-only");
     expect(html).toContain('aria-label="Crop"');
     expect(html).toContain('aria-roledescription="crop area"');
     expect(html).toContain('aria-roledescription="resize handle"');

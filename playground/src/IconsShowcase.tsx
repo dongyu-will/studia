@@ -537,6 +537,9 @@ export function IconsMotionLabExample() {
         >
           {copied() ? t("Copied", "已复制") : t("Copy formula", "复制公式")}
         </Button>
+        <span class="st-sr-only" role="status" aria-live="polite" aria-atomic="true">
+          {copied() ? t("Copied", "已复制") : ""}
+        </span>
 
         <Button
           variant="secondary"

@@ -49,6 +49,7 @@ describe("studia-ui/media", () => {
     expect(html).toContain("st-scan-image");
     expect(html).toContain('data-dark-adapt="true"');
     expect(html).toContain("Night invert");
+    expect(html).toContain('role="status" aria-live="polite" aria-atomic="true"');
     expect(html).toContain("1 / 2");
     expect(html).toContain("Actual size");
     expect(html).toContain("min-h-6 min-w-6");

@@ -1,4 +1,5 @@
 import type { JSX } from "@solidjs/web";
+import { announce } from "@ui-sdk/core";
 import {
   createFileInputController,
   FileInput,
@@ -38,6 +39,25 @@ function mergeClass<S>(
 ): JSX.ClassValue {
   if (custom === undefined) return base;
   return [base, typeof custom === "function" ? custom(state) : custom];
+}
+
+function announceTransientFiles(
+  added: File[],
+  details: FileInputValueChangeDetails,
+  customAnnouncement?: FileInputOptions["announcement"],
+) {
+  if (added.length === 0) return;
+  const message = customAnnouncement
+    ? customAnnouncement({
+        reason: details.reason,
+        added,
+        removed: details.removed,
+        rejected: details.rejected,
+      })
+    : `${added.length} ${added.length === 1 ? "file" : "files"} added.`;
+  if (message) {
+    announce(message, { priority: "polite" });
+  }
 }
 
 function UploadIconSvg() {
@@ -153,7 +173,10 @@ export function FilePickerTrigger(props: FilePickerTriggerProps) {
       onValueChange={(_next, details) => {
         const added = [...details.added];
         details.cancel();
-        if (added.length > 0) props.onFiles(added, details);
+        if (added.length > 0) {
+          announceTransientFiles(added, details, props.announcement);
+          props.onFiles(added, details);
+        }
       }}
       onReject={props.onReject}
       class={() => ["st-file-picker-root", props.rootClass]}
@@ -276,6 +299,7 @@ export function FileDropzone(props: FileDropzoneProps) {
               disabled={props.disabled}
               variant="secondary"
               rootClass="st-file-dropzone-camera-root"
+              announcement={props.onFiles ? props.announcement : () => null}
               onFiles={(added, details) => {
                 if (props.onFiles) {
                   props.onFiles(added, details);
@@ -318,7 +342,10 @@ export function FileDropzone(props: FileDropzoneProps) {
         if (isTransient()) {
           const added = [...details.added];
           details.cancel();
-          if (added.length > 0) props.onFiles?.(added, details);
+          if (added.length > 0) {
+            announceTransientFiles(added, details, props.announcement);
+            props.onFiles?.(added, details);
+          }
           return;
         }
         props.onValueChange?.(next, details);

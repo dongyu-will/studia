@@ -78,6 +78,7 @@ function ClearSvg() {
 
 export function ExpandableSearch(props: ExpandableSearchProps) {
   const [internalOpen, setInternalOpen] = createSignal(false);
+  const [statusAnnouncement, setStatusAnnouncement] = createSignal("");
   const inputId = `st-expandable-search-input-${createUniqueId()}`;
   let inputEl: HTMLInputElement | undefined;
   let triggerEl: HTMLButtonElement | undefined;
@@ -106,13 +107,13 @@ export function ExpandableSearch(props: ExpandableSearchProps) {
   );
 
   createEffect(hasValue, (nextHasValue, prevHasValue) => {
-    if (
-      prevHasValue &&
-      !nextHasValue &&
-      untrack(isOpen) &&
-      !groupEl?.contains(document.activeElement)
-    ) {
-      setOpen(false);
+    if (prevHasValue && !nextHasValue) {
+      setStatusAnnouncement("Search cleared");
+      if (untrack(isOpen) && !groupEl?.contains(document.activeElement)) {
+        setOpen(false);
+      }
+    } else if (nextHasValue) {
+      setStatusAnnouncement("");
     }
   });
 
@@ -213,6 +214,9 @@ export function ExpandableSearch(props: ExpandableSearchProps) {
       >
         <ClearSvg />
       </InputClear>
+      <span class="st-sr-only" role="status" aria-live="polite" aria-atomic="true">
+        {statusAnnouncement()}
+      </span>
     </InputGroup>
   );
 }

@@ -1,5 +1,5 @@
 import type { JSX } from "@solidjs/web";
-import { createMemo, createSignal, For, Show } from "solid-js";
+import { createEffect, createMemo, createSignal, For, Show } from "solid-js";
 import { Button } from "../Button/Button";
 import { Popover, PopoverContent, PopoverTrigger } from "../Popover/Popover";
 import { Toggle, ToggleGroup } from "../Toggle/Toggle";
@@ -172,7 +172,30 @@ export function FilterPopover(props: FilterPopoverProps) {
     return ariaText();
   };
 
+  const [statusAnnouncement, setStatusAnnouncement] = createSignal("");
+
+  createEffect(
+    () => ({
+      count: activeCount(),
+      label: singleTriggerLabel(),
+    }),
+    (next, prev) => {
+      if (prev === undefined) return;
+      if (next.count === prev.count && next.label === prev.label) return;
+      if (next.count === 0) {
+        setStatusAnnouncement("Filters reset");
+      } else if (next.count === 1 && next.label) {
+        setStatusAnnouncement(`1 active filter: ${next.label}`);
+      } else {
+        setStatusAnnouncement(`${next.count} active filters`);
+      }
+    },
+  );
+
   function handleReset() {
+    if (activeCount() === 0) {
+      setStatusAnnouncement("Filters reset");
+    }
     if (props.onReset) {
       props.onReset();
       return;
@@ -332,6 +355,9 @@ export function FilterPopover(props: FilterPopoverProps) {
                 )}
               />
             </Show>
+            <span class="st-sr-only" role="status" aria-live="polite" aria-atomic="true">
+              {statusAnnouncement()}
+            </span>
           </div>
         );
       }}

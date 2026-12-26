@@ -637,8 +637,21 @@ describe("first-screen data card SSR across desktop & mobile", () => {
         />
       ));
       expect(checklistHtml).toContain('data-slot="checklist-card"');
-      expect(checklistHtml).toContain("1/2");
+      expect(checklistHtml).toContain(
+        'role="status" aria-live="polite" aria-atomic="true" class="shrink-0 text-xs font-normal text-st-subtle-foreground tabular-nums">1/2<',
+      );
+      expect(checklistHtml).toContain(
+        '<span class="st-sr-only" role="status" aria-live="polite" aria-atomic="true"></span>',
+      );
       expect(checklistHtml).toContain('role="checkbox"');
+
+      const emptyChecklistHtml = renderInProvider(platform, () => (
+        <ChecklistCard title="Empty goals" items={[]} />
+      ));
+      expect(emptyChecklistHtml).toContain(
+        'role="status" aria-live="polite" aria-atomic="true" lang="en"',
+      );
+      expect(emptyChecklistHtml).toContain("No items");
       expect(checklistHtml).toContain('aria-checked="true"');
       expect(checklistHtml).toContain('aria-checked="false"');
       expect(checklistHtml).toContain("st-checklist-add-input");

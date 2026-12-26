@@ -32,6 +32,9 @@ describe("PomodoroCard SSR rendering", () => {
       expect(html).toContain('data-slot="pomodoro-card"');
       expect(html).toContain('data-surface="card"');
       expect(html).toContain('role="timer"');
+      expect(html).toContain(
+        'class="st-sr-only" role="status" aria-live="polite" aria-atomic="true"',
+      );
       expect(html).toContain("25:00");
       expect(html).toContain("25/5");
       expect(html).not.toContain("st-pomodoro-preset");

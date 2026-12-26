@@ -59,6 +59,7 @@ export interface CopyButtonProps extends Omit<
   copiedLabel?: JSX.Element;
   copyAriaLabel?: string;
   copiedAriaLabel?: string;
+  copyErrorAriaLabel?: string;
   onCopied?: (value: string) => void;
   onCopyError?: (error: unknown) => void;
   variant?: ButtonVariant;
@@ -77,7 +78,9 @@ export interface CopyButtonProps extends Omit<
 
 export function CopyButton(props: CopyButtonProps) {
   const [internalCopied, setInternalCopied] = createSignal(false);
+  const [copyFailed, setCopyFailed] = createSignal(false);
   let resetTimer: ReturnType<typeof setTimeout> | undefined;
+  let errorTimer: ReturnType<typeof setTimeout> | undefined;
   let disposed = false;
 
   const clearTimer = () => {
@@ -87,9 +90,17 @@ export function CopyButton(props: CopyButtonProps) {
     }
   };
 
+  const clearErrorTimer = () => {
+    if (errorTimer !== undefined) {
+      clearTimeout(errorTimer);
+      errorTimer = undefined;
+    }
+  };
+
   onCleanup(() => {
     disposed = true;
     clearTimer();
+    clearErrorTimer();
   });
 
   const rest = omit(
@@ -102,6 +113,7 @@ export function CopyButton(props: CopyButtonProps) {
     "copiedLabel",
     "copyAriaLabel",
     "copiedAriaLabel",
+    "copyErrorAriaLabel",
     "onCopied",
     "onCopyError",
     "variant",
@@ -124,6 +136,8 @@ export function CopyButton(props: CopyButtonProps) {
   const handleCopy = async () => {
     if (props.value === undefined) return;
     const text = resolveCopyText(props.value);
+    clearErrorTimer();
+    setCopyFailed(false);
     try {
       const ok = await copyTextToClipboard(text);
       if (disposed) return;
@@ -144,6 +158,15 @@ export function CopyButton(props: CopyButtonProps) {
       props.onCopied?.(text);
     } catch (error) {
       if (!disposed) {
+        clearErrorTimer();
+        setCopyFailed(true);
+        const duration = props.timeout ?? 2000;
+        if (duration > 0) {
+          errorTimer = setTimeout(() => {
+            setCopyFailed(false);
+            errorTimer = undefined;
+          }, duration);
+        }
         props.onCopyError?.(error);
       }
     }
@@ -203,9 +226,6 @@ export function CopyButton(props: CopyButtonProps) {
           {props.copiedLabel ?? "Copied"}
         </Show>
       </Show>
-      <span class="st-sr-only" aria-live="polite">
-        {isCopied() ? (props.copiedAriaLabel ?? "Copied") : ""}
-      </span>
     </Button>
   );
 
@@ -213,16 +233,24 @@ export function CopyButton(props: CopyButtonProps) {
     Boolean(idleTooltip()?.trim()) && !(props.disabled && !props.focusableWhenDisabled);
 
   return (
-    <Show when={showTooltip()} fallback={renderButton()}>
-      <HintTooltip
-        closeOnPress={false}
-        label={isCopied() ? activeTooltip() : idleTooltip()}
-        side={props.tooltipSide}
-        disabled={props.disabled}
-        onPress={handlePress}
-        render={(tp) => renderButton(tp)}
-      />
-    </Show>
+    <>
+      <Show when={showTooltip()} fallback={renderButton()}>
+        <HintTooltip
+          closeOnPress={false}
+          label={isCopied() ? activeTooltip() : idleTooltip()}
+          side={props.tooltipSide}
+          disabled={props.disabled}
+          onPress={handlePress}
+          render={(tp) => renderButton(tp)}
+        />
+      </Show>
+      <span class="st-sr-only" role="status" aria-live="polite" aria-atomic="true">
+        {isCopied() ? (props.copiedAriaLabel ?? "Copied") : ""}
+      </span>
+      <span class="st-sr-only" role="alert" aria-atomic="true">
+        {copyFailed() ? (props.copyErrorAriaLabel ?? "Failed to copy") : ""}
+      </span>
+    </>
   );
 }
 
