@@ -1583,8 +1583,33 @@ export function BentoGridEditorExample() {
         <BentoGridCanvas
           editor={editor}
           rowHeightCss="minmax(88px, auto)"
-          renderWidget={(item) => {
+          renderWidget={(item, size) => {
             const spec = () => DEMO_WIDGETS[item.widgetId];
+            if (item.widgetId === "note") {
+              return (
+                <QuickNoteCard
+                  surface="plain"
+                  title={spec().label}
+                  value={String(item.config?.text ?? "")}
+                  onValueChange={(text) =>
+                    setItems((current) =>
+                      current.map((row) =>
+                        row.instanceId === item.instanceId
+                          ? { ...row, config: { ...row.config, text } }
+                          : row,
+                      ),
+                    )
+                  }
+                  footer={
+                    size && (
+                      <span>
+                        {size.w}×{size.h}
+                      </span>
+                    )
+                  }
+                />
+              );
+            }
             return (
               <div class="flex h-full flex-col justify-between">
                 <span class="text-xs font-semibold text-st-foreground">{spec().label}</span>
