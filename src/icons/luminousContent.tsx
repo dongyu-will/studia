@@ -536,3 +536,110 @@ export function CoinsLuminous() {
     </>
   );
 }
+
+/** Electric sky-indigo-violet hexagonal badge with crisp white and ice-blue dual chevrons. */
+export function LevelUpLuminous() {
+  const uid = nextIconUid();
+  const grad = `${uid}-lvlup`;
+
+  return (
+    <>
+      <defs>
+        <linearGradient id={grad} x1="3" y1="2" x2="21" y2="22" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#0EA5E9" />
+          <stop offset="50%" stop-color="#4F46E5" />
+          <stop offset="100%" stop-color="#7C3AED" />
+        </linearGradient>
+      </defs>
+
+      <path
+        d="M12 2L21 7V17L12 22L3 17V7L12 2Z"
+        fill={`url(#${grad})`}
+        stroke={`url(#${grad})`}
+        stroke-width="2"
+        stroke-linejoin="round"
+      />
+      <path
+        d="M7.2 16.8L12 12L16.8 16.8"
+        fill="none"
+        stroke="#BAE6FD"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+      <path
+        d="M7.2 11.4L12 6.6L16.8 11.4"
+        fill="none"
+        stroke="#FFFFFF"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+    </>
+  );
+}
+
+/** Deep midnight-navy cross-divided heater shield with cobalt-blue and snow-white layered wings. */
+export function WingsShieldLuminous() {
+  const uid = nextIconUid();
+  const gradShield = `${uid}-ws-sh`;
+  const gradLeft = `${uid}-ws-wl`;
+  const gradRight = `${uid}-ws-wr`;
+
+  return (
+    <>
+      <defs>
+        <linearGradient
+          id={gradShield}
+          x1="3"
+          y1="4"
+          x2="21"
+          y2="22"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop offset="0%" stop-color="#0E2B4D" />
+          <stop offset="100%" stop-color="#07162A" />
+        </linearGradient>
+        <linearGradient
+          id={gradLeft}
+          x1="1.5"
+          y1="1"
+          x2="15"
+          y2="22.5"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop offset="0%" stop-color="#3B82F6" />
+          <stop offset="100%" stop-color="#1D4ED8" />
+        </linearGradient>
+        <linearGradient
+          id={gradRight}
+          x1="10"
+          y1="1"
+          x2="22.5"
+          y2="22.5"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop offset="0%" stop-color="#FFFFFF" />
+          <stop offset="100%" stop-color="#E8F1FF" />
+        </linearGradient>
+      </defs>
+
+      <path
+        d="M3 4H21V17L12 22L3 17Z"
+        fill={`url(#${gradShield})`}
+        stroke="#94A3B8"
+        stroke-width="2"
+        stroke-linejoin="round"
+      />
+      <path d="M12 4V22M3 11H21" fill="none" stroke="#64748B" stroke-width="2" />
+      <path
+        d="M10.7 7.6Q7.8 3.9 4.4 0.9Q5.4 5.1 9.8 8.8L9.6 9.8Q5.6 6.8 1.8 4Q3.9 8.3 9.4 11.6L9.2 12.6Q5.4 10.3 1.5 7.8Q4 11.8 9.2 14.3L9.1 15.2Q5.9 13.5 2.3 11.7Q4.9 15.1 9.1 16.9L9.2 17.7Q6.6 16.6 4.2 15.4Q6.5 17.9 9.2 18.4Q9.1 13 10.7 7.6ZM12.6 19.3Q15.2 21.1 17.9 22.6Q15.7 20.2 13.9 18.5Z"
+        fill={`url(#${gradLeft})`}
+      />
+      <path
+        d="M11.6 7.6Q15.2 3.8 19.6 0.9Q18.2 5.1 12.6 8.8L12.4 9.8Q17.4 6.8 22.2 4Q19.9 8.3 12.2 11.6L12 12.6Q17.4 10.3 22.5 7.8Q19.8 11.8 11.9 14.3L11.8 15.2Q16.8 13.5 21.7 11.7Q18.8 15.1 11.7 16.9L11.6 17.7Q15.6 16.6 19.8 15.4Q16.6 18.4 11.4 19.4Q8.8 21.2 6.1 22.6Q8.5 20.2 10.1 18.4Q10 13 11.6 7.6Z"
+        fill={`url(#${gradRight})`}
+      />
+    </>
+  );
+}

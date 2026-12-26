@@ -88,11 +88,13 @@ import {
   FlagIcon,
   FolderIcon,
   ImageIcon,
+  LevelUpIcon,
   SignOutIcon,
   SparkleIcon,
   TocIcon,
   UserCircleIcon,
   UserIcon,
+  WingsShieldIcon,
 } from "./content";
 import {
   ArrowDownIcon,
@@ -264,6 +266,8 @@ export const STUDIA_ICONS: readonly StudiaIconMeta[] = [
   { name: "cube", category: "content", tone: "indigo", component: CubeIcon },
   { name: "crown", category: "content", tone: "orange", component: CrownIcon },
   { name: "coins", category: "content", tone: "orange", component: CoinsIcon },
+  { name: "level-up", category: "content", tone: "accent", component: LevelUpIcon },
+  { name: "wings-shield", category: "content", tone: "accent", component: WingsShieldIcon },
 
   // UI Navigation & Chrome Symbols
   { name: "chevron-left", category: "ui", tone: "accent", component: ChevronLeftIcon },

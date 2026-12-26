@@ -97,11 +97,13 @@ export {
   FlagIcon,
   FolderIcon,
   ImageIcon,
+  LevelUpIcon,
   SignOutIcon,
   SparkleIcon,
   TocIcon,
   UserCircleIcon,
   UserIcon,
+  WingsShieldIcon,
 } from "./content";
 export {
   ArrowDownIcon,

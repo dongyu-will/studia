@@ -116,6 +116,8 @@ export type StudiaIconName =
   | "cube"
   | "crown"
   | "coins"
+  | "level-up"
+  | "wings-shield"
   | "chevron-left"
   | "chevron-right"
   | "chevron-down"

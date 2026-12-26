@@ -10,11 +10,13 @@ import {
   FlagLuminous,
   FolderLuminous,
   ImageLuminous,
+  LevelUpLuminous,
   SignOutLuminous,
   SparkleLuminous,
   TocLuminous,
   UserCircleLuminous,
   UserLuminous,
+  WingsShieldLuminous,
 } from "./luminousContent";
 import type { StudiaIconProps } from "./types";
 
@@ -234,6 +236,46 @@ export function CoinsIcon(props: StudiaIconProps) {
         <circle class="st-ic-body" cx="9" cy="15" r="5" />
         <path class="st-ic-cut-stroke" d="M9 13V17" stroke-linecap="round" />
       </g>
+    </IconBase>
+  );
+}
+
+/** Hexagonal progression badge with dual upward chevrons for core mastery lists. */
+export function LevelUpIcon(props: StudiaIconProps) {
+  return (
+    <IconBase name="level-up" durationMs={420} luminous={LevelUpLuminous} {...props}>
+      <path class="st-ic-body" d="M12 2L21 7V17L12 22L3 17V7L12 2Z" stroke-linejoin="round" />
+      <path
+        class="st-ic-cut-stroke"
+        d="M7.2 11.4L12 6.6L16.8 11.4"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+      <path
+        class="st-ic-stroke-muted"
+        d="M7.2 16.8L12 12L16.8 16.8"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+    </IconBase>
+  );
+}
+
+/** Cross-divided heater shield with layered winged emblem for comprehensive catalog lists. */
+export function WingsShieldIcon(props: StudiaIconProps) {
+  return (
+    <IconBase name="wings-shield" durationMs={440} luminous={WingsShieldLuminous} {...props}>
+      <path class="st-ic-body" d="M3 4H21V17L12 22L3 17Z" stroke-linejoin="round" />
+      <path class="st-ic-stroke-muted" d="M12 4V22M3 11H21" />
+      <path
+        d="M10.7 7.6Q7.8 3.9 4.4 0.9Q5.4 5.1 9.8 8.8L9.6 9.8Q5.6 6.8 1.8 4Q3.9 8.3 9.4 11.6L9.2 12.6Q5.4 10.3 1.5 7.8Q4 11.8 9.2 14.3L9.1 15.2Q5.9 13.5 2.3 11.7Q4.9 15.1 9.1 16.9L9.2 17.7Q6.6 16.6 4.2 15.4Q6.5 17.9 9.2 18.4Q9.1 13 10.7 7.6ZM12.6 19.3Q15.2 21.1 17.9 22.6Q15.7 20.2 13.9 18.5Z"
+        fill="currentColor"
+        fill-opacity="0.38"
+      />
+      <path
+        class="st-ic-cut"
+        d="M11.6 7.6Q15.2 3.8 19.6 0.9Q18.2 5.1 12.6 8.8L12.4 9.8Q17.4 6.8 22.2 4Q19.9 8.3 12.2 11.6L12 12.6Q17.4 10.3 22.5 7.8Q19.8 11.8 11.9 14.3L11.8 15.2Q16.8 13.5 21.7 11.7Q18.8 15.1 11.7 16.9L11.6 17.7Q15.6 16.6 19.8 15.4Q16.6 18.4 11.4 19.4Q8.8 21.2 6.1 22.6Q8.5 20.2 10.1 18.4Q10 13 11.6 7.6Z"
+      />
     </IconBase>
   );
 }

@@ -175,6 +175,8 @@ const ICON_LABELS: Record<StudiaIconName, () => string> = {
   cube: () => t("Cube emblem", "立方题单"),
   crown: () => t("Crown emblem", "皇冠题单"),
   coins: () => t("Credits / Billing", "积分账单"),
+  "level-up": () => t("Level up", "等级跃升"),
+  "wings-shield": () => t("Wings shield", "飞翼盾徽"),
   "chevron-left": () => t("Chevron left", "向左折叠"),
   "chevron-right": () => t("Chevron right", "向右展开"),
   "chevron-down": () => t("Chevron down", "下拉展开"),
