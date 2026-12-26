@@ -551,9 +551,11 @@ describe("first-screen data card SSR across desktop & mobile", () => {
           legendLowLabel="Less"
           legendHighLabel="More"
           days={[
-            { date: "12-18", count: 0 },
-            { date: "12-19", count: 6 },
-            { date: "12-20", count: 14 },
+            { date: "12-16", count: 0 },
+            { date: "12-17", count: 4 },
+            { date: "12-18", count: 8 },
+            { date: "12-19", count: 12 },
+            { date: "12-20", count: 16 },
           ]}
         />
       ));
@@ -563,6 +565,12 @@ describe("first-screen data card SSR across desktop & mobile", () => {
       expect(heatmapHtml).toContain("grid-template-columns:repeat(1, 12px)");
       expect(heatmapHtml).toContain('role="grid"');
       expect(heatmapHtml).toContain('role="row"');
+      for (const level of ["0", "1", "2", "3", "4"]) {
+        expect(heatmapHtml).toContain(
+          `class="st-heatmap-legend-dot" data-tone="success" data-level="${level}"`,
+        );
+        expect(heatmapHtml).toContain(`data-tone="success" data-level="${level}"`);
+      }
 
       const fixedHtml = renderInProvider(platform, () => (
         <ActivityHeatmapCard

@@ -576,8 +576,80 @@
     display: inline-block;
     width: 0.5rem;
     height: 0.5rem;
+    box-sizing: border-box;
     border-radius: 2px;
     background-color: var(--st-surface-subtle);
+  }
+
+  .st-heatmap-cell[data-level="0"],
+  .st-heatmap-legend-dot[data-level="0"] {
+    border: 1px solid var(--st-border-strong);
+  }
+
+  .st-heatmap-cell[data-level="1"],
+  .st-heatmap-legend-dot[data-level="1"] {
+    background-image: repeating-linear-gradient(
+      -45deg,
+      transparent 0 4px,
+      color-mix(in oklab, var(--st-foreground) 24%, transparent) 4px 5.5px
+    );
+  }
+
+  .st-heatmap-cell[data-level="2"],
+  .st-heatmap-legend-dot[data-level="2"] {
+    background-image: repeating-linear-gradient(
+      -45deg,
+      transparent 0 2px,
+      color-mix(in oklab, var(--st-foreground) 28%, transparent) 2px 3.5px
+    );
+  }
+
+  .st-heatmap-cell[data-level="3"],
+  .st-heatmap-legend-dot[data-level="3"] {
+    background-image:
+      repeating-linear-gradient(
+        45deg,
+        transparent 0 2.5px,
+        color-mix(in oklab, var(--st-foreground) 28%, transparent) 2.5px 4px
+      ),
+      repeating-linear-gradient(
+        -45deg,
+        transparent 0 2.5px,
+        color-mix(in oklab, var(--st-foreground) 28%, transparent) 2.5px 4px
+      );
+  }
+
+  .st-heatmap-cell[data-level="4"],
+  .st-heatmap-legend-dot[data-level="4"] {
+    background-image: none;
+  }
+
+  @media (forced-colors: active) {
+    .st-heatmap-cell[data-level="0"],
+    .st-heatmap-legend-dot[data-level="0"] {
+      border: 1px solid CanvasText;
+    }
+
+    .st-heatmap-cell[data-level="1"],
+    .st-heatmap-legend-dot[data-level="1"] {
+      border: 1px dotted CanvasText;
+    }
+
+    .st-heatmap-cell[data-level="2"],
+    .st-heatmap-legend-dot[data-level="2"] {
+      border: 1px dashed CanvasText;
+    }
+
+    .st-heatmap-cell[data-level="3"],
+    .st-heatmap-legend-dot[data-level="3"] {
+      border: 2px solid CanvasText;
+    }
+
+    .st-heatmap-cell[data-level="4"],
+    .st-heatmap-legend-dot[data-level="4"] {
+      border: 1px solid CanvasText;
+      background-color: CanvasText;
+    }
   }
 
   .st-heatmap-cell[data-tone="success"][data-level="1"],

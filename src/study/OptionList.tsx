@@ -53,6 +53,7 @@ function CheckIcon() {
   return (
     <svg
       aria-hidden="true"
+      data-status-icon="check"
       class="size-[0.8em]"
       viewBox="0 0 24 24"
       fill="none"
@@ -70,6 +71,7 @@ function CrossIcon() {
   return (
     <svg
       aria-hidden="true"
+      data-status-icon="cross"
       class="size-[0.8em]"
       viewBox="0 0 24 24"
       fill="none"
@@ -466,6 +468,10 @@ function OptionItemBody(props: {
   trailing: JSX.Element | undefined;
   children: JSX.Element | undefined;
 }) {
+  const showTrailingStatusIcon = () =>
+    props.compact &&
+    (props.status === "correct" || props.status === "incorrect" || props.status === "missed");
+
   return (
     <>
       <span aria-hidden="true" class="st-option-marker">
@@ -489,11 +495,30 @@ function OptionItemBody(props: {
 
       <span class="st-option-content">{props.children}</span>
 
-      <Show when={props.trailing !== undefined || props.statusText !== undefined || props.shortcut}>
+      <Show
+        when={
+          props.trailing !== undefined ||
+          props.statusText !== undefined ||
+          props.shortcut ||
+          showTrailingStatusIcon()
+        }
+      >
         <span class="st-option-trailing">
           <Show when={props.statusText}>
             <span class="st-option-status-text" lang={props.statusTextLang}>
               {props.statusText}
+            </span>
+          </Show>
+          <Show when={showTrailingStatusIcon()}>
+            <span aria-hidden="true" class="st-option-status-icon">
+              <Switch>
+                <Match when={props.status === "correct" || props.status === "missed"}>
+                  <CheckIcon />
+                </Match>
+                <Match when={props.status === "incorrect"}>
+                  <CrossIcon />
+                </Match>
+              </Switch>
             </span>
           </Show>
           {props.trailing}

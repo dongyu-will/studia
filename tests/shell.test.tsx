@@ -15,6 +15,7 @@ import {
   type SettingsPanelItem,
   SidebarNavItem,
   SidebarShell,
+  STATUS_DOT_TONES,
   StatusDot,
   SurfaceCard,
 } from "../src/components/Shell";
@@ -45,6 +46,38 @@ describe("studia-ui/shell", () => {
     expect(html).toContain("Compact mobile card.");
     expect(html).toContain("Boom");
     expect(html).toContain("Retry");
+
+    expect(Object.keys(STATUS_DOT_TONES).sort()).toEqual([
+      "accent",
+      "danger",
+      "neutral",
+      "success",
+      "warning",
+    ]);
+
+    const dotOnlyHtml = renderToString(() => (
+      <StudiaProvider platform="desktop">
+        <StatusDot tone="success" label="Healthy" dotOnly />
+        <StatusDot tone="warning" label="Degraded" dotOnly />
+        <StatusDot tone="danger" label="Failed" dotOnly />
+        <StatusDot tone="accent" label="Active" dotOnly />
+        <StatusDot tone="neutral" label="Idle" dotOnly />
+      </StudiaProvider>
+    ));
+    expect(dotOnlyHtml.match(/role="img"/g)).toHaveLength(5);
+    expect(dotOnlyHtml).toContain('aria-label="Healthy"');
+    expect(dotOnlyHtml).toContain('aria-label="Degraded"');
+    expect(dotOnlyHtml).toContain('aria-label="Failed"');
+    expect(dotOnlyHtml).toContain('aria-label="Active"');
+    expect(dotOnlyHtml).toContain('aria-label="Idle"');
+    expect(dotOnlyHtml).toContain('data-status-shape="circle"');
+    expect(dotOnlyHtml).toContain('data-status-shape="triangle"');
+    expect(dotOnlyHtml).toContain('data-status-shape="diamond"');
+    expect(dotOnlyHtml).toContain('data-status-shape="square"');
+    expect(dotOnlyHtml).toContain('data-status-shape="ring"');
+    expect(dotOnlyHtml).toContain("<polygon");
+    expect(dotOnlyHtml).toContain("<rect");
+    expect(dotOnlyHtml).toContain('fill="none" stroke="currentColor"');
   });
 
   it("renders SidebarShell, SidebarNavItem, SettingsDialogShell, SettingSection, and filters search entries", () => {

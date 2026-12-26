@@ -92,13 +92,36 @@ describe("InlineTimerControl & AttemptBarcode SSR", () => {
               tone: "accent",
               statusLabel: "Untimed",
             },
+            {
+              id: "a4",
+              dateKey: "2026-12-06",
+              tone: "warning",
+              durationSec: 90,
+              statusLabel: "Hard",
+            },
+            {
+              id: "a5",
+              dateKey: "2026-12-07",
+              tone: "neutral",
+              durationSec: 60,
+              statusLabel: "Skipped",
+            },
           ]}
         />
       </StudiaProvider>
     ));
     expect(html).toContain("data-attempt-barcode");
+    expect(html).toContain("st-attempt-barcode-bar w-1");
+    expect(html).not.toContain("w-[3px]");
+    expect(html).toContain('data-tone="danger"');
+    expect(html).toContain('data-tone="success"');
+    expect(html).toContain('data-tone="accent"');
+    expect(html).toContain('data-tone="warning"');
+    expect(html).toContain('data-tone="neutral"');
     expect(html).toContain("bg-st-destructive");
     expect(html).toContain("bg-st-success");
+    expect(html).toContain("bg-st-warning");
+    expect(html).toContain("bg-st-subtle-foreground");
     expect(html).toContain("border-dashed");
     expect(html).toContain("border-st-accent");
     expect(html).not.toContain("opacity-45");
