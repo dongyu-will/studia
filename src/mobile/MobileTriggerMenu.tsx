@@ -1,5 +1,6 @@
 import type { JSX } from "@solidjs/web";
 import { createMenuController, Menu, MenuContent } from "@ui-sdk/solid/menu";
+import { onCleanup } from "solid-js";
 
 export interface MobileTriggerMenuProps {
   trigger: JSX.Element;
@@ -30,6 +31,8 @@ export function MobileTriggerMenu(props: MobileTriggerMenuProps) {
     popup = element;
     popup?.addEventListener("click", handleRepeat, true);
   }
+
+  onCleanup(() => bindPopup(undefined));
 
   return (
     <Menu
