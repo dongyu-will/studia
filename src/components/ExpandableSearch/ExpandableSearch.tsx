@@ -1,6 +1,6 @@
 import type { JSX } from "@solidjs/web";
 import { Input, InputClear, InputGroup } from "@ui-sdk/solid/input";
-import { createEffect, createMemo, createSignal, Show, untrack } from "solid-js";
+import { createEffect, createMemo, createSignal, createUniqueId, Show, untrack } from "solid-js";
 import { composeRefs } from "../../internal/compose";
 import { Button } from "../Button/Button";
 import { HintTooltip } from "../Tooltip/Tooltip";
@@ -78,6 +78,7 @@ function ClearSvg() {
 
 export function ExpandableSearch(props: ExpandableSearchProps) {
   const [internalOpen, setInternalOpen] = createSignal(false);
+  const inputId = `st-expandable-search-input-${createUniqueId()}`;
   let inputEl: HTMLInputElement | undefined;
   let triggerEl: HTMLButtonElement | undefined;
   let groupEl: HTMLDivElement | undefined;
@@ -158,6 +159,7 @@ export function ExpandableSearch(props: ExpandableSearchProps) {
             type="button"
             aria-label={props.ariaLabel}
             aria-expanded={isExpanded() ? "true" : "false"}
+            aria-controls={inputId}
             tabindex={isExpanded() ? -1 : 0}
             class={[
               "st-plain-button inline-flex! h-full! shrink-0 cursor-pointer items-center! justify-center! rounded-lg! bg-transparent! p-0! text-st-muted shadow-none! transition-colors hover:text-st-foreground",
@@ -176,8 +178,11 @@ export function ExpandableSearch(props: ExpandableSearchProps) {
         ref={(el) => {
           inputEl = el;
         }}
+        id={inputId}
         type="search"
         aria-label={props.ariaLabel}
+        inert={!isExpanded()}
+        aria-hidden={!isExpanded() ? "true" : undefined}
         tabindex={isExpanded() ? 0 : -1}
         value={props.value}
         onValueChange={(v) => props.onValueChange(v)}

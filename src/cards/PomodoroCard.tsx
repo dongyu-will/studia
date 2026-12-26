@@ -356,20 +356,8 @@ export function PomodoroCard(props: PomodoroCardProps) {
         variant="ghost"
         size="xs"
         iconOnly
-        aria-label={
-          soundEnabled()
-            ? (props.labels?.soundOn ?? "关闭提示音")
-            : (props.labels?.soundOff ?? "开启提示音")
-        }
-        lang={
-          (
-            soundEnabled()
-              ? props.labels?.soundOn === undefined
-              : props.labels?.soundOff === undefined
-          )
-            ? "zh-CN"
-            : undefined
-        }
+        aria-label={props.labels?.soundOn ?? "提示音"}
+        lang={props.labels?.soundOn === undefined ? "zh-CN" : undefined}
         aria-pressed={soundEnabled() ? "true" : "false"}
         onClick={() => ctrl().toggleSound()}
         class="text-st-subtle-foreground hover:text-st-foreground"

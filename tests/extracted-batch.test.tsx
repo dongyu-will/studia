@@ -102,7 +102,8 @@ describe("extracted daguan-2.0 primitives", () => {
 
     expect(html).toContain("st-like-button");
     expect(html).toContain("12");
-    expect(html).toContain('aria-label="Unlike"');
+    expect(html).toContain('aria-label="Like"');
+    expect(html).toContain('aria-pressed="true"');
     expect(html).toContain('data-slot="range-select"');
     expect(html).toContain('aria-label="Start year"');
     expect(html).toContain('aria-label="End year"');

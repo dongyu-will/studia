@@ -86,6 +86,7 @@ export function Button(props: ButtonProps) {
       {...rest}
       ref={forwardComposedRef(() => props.ref as JSX.Ref<HTMLButtonElement> | undefined, glassRef)}
       disabled={isDisabled()}
+      aria-busy={props.loading ? "true" : props["aria-busy"]}
       data-variant={props.variant ?? "secondary"}
       data-size={props.size ?? "md"}
       data-icon-only={props.iconOnly ? "true" : undefined}

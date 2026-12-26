@@ -35,7 +35,7 @@ describe("PomodoroCard SSR rendering", () => {
       expect(html).toContain("25:00");
       expect(html).toContain("25/5");
       expect(html).not.toContain("st-pomodoro-preset");
-      expect(html).not.toContain('aria-label="关闭提示音"');
+      expect(html).not.toContain('aria-label="提示音"');
 
       const fullHtml = renderToString(() => (
         <StudiaProvider platform={platform}>
@@ -43,7 +43,8 @@ describe("PomodoroCard SSR rendering", () => {
         </StudiaProvider>
       ));
       expect(fullHtml).toContain("st-pomodoro-preset");
-      expect(fullHtml).toContain('aria-label="关闭提示音"');
+      expect(fullHtml).toContain('aria-label="提示音"');
+      expect(fullHtml).toContain('aria-pressed="true"');
       expect(fullHtml).toContain('aria-label="切换阶段"');
 
       const plainHtml = renderToString(() => (

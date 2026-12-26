@@ -75,7 +75,9 @@ describe("SettingsDialogShell tab and search lifecycle (client)", () => {
     flush();
 
     const getTab = (label: string) =>
-      document.body.querySelector<HTMLElement>(`[role="tab"][aria-label="${label}"]`);
+      Array.from(document.body.querySelectorAll<HTMLElement>('[role="tab"]')).find(
+        (el) => el.textContent?.trim() === label,
+      ) ?? null;
     const getTabsRoot = () => document.body.querySelector<HTMLElement>(".st-settings-nav-tabs");
     const getSearchInput = () =>
       document.body.querySelector<HTMLInputElement>('input[aria-label="Search settings"]');

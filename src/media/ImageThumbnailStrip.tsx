@@ -30,6 +30,8 @@ export function ImageThumbnailStrip<T extends MediaImageItem = MediaImageItem>(
 
   const renderThumbBox = (img: T, idx: () => number, wrapped: boolean) => {
     const alt = () => img.name ?? `Image ${idx() + 1}`;
+    const removeAriaLabel = () =>
+      props.removeLabel ? `${props.removeLabel}: ${alt()}` : `Remove ${alt()}`;
     return (
       <div
         class={[
@@ -79,7 +81,7 @@ export function ImageThumbnailStrip<T extends MediaImageItem = MediaImageItem>(
                 {...tp}
                 unstyled
                 type="button"
-                aria-label={props.removeLabel ?? "Remove image"}
+                aria-label={removeAriaLabel()}
                 lang={props.removeLabel === undefined ? "en" : undefined}
                 class="st-plain-button absolute! top-1 right-1 inline-flex! h-6 w-6 items-center! justify-center! rounded-full bg-black/65 text-xs leading-none text-white opacity-90 shadow-xs transition-opacity hover:bg-black/85! focus-visible:opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(pointer:coarse)]:size-7"
               >

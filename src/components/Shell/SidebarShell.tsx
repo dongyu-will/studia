@@ -351,7 +351,7 @@ export function SidebarNavItem(props: SidebarNavItemProps) {
             <button
               {...nonButtonTooltipProps(tp)}
               type="button"
-              aria-label={props.label}
+              aria-label={props.rail ? props.label : undefined}
               aria-description={props.ariaDescription}
               aria-current={props.active ? "page" : undefined}
               data-active={props.active ? "true" : undefined}
@@ -365,7 +365,7 @@ export function SidebarNavItem(props: SidebarNavItemProps) {
             <a
               {...nonButtonTooltipProps(tp)}
               href={href()}
-              aria-label={props.label}
+              aria-label={props.rail ? props.label : undefined}
               aria-description={props.ariaDescription}
               aria-current={props.active ? "page" : undefined}
               data-active={props.active ? "true" : undefined}
