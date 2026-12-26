@@ -1,5 +1,5 @@
 import type { JSX } from "@solidjs/web";
-import { For, Repeat, Show, createMemo, createSignal, onSettled } from "solid-js";
+import { For, Repeat, Show, createMemo, createProjection, createSignal, onSettled } from "solid-js";
 import { Button } from "../components/Button/Button";
 import { Popover, PopoverContent, PopoverTrigger } from "../components/Popover/Popover";
 import { SurfaceCard } from "../components/Shell/SurfaceCard";
@@ -97,6 +97,10 @@ export function BentoPlacedCard<TWidgetId extends string = string>(
   let widgetBodyEl: HTMLDivElement | undefined;
   const [settingsOpen, setSettingsOpen] = createSignal(false);
   const [boxSize, setBoxSize] = createSignal<BentoWidgetBoxSize | undefined>(undefined);
+  // Keep the renderer mounted when a save replaces the item or a resize changes its dimensions.
+  const content = createProjection(() => ({ item: props.item, size: boxSize() }), null, {
+    key: "instanceId",
+  });
 
   onSettled(() => {
     if (!widgetBodyEl) return;
@@ -377,7 +381,7 @@ export function BentoPlacedCard<TWidgetId extends string = string>(
               </div>
             }
           >
-            {props.renderWidget(props.item, boxSize())}
+            {props.renderWidget(content.item, content.size)}
           </Show>
         </div>
       </SurfaceCard>

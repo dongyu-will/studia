@@ -106,6 +106,35 @@ test.describe("extracted primitives and dashboard card customizer", () => {
     tracker.assertNoErrors();
   });
 
+  test("Bento preserves memo focus and selection across saves and resizes", async ({ page }) => {
+    const tracker = trackPageErrors(page);
+    await page.goto("/#/components/bento-grid-editor");
+    await page.getByRole("button", { name: "Customize Grid" }).click();
+    await page.getByRole("button", { name: "Open widget dock" }).click();
+    await page.getByText("Tools", { exact: true }).click();
+    await page.getByRole("button", { name: "Add Quick Memo" }).click();
+    await page.keyboard.press("Escape");
+    await page.getByRole("button", { name: "Done" }).click();
+
+    const note = page.getByRole("textbox", { name: "Quick Memo" });
+    const size = page.locator('[data-slot="quick-note-card"]').getByText(/^\d+×\d+$/);
+    await expect(size).toBeVisible();
+    const initial = await size.innerText();
+    await note.fill("ac");
+    await expect(note).toBeFocused();
+    await page.keyboard.press("ArrowLeft");
+    await page.keyboard.insertText("b");
+    await expect(note).toHaveValue("abc");
+    await page.locator(".st-bento-grid").evaluate((grid) => {
+      grid.style.width = "80%";
+    });
+    await expect(size).not.toHaveText(initial);
+    await expect(note).toBeFocused();
+    await page.keyboard.insertText("!");
+    await expect(note).toHaveValue("ab!c");
+    tracker.assertNoErrors();
+  });
+
   test("dashboard cards switch across 1x1, 1x2, 2x1, 2x2 bento grid sizes", async ({ page }) => {
     const tracker = trackPageErrors(page);
 

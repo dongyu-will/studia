@@ -25,12 +25,14 @@
   --color-st-on-accent: var(--st-on-accent);
   --color-st-separator: var(--st-separator);
   --color-st-border: var(--st-border);
+  --color-st-border-strong: var(--st-border-strong);
   --color-st-success: var(--st-success);
   --color-st-success-border: var(--st-success-border);
   --color-st-warning: var(--st-warning);
   --color-st-warning-border: var(--st-warning-border);
   --color-st-destructive: var(--st-destructive);
   --color-st-destructive-text: var(--st-destructive-text);
+  --color-st-destructive-bg: var(--st-destructive-bg);
   --color-st-destructive-border: var(--st-destructive-border);
   --color-st-on-destructive: var(--st-on-destructive);
   --color-st-focus: var(--st-focus);

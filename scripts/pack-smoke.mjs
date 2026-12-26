@@ -253,10 +253,19 @@ try {
   const assetsDir = join(consumerDir, "dist", "assets");
   const assets = existsSync(assetsDir) ? readdirSync(assetsDir) : [];
   const hasJs = assets.some((file) => file.endsWith(".js"));
-  const hasCss = assets.some((file) => file.endsWith(".css"));
-  if (!hasJs || !hasCss) {
+  const css = assets
+    .filter((file) => file.endsWith(".css"))
+    .map((file) => readFileSync(join(assetsDir, file), "utf8"))
+    .join("\n");
+  if (!hasJs || !css) {
     throw new Error(
       `Expected both JS and CSS assets in consumer dist/assets, found: ${assets.join(", ")}`,
+    );
+  }
+
+  if (!css.includes(".border-st-border-strong") || !css.includes(".bg-st-destructive-bg\\/50")) {
+    throw new Error(
+      "Bento edit styles are missing from the packed CSS. Map --color-st-border-strong and --color-st-destructive-bg in src/styles/theme.css.",
     );
   }
 
