@@ -470,13 +470,15 @@ function OptionItemBody(props: {
 }) {
   const showTrailingStatusIcon = () =>
     props.compact &&
-    props.marker !== undefined &&
     (props.status === "correct" || props.status === "incorrect" || props.status === "missed");
 
   return (
     <>
       <span aria-hidden="true" class="st-option-marker">
-        <Show when={props.marker === undefined} fallback={props.marker ?? props.label}>
+        <Show
+          when={props.marker === undefined && !props.compact}
+          fallback={props.marker ?? props.label}
+        >
           <Switch fallback={props.label}>
             <Match when={props.status === "correct"}>
               <CheckIcon />

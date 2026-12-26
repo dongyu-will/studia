@@ -279,9 +279,18 @@ describe("runtime barrel entrypoint smoke tests", () => {
     expect(compactRevealedHtml).toContain("st-option-status-text");
     expect(compactRevealedHtml.match(/data-status-icon="check"/g)).toHaveLength(3);
     expect(compactRevealedHtml.match(/data-status-icon="cross"/g)).toHaveLength(2);
+    expect(compactRevealedHtml).toContain(
+      '<span aria-hidden="true" class="st-option-marker">A</span>',
+    );
+    expect(compactRevealedHtml).toContain(
+      '<span aria-hidden="true" class="st-option-marker">B</span>',
+    );
+    expect(compactRevealedHtml).toContain(
+      '<span aria-hidden="true" class="st-option-marker">C</span>',
+    );
     expect(compactRevealedHtml).toContain("<strong>IV</strong>");
     expect(compactRevealedHtml).toContain("<strong>V</strong>");
-    expect(compactRevealedHtml.match(/class="st-option-status-icon"/g)).toHaveLength(2);
+    expect(compactRevealedHtml.match(/class="st-option-status-icon"/g)).toHaveLength(5);
 
     const optionMultiHtml = renderToString(() => (
       <StudiaProvider platform="desktop">
