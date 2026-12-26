@@ -264,6 +264,7 @@ export function BentoPlacedCard<TWidgetId extends string = string>(
         cardEl = el;
       }}
       data-selected={isSelected() ? "true" : undefined}
+      role={props.editor.editMode() ? "region" : undefined}
       tabindex={props.editor.editMode() ? 0 : undefined}
       aria-label={
         props.editor.editMode()

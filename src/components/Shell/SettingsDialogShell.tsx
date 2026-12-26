@@ -466,7 +466,6 @@ export function SettingsDialogShell<TTabId extends string = string>(
                   return (
                     <TabsTab
                       value={item.id}
-                      aria-label={item.label}
                       data-active={active() ? "true" : undefined}
                       onClick={() => {
                         if (isSearching()) {

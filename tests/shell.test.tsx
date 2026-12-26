@@ -288,7 +288,8 @@ describe("studia-ui/shell", () => {
       </StudiaProvider>
     ));
     expect(chipHtml).toContain("<kbd");
-    expect(chipHtml).toContain('aria-label="Control+K"');
+    expect(chipHtml).not.toContain("aria-label=");
+    expect(chipHtml).toContain("Control+K");
     expect(chipHtml).toContain("Ctrl+K");
 
     const enabledHtml = renderToString(() => (

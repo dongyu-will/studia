@@ -162,6 +162,16 @@ export function FilterPopover(props: FilterPopoverProps) {
   const hasTriggerText = () =>
     (activeCount() === 1 && Boolean(singleTriggerLabel())) || activeCount() > 1;
 
+  const triggerAriaLabel = () => {
+    if (activeCount() === 1 && singleTriggerLabel()) {
+      return `${ariaText()}: ${singleTriggerLabel()}`;
+    }
+    if (activeCount() > 1) {
+      return `${ariaText()} (${activeCount()})`;
+    }
+    return ariaText();
+  };
+
   function handleReset() {
     if (props.onReset) {
       props.onReset();
@@ -185,11 +195,11 @@ export function FilterPopover(props: FilterPopoverProps) {
                 label={tooltipText()}
                 side="bottom"
                 disabled={open()}
-                type={tooltipText() === ariaText() ? "label" : undefined}
+                type={!hasTriggerText() && tooltipText() === ariaText() ? "label" : undefined}
                 render={(tp) => (
                   <PopoverTrigger
                     {...tp}
-                    aria-label={ariaText()}
+                    aria-label={triggerAriaLabel()}
                     data-size={props.size ?? "base"}
                     data-active={hasActive() ? "true" : undefined}
                     data-icon-only={!hasTriggerText() ? "true" : undefined}

@@ -175,43 +175,23 @@ export function ImageLightbox(props: ImageLightboxProps) {
           <div class="flex shrink-0 items-center gap-1.5">
             <Show when={currentImage()?.documentTone}>
               <Toggle
-                pressed={!darkAdapt()}
-                onPressedChange={(pressed) => setDarkAdapt(!pressed)}
+                pressed={darkAdapt()}
+                onPressedChange={setDarkAdapt}
                 data-size="sm"
-                lang={
-                  (
-                    darkAdapt()
-                      ? props.labels?.darkAdaptOn === undefined
-                      : props.labels?.darkAdaptOff === undefined
-                  )
-                    ? "en"
-                    : undefined
-                }
+                lang={props.labels?.darkAdaptOn === undefined ? "en" : undefined}
                 class="st-toggle st-focus-ring hidden border-white/15 bg-white/8 text-white/85 shadow-none hover:bg-white/16 data-pressed:border-white/30 data-pressed:bg-white/20 data-pressed:text-white dark:inline-flex"
               >
-                {darkAdapt()
-                  ? (props.labels?.darkAdaptOn ?? "Dark invert")
-                  : (props.labels?.darkAdaptOff ?? "Original white")}
+                {props.labels?.darkAdaptOn ?? "Dark invert"}
               </Toggle>
             </Show>
             <Toggle
               pressed={actualSize()}
               onPressedChange={setActualSize}
               data-size="sm"
-              lang={
-                (
-                  actualSize()
-                    ? props.labels?.fitWindow === undefined
-                    : props.labels?.actualSize === undefined
-                )
-                  ? "en"
-                  : undefined
-              }
+              lang={props.labels?.actualSize === undefined ? "en" : undefined}
               class="st-toggle st-focus-ring border-white/15 bg-white/8 text-white/85 shadow-none hover:bg-white/16 data-pressed:border-white/30 data-pressed:bg-white/20 data-pressed:text-white"
             >
-              {actualSize()
-                ? (props.labels?.fitWindow ?? "Fit window")
-                : (props.labels?.actualSize ?? "Actual size")}
+              {props.labels?.actualSize ?? "Actual size"}
             </Toggle>
             <Show
               when={props.closeButton}
@@ -346,6 +326,7 @@ export function ImageLightbox(props: ImageLightboxProps) {
                     unstyled
                     type="button"
                     aria-label={props.labels?.thumbAriaLabel?.(idx()) ?? `View image ${idx() + 1}`}
+                    aria-current={isActive() ? "true" : undefined}
                     lang={props.labels?.thumbAriaLabel === undefined ? "en" : undefined}
                     onClick={() => props.onIndexChange(idx())}
                     class={[

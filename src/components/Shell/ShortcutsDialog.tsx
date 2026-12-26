@@ -17,16 +17,21 @@ export interface ShortcutHintChipProps {
 /** Platform-formatted keyboard shortcut chip powered by `@ui-sdk/solid/shortcuts`. */
 export function ShortcutHintChip(props: ShortcutHintChipProps) {
   const hint = useShortcutHint(() => props.shortcut);
+  const accessibleText = () => hint.ariaKeyshortcuts();
+  const hasDistinctAccessibleText = () =>
+    Boolean(accessibleText()) && accessibleText() !== hint.text();
   return (
     <kbd
-      aria-label={hint.ariaKeyshortcuts() || undefined}
       class={[
         "inline-flex h-5 min-w-5 items-center justify-center rounded-[5px] border border-st-border bg-st-surface px-1.5 font-sans text-[11px] font-medium leading-none tabular-nums text-st-muted",
         props.disabled ? "opacity-50 line-through" : "",
         props.class,
       ]}
     >
-      {hint.text()}
+      <Show when={hasDistinctAccessibleText()} fallback={hint.text()}>
+        <span aria-hidden="true">{hint.text()}</span>
+        <span class="sr-only">{accessibleText()}</span>
+      </Show>
     </kbd>
   );
 }

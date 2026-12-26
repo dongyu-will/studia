@@ -63,7 +63,7 @@ export function LikeButton(props: LikeButtonProps) {
   const isControlled = () => props.liked !== undefined;
   const isLiked = () => (isControlled() ? Boolean(props.liked) : internalLiked());
   const hasCount = () => props.count !== undefined;
-  const currentLabel = () => (isLiked() ? (props.likedLabel ?? "Unlike") : (props.label ?? "Like"));
+  const stableLabel = () => props.label ?? "Like";
 
   const renderIcon = () => {
     const liked = isLiked();
@@ -82,7 +82,7 @@ export function LikeButton(props: LikeButtonProps) {
       }}
       focusableWhenDisabled={props.focusableWhenDisabled ?? true}
       disabled={props.disabled}
-      aria-label={props["aria-label"] ?? currentLabel()}
+      aria-label={props["aria-label"] ?? stableLabel()}
       data-size={props.size ?? "sm"}
       data-has-count={hasCount() ? "true" : undefined}
       class={["st-like-button st-focus-ring", props.class]}
@@ -98,7 +98,7 @@ export function LikeButton(props: LikeButtonProps) {
     <Show when={props.tooltip !== false} fallback={renderToggle()}>
       <HintTooltip
         closeOnPress={false}
-        label={currentLabel()}
+        label={stableLabel()}
         side={props.tooltipSide}
         disabled={props.disabled}
         render={(tp) => renderToggle(tp)}

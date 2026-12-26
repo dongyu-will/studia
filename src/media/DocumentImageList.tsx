@@ -102,28 +102,16 @@ export function DocumentImageList(props: DocumentImageListProps) {
         <Show when={hasDocumentTone()}>
           <div class="hidden items-center gap-2 dark:flex print:hidden">
             <Toggle
-              pressed={!darkAdapt()}
-              onPressedChange={(pressed) => setDarkAdapt(!pressed)}
+              pressed={darkAdapt()}
+              onPressedChange={setDarkAdapt}
               data-size="sm"
               class="st-toggle st-focus-ring bg-st-surface-subtle"
             >
               <Show when={props.toggleIcon} fallback={<EyeSvg />}>
                 {props.toggleIcon}
               </Show>
-              <span
-                lang={
-                  (
-                    darkAdapt()
-                      ? props.labels?.darkAdaptOn === undefined
-                      : props.labels?.darkAdaptOff === undefined
-                  )
-                    ? "en"
-                    : undefined
-                }
-              >
-                {darkAdapt()
-                  ? (props.labels?.darkAdaptOn ?? "Night invert")
-                  : (props.labels?.darkAdaptOff ?? "Original white")}
+              <span lang={props.labels?.darkAdaptOn === undefined ? "en" : undefined}>
+                {props.labels?.darkAdaptOn ?? "Night invert"}
               </span>
             </Toggle>
           </div>

@@ -9,10 +9,14 @@ test("custom lightbox images follow zoom changes in both directions", async ({ p
 
   const dialog = page.getByRole("dialog");
   const image = dialog.locator("img[data-dark-adapt]").first();
+  const zoomToggle = dialog.getByRole("button", { name: "Actual size", exact: true });
+  await expect(zoomToggle).toHaveAttribute("aria-pressed", "false");
   await expect(image).toHaveClass(/cursor-zoom-in/);
   await image.click();
   await expect(image).toHaveClass(/cursor-zoom-out/);
-  await dialog.getByText("Fit window", { exact: true }).click();
+  await expect(zoomToggle).toHaveAttribute("aria-pressed", "true");
+  await zoomToggle.click();
+  await expect(zoomToggle).toHaveAttribute("aria-pressed", "false");
   await expect(image).toHaveClass(/cursor-zoom-in/);
   tracker.assertNoErrors();
 });
