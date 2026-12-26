@@ -537,32 +537,43 @@ export function CoinsLuminous() {
   );
 }
 
-/** Electric sky-indigo-violet hexagonal badge with crisp white and ice-blue dual chevrons. */
+/** Deep obsidian hexagonal badge with glowing violet rim and white-to-lilac dual chevrons. */
 export function LevelUpLuminous() {
   const uid = nextIconUid();
-  const grad = `${uid}-lvlup`;
+  const gradFill = `${uid}-lvlup-f`;
+  const gradStroke = `${uid}-lvlup-s`;
 
   return (
     <>
       <defs>
-        <linearGradient id={grad} x1="3" y1="2" x2="21" y2="22" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#0EA5E9" />
-          <stop offset="50%" stop-color="#4F46E5" />
+        <linearGradient id={gradFill} x1="3" y1="2" x2="21" y2="22" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#1B0F36" />
+          <stop offset="100%" stop-color="#0A0518" />
+        </linearGradient>
+        <linearGradient
+          id={gradStroke}
+          x1="3"
+          y1="2"
+          x2="21"
+          y2="22"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop offset="0%" stop-color="#A855F7" />
           <stop offset="100%" stop-color="#7C3AED" />
         </linearGradient>
       </defs>
 
       <path
         d="M12 2L21 7V17L12 22L3 17V7L12 2Z"
-        fill={`url(#${grad})`}
-        stroke={`url(#${grad})`}
+        fill={`url(#${gradFill})`}
+        stroke={`url(#${gradStroke})`}
         stroke-width="2"
         stroke-linejoin="round"
       />
       <path
         d="M7.2 16.8L12 12L16.8 16.8"
         fill="none"
-        stroke="#BAE6FD"
+        stroke="#C084FC"
         stroke-width="2"
         stroke-linecap="round"
         stroke-linejoin="round"
