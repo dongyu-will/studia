@@ -261,20 +261,19 @@ export function LevelUpIcon(props: StudiaIconProps) {
   );
 }
 
-/** Cross-divided heater shield with layered winged emblem for comprehensive catalog lists. */
+/** Cross-free heater shield with bold three-plume winged emblem for comprehensive catalog lists. */
 export function WingsShieldIcon(props: StudiaIconProps) {
   return (
     <IconBase name="wings-shield" durationMs={440} luminous={WingsShieldLuminous} {...props}>
-      <path class="st-ic-body" d="M3 4H21V17L12 22L3 17Z" stroke-linejoin="round" />
-      <path class="st-ic-stroke-muted" d="M12 4V22M3 11H21" />
+      <path class="st-ic-body" d="M4 3H20V16L12 22L4 16Z" stroke-linejoin="round" />
       <path
-        d="M10.7 7.6Q7.8 3.9 4.4 0.9Q5.4 5.1 9.8 8.8L9.6 9.8Q5.6 6.8 1.8 4Q3.9 8.3 9.4 11.6L9.2 12.6Q5.4 10.3 1.5 7.8Q4 11.8 9.2 14.3L9.1 15.2Q5.9 13.5 2.3 11.7Q4.9 15.1 9.1 16.9L9.2 17.7Q6.6 16.6 4.2 15.4Q6.5 17.9 9.2 18.4Q9.1 13 10.7 7.6ZM12.6 19.3Q15.2 21.1 17.9 22.6Q15.7 20.2 13.9 18.5Z"
+        d="M11.3 8.6Q8.9 6.1 5.8 5.5Q6.7 8.7 10.5 10.6L10.6 11.8Q8.1 10.7 5.7 9.7Q6.9 12.8 10.7 14L10.8 15.1Q8.5 14.4 6.6 13.7Q8.3 16.9 11.5 18.6Q11.7 14.2 11.3 8.6Z"
         fill="currentColor"
         fill-opacity="0.38"
       />
       <path
         class="st-ic-cut"
-        d="M11.6 7.6Q15.2 3.8 19.6 0.9Q18.2 5.1 12.6 8.8L12.4 9.8Q17.4 6.8 22.2 4Q19.9 8.3 12.2 11.6L12 12.6Q17.4 10.3 22.5 7.8Q19.8 11.8 11.9 14.3L11.8 15.2Q16.8 13.5 21.7 11.7Q18.8 15.1 11.7 16.9L11.6 17.7Q15.6 16.6 19.8 15.4Q16.6 18.4 11.4 19.4Q8.8 21.2 6.1 22.6Q8.5 20.2 10.1 18.4Q10 13 11.6 7.6Z"
+        d="M12.7 8.6Q15.1 6.1 18.2 5.5Q17.3 8.7 13.5 10.6L13.4 11.8Q15.9 10.7 18.3 9.7Q17.1 12.8 13.3 14L13.2 15.1Q15.5 14.4 17.4 13.7Q15.7 16.9 12.5 18.6Q12.3 14.2 12.7 8.6Z"
       />
     </IconBase>
   );
