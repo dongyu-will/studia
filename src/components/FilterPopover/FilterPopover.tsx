@@ -1,6 +1,5 @@
 import type { JSX } from "@solidjs/web";
 import { createEffect, createMemo, createSignal, For, Show } from "solid-js";
-import { Button } from "../Button/Button";
 import { Popover, PopoverContent, PopoverTrigger } from "../Popover/Popover";
 import { Toggle, ToggleGroup } from "../Toggle/Toggle";
 import { HintTooltip } from "../Tooltip/Tooltip";
@@ -166,39 +165,17 @@ function FilterSvg(props: { active: boolean }) {
   );
 }
 
-function CloseSvg() {
-  return (
-    <svg
-      aria-hidden="true"
-      class="size-3.5 shrink-0"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="2.2"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-    >
-      <path d="M18 6 6 18" />
-      <path d="m6 6 12 12" />
-    </svg>
-  );
-}
-
 export interface FilterPopoverProps {
   sections: readonly FilterSection[];
   leading?: JSX.Element;
-  leadingActive?: boolean;
   /** @deprecated Idle triggers are icon-only by default; use `tooltipLabel` or `ariaLabel`. */
   triggerLabel?: string;
   tooltipLabel?: string;
   ariaLabel?: string;
-  resetLabel?: string;
   size?: "sm" | "base";
   align?: "start" | "end";
   contentClass?: string;
   icon?: JSX.Element | ((active: boolean) => JSX.Element);
-  clearIcon?: JSX.Element;
-  onReset?: () => void;
 }
 
 export function FilterPopover(props: FilterPopoverProps) {
@@ -223,7 +200,6 @@ export function FilterPopover(props: FilterPopoverProps) {
 
   const activeCount = () => activeEntries().length;
   const hasActive = () => activeCount() > 0;
-  const resetText = () => props.resetLabel ?? "Reset filters";
   const ariaText = () => props.ariaLabel ?? props.tooltipLabel ?? props.triggerLabel ?? "Filters";
   const tooltipText = () =>
     props.tooltipLabel ?? props.ariaLabel ?? props.triggerLabel ?? "Filters";
@@ -267,27 +243,6 @@ export function FilterPopover(props: FilterPopoverProps) {
       }
     },
   );
-
-  function handleReset() {
-    if (activeCount() === 0) {
-      setStatusAnnouncement("Filters reset");
-    }
-    if (props.onReset) {
-      props.onReset();
-      return;
-    }
-    for (const sec of visibleSections()) {
-      if (sec.multiple) {
-        if (getMultiSelectedValues(sec).length > 0) {
-          sec.onChange([]);
-        }
-        continue;
-      }
-      if (sec.value !== sec.defaultValue) {
-        sec.onChange(sec.defaultValue);
-      }
-    }
-  }
 
   return (
     <Show when={visibleSections().length > 0 || Boolean(props.leading)}>
@@ -406,49 +361,9 @@ export function FilterPopover(props: FilterPopoverProps) {
                       );
                     }}
                   </For>
-
-                  <Show when={hasActive() || Boolean(props.leadingActive && props.onReset)}>
-                    <div class="st-filter-popover-footer">
-                      <Button
-                        variant="ghost"
-                        size="xs"
-                        onClick={handleReset}
-                        class="text-st-subtle-foreground hover:text-st-foreground"
-                      >
-                        {resetText()}
-                      </Button>
-                    </div>
-                  </Show>
                 </div>
               </PopoverContent>
             </Popover>
-
-            <Show when={hasActive()}>
-              <HintTooltip
-                label={resetText()}
-                side="bottom"
-                onPress={handleReset}
-                render={(tp) => (
-                  <Button
-                    {...tp}
-                    variant="ghost"
-                    size="xs"
-                    iconOnly
-                    aria-label={resetText()}
-                    class={[
-                      "st-filter-popover-clear",
-                      props.size === "sm"
-                        ? "st-filter-popover-clear-sm"
-                        : "st-filter-popover-clear-base",
-                    ]}
-                  >
-                    <Show when={props.clearIcon !== undefined} fallback={<CloseSvg />}>
-                      {props.clearIcon}
-                    </Show>
-                  </Button>
-                )}
-              />
-            </Show>
             <span class="st-sr-only" role="status" aria-live="polite" aria-atomic="true">
               {statusAnnouncement()}
             </span>

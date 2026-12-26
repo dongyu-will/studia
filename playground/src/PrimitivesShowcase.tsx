@@ -87,18 +87,12 @@ export function FilterPopoverExample() {
     <div class="flex flex-col gap-3">
       <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-st-separator bg-st-background px-3 py-2">
         <span class="text-xs text-st-muted">
-          {t("Adaptive filter & sort popover", "带计数与快捷重置的筛选气泡")}
+          {t("Adaptive filter & sort popover", "带计数的筛选与排序气泡")}
         </span>
         <FilterPopover
           size="sm"
           sections={sections()}
           ariaLabel={t("Filters and sorting", "筛选与排序")}
-          resetLabel={t("Reset filters", "重置筛选")}
-          onReset={() => {
-            setStatus("all");
-            setTopic([]);
-            setSort("recent");
-          }}
         />
       </div>
       <div class="flex flex-wrap items-center gap-1.5 text-xs">

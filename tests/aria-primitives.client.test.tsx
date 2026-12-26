@@ -99,7 +99,7 @@ describe("standardized ARIA roles, names, and states across 13 shared primitives
     expect(trigger.getAttribute("aria-label")).toBe("Filters (2)");
   });
 
-  it("1b. FilterPopover supports multi-select sections with accurate counts and built-in reset", () => {
+  it("1b. FilterPopover supports multi-select sections with accurate counts and chip deselection", () => {
     let latestStatus = "all";
     let latestTopics: string[] = [];
     const [status, setStatus] = createSignal("all");
@@ -133,9 +133,7 @@ describe("standardized ARIA roles, names, and states across 13 shared primitives
       },
     ];
 
-    const host = mount(() => (
-      <FilterPopover sections={sections()} ariaLabel="Filters" resetLabel="Reset filters" />
-    ));
+    const host = mount(() => <FilterPopover sections={sections()} ariaLabel="Filters" />);
     const trigger = host.querySelector<HTMLButtonElement>(".st-filter-popover-trigger")!;
     trigger.click();
     flush();
@@ -175,11 +173,14 @@ describe("standardized ARIA roles, names, and states across 13 shared primitives
     expect(latestStatus).toBe("due");
     expect(latestTopics).toEqual(["calculus", "algebra"]);
     expect(trigger.getAttribute("aria-label")).toBe("Filters (3)");
+    expect(host.querySelector(".st-filter-popover-clear")).toBeNull();
+    expect(popover.querySelector(".st-filter-popover-footer")).toBeNull();
 
-    const resetBtn = Array.from(popover.querySelectorAll<HTMLButtonElement>("button")).find(
-      (el) => el.textContent?.trim() === "Reset filters",
-    )!;
-    resetBtn.click();
+    findChip("Due").click();
+    flush();
+    findChip("Calculus").click();
+    flush();
+    findChip("Linear Algebra").click();
     flush();
     expect(latestStatus).toBe("all");
     expect(latestTopics).toEqual([]);

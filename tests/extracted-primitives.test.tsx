@@ -307,13 +307,14 @@ describe("extracted primitives pure logic & SSR", () => {
     );
 
     const singleHtml = renderInProvider(() => (
-      <FilterPopover sections={makeSections("due", "all")} resetLabel="Clear all" />
+      <FilterPopover sections={makeSections("due", "all")} />
     ));
     const singleTrigger = extractTrigger(singleHtml);
     expect(singleTrigger).toContain('data-active="true"');
     expect(singleTrigger).not.toContain('data-icon-only="true"');
     expect(singleTrigger).toContain(">Due only<");
-    expect(singleHtml).toContain('aria-label="Clear all"');
+    expect(singleHtml).not.toContain("st-filter-popover-clear");
+    expect(singleHtml).not.toContain("st-filter-popover-footer");
 
     const multiHtml = renderInProvider(() => (
       <FilterPopover

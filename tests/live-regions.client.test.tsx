@@ -380,8 +380,9 @@ describe("ARIA live regions across dynamic UI components (client)", () => {
     flush();
     expect(status.textContent).toBe("2 active filters");
 
-    const clearBtn = mounted.host.querySelector<HTMLButtonElement>(".st-filter-popover-clear")!;
-    clearBtn.click();
+    expect(mounted.host.querySelector(".st-filter-popover-clear")).toBeNull();
+    setStatusFilter("all");
+    setKindFilter("all");
     flush();
     expect(status.textContent).toBe("Filters reset");
   });

@@ -496,12 +496,13 @@ test.describe("extracted primitives and dashboard card customizer", () => {
     await expect(algebraChip).toHaveAttribute("aria-pressed", "true");
     await expect(trigger.locator(".st-filter-popover-count")).toHaveText("2");
 
+    await expect(section.locator(".st-filter-popover-clear")).toHaveCount(0);
+    await expect(popover.locator(".st-filter-popover-footer")).toHaveCount(0);
+
+    await popover.getByRole("button", { name: /Due|待复习/ }).click();
+    await algebraChip.click();
     await page.keyboard.press("Escape");
     await expect(popover).toBeHidden();
-
-    const clearButton = section.locator(".st-filter-popover-clear");
-    await expect(clearButton).toBeVisible();
-    await clearButton.click();
 
     await expect(trigger).toHaveAttribute("data-icon-only", "true");
     await expect(trigger).not.toHaveAttribute("data-active", "true");

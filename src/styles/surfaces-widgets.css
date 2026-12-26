@@ -180,7 +180,6 @@
   .st-filter-popover {
     display: inline-flex;
     align-items: center;
-    gap: 0.25rem;
   }
 
   .st-filter-popover-trigger {
@@ -318,42 +317,6 @@
     font-variant-numeric: tabular-nums;
     font-size: 0.75rem;
     color: var(--st-subtle-foreground);
-  }
-
-  .st-filter-popover-footer {
-    display: flex;
-    justify-content: flex-end;
-    border-top: 1px solid var(--st-separator);
-    padding-top: 0.5rem;
-  }
-
-  .st-filter-popover-clear {
-    flex-shrink: 0;
-    border-radius: var(--st-control-radius);
-    color: var(--st-subtle-foreground);
-  }
-
-  .st-filter-popover-clear-base {
-    width: 2.25rem;
-    height: 2.25rem;
-  }
-
-  .st-filter-popover-clear-sm {
-    width: 2.125rem;
-    height: 2.125rem;
-  }
-
-  @media (pointer: coarse) {
-    .st-filter-popover-clear-sm {
-      width: 2.25rem;
-      height: 2.25rem;
-    }
-  }
-
-  @media (hover: hover) {
-    .st-filter-popover-clear:hover {
-      color: var(--st-foreground);
-    }
   }
 
   /* InlineEditableText */
