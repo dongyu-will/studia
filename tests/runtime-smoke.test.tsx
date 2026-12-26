@@ -255,6 +255,34 @@ describe("runtime barrel entrypoint smoke tests", () => {
     expect(excludedHtml).toContain("Excluded");
     expect(excludedHtml).toContain("<strong>II</strong>");
 
+    const compactRevealedHtml = renderToString(() => (
+      <StudiaProvider platform="desktop">
+        <OptionList compact mode="multiple" revealed value={["a", "b"]} correctValues={["a", "c"]}>
+          <OptionItem value="a" label="A">
+            Correct choice
+          </OptionItem>
+          <OptionItem value="b" label="B">
+            Incorrect choice
+          </OptionItem>
+          <OptionItem value="c" label="C">
+            Missed choice
+          </OptionItem>
+          <OptionItem value="d" label="D" marker={<strong>IV</strong>} status="correct">
+            Custom marker correct
+          </OptionItem>
+          <OptionItem value="e" label="E" marker={<strong>V</strong>} status="incorrect">
+            Custom marker incorrect
+          </OptionItem>
+        </OptionList>
+      </StudiaProvider>
+    ));
+    expect(compactRevealedHtml).toContain("st-option-status-text");
+    expect(compactRevealedHtml.match(/data-status-icon="check"/g)).toHaveLength(3);
+    expect(compactRevealedHtml.match(/data-status-icon="cross"/g)).toHaveLength(2);
+    expect(compactRevealedHtml).toContain("<strong>IV</strong>");
+    expect(compactRevealedHtml).toContain("<strong>V</strong>");
+    expect(compactRevealedHtml.match(/class="st-option-status-icon"/g)).toHaveLength(2);
+
     const optionMultiHtml = renderToString(() => (
       <StudiaProvider platform="desktop">
         <OptionList mode="multiple" value={["a", "b"]}>

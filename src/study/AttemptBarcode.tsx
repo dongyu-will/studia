@@ -148,6 +148,7 @@ export function AttemptBarcode(props: AttemptBarcodeProps) {
 
       return {
         id: entry.id,
+        tone: entry.tone,
         toneClass: TONE_CLASS[entry.tone],
         borderToneClass: TONE_BORDER_CLASS[entry.tone],
         timed,
@@ -208,9 +209,11 @@ export function AttemptBarcode(props: AttemptBarcodeProps) {
                     class="group relative inline-flex h-full shrink-0 items-start before:absolute before:-inset-x-0.5 before:inset-y-0 focus-visible:outline-2 focus-visible:outline-st-focus"
                   >
                     <span
+                      data-tone={item.tone}
+                      data-timed={item.timed ? "true" : "false"}
                       style={{ height: `${item.heightPx}px` }}
                       class={[
-                        "w-[3px] rounded-xs",
+                        "st-attempt-barcode-bar w-1 rounded-xs",
                         item.timed
                           ? item.toneClass
                           : ["border-[1.5px] border-dashed bg-transparent", item.borderToneClass],

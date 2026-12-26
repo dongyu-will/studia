@@ -323,6 +323,23 @@
     color: var(--st-destructive-text);
   }
 
+  .st-option-status-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 1rem;
+  }
+
+  .st-option-item[data-status="correct"] .st-option-status-icon,
+  .st-option-item[data-status="missed"] .st-option-status-icon {
+    color: var(--st-success);
+  }
+
+  .st-option-item[data-status="incorrect"] .st-option-status-icon {
+    color: var(--st-destructive-text);
+  }
+
   /* Keyboard keycaps (desktop-only) */
   .st-study-kbd {
     display: var(--st-kbd-display, inline-flex);
@@ -1005,6 +1022,78 @@
       min-height: var(--st-touch-min, 44px);
       height: auto;
       padding-inline: 0.75rem;
+    }
+  }
+
+  /* AttemptBarcode non-color tone patterns */
+  .st-attempt-barcode-bar {
+    position: relative;
+    box-sizing: border-box;
+  }
+
+  .st-attempt-barcode-bar[data-tone="warning"][data-timed="true"] {
+    background-image: repeating-linear-gradient(
+      -45deg,
+      transparent 0 2px,
+      color-mix(in oklab, var(--st-surface) 78%, transparent) 2px 4px
+    );
+  }
+
+  .st-attempt-barcode-bar[data-tone="danger"][data-timed="true"] {
+    background-image:
+      repeating-linear-gradient(
+        45deg,
+        transparent 0 2px,
+        color-mix(in oklab, var(--st-surface) 70%, transparent) 2px 3.5px
+      ),
+      repeating-linear-gradient(
+        -45deg,
+        transparent 0 2px,
+        color-mix(in oklab, var(--st-surface) 70%, transparent) 2px 3.5px
+      );
+    clip-path: polygon(0 0, 20% 0, 50% 3px, 80% 0, 100% 0, 100% 100%, 0 100%);
+  }
+
+  .st-attempt-barcode-bar[data-tone="accent"][data-timed="true"] {
+    border: 1px solid var(--st-accent);
+    background-image: linear-gradient(var(--st-surface), var(--st-surface));
+    background-clip: content-box;
+  }
+
+  .st-attempt-barcode-bar[data-tone="neutral"][data-timed="true"] {
+    background-image: repeating-linear-gradient(
+      to bottom,
+      transparent 0 2px,
+      var(--st-surface) 2px 4px
+    );
+    box-shadow:
+      inset 1px 0 0 var(--st-surface),
+      inset -1px 0 0 var(--st-surface);
+  }
+
+  @media (forced-colors: active) {
+    .st-attempt-barcode-bar {
+      border: 1px solid CanvasText;
+    }
+
+    .st-attempt-barcode-bar[data-tone="success"][data-timed="true"] {
+      background-color: CanvasText;
+    }
+
+    .st-attempt-barcode-bar[data-tone="warning"][data-timed="true"] {
+      border-style: dashed;
+    }
+
+    .st-attempt-barcode-bar[data-tone="danger"][data-timed="true"] {
+      border-style: double;
+    }
+
+    .st-attempt-barcode-bar[data-tone="accent"][data-timed="true"] {
+      border-style: solid;
+    }
+
+    .st-attempt-barcode-bar[data-tone="neutral"][data-timed="true"] {
+      border-style: dotted;
     }
   }
 
