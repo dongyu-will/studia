@@ -26,16 +26,19 @@ const SIZE_CONFIG = {
   sm: {
     height: "h-8.5",
     collapsedWidth: "w-8.5",
+    triggerWidth: "w-[calc(2.125rem-2px)]",
     expandedWidth: "w-44 sm:w-56",
   },
   base: {
     height: "h-9",
     collapsedWidth: "w-9",
+    triggerWidth: "w-[calc(2.25rem-2px)]",
     expandedWidth: "w-48 sm:w-60",
   },
   md: {
     height: "h-9.5",
     collapsedWidth: "w-9.5",
+    triggerWidth: "w-[calc(2.375rem-2px)]",
     expandedWidth: "w-52 sm:w-64",
   },
 } as const;
@@ -164,7 +167,7 @@ export function ExpandableSearch(props: ExpandableSearchProps) {
             tabindex={isExpanded() ? -1 : 0}
             class={[
               "st-plain-button inline-flex! h-full! shrink-0 cursor-pointer items-center! justify-center! rounded-lg! bg-transparent! p-0! text-st-muted shadow-none! transition-colors hover:text-st-foreground",
-              sizeSpec().collapsedWidth,
+              sizeSpec().triggerWidth,
               isExpanded() ? "text-st-subtle-foreground" : "",
             ]}
           >

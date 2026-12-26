@@ -223,8 +223,12 @@
     }
   }
 
+  .st-filter-popover .st-filter-popover-trigger:not([data-active="true"]) {
+    color: var(--st-muted);
+  }
+
   @media (hover: hover) {
-    .st-filter-popover-trigger:not([data-active="true"]):hover {
+    .st-filter-popover .st-filter-popover-trigger:not([data-active="true"]):hover {
       color: var(--st-foreground);
     }
   }
