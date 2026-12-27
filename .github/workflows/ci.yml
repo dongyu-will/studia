@@ -17,8 +17,53 @@ jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    outputs:
+      has_runtime_changes: ${{ steps.changes.outputs.run }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Check whether runtime or test files changed
+        id: changes
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PUSH_BEFORE: ${{ github.event.before }}
+          PUSH_AFTER: ${{ github.sha }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          should_run="true"
+          changed=""
+
+          if [[ "$EVENT_NAME" == "pull_request" ]]; then
+            if git rev-parse --verify --quiet "HEAD^2" >/dev/null; then
+              changed="$(git -c core.quotepath=false diff --no-renames --name-only HEAD^1 HEAD || true)"
+            elif [[ -n "$PR_BASE" && -n "$PR_HEAD" ]] && git cat-file -e "${PR_BASE}^{commit}" 2>/dev/null && git cat-file -e "${PR_HEAD}^{commit}" 2>/dev/null; then
+              changed="$(git -c core.quotepath=false diff --no-renames --name-only "${PR_BASE}...${PR_HEAD}" || true)"
+            fi
+          elif [[ "$EVENT_NAME" == "push" ]]; then
+            if [[ -n "$PUSH_BEFORE" && "$PUSH_BEFORE" != "0000000000000000000000000000000000000000" ]] && git cat-file -e "${PUSH_BEFORE}^{commit}" 2>/dev/null; then
+              changed="$(git -c core.quotepath=false diff --no-renames --name-only "${PUSH_BEFORE}" "${PUSH_AFTER}" || true)"
+            fi
+          fi
+
+          if [[ -n "$changed" ]]; then
+            should_run="false"
+            while IFS= read -r file; do
+              [[ -z "$file" ]] && continue
+              case "$file" in
+                README.md | AGENTS.md | DESIGN.md | PRODUCT.md | THIRD_PARTY_NOTICES.md | CHANGELOG.md | LICENSE | .github/release.yml | .agents/*) ;;
+                *)
+                  should_run="true"
+                  break
+                  ;;
+              esac
+            done <<< "$changed"
+          fi
+
+          echo "run=${should_run}" >> "$GITHUB_OUTPUT"
+          echo "has_runtime_changes=${should_run}"
 
       - uses: pnpm/action-setup@v6
         with:
@@ -35,63 +80,22 @@ jobs:
       - name: Run full verification gate
         run: pnpm check
 
-      - if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+      - if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && steps.changes.outputs.run == 'true'
         uses: actions/configure-pages@v5
 
-      - if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+      - if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && steps.changes.outputs.run == 'true'
         uses: actions/upload-pages-artifact@v3
         with:
           path: dist-playground
 
   e2e:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v7
-
-      - uses: pnpm/action-setup@v6
-        with:
-          version: 12
-
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24
-          cache: pnpm
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Cache Playwright browsers
-        id: playwright-cache
-        uses: actions/cache@v6
-        with:
-          path: ~/.cache/ms-playwright
-          key: ${{ runner.os }}-playwright-${{ hashFiles('pnpm-lock.yaml') }}
-
-      - name: Install Playwright browsers
-        if: steps.playwright-cache.outputs.cache-hit != 'true'
-        run: pnpm exec playwright install --with-deps chromium webkit
-
-      - name: Install Playwright system dependencies
-        if: steps.playwright-cache.outputs.cache-hit == 'true'
-        run: pnpm exec playwright install-deps chromium webkit
-
-      - name: Run Playwright E2E regression tests
-        run: pnpm test:e2e
-
-      - name: Upload Playwright failure artifacts
-        if: ${{ !cancelled() && failure() }}
-        uses: actions/upload-artifact@v7
-        with:
-          name: playwright-failure-artifacts
-          path: |
-            playwright-report/
-            test-results/
-          retention-days: 7
+    uses: ./.github/workflows/e2e.yml
+    with:
+      skip_docs_only: ${{ github.event_name != 'workflow_dispatch' }}
 
   deploy:
     needs: [check, e2e]
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && needs.check.outputs.has_runtime_changes == 'true'
     permissions:
       pages: write
       id-token: write
