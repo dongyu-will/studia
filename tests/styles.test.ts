@@ -410,10 +410,10 @@ describe("extracted stylesheet architecture & token integrity", () => {
       /@media \(forced-colors: active\)\s*\{[\s\S]*?\.st-scrollbar-auto-hide[\s\S]*?scrollbar-color:\s*auto;/,
     );
     expect(surfacesCss).toMatch(
-      /\.st-scroll-gutter-balanced\s*\{[\s\S]*?--st-auto-hide-scrollbar-width/,
+      /\[class\]\.st-scroll-gutter-balanced\s*\{[\s\S]*?--st-auto-hide-scrollbar-width/,
     );
     expect(surfacesCss).toMatch(
-      /@media \(forced-colors: active\)\s*\{[\s\S]*?\.st-scroll-gutter-balanced\s*\{[^}]*padding-inline-end:\s*var\(--st-scroll-px,\s*var\(--st-space-md\)\);/,
+      /@media \(forced-colors: active\)\s*\{[\s\S]*?\[class\]\.st-scroll-gutter-balanced\s*\{[^}]*padding-inline-end:\s*var\(--st-scroll-px,\s*var\(--st-space-md\)\);/,
     );
     expect(surfacesCss).toMatch(
       /:where\(html\[data-st-auto-hide-scrollbars="true"\]\)\s*\{\s*scrollbar-gutter:\s*stable;/,

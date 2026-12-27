@@ -604,7 +604,8 @@
     scrollbar-gutter: stable;
   }
 
-  .st-scroll-gutter-balanced {
+  /* (0,2,0) in @layer components so balanced inline padding beats later single-class component rules (e.g. .st-command-list) while still yielding to Tailwind @layer utilities. */
+  [class].st-scroll-gutter-balanced {
     scrollbar-gutter: stable;
     padding-inline-start: var(--st-scroll-px, var(--st-space-md));
     padding-inline-end: max(
@@ -681,7 +682,7 @@
       scrollbar-color: auto;
     }
 
-    .st-scroll-gutter-balanced {
+    [class].st-scroll-gutter-balanced {
       padding-inline-end: var(--st-scroll-px, var(--st-space-md));
     }
   }
