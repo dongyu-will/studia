@@ -117,28 +117,32 @@ export function AppToastHost(props: AppToastHostProps) {
   const studia = useOptionalStudia();
   const isMobile = () => (studia?.platform() ?? "desktop") === "mobile";
 
-  const renderCard = (item: ToastData<JSX.Element>) => (
-    <UiToast
-      data-variant="inverted"
-      class={() =>
-        item.data === "glass"
-          ? "st-toast st-toast-inverted st-mobile-glass"
-          : "st-toast st-toast-inverted"
-      }
-    >
-      <Show when={props.renderIcon !== undefined} fallback={<DefaultToastIcon type={item.type} />}>
-        {props.renderIcon?.(item.type)}
-      </Show>
-      <div class="st-toast-inverted-copy">
-        <UiToastTitle />
-        <UiToastDescription />
-      </div>
-      <UiToastAction class="st-toast-inverted-action" />
-      <Show when={props.progress === "action" && item.action && item.data !== "glass"}>
-        <UiToastProgress class="st-toast-progress st-toast-action-progress" />
-      </Show>
-    </UiToast>
-  );
+  const renderCard = (item: ToastData<JSX.Element>) => {
+    const isGlass = () => isMobile() && item.data === "glass";
+    return (
+      <UiToast
+        data-variant={isGlass() ? "glass" : "inverted"}
+        class={() =>
+          isGlass() ? "st-toast st-toast-inverted st-mobile-glass" : "st-toast st-toast-inverted"
+        }
+      >
+        <Show
+          when={props.renderIcon !== undefined}
+          fallback={<DefaultToastIcon type={item.type} />}
+        >
+          {props.renderIcon?.(item.type)}
+        </Show>
+        <div class="st-toast-inverted-copy">
+          <UiToastTitle />
+          <UiToastDescription />
+        </div>
+        <UiToastAction class="st-toast-inverted-action" />
+        <Show when={props.progress === "action" && item.action && !isGlass()}>
+          <UiToastProgress class="st-toast-progress st-toast-action-progress" />
+        </Show>
+      </UiToast>
+    );
+  };
 
   return (
     <UiToastRegion

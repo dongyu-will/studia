@@ -728,4 +728,39 @@ describe("extracted stylesheet architecture & token integrity", () => {
     }
     expect(missing).toEqual([]);
   });
+
+  it("renders mobile glass toasts on an adaptive Liquid Glass surface with a concentric action pill", () => {
+    const shellCss = readStyle("surfaces-shell.css");
+    expect(shellCss).not.toContain("--st-mobile-surface-bg: var(--st-foreground);");
+
+    const mobileCss = readStyle("mobile.css");
+    const mobileGlassIdx = mobileCss.indexOf(
+      '[data-platform="mobile"] .st-toast-inverted.st-mobile-glass {',
+    );
+    expect(mobileGlassIdx).toBeGreaterThan(-1);
+    const mobileGlassBlock = mobileCss.slice(
+      mobileGlassIdx,
+      mobileCss.indexOf("}", mobileGlassIdx) + 1,
+    );
+    expect(mobileGlassBlock).toContain(
+      "--st-mobile-surface-bg: var(--st-mobile-surface-panel-bg, var(--st-mobile-glass-solid));",
+    );
+    expect(mobileGlassBlock).toContain("overflow: visible;");
+    expect(mobileGlassBlock).toContain("color: var(--st-foreground);");
+    expect(mobileGlassBlock).not.toContain("--st-mobile-surface-bg: var(--st-foreground);");
+
+    const actionIdx = mobileCss.indexOf(
+      '[data-platform="mobile"] .st-toast-inverted.st-mobile-glass .st-toast-inverted-action {',
+    );
+    expect(actionIdx).toBeGreaterThan(-1);
+    const actionBlock = mobileCss.slice(actionIdx, mobileCss.indexOf("}", actionIdx) + 1);
+    expect(actionBlock).toContain("height: 2.125rem;");
+    expect(actionBlock).toContain("background: var(--st-accent-bg);");
+    expect(actionBlock).toContain("color: var(--st-accent-text);");
+
+    const hitAreaIdx = mobileCss.indexOf(".st-toast-inverted-action::after {");
+    expect(hitAreaIdx).toBeGreaterThan(-1);
+    const hitAreaBlock = mobileCss.slice(hitAreaIdx, mobileCss.indexOf("}", hitAreaIdx) + 1);
+    expect(hitAreaBlock).toContain("inset: -0.3125rem;");
+  });
 });
