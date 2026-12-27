@@ -630,6 +630,10 @@
     padding-top: calc(10px + env(safe-area-inset-top));
   }
 
+  :root:has(.st-mobile-subpage-header) {
+    scroll-padding-block-start: calc(66px + env(safe-area-inset-top));
+  }
+
   .st-mobile-bottom-float {
     bottom: calc(12px + env(safe-area-inset-bottom));
   }

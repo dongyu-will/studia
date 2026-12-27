@@ -92,6 +92,10 @@ describe("studia-ui/mobile", () => {
     ));
 
     expect(html).toContain("Account");
+    expect(html).toContain("st-mobile-top-float");
+    expect(html).toContain("st-mobile-subpage-header");
+    expect(html).toContain("st-mobile-glass");
+    expect(html).not.toContain("h-dvh min-h-0 w-full flex-col overflow-hidden");
     expect(html).toContain("Lists");
     expect(html).toContain("Calculus");
     expect(html).toContain("st-scroll-fade-x");

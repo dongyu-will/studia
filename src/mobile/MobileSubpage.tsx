@@ -1,5 +1,6 @@
 import type { JSX } from "@solidjs/web";
 import { createUniqueId, onSettled, Show } from "solid-js";
+import { MobileGlassSurface } from "./MobileGlass";
 import { MobileGlassIconButton } from "./MobileGlassIconButton";
 
 function ArrowLeftSvg() {
@@ -36,27 +37,36 @@ export function MobileSubpage(props: MobileSubpageProps) {
 
   return (
     <section
-      class="flex h-dvh min-h-0 w-full flex-col overflow-hidden bg-st-background"
+      class="relative flex min-h-full w-full flex-1 flex-col bg-st-background"
       aria-labelledby={titleId}
     >
-      <header class="st-mobile-pt-safe mx-auto grid w-full max-w-[560px] shrink-0 grid-cols-[44px_1fr_44px] items-center gap-3 px-4 pb-3">
-        <MobileGlassIconButton aria-label={props.backLabel} onClick={() => props.onBack()}>
-          <Show when={props.backIcon} fallback={<ArrowLeftSvg />}>
-            {props.backIcon}
-          </Show>
-        </MobileGlassIconButton>
-        <h1
-          id={titleId}
-          ref={heading}
-          tabindex="-1"
-          class="text-center text-base font-semibold text-st-foreground focus:outline-none"
+      <header class="st-mobile-top-float st-mobile-subpage-header pointer-events-none sticky top-0 z-30 mx-auto grid w-full max-w-[560px] shrink-0 grid-cols-[minmax(44px,1fr)_minmax(0,auto)_minmax(44px,1fr)] items-center gap-2 px-4 pb-3 print:hidden">
+        <div class="flex items-center justify-self-start">
+          <MobileGlassIconButton aria-label={props.backLabel} onClick={() => props.onBack()}>
+            <Show when={props.backIcon} fallback={<ArrowLeftSvg />}>
+              {props.backIcon}
+            </Show>
+          </MobileGlassIconButton>
+        </div>
+        <MobileGlassSurface
+          bezelWidth={15}
+          class="pointer-events-auto inline-flex h-11 max-w-full min-w-0 items-center justify-center justify-self-center rounded-full px-4"
         >
-          {props.title}
-        </h1>
-        {props.headingAction}
+          <h1
+            id={titleId}
+            ref={heading}
+            tabindex="-1"
+            class="truncate text-sm font-semibold tracking-[-0.01em] text-st-foreground focus:outline-none"
+          >
+            {props.title}
+          </h1>
+        </MobileGlassSurface>
+        <div class="flex items-center justify-self-end *:pointer-events-auto">
+          {props.headingAction}
+        </div>
       </header>
 
-      <div class="mx-auto min-h-0 w-full max-w-[560px] flex-1 overflow-y-auto px-4 pb-[calc(16px+env(safe-area-inset-bottom))]">
+      <div class="mx-auto w-full max-w-[560px] flex-1 px-4 pb-[calc(16px+env(safe-area-inset-bottom))]">
         {props.children}
       </div>
     </section>
