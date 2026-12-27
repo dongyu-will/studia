@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   createPomodoroTimer,
   formatPomodoroClock,
+  POMODORO_SIZES,
   PomodoroCard,
   PomodoroHeaderControl,
   PomodoroMiniRing,
@@ -31,21 +32,21 @@ describe("PomodoroCard SSR rendering", () => {
       ));
       expect(html).toContain('data-slot="pomodoro-card"');
       expect(html).toContain('data-surface="card"');
+      expect(html).toContain('data-size="compact"');
+      expect(html).toContain('data-mode="compact"');
       expect(html).toContain('role="timer"');
       expect(html).toContain(
         'class="st-sr-only" role="status" aria-live="polite" aria-atomic="true"',
       );
       expect(html).toContain("25:00");
       expect(html).toContain("25/5");
-      expect(html).not.toContain("st-pomodoro-preset");
       expect(html).not.toContain('aria-label="提示音"');
 
       const fullHtml = renderToString(() => (
         <StudiaProvider platform={platform}>
-          <PomodoroCard showPresets showSoundToggle showSkipButton />
+          <PomodoroCard showSoundToggle showSkipButton />
         </StudiaProvider>
       ));
-      expect(fullHtml).toContain("st-pomodoro-preset");
       expect(fullHtml).toContain('aria-label="提示音"');
       expect(fullHtml).toContain('aria-pressed="true"');
       expect(fullHtml).toContain('aria-label="切换阶段"');
@@ -57,6 +58,15 @@ describe("PomodoroCard SSR rendering", () => {
       ));
       expect(plainHtml).toContain('data-surface="plain"');
       expect(plainHtml).not.toContain("st-surface ");
+
+      expect(POMODORO_SIZES).toEqual(["compact"]);
+      const sizedHtml = renderToString(() => (
+        <StudiaProvider platform={platform}>
+          <PomodoroCard size="compact" />
+        </StudiaProvider>
+      ));
+      expect(sizedHtml).toContain('data-size="compact"');
+      expect(sizedHtml).toContain('data-mode="compact"');
     }
   });
 

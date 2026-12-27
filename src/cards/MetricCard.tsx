@@ -1,12 +1,11 @@
 import type { JSX } from "@solidjs/web";
-import { createMemo, For, Match, omit, Show, Switch } from "solid-js";
+import { For, omit, Show } from "solid-js";
 import { callEventHandler } from "../internal/compose";
-import { createCardBoxSize, isMeasuredBox, mergeElementRefs } from "./cardContainerSize";
 import { isCardInteractiveTarget } from "./CardSettingsDialog";
 
 export type MetricTone = "default" | "accent" | "success" | "warning" | "destructive";
-export const METRIC_LAYOUTS = ["1x1", "1x2"] as const;
-export type MetricLayout = (typeof METRIC_LAYOUTS)[number] | (`${number}x${number}` & {});
+export const METRIC_SIZES = ["compact", "wide"] as const;
+export type MetricCardSize = (typeof METRIC_SIZES)[number];
 
 export interface MetricDetail {
   label: string;
@@ -27,7 +26,7 @@ export interface MetricCardProps extends Omit<JSX.HTMLAttributes<HTMLElement>, "
   action?: JSX.Element;
   footer?: JSX.Element;
   tone?: MetricTone;
-  layout?: MetricLayout;
+  size?: MetricCardSize;
   surface?: "card" | "plain";
   class?: string;
 }
@@ -101,23 +100,13 @@ export function MetricCard(props: MetricCardProps) {
     "action",
     "footer",
     "tone",
-    "layout",
+    "size",
     "surface",
     "class",
   );
 
   const surfaceMode = () => props.surface ?? "card";
-  const layoutMode = (): MetricLayout => props.layout ?? "1x1";
-  const cardBox = createCardBoxSize();
-  const cardMode = createMemo<"compact" | "inline" | "tall">(() => {
-    const size = cardBox.size();
-    if (isMeasuredBox(size)) {
-      if (size.height >= 180) return "tall";
-      if (size.width < 320) return "compact";
-      return "inline";
-    }
-    return layoutMode() === "1x1" ? "compact" : "inline";
-  });
+  const size = (): MetricCardSize => props.size ?? "compact";
   const tone = () => props.tone ?? "default";
   const hasDetails = () => (props.details?.length ?? 0) > 0;
 
@@ -190,12 +179,6 @@ export function MetricCard(props: MetricCardProps) {
 
   const detailGridClass = () => {
     const count = props.details?.length ?? 0;
-    if (cardMode() === "tall") {
-      if (count >= 3)
-        return "grid-cols-1 @[200px]/st-card:grid-cols-2 @[380px]/st-card:grid-cols-3";
-      if (count === 2) return "grid-cols-1 @[200px]/st-card:grid-cols-2";
-      return "grid-cols-1";
-    }
     if (count >= 3) return "grid-cols-3";
     if (count === 2) return "grid-cols-2";
     return "grid-cols-1";
@@ -213,10 +196,9 @@ export function MetricCard(props: MetricCardProps) {
   return (
     <section
       {...rest}
-      ref={mergeElementRefs(rest.ref, cardBox.ref)}
       data-slot="metric-card"
       data-surface={surfaceMode()}
-      data-layout={layoutMode()}
+      data-size={size()}
       data-tone={tone()}
       data-interactive={isInteractive() ? "true" : undefined}
       onClick={handleCardClick}
@@ -226,58 +208,9 @@ export function MetricCard(props: MetricCardProps) {
         props.class,
       ]}
     >
-      <Switch>
-        <Match when={cardMode() === "compact"}>
-          <div class="flex min-h-0 flex-1 flex-col justify-between gap-1.5">
-            {renderHeader({ showBadge: false })}
-            <div class="flex min-h-0 flex-1 flex-col justify-center gap-0.5">
-              {renderValueBlock("text-[26px] @[220px]/st-card:text-[30px]")}
-              <Show when={props.caption !== undefined}>
-                <span class="truncate text-xs text-st-subtle-foreground">{props.caption}</span>
-              </Show>
-            </div>
-          </div>
-        </Match>
-
-        <Match when={cardMode() === "tall"}>
-          <div class="flex min-h-0 flex-1 flex-col justify-between gap-1.5">
-            {renderHeader()}
-            <div class="flex min-h-0 flex-1 flex-col justify-center gap-1">
-              {renderValueBlock("text-[34px] @[360px]/st-card:text-[42px]")}
-              <Show when={props.caption !== undefined}>
-                <span class="truncate text-xs text-st-subtle-foreground">{props.caption}</span>
-              </Show>
-            </div>
-            <Show when={hasDetails() || props.action !== undefined || props.footer !== undefined}>
-              <div class="flex w-full shrink-0 flex-col gap-2">
-                <Show when={hasDetails()}>
-                  <div class={["grid w-full min-w-0 gap-1.5", detailGridClass()]}>
-                    <For each={props.details ?? []}>
-                      {(detail) => (
-                        <div class="st-metric-tile min-w-0 px-2 py-1">
-                          <span class="truncate text-xs leading-tight text-st-subtle-foreground">
-                            {detail.label}
-                          </span>
-                          <span class="truncate text-sm leading-tight font-semibold text-st-foreground tabular-nums">
-                            {detail.value}
-                          </span>
-                        </div>
-                      )}
-                    </For>
-                  </div>
-                </Show>
-                <Show when={props.footer !== undefined || props.action !== undefined}>
-                  <div class="flex shrink-0 items-center justify-end gap-1.5">
-                    {props.footer}
-                    {props.action}
-                  </div>
-                </Show>
-              </div>
-            </Show>
-          </div>
-        </Match>
-
-        <Match when={cardMode() === "inline"}>
+      <Show
+        when={size() === "compact"}
+        fallback={
           <div class="flex min-h-0 flex-1 flex-col justify-between gap-1.5">
             {renderHeader()}
 
@@ -324,8 +257,18 @@ export function MetricCard(props: MetricCardProps) {
               </Show>
             </div>
           </div>
-        </Match>
-      </Switch>
+        }
+      >
+        <div class="flex min-h-0 flex-1 flex-col justify-between gap-1.5">
+          {renderHeader({ showBadge: false })}
+          <div class="flex min-h-0 flex-1 flex-col justify-center gap-0.5">
+            {renderValueBlock("text-[26px] @[220px]/st-card:text-[30px]")}
+            <Show when={props.caption !== undefined}>
+              <span class="truncate text-xs text-st-subtle-foreground">{props.caption}</span>
+            </Show>
+          </div>
+        </div>
+      </Show>
     </section>
   );
 }

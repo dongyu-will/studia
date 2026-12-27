@@ -106,23 +106,17 @@ Studia 的视觉语言以清晰的文字层级、稳定的布局和可预期的�
 ## Shapes & Motion
 
 - **同心圆角（Concentric Geometry）**：遵循 $R_{\text{inner}} = \max(0,\ R_{\text{outer}} - \text{inset})$。Desktop 常规控件 `8px`、卡片与弹层 `16px`；Mobile 常规主按钮与悬浮操作条采用全胶囊 `9999px`，选项行 `14px`，大面板与 Sheet `22px`。
-- **克制动效**：Desktop 按钮悬停仅做颜色过渡（包裹在 `@media (hover: hover)` 内），不做 hover 放大或发光阴影；按压快速收紧（`90ms / scale 0.985`）；全面尊重 `prefers-reduced-motion`。
+- **克制动效**：Desktop 按钮悬停仅做颜色过渡（包裹在 `@media (hover: hover)` 内），不做 hover 放大或发光阴影；按压快速收紧（`90ms / scale 0.985`）；内置组件微动效涵盖 `CopyButton` 复制完成弹性切换（`.st-copy-button-icon` / `st-copy-pop`）、`LikeButton` 点赞回弹（`.st-like-button-icon-wrap` / `st-like-pop`）、`SelectionFloatingToolbar` 进场（仅用 `scale` / `translate` / `opacity`，避免覆盖浮层定位 `transform`）、`HoverCardContent` 进出场、`FilterPopover`/`GroupPicker`/`ChecklistCard` 芯片按压与勾选反馈、`AppBootScreen` 阶段淡入及通用 `.st-disclosure-grid` 自动高度展开；全面尊重 `prefers-reduced-motion`。
 
 ## 基础组件
 
-[组件目录](src/components/index.ts) 统一导出 27 个精选核心原语（高阶交互原语、光学/双端标杆件与扩展底座）；通用无头控件直接配合 `studia-ui/ui-sdk.css` 消费。按钮、分段选择和面板共用基础组件实现。等宽分段选择器在拖动过程中预览，松手确认，取消时恢复原选项。`Input`、`RichInput`、折叠搜索与组合输入框共用完整一致的外框与聚焦态（`--st-input-*`），组合输入内部插槽自动去框。可展开底部面板默认停靠于视口的 50% 和 85%，内容区按可见高度滚动；全宽面板使用 `st-sheet-inset`，底部安全区由 `st-sheet-body` 统一留出。表面与移动样式（`surfaces.css` / `mobile.css` / `ui-sdk.css`）沉淀磨砂页头、锚定弹窗、高对比提示条（Toast）、草稿底纹（点阵/网格）、移动端液态玻璃搜索胶囊与触发器变形菜单，并遵循作用域材质与实色降级。搜索高亮用语义化 `mark` 标记命中片段，保留原文大小写与顺序，支持宿主替换高亮样式。
+[组件目录](src/components/index.ts) 统一导出 33 个精选核心原语（高阶交互原语、光学/双端标杆件与扩展底座）；通用无头控件直接配合 `studia-ui/ui-sdk.css` 消费。按钮、分段选择和面板共用基础组件实现。等宽分段选择器在拖动过程中预览，松手确认，取消时恢复原选项。`Input`、折叠搜索与组合输入框共用完整一致的外框与聚焦态（`--st-input-*`），组合输入内部插槽自动去框。可展开底部面板默认停靠于视口的 50% 和 85%，内容区按可见高度滚动；全宽面板使用 `st-sheet-inset`，底部安全区由 `st-sheet-body` 统一留出。表面与移动样式（`surfaces.css` / `mobile.css` / `ui-sdk.css`）沉淀磨砂页头、锚定弹窗、高对比提示条（Toast）、草稿底纹（点阵/网格）、移动端液态玻璃搜索胶囊与触发器变形菜单，并遵循作用域材质与实色降级。搜索高亮用语义化 `mark` 标记命中片段，保留原文大小写与顺序，支持宿主替换高亮样式。
 
-热力图的二维格和立体柱共享 0–4 档色阶。立体柱高按计数平方根缩放，描边标识焦点和选中日期。卡片保持实色。操作型 Toast 可在底边显示细倒计时线，玻璃通知不显示。
+热力图的二维格和立体柱共享 0–4 档色阶。立体柱高按计数平方根缩放，描边标识焦点和选中日期。卡片保持实色。操作型 Toast 可在底边显示细倒计时线，玻璃通知不显示；移动端底部抽屉打开时，底部 Toast 上移至顶部安全区并重置 `margin-top: 0` 防止下沉。滚动条支持静止透明、滚动显现（`initAutoHideScrollbars` + `data-st-auto-hide-scrollbars` / `.st-scrollbar-auto-hide`），在拖拽滚动条时不隐藏并保留 `prefers-contrast: more`（`--st-scrollbar-thumb-active`）与 `forced-colors: active` 原生降级。启动缓冲屏（`AppBootScreen`）与浮层错误边界（`OverlayBoundary`）统一复用 `ErrorBoundaryFallback` 的主/次操作布局，图片上传触发器（`ImageUploadTrigger` / `ImageUploadPickerButton`）统一使用 `.st-upload-trigger` 紧凑尺寸与触控高度。
 
 ## 学习工具组件（`studia-ui/study`）
 
-学习组件在桌面端支持快捷键提示，移动端使用单行复习栏。题干、公式、选项、笔记和解析始终保持实色。评分与选项状态同时使用文字、图标或选中语义；内联批注采用**学术细虚线**下划线配轻量化角标（不使用方块底色打断阅读节奏），掌握度胶囊（不会 / 模糊 / 掌握）使用清晰高对比实色区分，避免低对比发灰或发糊。
-
-| 组件                        | 视觉与结构职责                                                                                                                                                                                  | Desktop vs Mobile 适配                                                                                                                                                                       |
-| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `QuestionCard`              | 实色纸感容器（`Header / Meta / Actions / Stem / Body / Footer`），去框化内嵌插槽，支持单选/多选/无选项回忆卡                                                                                    | Desktop 舒适阅读宽与精细内边距；Mobile 饱满卡片圆角与更舒展垂直节奏                                                                                                                          |
-| `OptionList` & `OptionItem` | 圆形标号 + 内容 + 可选右侧状态/快捷键；`default / selected / correct / incorrect / missed` 五态，默认对/错/漏选切换对勾/叉号/轮廓对勾图标。紧凑模式保留字母与读屏反馈，排除后标号与内容加删除线 | Desktop 紧凑行高 + 快捷键帽；Mobile 至少 `52px` 高全宽大触控热区、隐藏键盘提示                                                                                                               |
-| `ReviewBar`                 | 两段式刷题动作栏：未揭示时展示翻题与主揭示 CTA；揭示后切为数据驱动的评分档位（支持 3 档掌握或 FSRS 4 档等任意配置）                                                                             | Desktop 横向内联栏（含左右翻题按钮与快捷键帽）；Mobile 在同一行保留两侧翻题按钮（48px），中间从查看解析切换为等宽评分组。评分间用细线分隔，`floating` 默认开启，遵循当前材质与 `optics` 设置 |
+题干、公式、选项、笔记和解析始终保持实色。内联批注采用**学术细虚线**下划线配轻量化角标（不使用方块底色打断阅读节奏），掌握度胶囊（不会 / 模糊 / 掌握）使用清晰高对比实色区分，避免低对比发灰或发糊。`studia-ui/study` 聚焦轻量原子挂件（`InlineTimerControl`、`AttemptBarcode`）与无头选项交互/排版原语（`createAdaptiveOptionColumns`、`createOptionEliminateGesture`）；`AttemptBarcode` 使用色阶、虚线/实线与形态编码作答时长和间隔，并保留 `forced-colors` 边框降级。
 
 ## 功能图标（`studia-ui/icons`）
 

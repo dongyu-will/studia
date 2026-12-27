@@ -40,7 +40,7 @@ describe("a11y dedicated title triggers and sibling layouts", () => {
 
     const host = mount(() => (
       <MetricCard
-        layout="1x2"
+        size="wide"
         title="Exam countdown"
         value={42}
         unit="days"
@@ -104,7 +104,7 @@ describe("a11y dedicated title triggers and sibling layouts", () => {
 
     const host = mount(() => (
       <TrendCard
-        layout="1x2"
+        size="wide"
         title="Daily practice"
         value={38}
         delta="+22%"
@@ -154,7 +154,7 @@ describe("a11y dedicated title triggers and sibling layouts", () => {
 
     const host = mount(() => (
       <ProgressBreakdownCard
-        layout="2x2"
+        size="large"
         title="Mastery"
         value="64%"
         items={[

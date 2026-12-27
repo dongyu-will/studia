@@ -1,17 +1,15 @@
 import { render } from "@solidjs/web";
 import { createSignal, flush, untrack } from "solid-js";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { CardSettingsDialog, QuickNoteCard, QuickSearchCard } from "../src/cards";
+import { CardSettingsDialog, QuickNoteCard } from "../src/cards";
 import {
   createInlineEditableController,
   InlineEditableText,
 } from "../src/components/InlineEditableText/InlineEditableText";
 import { LikeButton } from "../src/components/LikeButton/LikeButton";
-import { RichInput } from "../src/components/RichInput/RichInput";
 import { Switch } from "../src/components/Switch/Switch";
 import { VirtualList, type VirtualListController } from "../src/components/VirtualList/VirtualList";
 import { StudiaProvider } from "../src/provider";
-import { OptionItem, OptionList } from "../src/study";
 
 describe("SolidJS 2 setup reactivity (client)", () => {
   const cleanups: Array<() => void> = [];
@@ -41,8 +39,6 @@ describe("SolidJS 2 setup reactivity (client)", () => {
     const [defaultOpen, setDefaultOpen] = createSignal(false);
     const [defaultText, setDefaultText] = createSignal("hello");
     const [defaultLiked, setDefaultLiked] = createSignal(true);
-    const [defaultSelected, setDefaultSelected] = createSignal<string[]>(["a"]);
-    const [defaultElim, setDefaultElim] = createSignal<string[]>([]);
     const [defaultChecked, setDefaultChecked] = createSignal(false);
     const [controller, setController] = createSignal<VirtualListController | undefined>(undefined);
     const inlineCtrl = createInlineEditableController();
@@ -53,17 +49,7 @@ describe("SolidJS 2 setup reactivity (client)", () => {
           <div>body</div>
         </CardSettingsDialog>
         <QuickNoteCard defaultValue={defaultText()} />
-        <QuickSearchCard defaultValue={defaultText()} />
         <LikeButton defaultLiked={defaultLiked()} />
-        <RichInput fields={[{ key: "tag", label: "Tag" }]} defaultValue={defaultText()} />
-        <OptionList
-          defaultValue={defaultSelected()}
-          defaultEliminatedValues={defaultElim()}
-          eliminable
-        >
-          <OptionItem value="a" label="Option A" />
-          <OptionItem value="b" label="Option B" />
-        </OptionList>
         <Switch defaultChecked={defaultChecked()}>Toggle</Switch>
         <VirtualList
           items={["one", "two"]}
@@ -83,8 +69,6 @@ describe("SolidJS 2 setup reactivity (client)", () => {
     setDefaultOpen(true);
     setDefaultText("updated");
     setDefaultLiked(false);
-    setDefaultSelected(["b"]);
-    setDefaultElim(["a"]);
     setDefaultChecked(true);
     flush();
 

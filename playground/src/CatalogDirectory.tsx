@@ -186,17 +186,6 @@ const categories = [
         platform: "desktop",
         keywords: ["ExpandableSearch", "expandable", "search", "折叠搜索"],
       },
-      {
-        id: "rich-input",
-        label: () => t("Rich input", "结构化搜索框"),
-        subtitle: () =>
-          t(
-            "Inline filter token parsing with field autocomplete and negated chips.",
-            "支持学科/年份/状态等过滤令牌自动补全与取反检索。",
-          ),
-        platform: "both",
-        keywords: ["RichInput", "parseRichQuery", "rich-input", "filter", "结构化搜索", "token"],
-      },
     ],
   },
   {
@@ -502,7 +491,7 @@ const categories = [
         platform: "desktop",
         keywords: [
           "ProgressBreakdownCard",
-          "ProgressBreakdownLayout",
+          "ProgressBreakdownCardSize",
           "progress",
           "breakdown",
           "进度",
@@ -521,7 +510,7 @@ const categories = [
         platform: "desktop",
         keywords: [
           "MetricCard",
-          "MetricLayout",
+          "MetricCardSize",
           "computeCountdownDays",
           "metric",
           "指标",
@@ -538,36 +527,6 @@ const categories = [
           ),
         platform: "desktop",
         keywords: ["ActionListCard", "action", "list", "行动", "列表", "复习"],
-      },
-      {
-        id: "quick-search-card",
-        label: () => t("Quick search card", "快捷搜题卡"),
-        subtitle: () =>
-          t(
-            "Compact instant search form with horizontally scrollable suggestion chips.",
-            "紧凑型搜索输入框与横向滚动快捷词条芯片。",
-          ),
-        platform: "desktop",
-        keywords: ["QuickSearchCard", "search", "chips", "速搜", "搜题"],
-      },
-      {
-        id: "callout-card",
-        label: () => t("Callout card", "引导占位卡"),
-        subtitle: () =>
-          t(
-            "Centered login gate, onboarding prompt, and empty-state surface in button, link, or static mode.",
-            "支持按钮、链接与静态三种模式的居中引导与空状态占位卡。",
-          ),
-        platform: "desktop",
-        keywords: [
-          "CalloutCard",
-          "CalloutTone",
-          "callout",
-          "empty",
-          "onboarding",
-          "占位卡",
-          "引导",
-        ],
       },
       {
         id: "pomodoro-card",
@@ -620,13 +579,13 @@ const categories = [
         label: () => t("Trend card", "趋势折线/柱状卡"),
         subtitle: () =>
           t(
-            "Zero-dependency SVG line and bar sparklines with delta badges across 1×1 and 1×2 sizes.",
-            "零依赖纯 SVG 折线与柱状微图卡，支持环比徽章及 1×1 / 1×2 两种尺寸。",
+            "Zero-dependency SVG line and bar sparklines with delta badges across compact and wide presets.",
+            "零依赖纯 SVG 折线与柱状微图卡，支持环比徽章及小卡 / 宽卡两种预设。",
           ),
         platform: "desktop",
         keywords: [
           "TrendCard",
-          "TrendLayout",
+          "TrendCardSize",
           "computeTrendGeometry",
           "sparkline",
           "trend",
@@ -709,71 +668,12 @@ const categories = [
     label: () => t("Study components", "学习组件"),
     description: () =>
       t(
-        "Slot-driven question cards, accessible option lists, and adaptive review bars.",
-        "插槽驱动的题卡容器、无障碍选项判题与双端复习评分栏。",
+        "Inline timer, spaced-interval attempt barcode, and headless option layout / eliminate-gesture primitives.",
+        "行内学习计时器、跨日间隔作答条形码与无头选项排版/排除手势原语。",
       ),
     importPath: "studia-ui/study",
     cssPath: "studia-ui/study.css",
     examples: [
-      {
-        id: "question-card",
-        label: () => t("Question card", "题卡容器"),
-        subtitle: () =>
-          t(
-            "Solid high-contrast question card with Header, Meta, Actions, Stem, Body, and Footer slots.",
-            "实色高对比题卡结构，提供顶栏、元信息、操作、题干、正文与底栏插槽。",
-          ),
-        platform: "both",
-        keywords: [
-          "QuestionCard",
-          "QuestionCardHeader",
-          "QuestionCardMeta",
-          "QuestionCardStem",
-          "QuestionCardBody",
-          "QuestionCardFooter",
-          "question",
-          "题卡",
-        ],
-      },
-      {
-        id: "option-list",
-        label: () => t("Option list", "选项与判题"),
-        subtitle: () =>
-          t(
-            "Single and multiple choice option groups with keyboard navigation and revealed status feedback.",
-            "支持单选/多选、键盘漫游及交卷后正确/错选/漏选双通道反馈的选项列表。",
-          ),
-        platform: "both",
-        keywords: [
-          "OptionList",
-          "OptionItem",
-          "resolveOptionStatus",
-          "toggleOptionSelection",
-          "option",
-          "choice",
-          "选项",
-          "判题",
-        ],
-      },
-      {
-        id: "review-bar",
-        label: () => t("Review bar", "复习评分栏"),
-        subtitle: () =>
-          t(
-            "Adaptive review toolbar switching between reveal trigger and mastery / FSRS rating pills.",
-            "在查看解析与掌握度 / FSRS 评分之间切换的双端自适应复习工具栏。",
-          ),
-        platform: "both",
-        keywords: [
-          "ReviewBar",
-          "DEFAULT_MASTERY_RATINGS",
-          "FSRS_FOUR_RATINGS",
-          "review",
-          "rating",
-          "复习",
-          "评分",
-        ],
-      },
       {
         id: "timer-barcode",
         label: () => t("Timer & attempt barcode", "计时与条形码"),
@@ -791,6 +691,26 @@ const categories = [
           "history",
           "计时",
           "条形码",
+        ],
+      },
+      {
+        id: "handwriting-document",
+        label: () => t("Handwriting document", "手写文本编辑器"),
+        subtitle: () =>
+          t(
+            "Continuous handwritten-text paper with inline editing, collapsible writing band, async recognition queue, alternate switching, and undo/redo.",
+            "连续答题纸行内编辑、可收起手写输入带、异步识别队列、备选互切与撤销重做。",
+          ),
+        platform: "both",
+        keywords: [
+          "HandwritingDocument",
+          "handwriting",
+          "ocr",
+          "latex",
+          "scratchpad",
+          "手写",
+          "公式",
+          "识别",
         ],
       },
     ],
@@ -955,11 +875,11 @@ const categories = [
     examples: [
       {
         id: "icons-wall",
-        label: () => t("114 Feature icons", "114 功能图标"),
+        label: () => t("116 Feature icons", "116 功能图标"),
         subtitle: () =>
           t(
-            "Browse all 114 icons across duotone, luminous, and active hybrid variants.",
-            "按分类浏览 114 枚图标的双态与炫彩切换效果。",
+            "Browse all 116 icons across duotone, luminous, and active hybrid variants.",
+            "按分类浏览 116 枚图标的双态与炫彩切换效果。",
           ),
         platform: "desktop",
         keywords: ["StudiaIcon", "STUDIA_ICONS", "icons", "duotone", "luminous", "图标"],

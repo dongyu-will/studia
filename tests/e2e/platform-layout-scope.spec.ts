@@ -66,38 +66,6 @@ test.describe("platform-scoped shared layout modes", () => {
     tracker.assertNoErrors();
   });
 
-  test("OptionList two-column grid follows data-platform at 540px desktop and 1280px mobile", async ({
-    page,
-  }) => {
-    const tracker = trackPageErrors(page);
-
-    await page.setViewportSize({ width: 1280, height: 800 });
-    await page.goto("/#/components/option-list");
-
-    const stage = page.locator("[data-studia-root]").nth(1);
-    await stage.getByRole("radio", { name: "2 cols" }).click();
-
-    const twoColList = stage.locator('.st-option-list[data-columns="2"]').first();
-    await expect(twoColList).toBeVisible();
-    await expect(twoColList).toHaveCSS("display", "grid");
-
-    // Explicit mobile at 1280px viewport switches fixed 2-column OptionList to single-column flex.
-    await page.getByRole("radio", { name: "Mobile" }).click();
-    await expect(stage).toHaveAttribute("data-platform", "mobile");
-    await stage.getByRole("radio", { name: "2 cols" }).click();
-    await expect(twoColList).toHaveCSS("display", "flex");
-    await expect(twoColList).toHaveCSS("flex-direction", "column");
-
-    // Explicit desktop at 540px narrow viewport renders two-column grid.
-    await page.setViewportSize({ width: 540, height: 800 });
-    await page.getByRole("radio", { name: "Desktop" }).click();
-    await expect(stage).toHaveAttribute("data-platform", "desktop");
-    await stage.getByRole("radio", { name: "2 cols" }).click();
-    await expect(twoColList).toHaveCSS("display", "grid");
-
-    tracker.assertNoErrors();
-  });
-
   test("BentoWidgetDock renders two-column gallery grid at 540px viewport under desktop platform", async ({
     page,
   }) => {

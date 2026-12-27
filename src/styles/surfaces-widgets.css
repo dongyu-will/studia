@@ -297,7 +297,12 @@
     box-shadow: none;
     transition:
       background-color var(--st-motion-state) var(--st-ease-state),
-      color var(--st-motion-state) var(--st-ease-state);
+      color var(--st-motion-state) var(--st-ease-state),
+      transform var(--st-motion-press) var(--st-ease-state);
+  }
+
+  .st-filter-popover-chip[data-slot="toggle"]:not(:disabled, [data-disabled]):active {
+    transform: scale(var(--st-press-scale));
   }
 
   @media (hover: hover) {
@@ -348,6 +353,35 @@
     gap: 0.25rem;
     border-radius: var(--st-capsule-radius);
     padding: 0.25rem 0.375rem;
+    animation: st-floating-toolbar-fade var(--st-motion-state) var(--st-ease-state) both;
+  }
+
+  @keyframes st-floating-toolbar-fade {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes st-floating-toolbar-in {
+    from {
+      opacity: 0;
+      scale: 0.96;
+      translate: 0 4px;
+    }
+    to {
+      opacity: 1;
+      scale: 1;
+      translate: 0 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .st-selection-toolbar {
+      animation: st-floating-toolbar-in var(--st-motion-enter) var(--st-ease-enter) both;
+    }
   }
 
   /* Avatar */
@@ -447,6 +481,35 @@
     border-radius: 0.875rem;
     padding: 0.875rem;
     color: var(--st-foreground);
+    transform-origin: var(--transform-origin, center);
+    transition: opacity var(--st-motion-state) var(--st-ease-state);
+  }
+
+  .st-hover-card-content:is([data-starting-style], [data-ending-style]) {
+    opacity: 0;
+  }
+
+  .st-hover-card-content[data-ending-style] {
+    transition-duration: var(--st-motion-exit);
+    transition-timing-function: var(--st-ease-exit);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .st-hover-card-content {
+      transition:
+        opacity var(--st-motion-state) var(--st-ease-state),
+        scale var(--st-motion-enter) var(--st-ease-enter);
+    }
+
+    .st-hover-card-content[data-starting-style] {
+      scale: 0.96;
+    }
+
+    .st-hover-card-content[data-ending-style] {
+      scale: 0.98;
+      transition-duration: var(--st-motion-exit);
+      transition-timing-function: var(--st-ease-exit);
+    }
   }
 
   .st-hover-card-arrow {
@@ -549,7 +612,12 @@
     cursor: pointer;
     transition:
       background-color var(--st-motion-hover) var(--st-ease-state),
-      color var(--st-motion-hover) var(--st-ease-state);
+      color var(--st-motion-hover) var(--st-ease-state),
+      transform var(--st-motion-press) var(--st-ease-state);
+  }
+
+  .st-like-button:not(:disabled, [data-disabled]):active {
+    transform: scale(var(--st-press-scale));
   }
 
   .st-like-button[data-has-count="true"] {
@@ -622,6 +690,34 @@
   .st-like-button:is(:disabled, [data-disabled]) {
     opacity: 0.45;
     cursor: not-allowed;
+  }
+
+  .st-like-button-icon-wrap {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  @keyframes st-like-pop {
+    0% {
+      transform: scale(1) rotate(0deg);
+    }
+    38% {
+      transform: scale(1.22) rotate(-8deg);
+    }
+    72% {
+      transform: scale(0.95) rotate(2deg);
+    }
+    100% {
+      transform: scale(1) rotate(0deg);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .st-like-button[data-pressed] .st-like-button-icon-wrap {
+      animation: st-like-pop 340ms var(--st-ease-enter);
+    }
   }
 
   .st-like-button-icon {
@@ -726,6 +822,14 @@
     white-space: nowrap;
     color: var(--st-muted);
     cursor: pointer;
+    transition:
+      background-color var(--st-motion-state) var(--st-ease-state),
+      color var(--st-motion-state) var(--st-ease-state),
+      transform var(--st-motion-press) var(--st-ease-state);
+  }
+
+  .st-group-picker-item[data-slot="toggle"]:not(:disabled, [data-disabled]):active {
+    transform: scale(var(--st-press-scale));
   }
 
   @media (hover: hover) {
@@ -764,6 +868,33 @@
     gap: 0.5rem;
     font-size: 0.75rem;
     color: var(--st-muted);
+    animation: st-group-custom-fade var(--st-motion-state) var(--st-ease-state) both;
+  }
+
+  @keyframes st-group-custom-fade {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes st-group-custom-in {
+    from {
+      opacity: 0;
+      translate: 0 -4px;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .st-group-picker-custom {
+      animation: st-group-custom-in var(--st-motion-enter) var(--st-ease-enter) both;
+    }
   }
 
   .st-group-picker-number {
@@ -800,7 +931,12 @@
     cursor: pointer;
     transition:
       background-color var(--st-motion-hover) var(--st-ease-state),
-      color var(--st-motion-hover) var(--st-ease-state);
+      color var(--st-motion-hover) var(--st-ease-state),
+      transform var(--st-motion-press) var(--st-ease-state);
+  }
+
+  .st-dialog-close-button:not(:disabled, [data-disabled]):active {
+    transform: scale(var(--st-press-scale));
   }
 
   @media (hover: hover) {
@@ -835,8 +971,18 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .st-underline-tabs [data-slot="tabs-indicator"] {
+    .st-underline-tabs [data-slot="tabs-indicator"],
+    .st-like-button,
+    .st-filter-popover-chip[data-slot="toggle"],
+    .st-group-picker-item[data-slot="toggle"],
+    .st-dialog-close-button {
       transition: none !important;
+    }
+
+    .st-like-button[data-pressed] .st-like-button-icon-wrap,
+    .st-selection-toolbar,
+    .st-group-picker-custom {
+      animation: none !important;
     }
   }
 }

@@ -1,6 +1,27 @@
+export { AppBootScreen, type AppBootScreenProps } from "./AppBootScreen";
+export {
+  createBootShellController,
+  type BootShellController,
+  type BootShellControllerOptions,
+  type BootShellPhase,
+} from "./bootShellState";
 export { EmptyState, type EmptyStateProps } from "./EmptyState";
 export { ErrorBoundaryFallback, type ErrorBoundaryFallbackProps } from "./ErrorBoundaryFallback";
+export { OverlayBoundary, type OverlayBoundaryProps } from "./OverlayBoundary";
+export {
+  formatOverlayErrorDescription,
+  formatOverlayErrorTitle,
+  handleOverlayBoundaryError,
+  type OverlayBoundaryErrorContext,
+  type OverlayBoundaryToastFeedback,
+} from "./overlayBoundaryHelpers";
 export { PageHeader, type PageHeaderProps } from "./PageHeader";
+export {
+  AUTO_HIDE_SCROLLBAR_ATTR,
+  AUTO_HIDE_SCROLLBAR_ROOT_ATTR,
+  initAutoHideScrollbars,
+  type AutoHideScrollbarsOptions,
+} from "./scrollActivity";
 export {
   filterSettingsSearchEntries,
   SettingRow,

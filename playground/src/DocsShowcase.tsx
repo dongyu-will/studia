@@ -21,15 +21,13 @@ const FIGRA_REPO_URL = "https://github.com/dongyu-will/figra";
 const FIGRA_PLAYGROUND_URL = "https://dongyu-will.github.io/figra/";
 
 const FIGRA_SNIPPET = `import { registerFigraElement } from "figra";
-import { QuestionCard, QuestionCardStem } from "studia-ui/study";
+import { SurfaceCard } from "studia-ui/shell";
 
 registerFigraElement();
 
-<QuestionCard>
-  <QuestionCardStem>
-    <figra-diagram dsl="range auto&#10;axes xy&#10;f(x) = e^{-x}\\sin x on 0..3*pi" theme="auto" responsive />
-  </QuestionCardStem>
-</QuestionCard>`;
+<SurfaceCard>
+  <figra-diagram dsl="range auto&#10;axes xy&#10;f(x) = e^{-x}\\sin x on 0..3*pi" theme="auto" responsive />
+</SurfaceCard>`;
 
 export interface DocsShowcaseProps {
   onSelect: (selection: CatalogSelection) => void;
@@ -104,8 +102,8 @@ export function DocsShowcase(props: DocsShowcaseProps) {
     {
       path: "studia-ui/core.css",
       desc: t(
-        "Design tokens, light/dark themes, surfaces, sticky header frost, and all 34 core primitive styles.",
-        "核心视觉 Token、深浅色主题、表面材质、粘性页头磨砂与 34 个核心原语样式。",
+        "Design tokens, light/dark themes, surfaces, sticky header frost, and all 33 core primitive styles.",
+        "核心视觉 Token、深浅色主题、表面材质、粘性页头磨砂与 33 个核心原语样式。",
       ),
     },
     {
@@ -115,15 +113,15 @@ export function DocsShowcase(props: DocsShowcaseProps) {
     {
       path: "studia-ui/study.css",
       desc: t(
-        "Solid reading cards, inline annotations, option list states, and ReviewBar styles.",
-        "学习域组件样式（实色高对比阅读卡、内联批注、选项核对与双端复习栏）。",
+        "Inline reading annotations, mastery pills, and attempt barcode styles.",
+        "内联阅读批注、掌握度胶囊与作答条形码样式。",
       ),
     },
     {
       path: "studia-ui/icons.css",
       desc: t(
         "Luminous gradients and pure-CSS semantic micro-motion keyframes for feature icons.",
-        "114 个图标的炫彩渐变与纯 CSS 微动效关键帧。",
+        "116 个图标的炫彩渐变与纯 CSS 微动效关键帧。",
       ),
     },
     {
@@ -154,8 +152,8 @@ export function DocsShowcase(props: DocsShowcaseProps) {
       entry: "studia-ui",
       categoryId: "inputs",
       summary: t(
-        "34 polished core primitives (adaptive controls, split pane, optical glass, and rich interactive primitives) + StudiaProvider + subpaths; pair generic @ui-sdk/solid primitives with studia-ui/ui-sdk.css.",
-        "34 个精选核心原语（光学双端标杆件、可拖拽分栏、高阶交互原语与扩展底座）及 StudiaProvider；通用无头控件可直接使用 @ui-sdk/solid + studia-ui/ui-sdk.css。",
+        "33 polished core primitives (adaptive controls, split pane, optical glass, and rich interactive primitives) + StudiaProvider + subpaths; pair generic @ui-sdk/solid primitives with studia-ui/ui-sdk.css.",
+        "33 个精选核心原语（光学双端标杆件、可拖拽分栏、高阶交互原语与扩展底座）及 StudiaProvider；通用无头控件可直接使用 @ui-sdk/solid + studia-ui/ui-sdk.css。",
       ),
     },
     {
@@ -171,16 +169,16 @@ export function DocsShowcase(props: DocsShowcaseProps) {
       entry: "studia-ui/cards",
       categoryId: "cards",
       summary: t(
-        "10 dashboard cards and a shared editor for BentoGridCanvas and BentoWidgetDock.",
-        "10 个首屏数据卡片，以及画布和组件库共用的 Bento 编辑器。",
+        "8 dashboard cards and a shared editor for BentoGridCanvas and BentoWidgetDock.",
+        "8 个首屏数据卡片，以及画布和组件库共用的 Bento 编辑器。",
       ),
     },
     {
       entry: "studia-ui/study",
       categoryId: "study",
       summary: t(
-        "Slot-driven QuestionCard, OptionList, ReviewBar, InlineTimerControl, AttemptBarcode, and state helpers.",
-        "插槽驱动的题卡、选项列表、复习评分栏、计时器、作答条形码与纯状态工具函数。",
+        "InlineTimerControl, AttemptBarcode, createAdaptiveOptionColumns, and createOptionEliminateGesture.",
+        "行内计时器、作答条形码以及无头选项自适应列宽与长按/右键排除手势原语。",
       ),
     },
     {
@@ -188,8 +186,8 @@ export function DocsShowcase(props: DocsShowcaseProps) {
       categoryId: "app-shell-media",
       exampleId: "shell-primitives",
       summary: t(
-        "PageHeader, SurfaceCard, SidebarShell, searchable SettingsDialogShell and status feedback.",
-        "页头、内容卡片、可折叠侧栏、支持搜索的设置弹窗与状态反馈。",
+        "PageHeader, SurfaceCard, SidebarShell, searchable SettingsDialogShell, AppBootScreen, OverlayBoundary, and initAutoHideScrollbars.",
+        "页头、内容卡片、可折叠侧栏、支持搜索的设置弹窗、启动缓冲屏、浮层错误边界与静止自动隐藏滚动条。",
       ),
     },
     {
@@ -206,8 +204,8 @@ export function DocsShowcase(props: DocsShowcaseProps) {
       categoryId: "app-shell-media",
       exampleId: "media-viewer",
       summary: t(
-        "FileDropzone, ImageLightbox (zoom/pan/keyboard), ImageThumbnailStrip, and DocumentImageList.",
-        "拖拽/粘贴上传区、支持缩放平移的全屏灯箱、缩略图条带与文档白底图列表。",
+        "FileDropzone, ImageUploadTrigger, ImageUploadPickerButton, ImageLightbox, ImageThumbnailStrip, and DocumentImageList.",
+        "拖拽/粘贴上传区、统一上传触发按钮、支持缩放平移的全屏灯箱、缩略图条带与文档白底图列表。",
       ),
     },
     {
@@ -215,8 +213,8 @@ export function DocsShowcase(props: DocsShowcaseProps) {
       categoryId: "app-shell-media",
       exampleId: "file-dropzone",
       summary: t(
-        "Standalone FileDropzone & FileDropzoneTrigger subpath for drag-and-drop and clipboard paste uploads.",
-        "拖拽与剪贴板粘贴上传区独立子入口（FileDropzone / FileDropzoneTrigger）。",
+        "Standalone FileDropzone, FileDropzoneTrigger, ImageUploadTrigger, and ImageUploadPickerButton subpath for drag-and-drop and clipboard paste uploads.",
+        "拖拽与剪贴板粘贴上传区独立子入口（FileDropzone / FileDropzoneTrigger / ImageUploadTrigger）。",
       ),
     },
     {
@@ -225,6 +223,15 @@ export function DocsShowcase(props: DocsShowcaseProps) {
       summary: t(
         "4-point perspective & black-and-white document image cropper dialog + Web Worker processor (studia-ui/document-cropper/processor).",
         "四点透视与文档黑白扫描增强裁切弹窗及纯图像处理器（./processor）。",
+      ),
+    },
+    {
+      entry: "studia-ui/handwriting",
+      categoryId: "study",
+      exampleId: "handwriting-document",
+      summary: t(
+        "HandwritingDocument continuous paper editor with collapsible writing band, injectable recognizer/render slots, and pure-TS core (studia-ui/handwriting/core).",
+        "连续手写文本编辑器（可注入识别器与公式渲染插槽）及纯算法内核（./core）。",
       ),
     },
     {
@@ -249,8 +256,8 @@ export function DocsShowcase(props: DocsShowcaseProps) {
       entry: "studia-ui/icons",
       categoryId: "icons",
       summary: t(
-        "114 zero-dependency 24×24 SVG icons with duotone, luminous, and CSS micro-motion modes.",
-        "114 枚零依赖 24×24 功能图标，支持双态实色、炫彩线性渐变与微动效。",
+        "116 zero-dependency 24×24 SVG icons with duotone, luminous, and CSS micro-motion modes.",
+        "116 枚零依赖 24×24 功能图标，支持双态实色、炫彩线性渐变与微动效。",
       ),
     },
     {
@@ -481,8 +488,8 @@ export function DocsShowcase(props: DocsShowcaseProps) {
                 </div>
                 <p class="mt-0.5 text-xs leading-relaxed text-st-muted">
                   {t(
-                    "Studia keeps QuestionCard diagram-agnostic; pair it with Figra's <figra-diagram> Web Component for interactive 2D/3D math & STEM figures.",
-                    "Studia 的题卡保持渲染器无关；需要 2D/3D 数学与科学配图时，可直接把 Figra 的 <figra-diagram> 传入 QuestionCard 插槽。",
+                    "Studia keeps reading containers diagram-agnostic; pair SurfaceCard or host content cards with Figra's <figra-diagram> Web Component for interactive 2D/3D math & STEM figures.",
+                    "Studia 的内容容器保持渲染器无关；需要 2D/3D 数学与科学配图时，可直接把 Figra 的 <figra-diagram> 传入 SurfaceCard 或宿主阅读卡插槽。",
                   )}
                 </p>
               </div>
@@ -509,7 +516,7 @@ export function DocsShowcase(props: DocsShowcaseProps) {
                 </a>
               </div>
             </div>
-            <CodeBlock label="QuestionCard + Figra" code={FIGRA_SNIPPET} />
+            <CodeBlock label="SurfaceCard + Figra" code={FIGRA_SNIPPET} />
           </div>
 
           <div class="flex flex-wrap items-center gap-2 border-t border-st-separator pt-3 text-xs">

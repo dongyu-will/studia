@@ -1,13 +1,4 @@
-export {
-  StepDirectionalPad,
-  StepLiveRegion,
-  StepPairControl,
-  type StepDirectionalPadMode,
-  type StepDirectionalPadProps,
-  type StepLiveRegionProps,
-  type StepPairControlProps,
-  type StepPairIconStyle,
-} from "./StepControls";
+export { StepLiveRegion, type StepLiveRegionProps } from "./StepControls";
 export {
   createStepAnnouncer,
   handleDirectionalKeyStep,

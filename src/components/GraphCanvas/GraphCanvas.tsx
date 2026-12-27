@@ -10,13 +10,8 @@ import {
   type ViewportReason,
 } from "@ui-sdk/core";
 import { usePart, usePrimitive, type PartProps } from "@ui-sdk/solid/primitive";
-import { createEffect, createSignal, merge, omit, onSettled, Show } from "solid-js";
-import {
-  createStepAnnouncer,
-  handleDirectionalKeyStep,
-  StepDirectionalPad,
-  StepLiveRegion,
-} from "../StepControls";
+import { createEffect, createSignal, merge, omit, onSettled } from "solid-js";
+import { createStepAnnouncer, handleDirectionalKeyStep, StepLiveRegion } from "../StepControls";
 
 export type { CanvasRect, Viewport, ViewportReason };
 
@@ -314,10 +309,6 @@ export function GraphCanvas(
       children: JSX.Element;
       overlay?: JSX.Element;
       worldClass?: string;
-      showViewportControls?: boolean;
-      showZoomControls?: boolean;
-      showResetControl?: boolean;
-      viewportControlsLabel?: string;
       onApiReady?: (api: GraphCanvasApi) => void;
     },
 ) {
@@ -357,10 +348,6 @@ export function GraphCanvas(
     "children",
     "overlay",
     "worldClass",
-    "showViewportControls",
-    "showZoomControls",
-    "showResetControl",
-    "viewportControlsLabel",
     "onApiReady",
     "onPointerDown",
     "onPointerMove",
@@ -496,69 +483,6 @@ export function GraphCanvas(
             "div",
           )}
           {props.overlay}
-          <Show when={props.showViewportControls !== false}>
-            <StepDirectionalPad
-              data-viewport-control=""
-              ariaLabel={props.viewportControlsLabel ?? "Canvas viewport controls"}
-              upLabel="Pan up"
-              downLabel="Pan down"
-              leftLabel="Pan left"
-              rightLabel="Pan right"
-              resetLabel={props.showResetControl !== false ? "Reset view" : undefined}
-              zoomInLabel={props.showZoomControls !== false ? "Zoom in" : undefined}
-              zoomOutLabel={props.showZoomControls !== false ? "Zoom out" : undefined}
-              onStep={(dx, dy, event) => {
-                const step = event.shiftKey ? 120 : 48;
-                handle.api.viewport.panBy(-dx * step, -dy * step, {
-                  reason: "imperative",
-                  event,
-                });
-                const dir = dx < 0 ? "left" : dx > 0 ? "right" : dy < 0 ? "up" : "down";
-                announcer.announce(`Panned ${dir}`);
-              }}
-              onReset={
-                props.showResetControl !== false
-                  ? (event) => {
-                      handle.api.viewport.setViewport(
-                        { x: 0, y: 0, zoom: 1 },
-                        { reason: "imperative", event },
-                      );
-                      announcer.announce("View reset");
-                    }
-                  : undefined
-              }
-              onZoomIn={
-                props.showZoomControls !== false
-                  ? (event) => {
-                      handle.api.viewport.zoomBy(1.2, undefined, { reason: "imperative", event });
-                      const zoom = handle.api.viewport.get().zoom;
-                      announcer.announce(
-                        props.formatZoomMessage
-                          ? props.formatZoomMessage(zoom)
-                          : defaultZoomMessage(zoom),
-                      );
-                    }
-                  : undefined
-              }
-              onZoomOut={
-                props.showZoomControls !== false
-                  ? (event) => {
-                      handle.api.viewport.zoomBy(1 / 1.2, undefined, {
-                        reason: "imperative",
-                        event,
-                      });
-                      const zoom = handle.api.viewport.get().zoom;
-                      announcer.announce(
-                        props.formatZoomMessage
-                          ? props.formatZoomMessage(zoom)
-                          : defaultZoomMessage(zoom),
-                      );
-                    }
-                  : undefined
-              }
-              class="absolute bottom-2.5 left-2.5 z-10"
-            />
-          </Show>
           <StepLiveRegion message={announcer.message()} />
         </>
       );

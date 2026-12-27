@@ -1,3 +1,5 @@
+import { getCardSizeSpan, isCardSize, type CardSize } from "./cardGridSize";
+
 export interface BentoWidgetSpec<
   TWidgetId extends string = string,
   TConfig extends Record<string, unknown> = Record<string, unknown>,
@@ -6,12 +8,8 @@ export interface BentoWidgetSpec<
   label: string;
   category?: string;
   description?: string;
-  defaultW: number;
-  defaultH: number;
-  minW: number;
-  minH: number;
-  maxW: number;
-  maxH: number;
+  defaultSize: CardSize;
+  sizes?: readonly CardSize[];
   allowMultiple?: boolean;
   defaultConfig?: TConfig;
 }
@@ -21,8 +19,7 @@ export interface BentoGridItem<TWidgetId extends string = string> {
   widgetId: TWidgetId;
   col: number;
   row: number;
-  colSpan: number;
-  rowSpan: number;
+  size: CardSize;
   config?: Record<string, unknown>;
 }
 
@@ -33,7 +30,7 @@ export interface BentoGridConfig<TWidgetId extends string = string> {
   minEditRows?: number;
 }
 
-export type BentoGridPlacementMode = "move" | "resize" | "add";
+export type BentoGridPlacementMode = "move" | "add";
 
 export function clampBentoNumber(value: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, value));
@@ -41,6 +38,42 @@ export function clampBentoNumber(value: number, min: number, max: number): numbe
 
 function isPlainRecord(val: unknown): val is Record<string, unknown> {
   return typeof val === "object" && val !== null && !Array.isArray(val);
+}
+
+function getCardArea(size: CardSize): number {
+  const { colSpan, rowSpan } = getCardSizeSpan(size);
+  return colSpan * rowSpan;
+}
+
+function fitsGridBounds(
+  size: CardSize,
+  config: Pick<BentoGridConfig, "cols" | "maxRows">,
+): boolean {
+  const { colSpan, rowSpan } = getCardSizeSpan(size);
+  return colSpan <= config.cols && rowSpan <= config.maxRows;
+}
+
+/**
+ * Returns deduplicated valid semantic presets supported by a widget spec,
+ * guaranteeing that `spec.defaultSize` is always included.
+ */
+export function resolveBentoWidgetSizes(
+  spec: Pick<BentoWidgetSpec, "defaultSize" | "sizes">,
+): readonly CardSize[] {
+  const result: CardSize[] = [];
+  const seen = new Set<CardSize>();
+  const add = (candidate: unknown) => {
+    if (!isCardSize(candidate) || seen.has(candidate)) return;
+    seen.add(candidate);
+    result.push(candidate);
+  };
+  for (const candidate of spec.sizes ?? []) {
+    add(candidate);
+  }
+  if (!seen.has(spec.defaultSize) && isCardSize(spec.defaultSize)) {
+    result.unshift(spec.defaultSize);
+  }
+  return result.length > 0 ? result : [spec.defaultSize];
 }
 
 export function resolveBentoWidgetConfig<TWidgetId extends string>(
@@ -58,14 +91,16 @@ export function resolveBentoWidgetConfig<TWidgetId extends string>(
 }
 
 export function bentoRectsOverlap(
-  a: Pick<BentoGridItem, "col" | "row" | "colSpan" | "rowSpan">,
-  b: Pick<BentoGridItem, "col" | "row" | "colSpan" | "rowSpan">,
+  a: Pick<BentoGridItem, "col" | "row" | "size">,
+  b: Pick<BentoGridItem, "col" | "row" | "size">,
 ): boolean {
+  const spanA = getCardSizeSpan(a.size);
+  const spanB = getCardSizeSpan(b.size);
   return (
-    a.col < b.col + b.colSpan &&
-    a.col + a.colSpan > b.col &&
-    a.row < b.row + b.rowSpan &&
-    a.row + a.rowSpan > b.row
+    a.col < b.col + spanB.colSpan &&
+    a.col + spanA.colSpan > b.col &&
+    a.row < b.row + spanB.rowSpan &&
+    a.row + spanA.rowSpan > b.row
   );
 }
 
@@ -74,12 +109,16 @@ export function clampBentoGridItem<TWidgetId extends string>(
   config: BentoGridConfig<TWidgetId>,
 ): BentoGridItem<TWidgetId> {
   const spec = config.widgets[item.widgetId];
-  const minW = spec?.minW ?? 1;
-  const maxW = spec?.maxW ?? config.cols;
-  const minH = spec?.minH ?? 1;
-  const maxH = spec?.maxH ?? config.maxRows;
-  const colSpan = Math.max(minW, Math.min(maxW, Math.round(item.colSpan)));
-  const rowSpan = Math.max(minH, Math.min(maxH, Math.round(item.rowSpan)));
+  const allowed = spec ? resolveBentoWidgetSizes(spec) : [item.size];
+  let size: CardSize;
+  if (isCardSize(item.size) && allowed.includes(item.size) && fitsGridBounds(item.size, config)) {
+    size = item.size;
+  } else if (spec && isCardSize(spec.defaultSize) && fitsGridBounds(spec.defaultSize, config)) {
+    size = spec.defaultSize;
+  } else {
+    size = allowed.find((candidate) => fitsGridBounds(candidate, config)) ?? "compact";
+  }
+  const { colSpan, rowSpan } = getCardSizeSpan(size);
   const col = Math.max(0, Math.min(config.cols - colSpan, Math.round(item.col)));
   const row = Math.max(0, Math.min(config.maxRows - rowSpan, Math.round(item.row)));
   const itemConfig = resolveBentoWidgetConfig(config.widgets, item.widgetId, item.config);
@@ -88,8 +127,7 @@ export function clampBentoGridItem<TWidgetId extends string>(
     widgetId: item.widgetId,
     col,
     row,
-    colSpan,
-    rowSpan,
+    size,
     ...(itemConfig ? { config: itemConfig } : {}),
   };
 }
@@ -100,9 +138,10 @@ export function canPlaceBentoRect<TWidgetId extends string>(
   config: Pick<BentoGridConfig<TWidgetId>, "cols" | "maxRows">,
   ignoreInstanceId?: string,
 ): boolean {
+  const { colSpan, rowSpan } = getCardSizeSpan(rect.size);
   if (rect.col < 0 || rect.row < 0) return false;
-  if (rect.col + rect.colSpan > config.cols) return false;
-  if (rect.row + rect.rowSpan > config.maxRows) return false;
+  if (rect.col + colSpan > config.cols) return false;
+  if (rect.row + rowSpan > config.maxRows) return false;
   for (const item of items) {
     if (ignoreInstanceId && item.instanceId === ignoreInstanceId) continue;
     if (bentoRectsOverlap(rect, item)) return false;
@@ -115,64 +154,15 @@ export function computeBentoGridRowCount<TWidgetId extends string>(
   editMode: boolean,
   config: Pick<BentoGridConfig<TWidgetId>, "maxRows" | "minEditRows">,
 ): number {
-  const maxBottom = items.reduce((max, item) => Math.max(max, item.row + item.rowSpan), 0);
+  const maxBottom = items.reduce(
+    (max, item) => Math.max(max, item.row + getCardSizeSpan(item.size).rowSpan),
+    0,
+  );
   if (!editMode) {
     return Math.max(1, Math.min(config.maxRows, maxBottom));
   }
   const minEditRows = config.minEditRows ?? 4;
   return Math.min(config.maxRows, Math.max(minEditRows, maxBottom + 1));
-}
-
-export function clampBentoResizeToFreeSpace<TWidgetId extends string>(
-  items: readonly BentoGridItem<TWidgetId>[],
-  originItem: BentoGridItem<TWidgetId>,
-  targetW: number,
-  targetH: number,
-  config: BentoGridConfig<TWidgetId>,
-): { colSpan: number; rowSpan: number } {
-  const spec = config.widgets[originItem.widgetId];
-  const minW = spec?.minW ?? 1;
-  const maxSpecW = spec?.maxW ?? config.cols;
-  const minH = spec?.minH ?? 1;
-  const maxSpecH = spec?.maxH ?? config.maxRows;
-  const maxW = Math.min(maxSpecW, config.cols - originItem.col);
-  const maxH = Math.min(maxSpecH, config.maxRows - originItem.row);
-  const clampedTargetW = Math.max(minW, Math.min(maxW, targetW));
-  const clampedTargetH = Math.max(minH, Math.min(maxH, targetH));
-
-  const exactCandidate: BentoGridItem<TWidgetId> = {
-    ...originItem,
-    colSpan: clampedTargetW,
-    rowSpan: clampedTargetH,
-  };
-  if (canPlaceBentoRect(items, exactCandidate, config, originItem.instanceId)) {
-    return { colSpan: clampedTargetW, rowSpan: clampedTargetH };
-  }
-
-  let bestW = originItem.colSpan;
-  let bestH = originItem.rowSpan;
-  let bestScore = Infinity;
-
-  for (let w = minW; w <= clampedTargetW; w += 1) {
-    for (let h = minH; h <= clampedTargetH; h += 1) {
-      const candidate: BentoGridItem<TWidgetId> = {
-        ...originItem,
-        colSpan: w,
-        rowSpan: h,
-      };
-      if (!canPlaceBentoRect(items, candidate, config, originItem.instanceId)) continue;
-      const dw = clampedTargetW - w;
-      const dh = clampedTargetH - h;
-      const score = dw * dw + dh * dh;
-      if (score < bestScore || (score === bestScore && w * h > bestW * bestH)) {
-        bestScore = score;
-        bestW = w;
-        bestH = h;
-      }
-    }
-  }
-
-  return { colSpan: bestW, rowSpan: bestH };
 }
 
 function trySwapTwoCards<TWidgetId extends string>(
@@ -181,11 +171,15 @@ function trySwapTwoCards<TWidgetId extends string>(
   nonVictimOthers: readonly BentoGridItem<TWidgetId>[],
   config: BentoGridConfig<TWidgetId>,
 ): [BentoGridItem<TWidgetId>, BentoGridItem<TWidgetId>] | null {
-  const sameRowSameHeight = existing.row === victim.row && existing.rowSpan === victim.rowSpan;
-  if (sameRowSameHeight && existing.col + existing.colSpan === victim.col) {
+  const existingSpan = getCardSizeSpan(existing.size);
+  const victimSpan = getCardSizeSpan(victim.size);
+
+  const sameRowSameHeight =
+    existing.row === victim.row && existingSpan.rowSpan === victimSpan.rowSpan;
+  if (sameRowSameHeight && existing.col + existingSpan.colSpan === victim.col) {
     const movedRight: BentoGridItem<TWidgetId> = {
       ...existing,
-      col: existing.col + victim.colSpan,
+      col: existing.col + victimSpan.colSpan,
     };
     const victimLeft: BentoGridItem<TWidgetId> = {
       ...victim,
@@ -199,14 +193,14 @@ function trySwapTwoCards<TWidgetId extends string>(
       return [victimLeft, movedRight];
     }
   }
-  if (sameRowSameHeight && victim.col + victim.colSpan === existing.col) {
+  if (sameRowSameHeight && victim.col + victimSpan.colSpan === existing.col) {
     const movedLeft: BentoGridItem<TWidgetId> = {
       ...existing,
       col: victim.col,
     };
     const victimRight: BentoGridItem<TWidgetId> = {
       ...victim,
-      col: victim.col + existing.colSpan,
+      col: victim.col + existingSpan.colSpan,
     };
     if (
       !bentoRectsOverlap(movedLeft, victimRight) &&
@@ -217,11 +211,12 @@ function trySwapTwoCards<TWidgetId extends string>(
     }
   }
 
-  const sameColSameWidth = existing.col === victim.col && existing.colSpan === victim.colSpan;
-  if (sameColSameWidth && existing.row + existing.rowSpan === victim.row) {
+  const sameColSameWidth =
+    existing.col === victim.col && existingSpan.colSpan === victimSpan.colSpan;
+  if (sameColSameWidth && existing.row + existingSpan.rowSpan === victim.row) {
     const movedBottom: BentoGridItem<TWidgetId> = {
       ...existing,
-      row: existing.row + victim.rowSpan,
+      row: existing.row + victimSpan.rowSpan,
     };
     const victimTop: BentoGridItem<TWidgetId> = {
       ...victim,
@@ -235,14 +230,14 @@ function trySwapTwoCards<TWidgetId extends string>(
       return [victimTop, movedBottom];
     }
   }
-  if (sameColSameWidth && victim.row + victim.rowSpan === existing.row) {
+  if (sameColSameWidth && victim.row + victimSpan.rowSpan === existing.row) {
     const movedTop: BentoGridItem<TWidgetId> = {
       ...existing,
       row: victim.row,
     };
     const victimBottom: BentoGridItem<TWidgetId> = {
       ...victim,
-      row: victim.row + existing.rowSpan,
+      row: victim.row + existingSpan.rowSpan,
     };
     if (
       !bentoRectsOverlap(movedTop, victimBottom) &&
@@ -299,7 +294,7 @@ export function resolveBentoGridPlacement<TWidgetId extends string>(
     return [...others, candidate];
   }
 
-  if (mode === "resize" || mode === "add") {
+  if (mode === "add") {
     return null;
   }
 
@@ -315,6 +310,36 @@ export function resolveBentoGridPlacement<TWidgetId extends string>(
   return null;
 }
 
+/**
+ * Attempts to switch a placed widget to a discrete preset size without displacing neighbors.
+ * Cards near the right or bottom edge shift inward just enough to stay within grid bounds.
+ */
+export function resolveBentoItemSizeChange<TWidgetId extends string>(
+  items: readonly BentoGridItem<TWidgetId>[],
+  instanceId: string,
+  targetSize: CardSize,
+  config: BentoGridConfig<TWidgetId>,
+): BentoGridItem<TWidgetId>[] | null {
+  const origin = items.find((item) => item.instanceId === instanceId);
+  if (!origin || origin.size === targetSize) return null;
+  const spec = config.widgets[origin.widgetId];
+  if (!spec) return null;
+  if (!resolveBentoWidgetSizes(spec).includes(targetSize)) return null;
+  if (!fitsGridBounds(targetSize, config)) return null;
+
+  const { colSpan, rowSpan } = getCardSizeSpan(targetSize);
+  const candidate: BentoGridItem<TWidgetId> = {
+    ...origin,
+    size: targetSize,
+    col: Math.max(0, Math.min(origin.col, config.cols - colSpan)),
+    row: Math.max(0, Math.min(origin.row, config.maxRows - rowSpan)),
+  };
+  if (!canPlaceBentoRect(items, candidate, config, origin.instanceId)) {
+    return null;
+  }
+  return items.map((item) => (item.instanceId === instanceId ? candidate : item));
+}
+
 export function findFirstAvailableBentoSlot<TWidgetId extends string>(
   items: readonly BentoGridItem<TWidgetId>[],
   widgetId: TWidgetId,
@@ -324,22 +349,28 @@ export function findFirstAvailableBentoSlot<TWidgetId extends string>(
 ): BentoGridItem<TWidgetId> | null {
   const spec = config.widgets[widgetId];
   if (!spec) return null;
-  const trySizes: { w: number; h: number }[] = [];
-  for (let w = spec.defaultW; w >= spec.minW; w -= 1) {
-    for (let h = spec.defaultH; h >= spec.minH; h -= 1) {
-      trySizes.push({ w, h });
-    }
-  }
-  for (const { w, h } of trySizes) {
-    for (let r = 0; r <= config.maxRows - h; r += 1) {
-      for (let c = 0; c <= config.cols - w; c += 1) {
+  const allowed = resolveBentoWidgetSizes(spec);
+  const defaultArea = getCardArea(spec.defaultSize);
+  const others = allowed.filter((size) => size !== spec.defaultSize);
+  const smallerOrEqual = others
+    .filter((size) => getCardArea(size) <= defaultArea)
+    .sort((a, b) => getCardArea(b) - getCardArea(a));
+  const larger = others
+    .filter((size) => getCardArea(size) > defaultArea)
+    .sort((a, b) => getCardArea(a) - getCardArea(b));
+  const trySizes = [spec.defaultSize, ...smallerOrEqual, ...larger];
+
+  for (const size of trySizes) {
+    const { colSpan, rowSpan } = getCardSizeSpan(size);
+    if (colSpan > config.cols || rowSpan > config.maxRows) continue;
+    for (let r = 0; r <= config.maxRows - rowSpan; r += 1) {
+      for (let c = 0; c <= config.cols - colSpan; c += 1) {
         const candidate: BentoGridItem<TWidgetId> = {
           instanceId,
           widgetId,
           col: c,
           row: r,
-          colSpan: w,
-          rowSpan: h,
+          size,
           ...(itemConfig ? { config: itemConfig } : {}),
         };
         if (canPlaceBentoRect(items, candidate, config)) {
@@ -392,9 +423,10 @@ export function reorderBentoItem<TWidgetId extends string>(
   const packed: BentoGridItem<TWidgetId>[] = [];
   let minLinear = 0;
   for (const item of desired) {
+    const { colSpan, rowSpan } = getCardSizeSpan(item.size);
     let placed: BentoGridItem<TWidgetId> | null = null;
-    for (let r = 0; r <= config.maxRows - item.rowSpan; r += 1) {
-      for (let c = 0; c <= config.cols - item.colSpan; c += 1) {
+    for (let r = 0; r <= config.maxRows - rowSpan; r += 1) {
+      for (let c = 0; c <= config.cols - colSpan; c += 1) {
         if (r * config.cols + c < minLinear) continue;
         const candidate: BentoGridItem<TWidgetId> = { ...item, col: c, row: r };
         if (canPlaceBentoRect(packed, candidate, config)) {

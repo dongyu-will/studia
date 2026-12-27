@@ -72,14 +72,6 @@ const EXPECTED_CORE_EXPORTS = [
   "splitPaneStorageKey",
   "Slider",
   "HighlightedText",
-  "RichInput",
-  "parseRichQuery",
-  "getActiveRichContext",
-  "applyRichFieldSuggestion",
-  "applyRichValueSuggestion",
-  "filterRichFields",
-  "filterRichOptions",
-  "formatRichValue",
   "Switch",
   "TabBar",
   "AppToastHost",
@@ -166,7 +158,6 @@ const COMPONENT_MODULES = [
   "NavigationBar/NavigationBar.tsx",
   "Popover/Popover.tsx",
   "RangeSelect/RangeSelect.tsx",
-  "RichInput/RichInput.tsx",
   "SegmentedControl/SegmentedControl.tsx",
   "Select/Select.tsx",
   "SelectionFloatingToolbar/SelectionFloatingToolbar.tsx",
@@ -182,14 +173,14 @@ const COMPONENT_MODULES = [
 ] as const;
 
 describe("studia-ui public core exports", () => {
-  it("keeps all 34 component modules and barrel exports wired", () => {
+  it("keeps all 33 component modules and barrel exports wired", () => {
     const rootDir = resolve(import.meta.dirname, "..");
     const indexTs = readFileSync(resolve(rootDir, "src/index.ts"), "utf8");
     const componentsBarrel = readFileSync(resolve(rootDir, "src/components/index.ts"), "utf8");
 
     expect(indexTs).toContain('export * from "./components"');
     expect(indexTs).toContain('export * from "./provider"');
-    expect(COMPONENT_MODULES).toHaveLength(34);
+    expect(COMPONENT_MODULES).toHaveLength(33);
 
     for (const moduleRel of COMPONENT_MODULES) {
       expect(existsSync(resolve(rootDir, "src/components", moduleRel))).toBe(true);
@@ -245,7 +236,6 @@ describe("studia-ui public core exports", () => {
       "./segmented-control",
       "./select",
       "./highlighted-text",
-      "./rich-input",
       "./tooltip",
       "./expandable-search",
       "./filter-popover",
@@ -255,6 +245,8 @@ describe("studia-ui public core exports", () => {
       "./selection-floating-toolbar",
       "./scratchpad",
       "./scratchpad/core",
+      "./handwriting",
+      "./handwriting/core",
       "./cards",
       "./cards.css",
       "./shell.css",
@@ -270,16 +262,20 @@ describe("studia-ui public core exports", () => {
       "./components/surfaces-nav.css",
       "./components/disclosure-feedback.css",
       "./components/indicators.css",
-      "./components/data-rich.css",
       "./ui-sdk.css",
       "./mobile.css",
       "./study",
       "./icons",
+      "./icons/kubai",
+      "./icons/kubai/core",
       "./icons.css",
       "./icons-base.css",
       "./icons-motion.css",
       "./mobile",
       "./shell",
+      "./shell/boot",
+      "./shell/overlay-boundary",
+      "./shell/scroll-activity",
       "./shell/shortcuts",
       "./media",
       "./file-dropzone",
@@ -315,6 +311,52 @@ describe("studia-ui public core exports", () => {
       "./toggle": ["Toggle", "ToggleGroup"],
       "./toolbar": ["Toolbar"],
       "./provider": ["StudiaProvider", "useStudia", "useOptionalStudia"],
+      "./shell": [
+        "AppBootScreen",
+        "OverlayBoundary",
+        "initAutoHideScrollbars",
+        "createBootShellController",
+        "handleOverlayBoundaryError",
+      ],
+      "./shell/boot": ["createBootShellController"],
+      "./shell/overlay-boundary": ["handleOverlayBoundaryError", "formatOverlayErrorTitle"],
+      "./shell/scroll-activity": [
+        "initAutoHideScrollbars",
+        "AUTO_HIDE_SCROLLBAR_ATTR",
+        "AUTO_HIDE_SCROLLBAR_ROOT_ATTR",
+      ],
+      "./media": ["ImageUploadTrigger", "ImageUploadPickerButton"],
+      "./file-dropzone": ["ImageUploadTrigger", "ImageUploadPickerButton"],
+      "./study": [
+        "AttemptBarcode",
+        "InlineTimerControl",
+        "createAdaptiveOptionColumns",
+        "createOptionEliminateGesture",
+      ],
+      "./handwriting": [
+        "HandwritingDocument",
+        "extractInkFeatures",
+        "splitInkIntoLines",
+        "chooseDualRecognitionResult",
+        "splitPastedMathLines",
+        "remapQueuedCursorTarget",
+      ],
+      "./handwriting/core": [
+        "extractInkFeatures",
+        "splitInkIntoLines",
+        "parsePpocrDict",
+        "rasterizeStrokesForPpocr",
+        "decodePpocrCtc",
+        "analyzeStrokeGeometry",
+        "chooseDualRecognitionResult",
+        "shouldUseDisplayMath",
+        "wrapInlineMathInZhText",
+        "spliceInlineRecognition",
+        "splitPastedMathLines",
+        "remapQueuedCursorTarget",
+      ],
+      "./icons/kubai": ["KubaiIcon", "createKubaiIcon", "line", "animate"],
+      "./icons/kubai/core": ["line", "lineMarkup", "lineStill", "animate", "parseSvgFragment"],
       "./optics": ["liquidGlass", "detectSvgBackdropSupport", "evaluateOpticsSupport"],
       "./optics/math": [
         "computeLiquidGlassSample",
@@ -377,10 +419,15 @@ describe("studia-ui public core exports", () => {
   it("keeps pure TS subpaths free of Solid JSX/UI runtime leaks and guards DOM helpers in Node", async () => {
     const rootDir = resolve(import.meta.dirname, "..");
     const pureEntries = [
+      "src/components/Shell/bootShellState.ts",
+      "src/components/Shell/overlayBoundaryHelpers.ts",
+      "src/components/Shell/scrollActivity.ts",
       "src/components/Toast/toastFeedback.ts",
+      "src/icons/kubai/core/index.ts",
       "src/optics/math.ts",
       "src/components/DocumentCropper/processor.ts",
       "src/components/Scratchpad/core.ts",
+      "src/components/Handwriting/core.ts",
     ];
 
     for (const rel of pureEntries) {
@@ -391,11 +438,20 @@ describe("studia-ui public core exports", () => {
       expect(deps, `${rel} must not depend on @solidjs/web`).not.toEqual(
         expect.arrayContaining([expect.stringMatching(/^@solidjs\/web(\/|$)/)]),
       );
-      if (rel === "src/optics/math.ts") {
+      if (
+        rel === "src/icons/kubai/core/index.ts" ||
+        rel === "src/optics/math.ts" ||
+        rel === "src/components/Shell/scrollActivity.ts" ||
+        rel === "src/components/Shell/overlayBoundaryHelpers.ts" ||
+        rel === "src/components/Handwriting/core.ts"
+      ) {
         expect(deps, `${rel} must not depend on solid-js`).not.toContain("solid-js");
       }
     }
 
+    await expect(import("../src/components/Shell/bootShellState")).resolves.toBeDefined();
+    await expect(import("../src/components/Shell/overlayBoundaryHelpers")).resolves.toBeDefined();
+    await expect(import("../src/components/Shell/scrollActivity")).resolves.toBeDefined();
     await expect(import("../src/components/Toast/toastFeedback")).resolves.toBeDefined();
     await expect(import("../src/optics/math")).resolves.toBeDefined();
     const cropper = await import("../src/components/DocumentCropper/processor");

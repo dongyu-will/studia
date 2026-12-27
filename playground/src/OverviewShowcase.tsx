@@ -156,7 +156,7 @@ function OverviewBentoContent() {
 
       <div class={[isMobile() ? "" : "lg:col-span-5", "flex min-w-0 flex-col gap-4"]}>
         <MetricCard
-          layout="1x2"
+          size="wide"
           title={t("Target Exam", "距离目标考试")}
           icon={<CalendarIcon variant="luminous" size={16} />}
           value={124}
@@ -227,8 +227,8 @@ export function OverviewShowcase(props: OverviewShowcaseProps) {
     {
       title: t("Modular domain extensions", "解耦的领域扩展子入口"),
       desc: t(
-        "Adopt 34 core primitives standalone or add studia-ui/cards, studia-ui/study, and zero-dep studia-ui/icons.",
-        "34 个精选核心原语之外，可按需使用数据卡、学习组件或零依赖双态图标。",
+        "Adopt 33 core primitives standalone or add studia-ui/cards, studia-ui/study, and zero-dep studia-ui/icons.",
+        "33 个精选核心原语之外，可按需使用数据卡、学习组件或零依赖双态图标。",
       ),
     },
     {
@@ -265,8 +265,8 @@ export function OverviewShowcase(props: OverviewShowcaseProps) {
 
         <p class="max-w-2xl text-sm leading-relaxed text-st-muted sm:text-[15px]">
           {t(
-            "34 adaptive primitives, dashboard cards, study tools, 114 feature icons and progressive SVG glass for SolidJS 2 and Tailwind CSS 4.",
-            "提供 34 个双端交互原语，以及可按需引入的看板数据卡、学习工具、114 枚零依赖功能图标与渐进式 SVG 液态玻璃。",
+            "33 adaptive primitives, dashboard cards, study tools, 116 feature icons and progressive SVG glass for SolidJS 2 and Tailwind CSS 4.",
+            "提供 33 个双端交互原语，以及可按需引入的看板数据卡、学习工具、116 枚零依赖功能图标与渐进式 SVG 液态玻璃。",
           )}
         </p>
 
@@ -370,8 +370,8 @@ export function OverviewShowcase(props: OverviewShowcaseProps) {
           </h2>
           <p class="max-w-2xl text-xs leading-relaxed text-st-muted sm:text-[13px]">
             {t(
-              "An open-source, AI-native diagram language and Rust/WASM engine that turns declarative text into interactive, verifiable 2D and 3D scientific diagrams — embedding cleanly into Studia QuestionCard slots via <figra-diagram> with zero backend.",
-              "开源、AI 原生的声明式数学与科学绘图引擎（Rust / WASM）。用几行文本生成可交互、可校验的 2D/3D 图形，可通过框架无关的 <figra-diagram> Web Component 零后端嵌入 Studia 题卡插槽。",
+              "An open-source, AI-native diagram language and Rust/WASM engine that turns declarative text into interactive, verifiable 2D and 3D scientific diagrams — embedding cleanly into Studia card and content slots via <figra-diagram> with zero backend.",
+              "开源、AI 原生的声明式数学与科学绘图引擎（Rust / WASM）。用几行文本生成可交互、可校验的 2D/3D 图形，可通过框架无关的 <figra-diagram> Web Component 零后端嵌入 Studia 卡片与内容插槽。",
             )}
           </p>
         </div>

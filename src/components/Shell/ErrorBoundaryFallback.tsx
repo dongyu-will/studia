@@ -56,6 +56,7 @@ export interface ErrorBoundaryFallbackProps {
   retryLabel?: string;
   icon?: JSX.Element;
   retryIcon?: JSX.Element;
+  secondaryAction?: JSX.Element;
 }
 
 /** Centered error boundary recovery card with formatted error detail and retry action. */
@@ -96,7 +97,7 @@ export function ErrorBoundaryFallback(props: ErrorBoundaryFallbackProps) {
             {detail()}
           </p>
         </Show>
-        <div class="mt-5">
+        <div class="mt-5 flex flex-wrap items-center justify-center gap-2">
           <Button
             variant="primary"
             size="md"
@@ -110,6 +111,7 @@ export function ErrorBoundaryFallback(props: ErrorBoundaryFallbackProps) {
           >
             {props.retryLabel ?? "Retry"}
           </Button>
+          <Show when={props.secondaryAction}>{props.secondaryAction}</Show>
         </div>
       </SurfaceCard>
     </div>

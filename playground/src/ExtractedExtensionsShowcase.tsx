@@ -2,7 +2,9 @@ import { createMemo, createSignal, For, onCleanup, Show } from "solid-js";
 import { Button, Dialog, DialogBackdrop, DialogContent, Switch } from "studia-ui";
 import { DocumentImageCropper } from "studia-ui/document-cropper";
 import {
+  AppBootScreen,
   EmptyState,
+  OverlayBoundary,
   PageHeader,
   SettingsDialogShell,
   ShortcutsDialog,
@@ -13,10 +15,10 @@ import {
 } from "studia-ui/shell";
 import {
   FileDropzone,
-  FileDropzoneTrigger,
-  FilePickerTrigger,
   ImageLightbox,
   ImageThumbnailStrip,
+  ImageUploadPickerButton,
+  ImageUploadTrigger,
   type FileDropzoneRejectItem,
   type MediaImageItem,
 } from "studia-ui/media";
@@ -53,6 +55,13 @@ export function ShellPrimitivesExample() {
   const [settingsOpen, setSettingsOpen] = createSignal(false);
   const [shortcutsOpen, setShortcutsOpen] = createSignal(false);
   const [singleKeyEnabled, setSingleKeyEnabled] = createSignal(true);
+  const [bootDemoRun, setBootDemoRun] = createSignal(0);
+  const [showBootDemo, setShowBootDemo] = createSignal(false);
+  const [inlineCrash, setInlineCrash] = createSignal(false);
+
+  function SimulatedOverlayCrash(): null {
+    throw new Error(t("Simulated lazy overlay error", "模拟懒加载浮层异常"));
+  }
 
   return (
     <div class="flex flex-col gap-3">
@@ -250,6 +259,86 @@ export function ShellPrimitivesExample() {
           ),
         }}
       />
+
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <SurfaceCard padded="md" class="flex flex-col gap-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-semibold text-st-foreground">AppBootScreen</span>
+            <Button
+              variant="secondary"
+              size="xs"
+              onClick={() => {
+                setBootDemoRun((n) => n + 1);
+                setShowBootDemo(true);
+              }}
+            >
+              {showBootDemo() ? t("Replay boot", "重新演示") : t("Simulate stall", "演示超时降级")}
+            </Button>
+          </div>
+          <Show
+            when={showBootDemo()}
+            fallback={
+              <div class="rounded-xl bg-st-surface-subtle px-3 py-2 text-xs text-st-muted">
+                {t(
+                  "Grace (250 ms) → loading indicator → stalled recovery.",
+                  "250ms 静默缓冲 → 加载提示 → 超时恢复卡片。",
+                )}
+              </div>
+            }
+          >
+            <For each={[bootDemoRun()]}>
+              {() => (
+                <AppBootScreen
+                  fullScreen={false}
+                  graceMs={180}
+                  stallMs={1200}
+                  statusLabel={t("Loading workspace…", "正在加载工作区…")}
+                  stalledLabel={t("Startup delayed", "启动耗时较长")}
+                  stalledDetail={t(
+                    "Simulated slow bootstrap. Retry or dismiss.",
+                    "模拟启动延迟，可重试或关闭预览。",
+                  )}
+                  retryLabel={t("Retry", "重试")}
+                  reloadLabel={t("Dismiss", "收起预览")}
+                  onReload={() => setShowBootDemo(false)}
+                  class="min-h-40 rounded-xl border border-st-separator"
+                />
+              )}
+            </For>
+          </Show>
+        </SurfaceCard>
+
+        <SurfaceCard padded="md" class="flex flex-col gap-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-semibold text-st-foreground">OverlayBoundary</span>
+            <Button
+              variant={inlineCrash() ? "secondary" : "tinted"}
+              size="xs"
+              onClick={() => setInlineCrash((v) => !v)}
+            >
+              {inlineCrash() ? t("Recover", "恢复正常") : t("Trigger error", "触发异常")}
+            </Button>
+          </div>
+          <OverlayBoundary
+            mode="inline"
+            label={t("inspector", "检查面板")}
+            retryLabel={t("Retry", "重试")}
+            closeLabel={t("Dismiss", "关闭")}
+            onDismiss={() => setInlineCrash(false)}
+          >
+            <Show
+              when={inlineCrash()}
+              fallback={
+                <div class="rounded-xl bg-st-surface-subtle px-3 py-2 text-xs text-st-muted">
+                  {t("Overlay content loaded normally.", "浮层内容已正常加载。")}
+                </div>
+              }
+            >
+              <SimulatedOverlayCrash />
+            </Show>
+          </OverlayBoundary>
+        </SurfaceCard>
+      </div>
     </div>
   );
 }
@@ -309,13 +398,17 @@ export function MediaViewerExample() {
       <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-st-muted">
         <span>
           {t(
-            "ImageThumbnailStrip + FilePickerTrigger + ImageLightbox",
-            "ImageThumbnailStrip + FilePickerTrigger + ImageLightbox",
+            "ImageThumbnailStrip + ImageUploadPickerButton + ImageLightbox",
+            "ImageThumbnailStrip + ImageUploadPickerButton + ImageLightbox",
           )}
         </span>
-        <FilePickerTrigger variant="secondary" accept="image/*" multiple onFiles={handleAddFiles}>
-          {t("Add images", "添加图片")}
-        </FilePickerTrigger>
+        <ImageUploadPickerButton
+          variant="secondary"
+          multiple
+          label={t("Add images", "添加图片")}
+          busyLabel={t("Processing…", "处理中…")}
+          onFiles={handleAddFiles}
+        />
       </div>
 
       <ImageThumbnailStrip
@@ -743,9 +836,11 @@ export function FileDropzoneExample() {
                 </For>
               </div>
               <Show when={items().length < MAX_DEMO_PHOTOS}>
-                <FileDropzoneTrigger variant="ghost">
-                  {t("+ Add more", "+ 继续添加")}
-                </FileDropzoneTrigger>
+                <ImageUploadTrigger
+                  variant="ghost"
+                  label={t("+ Add more", "+ 继续添加")}
+                  busyLabel={t("Processing…", "处理中…")}
+                />
               </Show>
             </div>
           </div>

@@ -10,9 +10,9 @@ import {
   orderIsometricBars,
 } from "../src/cards/IsometricHeatmap";
 import {
-  ACTION_LIST_LAYOUTS,
+  ACTION_LIST_SIZES,
   ActionListCard,
-  ACTIVITY_HEATMAP_LAYOUTS,
+  ACTIVITY_HEATMAP_SIZES,
   ActivityHeatmapCard,
   BentoGridCanvas,
   BentoPlacedCard,
@@ -20,13 +20,11 @@ import {
   buildActivityHeatmapMatrix,
   canAddBentoWidget,
   canPlaceBentoRect,
-  CARD_GRID_SIZES,
-  CalloutCard,
+  CARD_SIZES,
   CardSettingsDialog,
   CardSettingsField,
   ChecklistCard,
   clampBentoGridItem,
-  clampBentoResizeToFreeSpace,
   computeBentoGridRowCount,
   computeActivityHeatmapBandCapacity,
   computeActivityHeatmapCellLayout,
@@ -36,25 +34,28 @@ import {
   computeCountdownDays,
   computeHeatmapLevel,
   computeItemPercent,
-  computePomodoroCardMetrics,
   computeProgressSegments,
   computeTrendGeometry,
   createBentoGridEditor,
   findFirstAvailableBentoSlot,
-  METRIC_LAYOUTS,
+  formatCardSizeSpan,
+  getCardSizeSpan,
+  getPomodoroCardMetrics,
+  isCardSize,
+  METRIC_SIZES,
   MetricCard,
-  normalizeQuickSearchChip,
   nudgeBentoItem,
-  parseActionListLayout,
-  PROGRESS_BREAKDOWN_LAYOUTS,
+  POMODORO_SIZES,
+  PROGRESS_BREAKDOWN_SIZES,
   ProgressBreakdownCard,
   QuickNoteCard,
-  QuickSearchCard,
   reorderBentoItem,
   resolveBentoGridPlacement,
+  resolveBentoItemSizeChange,
+  resolveBentoWidgetSizes,
   resolveActivityHeatmapGap,
   sliceActionListItems,
-  TREND_LAYOUTS,
+  TREND_SIZES,
   TrendCard,
   type BentoGridConfig,
   type BentoGridItem,
@@ -121,26 +122,23 @@ describe("first-screen data card pure helpers", () => {
     expect(computeCountdownDays("2026-12-20", new Date("invalid"))).toBeNull();
   });
 
-  it("slices action list items and normalizes quick search chips", () => {
+  it("slices action list items and validates card size helpers", () => {
     expect(sliceActionListItems(undefined, 2)).toEqual([]);
     expect(sliceActionListItems(["a", "b", "c"], 2)).toEqual(["a", "b"]);
     expect(sliceActionListItems(["a", "b"], 0)).toEqual([]);
     expect(sliceActionListItems(["a", "b"], -1)).toEqual([]);
     expect(sliceActionListItems(["a", "b"])).toEqual(["a", "b"]);
 
-    expect(normalizeQuickSearchChip("Limits")).toEqual({ value: "Limits", label: "Limits" });
-    expect(normalizeQuickSearchChip({ value: "calc", label: "Calculus" })).toEqual({
-      value: "calc",
-      label: "Calculus",
-    });
-    expect(CARD_GRID_SIZES).toEqual(["1x1", "1x2", "2x1", "2x2"]);
-    expect(ACTION_LIST_LAYOUTS).toEqual(["2x1", "3x1", "4x1", "2x2", "3x2", "4x2"]);
-    expect(parseActionListLayout("2x1")).toEqual({ rows: 2, cols: 1 });
-    expect(parseActionListLayout("3x1")).toEqual({ rows: 3, cols: 1 });
-    expect(parseActionListLayout("4x1")).toEqual({ rows: 4, cols: 1 });
-    expect(parseActionListLayout("5x2")).toEqual({ rows: 5, cols: 2 });
-    expect(parseActionListLayout("0x1")).toBeUndefined();
-    expect(parseActionListLayout("invalid")).toBeUndefined();
+    expect(CARD_SIZES).toEqual(["compact", "wide", "tall", "large"]);
+    expect(getCardSizeSpan("compact")).toEqual({ colSpan: 1, rowSpan: 1 });
+    expect(getCardSizeSpan("wide")).toEqual({ colSpan: 2, rowSpan: 1 });
+    expect(getCardSizeSpan("tall")).toEqual({ colSpan: 1, rowSpan: 2 });
+    expect(getCardSizeSpan("large")).toEqual({ colSpan: 2, rowSpan: 2 });
+    expect(formatCardSizeSpan("wide")).toBe("2×1");
+    expect(formatCardSizeSpan("tall")).toBe("1×2");
+    expect(isCardSize("compact")).toBe(true);
+    expect(isCardSize("2x1")).toBe(false);
+    expect(ACTION_LIST_SIZES).toEqual(["tall", "large"]);
   });
 
   it("computes heatmap intensity levels, column-major matrices, trend geometry, and checklist stats", () => {
@@ -150,7 +148,7 @@ describe("first-screen data card pure helpers", () => {
     expect(computeHeatmapLevel(10, 20)).toBe(2);
     expect(computeHeatmapLevel(15, 20)).toBe(3);
     expect(computeHeatmapLevel(20, 20)).toBe(4);
-    expect(ACTIVITY_HEATMAP_LAYOUTS).toEqual(["1x1", "1x2", "2x1", "2x2", "3x2"]);
+    expect(ACTIVITY_HEATMAP_SIZES).toEqual(["compact", "wide", "large"]);
     expect(computeActivityHeatmapCellLayout(512, 72, 7, 12)).toEqual({ cellPx: 8, gapPx: 2 });
     expect(computeActivityHeatmapCellLayout(512, 206, 7, 12)).toEqual({ cellPx: 26, gapPx: 4 });
     expect(computeActivityHeatmapCellLayout(237, 206, 7, 12)).toEqual({ cellPx: 17, gapPx: 3 });
@@ -205,32 +203,13 @@ describe("first-screen data card pure helpers", () => {
       cellPx: 14,
       gapPx: 3,
     });
-    expect(computePomodoroCardMetrics(0, 0)).toEqual({
-      mode: "inline",
-      ringSize: 80,
-      strokeWidth: 6,
-      showRingMeta: true,
+    expect(POMODORO_SIZES).toEqual(["compact"]);
+    expect(getPomodoroCardMetrics("compact")).toEqual({
+      mode: "compact",
+      ringSize: 48,
+      strokeWidth: 4.5,
+      showRingMeta: false,
     });
-    const compactPomodoro = computePomodoroCardMetrics(237, 124);
-    expect(compactPomodoro.mode).toBe("compact");
-    expect(compactPomodoro.showRingMeta).toBe(false);
-    expect(compactPomodoro.ringSize).toBeGreaterThanOrEqual(44);
-    expect(compactPomodoro.ringSize).toBeLessThanOrEqual(54);
-    const inlinePomodoro = computePomodoroCardMetrics(512, 124);
-    expect(inlinePomodoro.mode).toBe("inline");
-    expect(inlinePomodoro.ringSize).toBeGreaterThanOrEqual(60);
-    expect(inlinePomodoro.ringSize).toBeLessThanOrEqual(80);
-    const stackedPomodoro = computePomodoroCardMetrics(237, 258);
-    expect(stackedPomodoro.mode).toBe("stacked");
-    expect(stackedPomodoro.ringSize).toBeGreaterThanOrEqual(84);
-    expect(stackedPomodoro.ringSize).toBeLessThanOrEqual(128);
-    const spaciousPomodoro = computePomodoroCardMetrics(512, 258);
-    expect(spaciousPomodoro.mode).toBe("spacious");
-    expect(spaciousPomodoro.ringSize).toBeGreaterThanOrEqual(96);
-    expect(spaciousPomodoro.ringSize).toBeLessThanOrEqual(156);
-    const tallerPomodoro = computePomodoroCardMetrics(512, 392);
-    expect(tallerPomodoro.mode).toBe("spacious");
-    expect(tallerPomodoro.ringSize).toBeGreaterThan(spaciousPomodoro.ringSize);
 
     const matrix = buildActivityHeatmapMatrix(
       [
@@ -302,13 +281,13 @@ describe("first-screen data card pure helpers", () => {
 
 describe("first-screen data card SSR across desktop & mobile", () => {
   it.each(["desktop", "mobile"] as const)(
-    "renders ProgressBreakdownCard 1x2 overview and 2x2 breakdown sizes on %s",
+    "renders ProgressBreakdownCard wide overview and large breakdown sizes on %s",
     (platform) => {
-      for (const size of PROGRESS_BREAKDOWN_LAYOUTS) {
+      for (const size of PROGRESS_BREAKDOWN_SIZES) {
         const html = renderInProvider(platform, () => (
           <ProgressBreakdownCard
-            layout={size}
-            surface={size === "1x2" ? "plain" : "card"}
+            size={size}
+            surface={size === "wide" ? "plain" : "card"}
             title="Mastery"
             summary="64/100"
             value="64%"
@@ -327,12 +306,12 @@ describe("first-screen data card SSR across desktop & mobile", () => {
           />
         ));
         expect(html).toContain('data-slot="progress-breakdown-card"');
-        expect(html).toContain(`data-layout="${size}"`);
+        expect(html).toContain(`data-size="${size}"`);
         expect(html).toContain("st-breakdown-track");
         expect(html).toContain('role="img"');
         expect(html).toContain('aria-label="Distribution 64 22 14"');
 
-        if (size === "1x2") {
+        if (size === "wide") {
           expect(html).toContain('data-surface="plain"');
           expect(html).not.toContain("st-surface ");
           expect(html).toContain("64/100");
@@ -354,7 +333,7 @@ describe("first-screen data card SSR across desktop & mobile", () => {
 
       const fourSubjectsHtml = renderInProvider(platform, () => (
         <ProgressBreakdownCard
-          layout="2x2"
+          size="large"
           title="Mastery"
           value="65%"
           items={[
@@ -373,12 +352,12 @@ describe("first-screen data card SSR across desktop & mobile", () => {
   it.each(["desktop", "mobile"] as const)(
     "renders MetricCard supported sizes on %s",
     (platform) => {
-      expect(METRIC_LAYOUTS).toEqual(["1x1", "1x2"]);
-      for (const size of METRIC_LAYOUTS) {
+      expect(METRIC_SIZES).toEqual(["compact", "wide"]);
+      for (const size of METRIC_SIZES) {
         const html = renderInProvider(platform, () => (
           <MetricCard
-            layout={size}
-            surface={size === "1x1" ? "plain" : "card"}
+            size={size}
+            surface={size === "compact" ? "plain" : "card"}
             tone="destructive"
             title="Exam countdown"
             value={42}
@@ -392,13 +371,13 @@ describe("first-screen data card SSR across desktop & mobile", () => {
           />
         ));
         expect(html).toContain('data-slot="metric-card"');
-        expect(html).toContain(`data-layout="${size}"`);
+        expect(html).toContain(`data-size="${size}"`);
         expect(html).toContain('data-tone="destructive"');
         expect(html).toContain("Exam countdown");
         expect(html).toContain("42");
         expect(html).toContain("days");
 
-        if (size === "1x1") {
+        if (size === "compact") {
           expect(html).toContain('data-surface="plain"');
           expect(html).not.toContain("6 weeks");
           expect(html).not.toContain("2026-12-20");
@@ -412,7 +391,7 @@ describe("first-screen data card SSR across desktop & mobile", () => {
 
       const withSlotsHtml = renderInProvider(platform, () => (
         <MetricCard
-          layout="1x2"
+          size="wide"
           title="Weekly accuracy"
           value="86.4%"
           details={[{ label: "Streak", value: "12 days" }]}
@@ -463,84 +442,6 @@ describe("first-screen data card SSR across desktop & mobile", () => {
   );
 
   it.each(["desktop", "mobile"] as const)(
-    "renders QuickSearchCard compact form with grouped or flat chips on %s",
-    (platform) => {
-      const html = renderInProvider(platform, () => (
-        <QuickSearchCard
-          title="Quick search"
-          value="integral"
-          placeholder="Search topics..."
-          submitLabel="Find"
-          groups={[
-            {
-              id: "hot",
-              label: "Popular",
-              items: ["Limits", { value: "eigen", label: "Eigen" }],
-            },
-          ]}
-        />
-      ));
-      expect(html).toContain('data-slot="quick-search-card"');
-      expect(html).toContain("Quick search");
-      expect(html).toContain('value="integral"');
-      expect(html).toContain("Limits");
-      expect(html).toContain("Eigen");
-      expect(html).toContain("Find");
-      expect(html).not.toContain("Popular");
-
-      const flatHtml = renderInProvider(platform, () => (
-        <QuickSearchCard
-          surface="plain"
-          defaultValue="series"
-          suggestions={["Taylor", "Fourier"]}
-          submitLabel={null}
-        />
-      ));
-      expect(flatHtml).toContain('data-surface="plain"');
-      expect(flatHtml).toContain("Taylor");
-      expect(flatHtml).toContain("Fourier");
-    },
-  );
-
-  it.each(["desktop", "mobile"] as const)(
-    "renders CalloutCard interactive, link, and static modes on %s",
-    (platform) => {
-      const buttonHtml = renderInProvider(platform, () => (
-        <CalloutCard
-          tone="orange"
-          title="Sign in"
-          description="Sync across devices"
-          actionLabel="Continue"
-          ariaHasPopup="dialog"
-          onClick={() => {}}
-        />
-      ));
-      expect(buttonHtml).toContain("<button");
-      expect(buttonHtml).toContain("st-callout-card");
-      expect(buttonHtml).toContain('data-interactive="true"');
-      expect(buttonHtml).toContain('aria-haspopup="dialog"');
-      expect(buttonHtml).not.toContain('aria-label="Sign in"');
-      expect(buttonHtml).toContain("Sync across devices");
-
-      const linkHtml = renderInProvider(platform, () => (
-        <CalloutCard href="#docs" ariaHasPopup={false} title="Read guide" actionLabel="Open" />
-      ));
-      expect(linkHtml).toContain("<a ");
-      expect(linkHtml).not.toContain("<button");
-      expect(linkHtml).toContain('data-slot="callout-card"');
-      expect(linkHtml).toContain('href="#docs"');
-
-      const staticHtml = renderInProvider(platform, () => (
-        <CalloutCard surface="plain" title="No pending items" description="Enjoy your break" />
-      ));
-      expect(staticHtml).toContain("<section");
-      expect(staticHtml).toContain('data-slot="callout-card"');
-      expect(staticHtml).toContain('data-surface="plain"');
-      expect(staticHtml).not.toContain('data-interactive="true"');
-    },
-  );
-
-  it.each(["desktop", "mobile"] as const)(
     "renders ActivityHeatmapCard, TrendCard, QuickNoteCard, and ChecklistCard on %s",
     (platform) => {
       const heatmapHtml = renderInProvider(platform, () => (
@@ -560,7 +461,7 @@ describe("first-screen data card SSR across desktop & mobile", () => {
         />
       ));
       expect(heatmapHtml).toContain('data-slot="activity-heatmap-card"');
-      expect(heatmapHtml).toContain('data-layout="1x2"');
+      expect(heatmapHtml).toContain('data-size="wide"');
       expect(heatmapHtml).toContain("grid-template-rows:repeat(7, 12px)");
       expect(heatmapHtml).toContain("grid-template-columns:repeat(1, 12px)");
       expect(heatmapHtml).toContain('role="grid"');
@@ -589,11 +490,11 @@ describe("first-screen data card SSR across desktop & mobile", () => {
       expect(heatmapHtml).toContain("14d streak");
       expect(heatmapHtml).toContain("st-heatmap-legend-dot");
 
-      for (const size of TREND_LAYOUTS) {
+      for (const size of TREND_SIZES) {
         for (const kind of ["line", "bar"] as const) {
           const trendHtml = renderInProvider(platform, () => (
             <TrendCard
-              layout={size}
+              size={size}
               kind={kind}
               title="Daily practice"
               value={38}
@@ -610,7 +511,7 @@ describe("first-screen data card SSR across desktop & mobile", () => {
           expect(trendHtml).toContain('data-slot="trend-card"');
           expect(trendHtml).toContain('data-slot="trend-chart-viewport"');
           expect(trendHtml).toContain('aria-live="polite"');
-          expect(trendHtml).toContain(`data-layout="${size}"`);
+          expect(trendHtml).toContain(`data-size="${size}"`);
           expect(trendHtml).toContain(`data-kind="${kind}"`);
           expect(trendHtml).toContain('role="img"');
           expect(trendHtml).not.toContain('preserveAspectRatio="none"');
@@ -660,7 +561,7 @@ describe("first-screen data card SSR across desktop & mobile", () => {
 
       const settingsHtml = renderInProvider(platform, () => (
         <MetricCard
-          layout="1x1"
+          size="compact"
           title="Countdown"
           value={42}
           onCardClick={() => {}}
@@ -702,7 +603,7 @@ describe("first-screen data card SSR across desktop & mobile", () => {
     },
   );
 
-  it("honors explicit columns={1} on ActionListCard and forwards native aria attributes on CalloutCard", () => {
+  it("honors explicit columns={1} and responsive size layouts on ActionListCard", () => {
     const html = renderInProvider("desktop", () => (
       <ActionListCard
         title="Single Column"
@@ -727,59 +628,32 @@ describe("first-screen data card SSR across desktop & mobile", () => {
     ));
     expect(defaultAutoHtml).toContain("grid-cols-2");
 
-    for (const singleColLayout of ["2x1", "3x1", "4x1", "5x1"] as const) {
-      const tallHtml = renderInProvider("desktop", () => (
-        <ActionListCard
-          title="Tall Single Column"
-          layout={singleColLayout}
-          items={[
-            { id: "a", title: "First" },
-            { id: "b", title: "Second" },
-          ]}
-        />
-      ));
-      expect(tallHtml).toContain(`data-layout="${singleColLayout}"`);
-      expect(tallHtml).toContain("flex flex-col gap-1.5");
-      expect(tallHtml).not.toContain("grid-cols-2");
-    }
-
-    for (const wideLayout of ["2x2", "3x2", "4x2"] as const) {
-      const wideHtml = renderInProvider("desktop", () => (
-        <ActionListCard
-          title="Wide Grid"
-          layout={wideLayout}
-          items={[
-            { id: "a", title: "First" },
-            { id: "b", title: "Second" },
-          ]}
-        />
-      ));
-      expect(wideHtml).toContain(`data-layout="${wideLayout}"`);
-      expect(wideHtml).toContain("@[440px]/st-card:grid-cols-2");
-    }
-
-    const linkCalloutHtml = renderInProvider("desktop", () => (
-      <CalloutCard
-        title="Link Callout"
-        href="https://example.com"
-        aria-label="Open menu link"
-        aria-haspopup="menu"
+    const tallHtml = renderInProvider("desktop", () => (
+      <ActionListCard
+        title="Tall Single Column"
+        size="tall"
+        items={[
+          { id: "a", title: "First" },
+          { id: "b", title: "Second" },
+        ]}
       />
     ));
-    expect(linkCalloutHtml).toContain('aria-label="Open menu link"');
-    expect(linkCalloutHtml).toContain("@container/st-card");
-    expect(linkCalloutHtml).toContain('aria-haspopup="menu"');
+    expect(tallHtml).toContain('data-size="tall"');
+    expect(tallHtml).toContain("flex flex-col gap-1.5");
+    expect(tallHtml).not.toContain("grid-cols-2");
 
-    const btnCalloutHtml = renderInProvider("desktop", () => (
-      <CalloutCard
-        title="Button Callout"
-        onClick={() => {}}
-        aria-label="Open menu button"
-        aria-haspopup="dialog"
+    const largeHtml = renderInProvider("desktop", () => (
+      <ActionListCard
+        title="Large Grid"
+        size="large"
+        items={[
+          { id: "a", title: "First" },
+          { id: "b", title: "Second" },
+        ]}
       />
     ));
-    expect(btnCalloutHtml).toContain('aria-label="Open menu button"');
-    expect(btnCalloutHtml).toContain('aria-haspopup="dialog"');
+    expect(largeHtml).toContain('data-size="large"');
+    expect(largeHtml).toContain("@[440px]/st-card:grid-cols-2");
   });
 });
 
@@ -791,12 +665,8 @@ describe("Bento grid math, editor controller, and BentoWidgetDock SSR", () => {
       label: "Stats",
       category: "overview",
       description: "Mastery breakdown",
-      defaultW: 2,
-      defaultH: 2,
-      minW: 1,
-      minH: 1,
-      maxW: 4,
-      maxH: 3,
+      defaultSize: "large",
+      sizes: ["wide", "tall", "large"],
       defaultConfig: { showPercent: true },
     },
     timer: {
@@ -804,12 +674,7 @@ describe("Bento grid math, editor controller, and BentoWidgetDock SSR", () => {
       label: "Focus Timer",
       category: "tools",
       description: "Pomodoro block",
-      defaultW: 1,
-      defaultH: 1,
-      minW: 1,
-      minH: 1,
-      maxW: 2,
-      maxH: 2,
+      defaultSize: "compact",
     },
     notes: {
       id: "notes",
@@ -817,12 +682,8 @@ describe("Bento grid math, editor controller, and BentoWidgetDock SSR", () => {
       category: "tools",
       description: "Pinned memo",
       allowMultiple: true,
-      defaultW: 2,
-      defaultH: 1,
-      minW: 1,
-      minH: 1,
-      maxW: 3,
-      maxH: 2,
+      defaultSize: "wide",
+      sizes: ["compact", "wide", "tall", "large"],
     },
   };
   const config: BentoGridConfig<WidgetId> = {
@@ -832,46 +693,74 @@ describe("Bento grid math, editor controller, and BentoWidgetDock SSR", () => {
     widgets,
   };
 
-  it("validates bounds, clamps resize, swaps on single collision, adds to first slot, reorders, and nudges", () => {
+  it("validates bounds, resolves preset switches, swaps on single collision, adds with fallback, reorders, and nudges", () => {
     const base: BentoGridItem<WidgetId>[] = [
-      { instanceId: "stats", widgetId: "stats", col: 0, row: 0, colSpan: 2, rowSpan: 2 },
-      { instanceId: "timer", widgetId: "timer", col: 2, row: 0, colSpan: 1, rowSpan: 1 },
+      { instanceId: "stats", widgetId: "stats", col: 0, row: 0, size: "large" },
+      { instanceId: "timer", widgetId: "timer", col: 2, row: 0, size: "compact" },
     ];
+
+    expect(resolveBentoWidgetSizes({ defaultSize: "wide", sizes: ["compact", "compact"] })).toEqual(
+      ["wide", "compact"],
+    );
 
     expect(
       clampBentoGridItem(
-        { instanceId: "x", widgetId: "stats", col: 9, row: 9, colSpan: 2, rowSpan: 2 },
+        { instanceId: "x", widgetId: "stats", col: 9, row: 9, size: "large" },
         config,
       ),
     ).toMatchObject({
       col: 2,
       row: 6,
+      size: "large",
       config: { showPercent: true },
     });
 
     expect(
       canPlaceBentoRect(
         base,
-        { instanceId: "n", widgetId: "notes", col: 3, row: 0, colSpan: 1, rowSpan: 1 },
+        { instanceId: "n", widgetId: "notes", col: 3, row: 0, size: "compact" },
         config,
       ),
     ).toBe(true);
     expect(
       canPlaceBentoRect(
         base,
-        { instanceId: "n", widgetId: "notes", col: 0, row: 0, colSpan: 1, rowSpan: 1 },
+        { instanceId: "n", widgetId: "notes", col: 0, row: 0, size: "compact" },
         config,
       ),
     ).toBe(false);
 
-    expect(clampBentoResizeToFreeSpace(base, base[1], 2, 2, config)).toEqual({
-      colSpan: 2,
-      rowSpan: 2,
+    // Preset size changes: free switch, edge inward shift, blocked, disallowed, and no-op
+    const shrunk = resolveBentoItemSizeChange(base, "stats", "wide", config);
+    expect(shrunk?.find((i) => i.instanceId === "stats")).toMatchObject({
+      col: 0,
+      row: 0,
+      size: "wide",
     });
+    expect(resolveBentoItemSizeChange(base, "stats", "compact", config)).toBeNull();
+    expect(resolveBentoItemSizeChange(base, "stats", "large", config)).toBeNull();
+    expect(resolveBentoItemSizeChange(base, "timer", "wide", config)).toBeNull();
 
-    expect(
-      resolveBentoGridPlacement(base, { ...base[0], colSpan: 3 }, config, "resize"),
-    ).toBeNull();
+    const edgeItems: BentoGridItem<WidgetId>[] = [
+      { instanceId: "notes-1", widgetId: "notes", col: 3, row: 0, size: "compact" },
+      { instanceId: "stats", widgetId: "stats", col: 0, row: 0, size: "large" },
+    ];
+    const shifted = resolveBentoItemSizeChange(edgeItems, "notes-1", "wide", config);
+    expect(shifted?.find((i) => i.instanceId === "notes-1")).toMatchObject({
+      col: 2,
+      row: 0,
+      size: "wide",
+    });
+    expect(resolveBentoItemSizeChange(edgeItems, "notes-1", "large", config)).toMatchObject([
+      { instanceId: "notes-1", col: 2, row: 0, size: "large" },
+      { instanceId: "stats", col: 0, row: 0, size: "large" },
+    ]);
+
+    const blockedEdge: BentoGridItem<WidgetId>[] = [
+      { instanceId: "notes-1", widgetId: "notes", col: 3, row: 0, size: "compact" },
+      { instanceId: "timer", widgetId: "timer", col: 2, row: 0, size: "compact" },
+    ];
+    expect(resolveBentoItemSizeChange(blockedEdge, "notes-1", "wide", config)).toBeNull();
 
     const swapped = resolveBentoGridPlacement(base, { ...base[1], col: 0, row: 0 }, config, "move");
     expect(swapped).not.toBeNull();
@@ -891,8 +780,25 @@ describe("Bento grid math, editor controller, and BentoWidgetDock SSR", () => {
       widgetId: "notes",
       col: 2,
       row: 1,
-      colSpan: 2,
-      rowSpan: 1,
+      size: "wide",
+    });
+
+    // When default "wide" cannot fit in row 0..1, fallback picks smaller allowed preset "compact"
+    const narrowGapItems: BentoGridItem<WidgetId>[] = [
+      { instanceId: "stats", widgetId: "stats", col: 0, row: 0, size: "large" },
+      { instanceId: "timer", widgetId: "timer", col: 2, row: 0, size: "compact" },
+      { instanceId: "notes-a", widgetId: "notes", col: 2, row: 1, size: "wide" },
+    ];
+    const fallbackSlot = findFirstAvailableBentoSlot(narrowGapItems, "notes", "notes-b", {
+      ...config,
+      maxRows: 2,
+    });
+    expect(fallbackSlot).toEqual({
+      instanceId: "notes-b",
+      widgetId: "notes",
+      col: 3,
+      row: 0,
+      size: "compact",
     });
 
     const reordered = reorderBentoItem(base, "timer", -1, config);
@@ -918,6 +824,10 @@ describe("Bento grid math, editor controller, and BentoWidgetDock SSR", () => {
       expect(editor.addWidget("stats")).toBe(true);
       expect(editor.addWidget("timer")).toBe(true);
       expect(editor.addWidget("timer")).toBe(false);
+      expect(editor.canSetWidgetSize("stats", "tall")).toBe(true);
+      expect(editor.setWidgetSize("stats", "tall")).toBe(true);
+      expect(editor.items().find((item) => item.instanceId === "stats")?.size).toBe("tall");
+      expect(editor.setWidgetSize("stats", "compact")).toBe(false);
       expect(editor.nudgeWidget("timer", 1, 0)).toBe(false);
       expect(editor.nudgeWidget("timer", 0, 1)).toBe(true);
       expect(editor.items().find((item) => item.instanceId === "timer")?.row).toBe(1);
@@ -926,8 +836,10 @@ describe("Bento grid math, editor controller, and BentoWidgetDock SSR", () => {
       expect(editor.removeWidget("timer")).toBe(true);
       expect(editor.removeWidget("timer")).toBe(false);
       expect(() => editor.focusSelectedCard()).not.toThrow();
-      expect(commits).toBe(5);
-      expect(current).toMatchObject([{ widgetId: "stats", config: { showPercent: true } }]);
+      expect(commits).toBe(6);
+      expect(current).toMatchObject([
+        { widgetId: "stats", size: "tall", config: { showPercent: true } },
+      ]);
       return null;
     });
   });
@@ -935,9 +847,7 @@ describe("Bento grid math, editor controller, and BentoWidgetDock SSR", () => {
   it("shares the controlled layout, widget order and grid geometry with the canvas and dock", () => {
     const html = renderInProvider("desktop", () => {
       const editor = createBentoGridEditor<WidgetId>({
-        items: () => [
-          { instanceId: "stats", widgetId: "stats", col: 0, row: 0, colSpan: 2, rowSpan: 2 },
-        ],
+        items: () => [{ instanceId: "stats", widgetId: "stats", col: 0, row: 0, size: "large" }],
         onCommit() {},
         widgets,
         widgetIds: ["timer", "stats"],
@@ -973,7 +883,7 @@ describe("Bento grid math, editor controller, and BentoWidgetDock SSR", () => {
       { id: "tools", label: "Tools" },
     ];
     let current: BentoGridItem<WidgetId>[] = [
-      { instanceId: "stats", widgetId: "stats", col: 0, row: 0, colSpan: 2, rowSpan: 2 },
+      { instanceId: "stats", widgetId: "stats", col: 0, row: 0, size: "large" },
     ];
     const html = renderInProvider("desktop", () => {
       const editor = createBentoGridEditor<WidgetId>({
@@ -998,14 +908,17 @@ describe("Bento grid math, editor controller, and BentoWidgetDock SSR", () => {
     expect(html).toContain("<svg");
   });
 
-  it("renders BentoGridCanvas and BentoPlacedCard in view and edit modes", () => {
-    const current: BentoGridItem<WidgetId>[] = [
-      { instanceId: "stats", widgetId: "stats", col: 0, row: 0, colSpan: 2, rowSpan: 2 },
+  it("renders BentoGridCanvas and BentoPlacedCard in view and edit modes, hiding size selector on single-size widgets", () => {
+    const multiItems: BentoGridItem<WidgetId>[] = [
+      { instanceId: "stats", widgetId: "stats", col: 0, row: 0, size: "large" },
     ];
-    const renderCanvas = (startEdit: boolean) =>
+    const singleItems: BentoGridItem<WidgetId>[] = [
+      { instanceId: "timer", widgetId: "timer", col: 0, row: 0, size: "compact" },
+    ];
+    const renderCanvas = (items: BentoGridItem<WidgetId>[], startEdit: boolean) =>
       renderInProvider("desktop", () => {
         const editor = createBentoGridEditor<WidgetId>({
-          items: () => current,
+          items: () => items,
           onCommit: () => {},
           widgets,
           initialEditMode: startEdit,
@@ -1014,7 +927,7 @@ describe("Bento grid math, editor controller, and BentoWidgetDock SSR", () => {
           <BentoGridCanvas
             editor={editor}
             widgets={widgets}
-            originalItems={current}
+            originalItems={items}
             onRemove={() => {}}
             onNudge={() => true}
             onReorder={() => {}}
@@ -1023,21 +936,26 @@ describe("Bento grid math, editor controller, and BentoWidgetDock SSR", () => {
         );
       });
 
-    const viewHtml = renderCanvas(false);
+    const viewHtml = renderCanvas(multiItems, false);
     expect(viewHtml).toContain("st-bento-grid");
     expect(viewHtml).toContain("Widget:stats");
     expect(viewHtml).not.toContain("data-edit-remove");
 
-    const editHtml = renderCanvas(true);
-    expect(editHtml).toContain("data-edit-remove");
-    expect(editHtml).toContain("data-edit-resize");
+    const editMultiHtml = renderCanvas(multiItems, true);
+    expect(editMultiHtml).toContain("data-edit-remove");
+    expect(editMultiHtml).toContain("data-edit-size");
+    expect(editMultiHtml).not.toContain("data-edit-resize");
+
+    const editSingleHtml = renderCanvas(singleItems, true);
+    expect(editSingleHtml).toContain("data-edit-remove");
+    expect(editSingleHtml).not.toContain("data-edit-size");
   });
 
   it("indexes orderedDisplayedItems in orderedIndexById and keeps BentoPlacedCard compatible without originalItemsById", () => {
     const current: BentoGridItem<WidgetId>[] = [
-      { instanceId: "timer", widgetId: "timer", col: 2, row: 1, colSpan: 1, rowSpan: 1 },
-      { instanceId: "stats", widgetId: "stats", col: 0, row: 0, colSpan: 2, rowSpan: 2 },
-      { instanceId: "notes", widgetId: "notes", col: 2, row: 0, colSpan: 2, rowSpan: 1 },
+      { instanceId: "timer", widgetId: "timer", col: 2, row: 1, size: "compact" },
+      { instanceId: "stats", widgetId: "stats", col: 0, row: 0, size: "large" },
+      { instanceId: "notes", widgetId: "notes", col: 2, row: 0, size: "wide" },
     ];
     const html = renderInProvider("desktop", () => {
       const editor = createBentoGridEditor<WidgetId>({

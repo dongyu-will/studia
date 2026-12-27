@@ -46,35 +46,6 @@ test.describe("core interactive components", () => {
     tracker.assertNoErrors();
   });
 
-  test("RichInput supports keyboard autocomplete insertion, submit, and clear", async ({
-    page,
-  }) => {
-    const tracker = trackPageErrors(page);
-
-    await page.goto("/#/components/rich-input");
-    const section = page.locator('[data-example-id="rich-input"]');
-    const input = section.getByRole("combobox", { name: "Structured query input" });
-    await expect(input).toBeVisible();
-
-    await section.getByRole("button", { name: "Clear query" }).click();
-    await expect(input).toHaveValue("");
-
-    await input.click();
-    await input.pressSequentially("status:");
-
-    const listbox = page.getByRole("listbox");
-    await expect(listbox).toBeVisible();
-
-    await page.keyboard.press("ArrowDown");
-    await page.keyboard.press("Enter");
-    await expect(input).toHaveValue(/status:\S+/);
-
-    await page.keyboard.press("Enter");
-    await expect(section.getByRole("status").filter({ hasText: "Submitted:" })).toBeVisible();
-
-    tracker.assertNoErrors();
-  });
-
   test("Dialog inherits dark scope in portal and restores focus to trigger on Escape", async ({
     page,
   }) => {

@@ -14,7 +14,6 @@ import {
   HoverCardTrigger,
 } from "../src/components/HoverCard/HoverCard";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "../src/components/Menu/Menu";
-import { RichInput } from "../src/components/RichInput/RichInput";
 import {
   Select,
   SelectContent,
@@ -69,7 +68,7 @@ describe("portaled overlay scope propagation", () => {
     expect(el!.hasAttribute("data-optics"), `${label} data-optics`).toBe(true);
   }
 
-  it("omits scope attributes on all 7 overlays and derived CommandDialog when unscoped", () => {
+  it("omits scope attributes on all 6 overlays and derived CommandDialog when unscoped", () => {
     const t1 = createToaster({ duration: 5000 });
     const t2 = createToaster({ duration: 5000 });
 
@@ -101,14 +100,11 @@ describe("portaled overlay scope propagation", () => {
         </HoverCard>
         <ToastRegion toaster={t1} aria-label="Default Toasts" />
         <AppToastHost toaster={t2} ariaLabel="App Toasts" />
-        <RichInput fields={[{ key: "tag", label: "Tag" }]} openOnFocus defaultValue="t" />
       </>
     ));
 
     t1("Hello");
     t2("Hello");
-    flush();
-    document.querySelector<HTMLInputElement>(".st-rich-input-control")?.focus();
     flush();
     assertNoScopeAttrs(document.querySelector(".st-dialog-backdrop"), "DialogBackdrop");
     assertNoScopeAttrs(document.querySelector(".st-dialog-content"), "DialogContent");
@@ -117,10 +113,6 @@ describe("portaled overlay scope propagation", () => {
     assertNoScopeAttrs(document.querySelector(".st-hover-card-content"), "HoverCardContent");
     assertNoScopeAttrs(document.querySelector('[aria-label="Default Toasts"]'), "ToastRegion");
     assertNoScopeAttrs(document.querySelector('[aria-label="App Toasts"]'), "AppToastHost");
-    const richPopup = document.querySelector(".st-rich-input-content");
-    if (richPopup) {
-      assertNoScopeAttrs(richPopup, "RichInputContent");
-    }
 
     mountRaw(() => (
       <CommandDialog open onOpenChange={() => {}} title="Commands">
@@ -166,14 +158,11 @@ describe("portaled overlay scope propagation", () => {
         </HoverCard>
         <ToastRegion toaster={t1} aria-label="Scoped Default Toasts" />
         <AppToastHost toaster={t2} ariaLabel="Scoped App Toasts" />
-        <RichInput fields={[{ key: "tag", label: "Tag" }]} openOnFocus defaultValue="t" />
       </StudiaProvider>
     ));
 
     t1("Hello");
     t2("Hello");
-    flush();
-    document.querySelector<HTMLInputElement>(".st-rich-input-control")?.focus();
     flush();
     assertScopedAttrs(document.querySelector(".st-dialog-backdrop"), "DialogBackdrop");
     assertScopedAttrs(document.querySelector(".st-dialog-content"), "DialogContent");
@@ -185,9 +174,5 @@ describe("portaled overlay scope propagation", () => {
       "ToastRegion",
     );
     assertScopedAttrs(document.querySelector('[aria-label="Scoped App Toasts"]'), "AppToastHost");
-    const richPopup = document.querySelector(".st-rich-input-content");
-    if (richPopup) {
-      assertScopedAttrs(richPopup, "RichInputContent");
-    }
   });
 });

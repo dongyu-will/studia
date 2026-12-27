@@ -414,10 +414,10 @@ describe("standardized ARIA roles, names, and states across 13 shared primitives
   it("10. BentoGridCanvas assigns role=region on editable BentoPlacedCard alongside tabindex and aria-label", () => {
     type W = "a";
     const widgets: Record<W, BentoWidgetSpec<W>> = {
-      a: { id: "a", label: "Metric", defaultW: 1, defaultH: 1, minW: 1, maxW: 2, minH: 1, maxH: 2 },
+      a: { id: "a", label: "Metric", defaultSize: "compact", sizes: ["compact", "wide", "tall"] },
     };
     const [items, setItems] = createSignal([
-      { instanceId: "w-1", widgetId: "a" as const, col: 0, row: 0, colSpan: 1, rowSpan: 1 },
+      { instanceId: "w-1", widgetId: "a" as const, col: 0, row: 0, size: "compact" as const },
     ]);
     let editor!: ReturnType<typeof createBentoGridEditor<W>>;
 

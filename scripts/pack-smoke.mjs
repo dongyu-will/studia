@@ -62,6 +62,16 @@ try {
     }
   }
 
+  // Ensure the consumer-facing @ui-sdk/core patch is shipped inside the tarball.
+  const shippedPatchPath = join(packedStudiaDir, "patches/ui-sdk-core.patch");
+  if (!existsSync(shippedPatchPath)) {
+    throw new Error("Packed tarball is missing patches/ui-sdk-core.patch");
+  }
+  const shippedPatchText = readFileSync(shippedPatchPath, "utf8");
+  if (!shippedPatchText.includes("formatToParts") || !shippedPatchText.includes("wasMeasured")) {
+    throw new Error("Shipped patches/ui-sdk-core.patch is missing expected fixes");
+  }
+
   // 4. Link host dependencies from the workspace node_modules (excluding studia-ui)
   // so the smoke build stays fast, offline-friendly, and does not mutate lockfiles.
   const rootNodeModules = join(ROOT, "node_modules");
@@ -164,7 +174,16 @@ try {
       'import { Button } from "studia-ui";',
       'import { MetricCard } from "studia-ui/cards";',
       'import { Dialog } from "studia-ui/dialog";',
+      'import { HandwritingDocument } from "studia-ui/handwriting";',
+      "import {",
+      "  chooseDualRecognitionResult,",
+      "  extractInkFeatures,",
+      "  remapQueuedCursorTarget,",
+      "  splitPastedMathLines,",
+      '} from "studia-ui/handwriting/core";',
       'import { SearchIcon } from "studia-ui/icons";',
+      'import { KubaiIcon, createKubaiIcon } from "studia-ui/icons/kubai";',
+      'import { line, lineStill } from "studia-ui/icons/kubai/core";',
       'import { Input } from "studia-ui/input";',
       'import { Menu } from "studia-ui/menu";',
       'import { Meter } from "studia-ui/meter";',
@@ -179,7 +198,9 @@ try {
       'import { Popover } from "studia-ui/popover";',
       'import { StudiaProvider, useStudia } from "studia-ui/provider";',
       'import { Slider } from "studia-ui/slider";',
-      'import { QuestionCard } from "studia-ui/study";',
+      'import { AttemptBarcode, InlineTimerControl } from "studia-ui/study";',
+      'import { AppBootScreen, initAutoHideScrollbars, OverlayBoundary } from "studia-ui/shell";',
+      'import { ImageUploadPickerButton, ImageUploadTrigger } from "studia-ui/media";',
       'import { Switch } from "studia-ui/switch";',
       'import { TabBar } from "studia-ui/tab-bar";',
       'import { Toggle } from "studia-ui/toggle";',
@@ -207,7 +228,21 @@ try {
       "  Toggle,",
       "  Toolbar,",
       "  MetricCard,",
-      "  QuestionCard,",
+      "  HandwritingDocument,",
+      "  chooseDualRecognitionResult,",
+      "  extractInkFeatures,",
+      "  remapQueuedCursorTarget,",
+      "  splitPastedMathLines,",
+      "  AttemptBarcode,",
+      "  InlineTimerControl,",
+      "  KubaiIcon,",
+      "  createKubaiIcon,",
+      '  lineStill(line("smoke", { w: { "2": { o: [{ key: "line", k: "line", d: "M4 12H20" }], f: [{ key: "line", k: "line", d: "M4 12H20" }] } } }).line!, { size: 24 }),',
+      "  AppBootScreen,",
+      "  OverlayBoundary,",
+      "  initAutoHideScrollbars,",
+      "  ImageUploadTrigger,",
+      "  ImageUploadPickerButton,",
       "  liquidGlass,",
       "  computeLiquidGlassSample,",
       "  detectSvgBackdropSupport,",

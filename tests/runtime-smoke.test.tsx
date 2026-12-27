@@ -50,23 +50,25 @@ describe("runtime barrel entrypoint smoke tests", () => {
     expect(typeof StudiaCore.ToastRegion).toBe("function");
     expect(typeof StudiaCore.TooltipContent).toBe("function");
 
-    expect(typeof StudiaStudy.QuestionCard).toBe("function");
-    expect(typeof StudiaStudy.OptionList).toBe("function");
-    expect(typeof StudiaStudy.OptionItem).toBe("function");
-    expect(typeof StudiaStudy.ReviewBar).toBe("function");
-    expect(typeof StudiaStudy.resolveOptionStatus).toBe("function");
+    expect(typeof StudiaStudy.AttemptBarcode).toBe("function");
+    expect(typeof StudiaStudy.InlineTimerControl).toBe("function");
+    expect(typeof StudiaStudy.formatElapsedClock).toBe("function");
+    expect(typeof StudiaStudy.createOptionEliminateGesture).toBe("function");
+    expect(typeof StudiaStudy.createAdaptiveOptionColumns).toBe("function");
     expect(typeof StudiaStudy.getCachedOptionMinTwoColWidth).toBe("function");
     expect(typeof StudiaStudy.setCachedOptionMinTwoColWidth).toBe("function");
     expect(typeof StudiaStudy.clearOptionLayoutCache).toBe("function");
     expect(typeof StudiaStudy.estimateOptionTextWeight).toBe("function");
     expect(typeof StudiaStudy.estimateOptionFallbackMinTwoColPx).toBe("function");
+    expect(StudiaStudy).not.toHaveProperty("QuestionCard");
+    expect(StudiaStudy).not.toHaveProperty("OptionList");
+    expect(StudiaStudy).not.toHaveProperty("ReviewBar");
 
-    expect(Array.isArray(StudiaCards.CARD_GRID_SIZES)).toBe(true);
+    expect(Array.isArray(StudiaCards.CARD_SIZES)).toBe(true);
     expect(typeof StudiaCards.ProgressBreakdownCard).toBe("function");
     expect(typeof StudiaCards.MetricCard).toBe("function");
     expect(typeof StudiaCards.ActionListCard).toBe("function");
-    expect(typeof StudiaCards.QuickSearchCard).toBe("function");
-    expect(typeof StudiaCards.CalloutCard).toBe("function");
+    expect(StudiaCards).not.toHaveProperty("CalloutCard");
     expect(typeof StudiaCards.PomodoroCard).toBe("function");
     expect(typeof StudiaCards.PomodoroMiniRing).toBe("function");
     expect(typeof StudiaCards.PomodoroSidebarBar).toBe("function");
@@ -85,7 +87,6 @@ describe("runtime barrel entrypoint smoke tests", () => {
     expect(typeof StudiaCards.computeTrendGeometry).toBe("function");
     expect(typeof StudiaCards.computeChecklistStats).toBe("function");
     expect(typeof StudiaCards.sliceActionListItems).toBe("function");
-    expect(typeof StudiaCards.normalizeQuickSearchChip).toBe("function");
 
     expect(typeof StudiaOptics.evaluateOpticsSupport).toBe("function");
     expect(typeof StudiaOptics.computeLiquidGlassSample).toBe("function");
@@ -189,191 +190,6 @@ describe("runtime barrel entrypoint smoke tests", () => {
     expect(preservedIconOnlyHtml).toContain('data-testid="self-spin-icon"');
   });
 
-  it.each([false, true])("keeps mobile navigation when revealed is %s", (revealed) => {
-    const { StudiaProvider } = StudiaCore;
-    const { ReviewBar } = StudiaStudy;
-    const html = renderToString(() => (
-      <StudiaProvider platform="mobile">
-        <ReviewBar
-          revealed={revealed}
-          ratings={[{ value: "again", label: "Retry", hint: "10m" }]}
-          selectedRating="again"
-          revealLabel="Reveal"
-          prevLabel="Previous"
-          nextLabel="Next"
-          canPrev={false}
-          onPrev={() => {}}
-          onNext={() => {}}
-        />
-      </StudiaProvider>
-    ));
-    expect(html).toMatch(/aria-label="Previous"[^>]*disabled|disabled[^>]*aria-label="Previous"/);
-    expect(html).toContain('aria-label="Next"');
-    expect(html).toContain(revealed ? "Retry" : "Reveal");
-    expect(html).not.toContain(revealed ? "Reveal" : "Retry");
-    if (revealed) expect(html).toContain('aria-pressed="true"');
-  });
-
-  it("supports auto columns on OptionList and suggested, blind, and completed states on ReviewBar", () => {
-    const { StudiaProvider } = StudiaCore;
-    const { OptionItem, OptionList, ReviewBar } = StudiaStudy;
-
-    const optionAutoHtml = renderToString(() => (
-      <StudiaProvider platform="desktop">
-        <OptionList columns="auto" value={["a"]}>
-          <OptionItem value="a" label="A">
-            Short A
-          </OptionItem>
-          <OptionItem value="b" label="B">
-            Short B
-          </OptionItem>
-        </OptionList>
-      </StudiaProvider>
-    ));
-    expect(optionAutoHtml).toContain('data-columns-mode="auto"');
-    expect(optionAutoHtml).toContain('data-columns="1"');
-    expect(optionAutoHtml).toContain('role="radiogroup"');
-    expect(optionAutoHtml).toContain('role="radio"');
-    expect(optionAutoHtml).toContain('data-slot="radio-group"');
-    expect(optionAutoHtml).toContain('data-slot="radio"');
-
-    const excludedHtml = renderToString(() => (
-      <StudiaProvider platform="mobile">
-        <OptionList compact eliminable defaultEliminatedValues={["b"]}>
-          <OptionItem
-            value="b"
-            label="B"
-            marker={<strong>II</strong>}
-            statusLabels={{ eliminated: "Excluded" }}
-          >
-            Second choice
-          </OptionItem>
-        </OptionList>
-      </StudiaProvider>
-    ));
-    expect(excludedHtml).toContain("data-eliminated");
-    expect(excludedHtml).toContain("Excluded");
-    expect(excludedHtml).toContain("<strong>II</strong>");
-
-    const compactRevealedHtml = renderToString(() => (
-      <StudiaProvider platform="desktop">
-        <OptionList compact mode="multiple" revealed value={["a", "b"]} correctValues={["a", "c"]}>
-          <OptionItem value="a" label="A">
-            Correct choice
-          </OptionItem>
-          <OptionItem value="b" label="B">
-            Incorrect choice
-          </OptionItem>
-          <OptionItem value="c" label="C">
-            Missed choice
-          </OptionItem>
-          <OptionItem value="d" label="D" marker={<strong>IV</strong>} status="correct">
-            Custom marker correct
-          </OptionItem>
-          <OptionItem value="e" label="E" marker={<strong>V</strong>} status="incorrect">
-            Custom marker incorrect
-          </OptionItem>
-        </OptionList>
-      </StudiaProvider>
-    ));
-    expect(compactRevealedHtml).toContain("st-option-status-text");
-    expect(compactRevealedHtml.match(/data-status-icon="check"/g)).toHaveLength(3);
-    expect(compactRevealedHtml.match(/data-status-icon="cross"/g)).toHaveLength(2);
-    expect(compactRevealedHtml).toContain(
-      '<span aria-hidden="true" class="st-option-marker">A</span>',
-    );
-    expect(compactRevealedHtml).toContain(
-      '<span aria-hidden="true" class="st-option-marker">B</span>',
-    );
-    expect(compactRevealedHtml).toContain(
-      '<span aria-hidden="true" class="st-option-marker">C</span>',
-    );
-    expect(compactRevealedHtml).toContain("<strong>IV</strong>");
-    expect(compactRevealedHtml).toContain("<strong>V</strong>");
-    expect(compactRevealedHtml.match(/class="st-option-status-icon"/g)).toHaveLength(5);
-
-    const optionMultiHtml = renderToString(() => (
-      <StudiaProvider platform="desktop">
-        <OptionList mode="multiple" value={["a", "b"]}>
-          <OptionItem value="a" label="A">
-            Option A
-          </OptionItem>
-          <OptionItem value="b" label="B">
-            Option B
-          </OptionItem>
-        </OptionList>
-      </StudiaProvider>
-    ));
-    expect(optionMultiHtml).toContain('role="group"');
-    expect(optionMultiHtml).toContain('role="checkbox"');
-    expect(optionMultiHtml).toContain('data-slot="checkbox-group"');
-    expect(optionMultiHtml).toContain('data-slot="checkbox"');
-
-    const _optionClickCheck: Parameters<typeof OptionItem>[0]["onClick"] = (_event, details) => {
-      void details.source;
-    };
-    void _optionClickCheck;
-
-    const standaloneItemHtml = renderToString(() => (
-      <StudiaProvider platform="desktop">
-        <OptionItem value="solo" label="A">
-          Standalone
-        </OptionItem>
-      </StudiaProvider>
-    ));
-    expect(standaloneItemHtml).toContain('data-option-value="solo"');
-    expect(standaloneItemHtml).toContain('role="radio"');
-    expect(standaloneItemHtml).toContain("Standalone");
-
-    const suggestedBlindHtml = renderToString(() => (
-      <StudiaProvider platform="desktop">
-        <ReviewBar
-          revealed
-          blind
-          selectedRating="again"
-          suggestedRating="mastered"
-          ratings={[
-            { value: "again", label: "Again" },
-            { value: "mastered", label: "Mastered" },
-          ]}
-        />
-      </StudiaProvider>
-    ));
-    expect(suggestedBlindHtml).not.toContain('data-selected="true"');
-    expect(suggestedBlindHtml).toContain('data-suggested="true"');
-
-    const completedDesktopHtml = renderToString(() => (
-      <StudiaProvider platform="desktop">
-        <ReviewBar
-          revealed
-          completed
-          completedLabel="All done"
-          completedActionLabel="Restart"
-          ratings={[{ value: "again", label: "Again" }]}
-        />
-      </StudiaProvider>
-    ));
-    expect(completedDesktopHtml).toContain('data-completed="true"');
-    expect(completedDesktopHtml).toContain("st-review-completed");
-    expect(completedDesktopHtml).toContain("All done");
-    expect(completedDesktopHtml).toContain("Restart");
-
-    const completedMobileHtml = renderToString(() => (
-      <StudiaProvider platform="mobile">
-        <ReviewBar
-          revealed
-          completed
-          completedLabel="All done"
-          completedActionLabel="Finish"
-          ratings={[{ value: "again", label: "Again" }]}
-        />
-      </StudiaProvider>
-    ));
-    expect(completedMobileHtml).toContain("st-review-mobile-completed");
-    expect(completedMobileHtml).toContain("All done");
-    expect(completedMobileHtml).toContain("Finish");
-  });
-
   it("only sizes bottom sheets using the expandable preset and leaves host themes alone", () => {
     const { Sheet, SheetContent } = StudiaCore;
     const render = (side: "bottom" | "right", points?: number[]) =>
@@ -402,12 +218,12 @@ describe("runtime barrel entrypoint smoke tests", () => {
       'data-material="glass"',
     );
     expect(StudiaCore).not.toHaveProperty("QuestionCard");
+    expect(StudiaCore).not.toHaveProperty("RichInput");
     expect(StudiaCore).not.toHaveProperty("AiIcon");
     expect(StudiaCore).not.toHaveProperty("HomeIcon");
     expect(StudiaCore).not.toHaveProperty("ProgressBreakdownCard");
     expect(StudiaCore).not.toHaveProperty("MetricCard");
     expect(StudiaCore).not.toHaveProperty("ActionListCard");
-    expect(StudiaCore).not.toHaveProperty("QuickSearchCard");
     expect(StudiaCore).not.toHaveProperty("CalloutCard");
     expect(StudiaCore).not.toHaveProperty("ScratchpadSurface");
     expect(StudiaCore).not.toHaveProperty("TransferBoard");
@@ -436,7 +252,7 @@ describe("runtime barrel entrypoint smoke tests", () => {
       TooltipContent,
       useStudia,
     } = StudiaCore;
-    const { OptionItem, OptionList, QuestionCard, QuestionCardStem } = StudiaStudy;
+    const { AttemptBarcode, InlineTimerControl } = StudiaStudy;
 
     let fallbackScope: StudiaProviderEntry.StudiaScopeAttrs | undefined;
 
@@ -490,14 +306,10 @@ describe("runtime barrel entrypoint smoke tests", () => {
         <Tooltip open>
           <TooltipContent data-testid="tooltip-content">Tip</TooltipContent>
         </Tooltip>
-        <QuestionCard>
-          <QuestionCardStem>Which option is correct?</QuestionCardStem>
-          <OptionList>
-            <OptionItem value="a" label="A">
-              Choice A
-            </OptionItem>
-          </OptionList>
-        </QuestionCard>
+        <InlineTimerControl elapsedSec={42} paused onTogglePause={() => {}} onReset={() => {}} />
+        <AttemptBarcode
+          entries={[{ id: "1", dateKey: "2026-12-14", tone: "success", durationSec: 45 }]}
+        />
       </StudiaProvider>
     ));
 
@@ -525,7 +337,8 @@ describe("runtime barrel entrypoint smoke tests", () => {
     expect(sheetTag).not.toContain('data-platform="desktop"');
 
     expect(html).toContain("Submit");
-    expect(html).toContain("Which option is correct?");
+    expect(html).toContain("00:42");
+    expect(html).toContain("data-attempt-barcode");
   });
 });
 

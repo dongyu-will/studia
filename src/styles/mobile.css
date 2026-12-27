@@ -407,6 +407,7 @@
     )[data-side="bottom"] {
     top: calc(1rem + env(safe-area-inset-top, 0px));
     bottom: auto;
+    margin-top: 0;
   }
 
   /* Edge-swipe push drawer shell */

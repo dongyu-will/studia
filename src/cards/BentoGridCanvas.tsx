@@ -7,10 +7,10 @@ import {
   createStepAnnouncer,
   handleDirectionalKeyStep,
   StepLiveRegion,
-  StepPairControl,
 } from "../components/StepControls";
 import { HintTooltip } from "../components/Tooltip/Tooltip";
 import type { BentoGridItem, BentoWidgetSpec } from "./bentoGridMath";
+import { formatCardSizeSpan, getCardSizeSpan, type CardSize } from "./cardGridSize";
 import type { BentoGridEditorController } from "./createBentoGridEditor";
 
 export interface BentoWidgetBoxSize {
@@ -18,19 +18,20 @@ export interface BentoWidgetBoxSize {
   h: number;
 }
 
+const DEFAULT_SIZE_NAMES: Readonly<Record<CardSize, string>> = {
+  compact: "小卡 (1×1)",
+  wide: "宽卡 (2×1)",
+  tall: "竖卡 (1×2)",
+  large: "大卡 (2×2)",
+};
+
 export interface BentoGridCanvasLabels {
   editHint?: (label: string) => string;
   removeLabel?: (label: string) => string;
   configureLabel?: (label: string) => string;
-  moveLeftLabel?: (label: string) => string;
-  moveRightLabel?: (label: string) => string;
-  moveUpLabel?: (label: string) => string;
-  moveDownLabel?: (label: string) => string;
-  decreaseWidthLabel?: (label: string) => string;
-  increaseWidthLabel?: (label: string) => string;
-  decreaseHeightLabel?: (label: string) => string;
-  increaseHeightLabel?: (label: string) => string;
-  resizeTooltip?: string;
+  sizeGroupLabel?: (label: string) => string;
+  sizeOptionLabel?: (label: string, size: CardSize) => string;
+  sizeNames?: Partial<Record<CardSize, string>>;
 }
 
 function DefaultCloseIcon() {
@@ -69,6 +70,29 @@ function DefaultSettingsIcon() {
   );
 }
 
+function SizePresetGlyph(props: { size: CardSize }) {
+  const isFilled = (col: number, row: number) => {
+    const span = getCardSizeSpan(props.size);
+    return col < span.colSpan && row < span.rowSpan;
+  };
+
+  return (
+    <svg aria-hidden="true" viewBox="0 0 12 12" class="size-3 shrink-0" fill="currentColor">
+      <rect x="1" y="1" width="4.25" height="4.25" rx="1" opacity={isFilled(0, 0) ? 1 : 0.28} />
+      <rect x="6.75" y="1" width="4.25" height="4.25" rx="1" opacity={isFilled(1, 0) ? 1 : 0.28} />
+      <rect x="1" y="6.75" width="4.25" height="4.25" rx="1" opacity={isFilled(0, 1) ? 1 : 0.28} />
+      <rect
+        x="6.75"
+        y="6.75"
+        width="4.25"
+        height="4.25"
+        rx="1"
+        opacity={isFilled(1, 1) ? 1 : 0.28}
+      />
+    </svg>
+  );
+}
+
 export interface BentoPlacedCardProps<TWidgetId extends string = string> {
   item: BentoGridItem<TWidgetId>;
   label: string;
@@ -78,7 +102,7 @@ export interface BentoPlacedCardProps<TWidgetId extends string = string> {
   onRemove: (instanceId: string) => void;
   onNudge?: (instanceId: string, dx: number, dy: number) => boolean;
   onReorder?: (instanceId: string, dir: -1 | 1) => void;
-  onResize?: (instanceId: string, dw: number, dh: number) => boolean;
+  onSizeChange?: (instanceId: string, size: CardSize) => boolean;
   onAnnounce?: (message: string) => void;
   renderWidget: (
     item: BentoGridItem<TWidgetId>,
@@ -89,7 +113,7 @@ export interface BentoPlacedCardProps<TWidgetId extends string = string> {
   labels?: BentoGridCanvasLabels;
 }
 
-/** Single placed widget card inside `BentoGridCanvas` with drag, resize, settings popover, and keyboard controls. */
+/** Single placed widget card inside `BentoGridCanvas` with drag move, discrete preset switching, settings popover, and keyboard controls. */
 export function BentoPlacedCard<TWidgetId extends string = string>(
   props: BentoPlacedCardProps<TWidgetId>,
 ) {
@@ -97,7 +121,7 @@ export function BentoPlacedCard<TWidgetId extends string = string>(
   let widgetBodyEl: HTMLDivElement | undefined;
   const [settingsOpen, setSettingsOpen] = createSignal(false);
   const [boxSize, setBoxSize] = createSignal<BentoWidgetBoxSize | undefined>(undefined);
-  // Keep the renderer mounted when a save replaces the item or a resize changes its dimensions.
+  // Keep the renderer mounted when a save replaces the item or a size preset changes its dimensions.
   const content = createProjection(() => ({ item: props.item, size: boxSize() }), null, {
     key: "instanceId",
   });
@@ -163,20 +187,22 @@ export function BentoPlacedCard<TWidgetId extends string = string>(
     };
   });
 
+  const itemSpan = createMemo(() => getCardSizeSpan(props.item.size));
+  const supportedSizes = createMemo(() => props.editor.getWidgetSizes(props.item.widgetId));
+  const hasMultipleSizes = () => supportedSizes().length > 1;
+
   const isSelected = () =>
     props.editor.editMode() && props.editor.selectedInstanceId() === props.item.instanceId;
+  const isCompactEdit = () => props.editor.editMode() && (boxSize()?.w ?? Infinity) < 150;
+  const compactPillAlignClass = () =>
+    props.item.col === 0
+      ? "left-0"
+      : props.item.col + itemSpan().colSpan >= props.editor.cols
+        ? "right-0"
+        : "left-1/2 -translate-x-1/2";
   const isInteracting = () => Boolean(props.editor.activeInteraction());
   const isDraggingThis = () =>
     props.editor.activeInteraction()?.instanceId === props.item.instanceId;
-
-  const orderIdx = createMemo(
-    () => props.editor.orderedIndexById().get(props.item.instanceId) ?? -1,
-  );
-  const isFirstInOrder = () => orderIdx() <= 0;
-  const isLastInOrder = () => {
-    const idx = orderIdx();
-    return idx < 0 || idx >= props.editor.orderedDisplayedItems().length - 1;
-  };
 
   const isPreviewMoved = () => {
     if (props.editor.previewItems() === null) return false;
@@ -187,59 +213,48 @@ export function BentoPlacedCard<TWidgetId extends string = string>(
       !orig ||
       orig.col !== props.item.col ||
       orig.row !== props.item.row ||
-      orig.colSpan !== props.item.colSpan ||
-      orig.rowSpan !== props.item.rowSpan
+      orig.size !== props.item.size
     );
   };
 
   const responsiveColSpanClass = () => {
-    const narrow = props.item.colSpan >= 2 ? "@[460px]:col-span-2" : "@[460px]:col-span-1";
-    const medium =
-      props.item.colSpan >= 3 || (props.item.colSpan === 2 && props.item.rowSpan === 1)
-        ? "@[660px]:col-span-2"
-        : "@[660px]:col-span-1";
+    const { colSpan, rowSpan } = itemSpan();
+    const narrow = colSpan === 2 ? "@[460px]:col-span-2" : "@[460px]:col-span-1";
+    const medium = colSpan === 2 && rowSpan === 1 ? "@[660px]:col-span-2" : "@[660px]:col-span-1";
     return `${narrow} ${medium}`;
   };
 
-  const responsiveRowHeightClass = () => {
-    if (props.item.rowSpan === 1) return "h-[144px]";
-    if (props.item.rowSpan === 2) return "h-[276px]";
-    if (props.item.rowSpan === 3) return "h-[396px]";
-    return "h-[516px]";
-  };
+  const responsiveRowHeightClass = () => (itemSpan().rowSpan === 1 ? "h-[144px]" : "h-[276px]");
 
+  const sizeName = (size: CardSize) => props.labels?.sizeNames?.[size] ?? DEFAULT_SIZE_NAMES[size];
   const removeText = () => props.labels?.removeLabel?.(props.label) ?? `移出 ${props.label}`;
   const configText = () => props.labels?.configureLabel?.(props.label) ?? `配置 ${props.label}`;
-  const moveLeftText = () => props.labels?.moveLeftLabel?.(props.label) ?? `左移 ${props.label}`;
-  const moveRightText = () => props.labels?.moveRightLabel?.(props.label) ?? `右移 ${props.label}`;
-  const moveUpText = () => props.labels?.moveUpLabel?.(props.label) ?? `上移 ${props.label}`;
-  const moveDownText = () => props.labels?.moveDownLabel?.(props.label) ?? `下移 ${props.label}`;
-  const decreaseWidthText = () =>
-    props.labels?.decreaseWidthLabel?.(props.label) ?? `减小 ${props.label} 宽度`;
-  const increaseWidthText = () =>
-    props.labels?.increaseWidthLabel?.(props.label) ?? `增加 ${props.label} 宽度`;
-  const decreaseHeightText = () =>
-    props.labels?.decreaseHeightLabel?.(props.label) ?? `减小 ${props.label} 高度`;
-  const increaseHeightText = () =>
-    props.labels?.increaseHeightLabel?.(props.label) ?? `增加 ${props.label} 高度`;
+  const sizeGroupText = () =>
+    props.labels?.sizeGroupLabel?.(props.label) ?? `切换 ${props.label} 尺寸`;
+  const sizeOptionText = (size: CardSize) =>
+    props.labels?.sizeOptionLabel?.(props.label, size) ?? `${props.label} ${sizeName(size)}`;
 
-  const canShrinkWidth = () => props.editor.canResizeWidget(props.item.instanceId, -1, 0);
-  const canGrowWidth = () => props.editor.canResizeWidget(props.item.instanceId, 1, 0);
-  const canShrinkHeight = () => props.editor.canResizeWidget(props.item.instanceId, 0, -1);
-  const canGrowHeight = () => props.editor.canResizeWidget(props.item.instanceId, 0, 1);
-
-  const performResize = (dw: number, dh: number): boolean => {
-    const resizeFn = props.onResize ?? props.editor.resizeWidget;
-    const resized = resizeFn(props.item.instanceId, dw, dh);
-    if (resized) {
-      const updated = props.editor
-        .displayedItems()
-        .find((x) => x.instanceId === props.item.instanceId);
-      const w = updated?.colSpan ?? props.item.colSpan + dw;
-      const h = updated?.rowSpan ?? props.item.rowSpan + dh;
-      props.onAnnounce?.(`${props.label} ${w}×${h}`);
+  const performSizeChange = (size: CardSize): boolean => {
+    const changeFn = props.onSizeChange ?? props.editor.setWidgetSize;
+    const changed = changeFn(props.item.instanceId, size);
+    if (changed) {
+      props.onAnnounce?.(`${props.label} ${sizeName(size)}`);
     }
-    return resized;
+    return changed;
+  };
+
+  const cycleSize = (dir: -1 | 1): boolean => {
+    const sizes = supportedSizes();
+    if (sizes.length <= 1) return false;
+    const currentIdx = Math.max(0, sizes.indexOf(props.item.size));
+    for (let offset = 1; offset < sizes.length; offset += 1) {
+      const nextIdx = (currentIdx + dir * offset + sizes.length) % sizes.length;
+      const candidate = sizes[nextIdx];
+      if (props.editor.canSetWidgetSize(props.item.instanceId, candidate)) {
+        return performSizeChange(candidate);
+      }
+    }
+    return false;
   };
 
   const performMove = (dx: number, dy: number): boolean => {
@@ -273,7 +288,7 @@ export function BentoPlacedCard<TWidgetId extends string = string>(
       aria-label={
         props.editor.editMode()
           ? (props.labels?.editHint?.(props.label) ??
-            `${props.label}，方向键移动，Shift+方向键调整大小，Delete 移出`)
+            `${props.label}，方向键移动，Shift+左右方向键切换尺寸，Delete 移出`)
           : undefined
       }
       onFocus={() => {
@@ -294,16 +309,12 @@ export function BentoPlacedCard<TWidgetId extends string = string>(
           props.onRemove(props.item.instanceId);
           return;
         }
-        if (
-          handleDirectionalKeyStep(e, {
-            shiftKey: true,
-            onStep: (dx, dy) => {
-              const resized = performResize(dx, dy);
-              if (resized) props.editor.focusSelectedCard();
-              return true;
-            },
-          })
-        ) {
+        if (e.shiftKey) {
+          if (hasMultipleSizes() && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
+            e.preventDefault();
+            const changed = cycleSize(e.key === "ArrowRight" ? 1 : -1);
+            if (changed) props.editor.focusSelectedCard();
+          }
           return;
         }
         if (!props.onNudge) return;
@@ -317,8 +328,8 @@ export function BentoPlacedCard<TWidgetId extends string = string>(
         });
       }}
       style={{
-        "--st-grid-row": `${props.item.row + 1} / span ${props.item.rowSpan}`,
-        "--st-grid-col": `${props.item.col + 1} / span ${props.item.colSpan}`,
+        "--st-grid-row": `${props.item.row + 1} / span ${itemSpan().rowSpan}`,
+        "--st-grid-col": `${props.item.col + 1} / span ${itemSpan().colSpan}`,
       }}
       class={[
         "st-bento-cell st-focus-ring group/card relative flex min-w-0 flex-col rounded-2xl transition-opacity",
@@ -364,7 +375,11 @@ export function BentoPlacedCard<TWidgetId extends string = string>(
           onPointerDown={(e: PointerEvent) => props.editor.startCardMove(e, props.item)}
           class={[
             "flex min-h-0 flex-1 flex-col",
-            props.item.colSpan >= 2 ? "p-4" : "p-3.5 @max-[238px]/widget:p-3",
+            props.editor.editMode() && !isCompactEdit()
+              ? "px-4 pt-8 pb-7"
+              : itemSpan().colSpan >= 2
+                ? "p-4"
+                : "p-3.5 @max-[238px]/widget:p-3",
             props.editor.editMode()
               ? [
                   "cursor-grab select-none active:cursor-grabbing [&>*]:pointer-events-none",
@@ -374,7 +389,7 @@ export function BentoPlacedCard<TWidgetId extends string = string>(
           ]}
         >
           <Show
-            when={!props.editor.editMode() || (boxSize()?.w ?? Infinity) >= 150}
+            when={!isCompactEdit()}
             fallback={
               <div class="flex h-full items-center justify-center text-center text-xs font-medium text-st-foreground">
                 {props.label}
@@ -403,9 +418,17 @@ export function BentoPlacedCard<TWidgetId extends string = string>(
               type="button"
               data-edit-remove=""
               aria-label={removeText()}
+              // Prevent mousedown focus so WebKit does not focus the ancestor tabindex="0" cell and shift the canvas before click completes.
+              onMouseDown={(e: MouseEvent) => {
+                e.preventDefault();
+                if (typeof tp.onMouseDown === "function") {
+                  (tp.onMouseDown as (event: MouseEvent) => void)(e);
+                }
+              }}
               onPointerDown={(e: PointerEvent) => e.stopPropagation()}
               class={[
-                "st-plain-button absolute! -top-1.5 -left-1.5 z-30 inline-flex! size-5.5 items-center! justify-center! rounded-full! border border-st-border-strong bg-st-surface-elevated! p-0! text-xs leading-none text-st-muted shadow-sm transition-[background-color,border-color,color,opacity] duration-150 ease-out hover:border-st-destructive-border! hover:bg-st-destructive-bg! hover:text-st-destructive-text! [@media(pointer:coarse)]:size-9",
+                "st-plain-button absolute! -top-1.5 -left-1.5 z-30 inline-flex! items-center! justify-center! rounded-full! border border-st-border-strong bg-st-surface-elevated! p-0! text-xs leading-none text-st-muted shadow-sm transition-[background-color,border-color,color,opacity] duration-150 ease-out hover:border-st-destructive-border! hover:bg-st-destructive-bg! hover:text-st-destructive-text!",
+                isCompactEdit() ? "size-6" : "size-5.5 [@media(pointer:coarse)]:size-9",
                 isInteracting()
                   ? "pointer-events-none opacity-0"
                   : "opacity-95 group-hover/card:opacity-100",
@@ -423,7 +446,7 @@ export function BentoPlacedCard<TWidgetId extends string = string>(
               onPointerDown={(e: PointerEvent) => e.stopPropagation()}
               class={[
                 "st-plain-button absolute! -top-1.5 -right-1.5 z-30 inline-flex! size-5.5 cursor-pointer items-center! justify-center! rounded-full! border border-st-border-strong bg-st-surface-elevated! p-0! text-st-muted shadow-sm transition-[background-color,border-color,color,opacity] hover:border-st-focus! hover:bg-st-accent-bg! hover:text-st-accent-text! [@media(pointer:coarse)]:size-9",
-                props.item.colSpan > 1
+                itemSpan().colSpan > 1
                   ? "@max-[720px]:right-16 [@media(pointer:coarse)]:@max-[720px]:right-22"
                   : "",
                 isInteracting()
@@ -444,111 +467,56 @@ export function BentoPlacedCard<TWidgetId extends string = string>(
           </Popover>
         </Show>
 
-        <Show when={props.onNudge || props.onReorder}>
+        <Show when={hasMultipleSizes() && (!isCompactEdit() || isSelected())}>
           <div
-            data-edit-move=""
+            data-edit-size=""
+            role="group"
+            aria-label={sizeGroupText()}
+            // Prevent mousedown focus so WebKit does not focus the ancestor tabindex="0" cell and shift the canvas before click completes.
+            onMouseDown={(e: MouseEvent) => e.preventDefault()}
             onPointerDown={(e: PointerEvent) => e.stopPropagation()}
             class={[
-              "absolute -top-2 z-30 flex items-center gap-1",
-              props.hasSettings && props.renderSettings ? "right-7" : "right-1.5",
-              isInteracting() ? "pointer-events-none opacity-0" : "opacity-100",
+              "absolute inline-flex items-center gap-0.5 rounded-full border border-st-border-strong bg-st-surface-elevated p-0.5 shadow-sm transition-opacity duration-150 ease-out",
+              isCompactEdit()
+                ? ["top-full z-40 mt-1.5", compactPillAlignClass()]
+                : "-right-1.5 -bottom-1.5 z-30",
+              isInteracting()
+                ? "pointer-events-none opacity-0"
+                : "opacity-95 group-hover/card:opacity-100",
             ]}
           >
-            <Show when={props.onNudge}>
-              <StepPairControl
-                ariaLabel={`${props.label} 水平移动`}
-                iconStyle="horizontal-arrows"
-                decreaseLabel={moveLeftText()}
-                increaseLabel={moveRightText()}
-                decreaseDisabled={props.item.col <= 0}
-                increaseDisabled={props.item.col + props.item.colSpan >= props.editor.cols}
-                onDecrease={() => {
-                  performMove(-1, 0);
-                }}
-                onIncrease={() => {
-                  performMove(1, 0);
-                }}
-              />
-            </Show>
-            <StepPairControl
-              ariaLabel={`${props.label} 垂直移动`}
-              iconStyle="vertical-arrows"
-              decreaseLabel={moveUpText()}
-              increaseLabel={moveDownText()}
-              decreaseDisabled={
-                !props.onNudge ? isFirstInOrder() : props.item.row <= 0 && isFirstInOrder()
-              }
-              increaseDisabled={!props.onNudge && isLastInOrder()}
-              onDecrease={() => {
-                performMove(0, -1);
+            <For each={supportedSizes()}>
+              {(preset) => {
+                const isActive = () => props.item.size === preset;
+                const canSwitch = () =>
+                  isActive() || props.editor.canSetWidgetSize(props.item.instanceId, preset);
+                return (
+                  <button
+                    type="button"
+                    data-size-option={preset}
+                    aria-pressed={isActive() ? "true" : "false"}
+                    aria-label={sizeOptionText(preset)}
+                    title={sizeName(preset)}
+                    disabled={!canSwitch()}
+                    onClick={(e: MouseEvent) => {
+                      e.stopPropagation();
+                      if (isActive()) return;
+                      performSizeChange(preset);
+                    }}
+                    class={[
+                      "inline-flex size-5.5 cursor-pointer items-center justify-center rounded-full border-0 p-0 transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-st-focus disabled:cursor-not-allowed disabled:opacity-35 [@media(pointer:coarse)]:size-8",
+                      isActive()
+                        ? "bg-st-accent-bg text-st-accent-text"
+                        : "bg-transparent text-st-muted [@media(hover:hover)]:hover:bg-st-surface-hover [@media(hover:hover)]:hover:text-st-foreground",
+                    ]}
+                  >
+                    <SizePresetGlyph size={preset} />
+                  </button>
+                );
               }}
-              onIncrease={() => {
-                performMove(0, 1);
-              }}
-            />
+            </For>
           </div>
         </Show>
-
-        <div
-          data-edit-resize=""
-          onPointerDown={(e: PointerEvent) => {
-            if (e.target instanceof Element && e.target.closest("button")) return;
-            props.editor.startCardResize(e, props.item);
-          }}
-          class={[
-            "absolute -right-1.5 -bottom-1.5 z-30 flex items-center gap-1 transition-opacity duration-150 ease-out",
-            isInteracting()
-              ? "pointer-events-none opacity-0"
-              : "opacity-95 group-hover/card:opacity-100",
-          ]}
-        >
-          <StepPairControl
-            ariaLabel={`${props.label} 调整宽度`}
-            iconStyle="plus-minus"
-            decreaseLabel={decreaseWidthText()}
-            increaseLabel={increaseWidthText()}
-            decreaseDisabled={!canShrinkWidth()}
-            increaseDisabled={!canGrowWidth()}
-            onDecrease={() => {
-              performResize(-1, 0);
-            }}
-            onIncrease={() => {
-              performResize(1, 0);
-            }}
-          />
-          <StepPairControl
-            ariaLabel={`${props.label} 调整高度`}
-            iconStyle="vertical-arrows"
-            decreaseLabel={decreaseHeightText()}
-            increaseLabel={increaseHeightText()}
-            decreaseDisabled={!canShrinkHeight()}
-            increaseDisabled={!canGrowHeight()}
-            onDecrease={() => {
-              performResize(0, -1);
-            }}
-            onIncrease={() => {
-              performResize(0, 1);
-            }}
-          />
-          <span
-            aria-hidden="true"
-            title={props.labels?.resizeTooltip ?? "拖动调整卡片宽高"}
-            lang={props.labels?.resizeTooltip === undefined ? "zh-CN" : undefined}
-            class="flex size-6 touch-none cursor-nwse-resize items-center justify-center rounded-full border border-st-border-strong bg-st-surface-elevated text-st-muted shadow-sm [@media(pointer:coarse)]:size-9"
-          >
-            <svg
-              viewBox="0 0 10 10"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.4"
-              stroke-linecap="round"
-              class="size-2.5 [@media(pointer:coarse)]:size-3"
-              aria-hidden="true"
-            >
-              <path d="M8.5 3.5L3.5 8.5M8.5 7L7 8.5" />
-            </svg>
-          </span>
-        </div>
       </Show>
     </div>
   );
@@ -564,7 +532,7 @@ export interface BentoGridCanvasProps<TWidgetId extends string = string> {
   onRemove?: (instanceId: string) => void;
   onNudge?: (instanceId: string, dx: number, dy: number) => boolean;
   onReorder?: (instanceId: string, dir: -1 | 1) => void;
-  onResize?: (instanceId: string, dw: number, dh: number) => boolean;
+  onSizeChange?: (instanceId: string, size: CardSize) => boolean;
   renderWidget: (
     item: BentoGridItem<TWidgetId>,
     size: BentoWidgetBoxSize | undefined,
@@ -618,7 +586,7 @@ export function BentoGridCanvas<TWidgetId extends string = string>(
           class={[
             "st-bento-grid relative grid",
             props.editor.editMode()
-              ? "grid-cols-[repeat(var(--st-bento-cols),minmax(0,1fr))] auto-rows-[var(--st-bento-row)]"
+              ? "grid-cols-[repeat(var(--st-bento-cols),minmax(0,1fr))] auto-rows-[var(--st-bento-row)] @max-[640px]:pt-11 @max-[640px]:pb-10"
               : [
                   "grid-cols-1 @[720px]:grid-cols-[repeat(var(--st-bento-cols),minmax(0,1fr))] @[720px]:auto-rows-[var(--st-bento-row)]",
                   cols() > 1 && "@[460px]:grid-cols-2",
@@ -651,7 +619,7 @@ export function BentoGridCanvas<TWidgetId extends string = string>(
                 onRemove={props.onRemove ?? props.editor.removeWidget}
                 onNudge={props.onNudge ?? props.editor.nudgeWidget}
                 onReorder={props.onReorder ?? props.editor.reorderWidget}
-                onResize={props.onResize ?? props.editor.resizeWidget}
+                onSizeChange={props.onSizeChange ?? props.editor.setWidgetSize}
                 onAnnounce={announcer.announce}
                 renderWidget={props.renderWidget}
                 renderSettings={props.renderSettings}
@@ -662,31 +630,34 @@ export function BentoGridCanvas<TWidgetId extends string = string>(
           </For>
 
           <Show when={props.editor.editMode() && props.editor.ghostRect()}>
-            {(ghost) => (
-              <div
-                style={{
-                  "--st-grid-row": `${ghost().row + 1} / span ${ghost().rowSpan}`,
-                  "--st-grid-col": `${ghost().col + 1} / span ${ghost().colSpan}`,
-                }}
-                class={[
-                  "pointer-events-none relative z-20 rounded-2xl border-2 [grid-row:var(--st-grid-row)] [grid-column:var(--st-grid-col)]",
-                  ghost().valid
-                    ? "border-st-focus bg-st-accent-bg/45"
-                    : "border-st-destructive-border bg-st-destructive-bg/50",
-                ]}
-              >
-                <span
+            {(ghost) => {
+              const span = () => getCardSizeSpan(ghost().size);
+              return (
+                <div
+                  style={{
+                    "--st-grid-row": `${ghost().row + 1} / span ${span().rowSpan}`,
+                    "--st-grid-col": `${ghost().col + 1} / span ${span().colSpan}`,
+                  }}
                   class={[
-                    "absolute right-2 bottom-2 rounded-md px-1.5 py-0.5 tabular-nums text-[10.5px] font-semibold shadow-xs",
+                    "pointer-events-none relative z-20 rounded-2xl border-2 [grid-row:var(--st-grid-row)] [grid-column:var(--st-grid-col)]",
                     ghost().valid
-                      ? "bg-st-surface-elevated/90 text-st-accent-text"
-                      : "bg-st-surface-elevated/90 text-st-destructive-text",
+                      ? "border-st-focus bg-st-accent-bg/45"
+                      : "border-st-destructive-border bg-st-destructive-bg/50",
                   ]}
                 >
-                  {ghost().colSpan}×{ghost().rowSpan}
-                </span>
-              </div>
-            )}
+                  <span
+                    class={[
+                      "absolute right-2 bottom-2 rounded-md px-1.5 py-0.5 tabular-nums text-[10.5px] font-semibold shadow-xs",
+                      ghost().valid
+                        ? "bg-st-surface-elevated/90 text-st-accent-text"
+                        : "bg-st-surface-elevated/90 text-st-destructive-text",
+                    ]}
+                  >
+                    {formatCardSizeSpan(ghost().size)}
+                  </span>
+                </div>
+              );
+            }}
           </Show>
         </div>
       </Show>
@@ -701,20 +672,27 @@ export function BentoGridCanvas<TWidgetId extends string = string>(
             : null
         }
       >
-        {(floating) => (
-          <div
-            style={{
-              left: `${floating().pos.x + 12}px`,
-              top: `${floating().pos.y + 12}px`,
-            }}
-            class="st-floating pointer-events-none fixed z-50 inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1 text-xs font-medium text-st-foreground ring-1 ring-st-focus/50"
-          >
-            <span>{widgets()[floating().widgetId]?.label ?? floating().widgetId}</span>
-            <span class="tabular-nums text-[10.5px] text-st-accent-text">
-              {widgets()[floating().widgetId]?.defaultW}×{widgets()[floating().widgetId]?.defaultH}
-            </span>
-          </div>
-        )}
+        {(floating) => {
+          const spec = () => widgets()[floating().widgetId];
+          return (
+            <div
+              style={{
+                left: `${floating().pos.x + 12}px`,
+                top: `${floating().pos.y + 12}px`,
+              }}
+              class="st-floating pointer-events-none fixed z-50 inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1 text-xs font-medium text-st-foreground ring-1 ring-st-focus/50"
+            >
+              <span>{spec()?.label ?? floating().widgetId}</span>
+              <Show when={spec()}>
+                {(s) => (
+                  <span class="tabular-nums text-[10.5px] text-st-accent-text">
+                    {formatCardSizeSpan(s().defaultSize)}
+                  </span>
+                )}
+              </Show>
+            </div>
+          );
+        }}
       </Show>
     </>
   );

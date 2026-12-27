@@ -5,6 +5,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "../components/Popover/P
 import { Toggle, ToggleGroup } from "../components/Toggle/Toggle";
 import { useOptionalStudia } from "../provider";
 import type { BentoWidgetSpec } from "./bentoGridMath";
+import { formatCardSizeSpan } from "./cardGridSize";
 import type { BentoGridEditorController } from "./createBentoGridEditor";
 
 export interface BentoWidgetCategory<TCategory extends string = string> {
@@ -124,7 +125,7 @@ export function BentoWidgetDock<
       props.editor.dismissDockNotice();
     } else {
       props.editor.showDockNotice(
-        props.labels?.noSpaceNotice ?? "画布暂无空位，可先缩小或移出其他卡片",
+        props.labels?.noSpaceNotice ?? "画布暂无空位，可先调整或移出其他卡片",
       );
     }
   }
@@ -261,7 +262,7 @@ export function BentoWidgetDock<
                           {spec.label}
                         </span>
                         <span class="shrink-0 tabular-nums text-[10.5px] text-st-subtle-foreground">
-                          {spec.defaultW}×{spec.defaultH}
+                          {formatCardSizeSpan(spec.defaultSize)}
                         </span>
                         <Show when={spec.allowMultiple}>
                           <span

@@ -1,31 +1,52 @@
 import { renderToString } from "@solidjs/web";
 import { describe, expect, it } from "vitest";
 import { StudiaProvider } from "../src/provider";
-import { OptionItem, OptionList, ReviewBar } from "../src/study";
+import { AttemptBarcode, InlineTimerControl } from "../src/study";
 
 describe("study feedback labels", () => {
   it.each(["mobile", "desktop"] as const)(
-    "localizes %s feedback and keeps unspecified defaults",
+    "localizes %s timer and barcode labels and keeps zh-CN defaults when omitted",
     (platform) => {
-      const html = renderToString(() => (
+      const defaultHtml = renderToString(() => (
         <StudiaProvider platform={platform}>
-          <OptionList mode="multiple" value={["a", "b"]} correctValues={["b", "c"]} revealed>
-            <OptionItem value="a" label="A" statusLabels={{ incorrect: "Incorrect" }} />
-            <OptionItem value="b" label="B" statusLabels={{ correct: "Correct" }} />
-            <OptionItem value="c" label="C" />
-          </OptionList>
-          <ReviewBar
-            revealed
-            ratingsLabel="Mastery rating"
-            ratings={[{ value: "again", label: "Again" }]}
+          <InlineTimerControl elapsedSec={12} paused onTogglePause={() => {}} onReset={() => {}} />
+          <AttemptBarcode
+            entries={[{ id: "a1", dateKey: "2026-12-14", tone: "success", durationSec: 45 }]}
           />
         </StudiaProvider>
       ));
-      expect(html).toContain("Incorrect");
-      expect(html).toContain("Correct");
-      expect(html).toContain("漏选");
-      expect(html).toContain('aria-label="Mastery rating"');
-      expect(html).not.toContain("statusLabels=");
+      expect(defaultHtml).toContain('aria-label="练习时长与掌握条形码"');
+      expect(defaultHtml).toContain('aria-label="继续计时"');
+      expect(defaultHtml).toContain('aria-label="重置本次计时"');
+      expect(defaultHtml).toContain('lang="zh-CN"');
+
+      const localizedHtml = renderToString(() => (
+        <StudiaProvider platform={platform}>
+          <InlineTimerControl
+            elapsedSec={0}
+            paused
+            onTogglePause={() => {}}
+            onReset={() => {}}
+            labels={{ startAriaLabel: "Start timer" }}
+          />
+          <InlineTimerControl
+            elapsedSec={12}
+            paused
+            onTogglePause={() => {}}
+            onReset={() => {}}
+            labels={{ resumeAriaLabel: "Resume timer", resetAriaLabel: "Reset timer" }}
+          />
+          <AttemptBarcode
+            entries={[{ id: "a1", dateKey: "2026-12-14", tone: "success", durationSec: 45 }]}
+            labels={{ ariaLabel: "Attempt history" }}
+          />
+        </StudiaProvider>
+      ));
+      expect(localizedHtml).toContain('aria-label="Attempt history"');
+      expect(localizedHtml).toContain('aria-label="Start timer"');
+      expect(localizedHtml).toContain('aria-label="Resume timer"');
+      expect(localizedHtml).toContain('aria-label="Reset timer"');
+      expect(localizedHtml).not.toContain('lang="zh-CN"');
     },
   );
 });

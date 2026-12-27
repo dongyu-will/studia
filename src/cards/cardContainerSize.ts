@@ -1,40 +1,8 @@
-import type { JSX } from "@solidjs/web";
 import { createEffect, createSignal } from "solid-js";
 
 export interface CardBoxSize {
   width: number;
   height: number;
-}
-
-/**
- * Returns true once a card container has positive measured width and height.
- */
-export function isMeasuredBox(size: CardBoxSize): boolean {
-  return size.width > 0 && size.height > 0;
-}
-
-function invokeRef<T extends Element>(ref: JSX.Ref<T>, el: T) {
-  if (Array.isArray(ref)) {
-    for (const item of ref) {
-      invokeRef(item, el);
-    }
-    return;
-  }
-  if (typeof ref === "function") {
-    ref(el);
-  }
-}
-
-/**
- * Combines optional element refs (callbacks or nested arrays) so internal ResizeObserver refs
- * never overwrite a caller-supplied `ref` prop.
- */
-export function mergeElementRefs<T extends Element>(...refs: Array<JSX.Ref<T>>): (el: T) => void {
-  return (el: T) => {
-    for (const ref of refs) {
-      invokeRef(ref, el);
-    }
-  };
 }
 
 /**

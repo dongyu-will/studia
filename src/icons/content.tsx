@@ -261,19 +261,18 @@ export function LevelUpIcon(props: StudiaIconProps) {
   );
 }
 
-/** Cross-free heater shield with bold three-plume winged emblem for comprehensive catalog lists. */
+/** Cross-free heater shield with bold symmetric two-plume winged emblem for comprehensive catalog lists. */
 export function WingsShieldIcon(props: StudiaIconProps) {
   return (
     <IconBase name="wings-shield" durationMs={440} luminous={WingsShieldLuminous} {...props}>
       <path class="st-ic-body" d="M4 3H20V16L12 22L4 16Z" stroke-linejoin="round" />
       <path
-        d="M11.3 8.6Q8.9 6.1 5.8 5.5Q6.7 8.7 10.5 10.6L10.6 11.8Q8.1 10.7 5.7 9.7Q6.9 12.8 10.7 14L10.8 15.1Q8.5 14.4 6.6 13.7Q8.3 16.9 11.5 18.6Q11.7 14.2 11.3 8.6Z"
-        fill="currentColor"
-        fill-opacity="0.38"
+        class="st-ic-cut"
+        d="M11.2 9.2Q9.2 7 6.5 6.5Q7.5 10.2 10.6 11.6L10.7 12.9Q8.6 12.1 7 11.5Q8.2 15.2 11.2 17.2Q11.4 13.4 11.2 9.2Z"
       />
       <path
         class="st-ic-cut"
-        d="M12.7 8.6Q15.1 6.1 18.2 5.5Q17.3 8.7 13.5 10.6L13.4 11.8Q15.9 10.7 18.3 9.7Q17.1 12.8 13.3 14L13.2 15.1Q15.5 14.4 17.4 13.7Q15.7 16.9 12.5 18.6Q12.3 14.2 12.7 8.6Z"
+        d="M12.8 9.2Q14.8 7 17.5 6.5Q16.5 10.2 13.4 11.6L13.3 12.9Q15.4 12.1 17 11.5Q15.8 15.2 12.8 17.2Q12.6 13.4 12.8 9.2Z"
       />
     </IconBase>
   );

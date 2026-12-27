@@ -1,6 +1,9 @@
 import type { JSX } from "@solidjs/web";
 import { createSignal, omit, Show } from "solid-js";
 
+export const QUICK_NOTE_SIZES = ["compact", "wide", "tall"] as const;
+export type QuickNoteCardSize = (typeof QUICK_NOTE_SIZES)[number];
+
 export interface QuickNoteCardProps extends Omit<JSX.HTMLAttributes<HTMLElement>, "title"> {
   title?: JSX.Element;
   icon?: JSX.Element | null;
@@ -13,6 +16,7 @@ export interface QuickNoteCardProps extends Omit<JSX.HTMLAttributes<HTMLElement>
   readOnly?: boolean;
   disabled?: boolean;
   footer?: JSX.Element;
+  size?: QuickNoteCardSize;
   surface?: "card" | "plain";
   class?: string;
 }
@@ -51,6 +55,7 @@ export function QuickNoteCard(props: QuickNoteCardProps) {
     "readOnly",
     "disabled",
     "footer",
+    "size",
     "surface",
     "class",
   );
@@ -77,6 +82,7 @@ export function QuickNoteCard(props: QuickNoteCardProps) {
       {...rest}
       data-slot="quick-note-card"
       data-surface={surfaceMode()}
+      data-size={props.size}
       class={[
         "@container/st-card st-home-card gap-1.5",
         surfaceMode() === "card" ? "st-surface" : "",

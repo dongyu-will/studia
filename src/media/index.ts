@@ -20,4 +20,10 @@ export {
 } from "./FileDropzone";
 export { ImageLightbox, type ImageLightboxLabels, type ImageLightboxProps } from "./ImageLightbox";
 export { ImageThumbnailStrip, type ImageThumbnailStripProps } from "./ImageThumbnailStrip";
+export {
+  ImageUploadPickerButton,
+  ImageUploadTrigger,
+  type ImageUploadPickerButtonProps,
+  type ImageUploadTriggerProps,
+} from "./ImageUploadTrigger";
 export type { MediaImageItem, MediaImageRenderer } from "./types";

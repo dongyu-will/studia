@@ -44,17 +44,21 @@ describe("IsometricHeatmap DOM stability and rAF drag coalescing (client)", () =
     expect(initialNodes).toHaveLength(4);
     const initialByLabel = new Map(initialNodes.map((n) => [n.getAttribute("aria-label"), n]));
 
-    // Pitch-only change via Orbit up keeps exact node order and identity
-    const orbitUp = host.querySelector<HTMLButtonElement>('button[aria-label="Orbit up"]')!;
-    orbitUp.click();
+    // Pitch-only change via Shift+ArrowUp keeps exact node order and identity
+    expect(host.querySelector('[role="toolbar"]')).toBeNull();
+    initialNodes[0].focus();
+    initialNodes[0].dispatchEvent(
+      new KeyboardEvent("keydown", { key: "ArrowUp", shiftKey: true, bubbles: true }),
+    );
     flush();
     const afterPitch = getBarNodes();
     expect(afterPitch).toEqual(initialNodes);
 
     // Orbit left enough times to cross a 90-degree quadrant boundary
-    const orbitLeft = host.querySelector<HTMLButtonElement>('button[aria-label="Orbit left"]')!;
-    for (let i = 0; i < 6; i += 1) {
-      orbitLeft.click();
+    for (let i = 0; i < 8; i += 1) {
+      initialNodes[0].dispatchEvent(
+        new KeyboardEvent("keydown", { key: "ArrowLeft", shiftKey: true, bubbles: true }),
+      );
       flush();
     }
     const afterQuadrant = getBarNodes();

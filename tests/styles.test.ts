@@ -185,9 +185,7 @@ describe("extracted stylesheet architecture & token integrity", () => {
     for (const selector of [
       ".st-home-card",
       ".st-home-row",
-      ".st-home-chip",
       ".st-breakdown-track",
-      ".st-callout-card",
       ".st-bento-grid",
     ]) {
       expect(cardsCss).toContain(selector);
@@ -343,8 +341,8 @@ describe("extracted stylesheet architecture & token integrity", () => {
     expect(mobileCss).toContain('[data-slot="menu-radio-item"]');
     expect(studyCss).toContain('[data-platform="mobile"] .st-mastery-pill');
     expect(studyCss).toContain('.st-mastery-pill[data-suggested="true"]');
-    expect(studyCss).toContain('.st-option-list[data-columns="2"][data-columns-mode="auto"]');
-    expect(studyCss).toContain('.st-question-card[data-compact="true"]');
+    expect(studyCss).toContain(".st-attempt-barcode-bar");
+    expect(studyCss).toContain(".st-annotation-mark");
     expect(surfacesCss).toContain("min(94vw, 1440px)");
     expect(surfacesCss).toContain("max-height: 94dvh;");
     expect(readStyleBundle("icons.css")).not.toMatch(/var\(\s*--st-[a-z0-9-]+\s*\)/);
@@ -392,6 +390,17 @@ describe("extracted stylesheet architecture & token integrity", () => {
     expect(mobileCss).toMatch(
       /\.st-toast-region-mobile\[data-side="bottom"\]\s*\{[^}]*var\(--st-mobile-toast-bottom/,
     );
+    expect(mobileCss).toMatch(
+      /\[data-platform="mobile"\]:has\(\[data-slot="drawer-content"\]\[data-side="bottom"\]\[data-open\]\)[\s\S]*?margin-top:\s*0;/,
+    );
+    expect(tokensCss).toContain("--st-scrollbar-thumb-active:");
+    expect(surfacesCss).toContain('html[data-st-auto-hide-scrollbars="true"]');
+    expect(surfacesCss).toContain('[data-st-scrolling="true"]');
+    expect(surfacesCss).toContain(".st-scrollbar-auto-hide");
+    expect(surfacesCss).toMatch(
+      /@media \(forced-colors: active\)\s*\{[\s\S]*?\.st-scrollbar-auto-hide[\s\S]*?scrollbar-color:\s*auto;/,
+    );
+    expect(readStyle("components/surfaces-nav.css")).toContain(".st-upload-trigger");
     expect(surfacesCss).toMatch(
       /\.st-sidebar-floating \.st-sidebar-footer\s*\{[^}]*padding-top var\(--st-motion-disclosure\) var\(--st-ease-disclosure\),[^}]*padding-right var\(--st-motion-disclosure\) var\(--st-ease-disclosure\);/,
     );
@@ -413,6 +422,37 @@ describe("extracted stylesheet architecture & token integrity", () => {
     );
     expect(readStyle("base.css")).toMatch(
       /@media \(prefers-reduced-motion: no-preference\)\s*\{[\s\S]*?\.st-interactive\[data-st-pressed="true"\]:not\(\[data-disabled\]\):not\(\[data-pending\]\)\s*\{\s*transform:\s*scale\(1\.015\);/,
+    );
+
+    const indicatorsCss = readStyle("components/indicators.css");
+    expect(indicatorsCss).toContain(".st-copy-button-icon");
+    expect(indicatorsCss).toContain("@keyframes st-copy-pop");
+    expect(indicatorsCss).toMatch(
+      /@media \(prefers-reduced-motion: reduce\)[\s\S]*?\.st-copy-button\[data-copied="true"\] \.st-copy-button-icon\s*\{\s*animation:\s*none;/,
+    );
+
+    const widgetsCss = readStyle("surfaces-widgets.css");
+    expect(widgetsCss).toContain(".st-like-button-icon-wrap");
+    expect(widgetsCss).toContain("@keyframes st-like-pop");
+    const selectionToolbarBlock = widgetsCss.match(/\.st-selection-toolbar\s*\{[^}]*\}/)?.[0] ?? "";
+    expect(selectionToolbarBlock).toContain("animation:");
+    expect(selectionToolbarBlock).not.toMatch(/\btransform\s*:/);
+    const toolbarInKeyframes =
+      widgetsCss.match(/@keyframes st-floating-toolbar-in\s*\{[\s\S]*?\n  \}/)?.[0] ?? "";
+    expect(toolbarInKeyframes).toContain("scale:");
+    expect(toolbarInKeyframes).toContain("translate:");
+    expect(toolbarInKeyframes).not.toMatch(/\btransform\s*:/);
+    expect(widgetsCss).toMatch(
+      /\.st-hover-card-content:is\(\[data-starting-style\],\s*\[data-ending-style\]\)\s*\{\s*opacity:\s*0;/,
+    );
+    expect(widgetsCss).toContain(".st-hover-card-content[data-starting-style]");
+    expect(widgetsCss).toContain(".st-hover-card-content[data-ending-style]");
+    expect(widgetsCss).toContain(".st-group-picker-custom");
+    expect(surfacesCss).toContain(".st-disclosure-grid");
+    expect(surfacesCss).toContain(".st-boot-screen");
+    expect(readStyle("cards.css")).toContain("@keyframes st-check-pop");
+    expect(readStyle("cards.css")).toMatch(
+      /@media \(prefers-reduced-motion: reduce\)[\s\S]*?\.st-checklist-box\[data-checked="true"\]\s*\{\s*animation:\s*none\s*!important;/,
     );
   });
 
@@ -504,10 +544,9 @@ describe("extracted stylesheet architecture & token integrity", () => {
     );
   });
 
-  it("drives shared shell, responsive tabs, and OptionList two-column rules from data-platform with unscoped media fallbacks", () => {
+  it("drives shared shell and responsive tabs rules from data-platform with unscoped media fallbacks", () => {
     const shellCss = readStyle("surfaces-shell.css");
     const widgetsCss = readStyle("surfaces-widgets.css");
-    const studyCss = readStyle("study.css");
 
     // SidebarShell nav-pane width and SettingsDialogShell tabs
     expect(shellCss).toContain(':where([data-platform="desktop"])');
@@ -525,14 +564,6 @@ describe("extracted stylesheet architecture & token integrity", () => {
     );
     expect(widgetsCss).toMatch(
       /\.st-responsive-nav-tabs:where\(:not\(\[data-platform\], \[data-platform\] \*\)\)\s+\[data-slot="tabs-list"\]/,
-    );
-
-    // OptionList two-column grid
-    expect(studyCss).toMatch(
-      /\.st-option-list\[data-columns="2"\]:where\(\s*:not\(\[data-platform="desktop"\] \[data-platform="mobile"\] \*\)\s*\)/,
-    );
-    expect(studyCss).toMatch(
-      /\.st-option-list\[data-columns="2"\]:where\(:not\(\[data-platform\], \[data-platform\] \*\)\)/,
     );
   });
 });

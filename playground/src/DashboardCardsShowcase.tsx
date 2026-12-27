@@ -9,47 +9,53 @@ import {
 } from "studia-ui";
 import { PgBadge } from "./PlaygroundPrimitives";
 import "studia-ui/cards.css";
+import "studia-ui/icons-motion.css";
 import "./DashboardCardsShowcase.css";
 import {
-  ACTION_LIST_LAYOUTS,
+  ACTION_LIST_SIZES,
   ActionListCard,
-  ACTIVITY_HEATMAP_LAYOUTS,
+  ACTIVITY_HEATMAP_SIZES,
   ActivityHeatmapCard,
   BentoGridCanvas,
   BentoWidgetDock,
-  CalloutCard,
   CardSettingsDialog,
   CardSettingsField,
+  CHECKLIST_SIZES,
   ChecklistCard,
   computeCountdownDays,
   createBentoGridEditor,
   createPomodoroTimer,
   DEFAULT_POMODORO_PRESETS,
+  formatCardSizeSpan,
+  getCardSizeSpan,
+  METRIC_SIZES,
   MetricCard,
-  parseActionListLayout,
   PomodoroCard,
   PomodoroHeaderControl,
   PomodoroSidebarBar,
+  PROGRESS_BREAKDOWN_SIZES,
   ProgressBreakdownCard,
+  QUICK_NOTE_SIZES,
   QuickNoteCard,
-  QuickSearchCard,
+  TREND_SIZES,
   TrendCard,
-  type ActionListLayout,
+  type ActionListCardSize,
+  type ActivityHeatmapCardSize,
   type ActivityHeatmapDay,
-  type ActivityHeatmapLayout,
   type ActivityHeatmapTone,
   type BentoGridItem,
   type BentoWidgetCategory,
   type BentoWidgetSpec,
-  type CalloutTone,
-  type CardGridSize,
+  type CardSize,
+  type ChecklistCardSize,
   type ChecklistItem,
-  type MetricLayout,
+  type MetricCardSize,
   type MetricTone,
   type PomodoroPhase,
-  type ProgressBreakdownLayout,
+  type ProgressBreakdownCardSize,
+  type QuickNoteCardSize,
+  type TrendCardSize,
   type TrendChartKind,
-  type TrendLayout,
   type TrendTone,
 } from "studia-ui/cards";
 import {
@@ -59,11 +65,9 @@ import {
   HeatmapIcon,
   LinearAlgebraIcon,
   ListIcon,
-  LockIcon,
   NoteIcon,
   ProbabilityIcon,
   ReviewIcon,
-  SearchIcon,
   SparkleIcon,
   ProgressIcon,
   TargetIcon,
@@ -71,27 +75,19 @@ import {
 } from "studia-ui/icons";
 import { t } from "./language";
 
-const GRID_SIZE_LABEL: Record<CardGridSize, string> = {
-  "1x1": "1×1",
-  "1x2": "1×2",
-  "2x1": "2×1",
-  "2x2": "2×2",
-};
-
-function parseGridSize(size: string): { rows: number; cols: number } {
-  return parseActionListLayout(size) ?? { rows: 1, cols: 1 };
+function cardSizeLabel(size: CardSize): string {
+  if (size === "compact") return t("Compact", "小卡");
+  if (size === "wide") return t("Wide", "宽卡");
+  if (size === "tall") return t("Tall", "竖卡");
+  return t("Large", "大卡");
 }
 
-function gridSizeLabel(size: string): string {
-  return size in GRID_SIZE_LABEL ? GRID_SIZE_LABEL[size as CardGridSize] : size.replace("x", "×");
+function cardSizeTitle(size: CardSize): string {
+  const { colSpan, rowSpan } = getCardSizeSpan(size);
+  return t(`${colSpan} col × ${rowSpan} row`, `${colSpan} 列 × ${rowSpan} 行`);
 }
 
-function gridSizeTitle(size: string): string {
-  const { rows, cols } = parseGridSize(size);
-  return t(`${rows} row × ${cols} col`, `${rows} 行 × ${cols} 列`);
-}
-
-function CardSizeControl<TSize extends string>(props: {
+function CardSizeControl<TSize extends CardSize>(props: {
   ariaLabel: string;
   sizes: readonly TSize[];
   value: TSize;
@@ -107,8 +103,8 @@ function CardSizeControl<TSize extends string>(props: {
     >
       <For each={props.sizes}>
         {(size) => (
-          <SegmentedControlItem value={size} title={gridSizeTitle(size)}>
-            {gridSizeLabel(size)}
+          <SegmentedControlItem value={size} title={cardSizeTitle(size)}>
+            {cardSizeLabel(size)}
           </SegmentedControlItem>
         )}
       </For>
@@ -116,36 +112,30 @@ function CardSizeControl<TSize extends string>(props: {
   );
 }
 
-function BentoPreviewGrid(props: { layout: string; ghost?: boolean; children: JSX.Element }) {
-  const parsed = () => parseGridSize(props.layout);
-  const showGhost = () => Boolean(props.ghost) && parsed().cols === 1;
+function BentoPreviewGrid(props: { size: CardSize; ghost?: boolean; children: JSX.Element }) {
+  const span = () => getCardSizeSpan(props.size);
+  const showGhost = () => Boolean(props.ghost) && span().colSpan === 1;
 
   return (
     <div class="pg-bento-grid">
       {props.children}
       <Show when={showGhost()}>
-        <div class="pg-bento-ghost" data-rows={parsed().rows} aria-hidden="true" />
+        <div class="pg-bento-ghost" data-rows={span().rowSpan} aria-hidden="true" />
       </Show>
     </div>
   );
 }
 
-function BentoPreviewSlot(props: { layout: string; children: JSX.Element }) {
-  const customStyle = () => {
-    const { rows, cols } = parseGridSize(props.layout);
-    return rows > 4 || cols > 2
-      ? { "grid-row": `span ${rows}`, "grid-column": `span ${cols}` }
-      : undefined;
-  };
+function BentoPreviewSlot(props: { size: CardSize; children: JSX.Element }) {
   return (
-    <div class="pg-bento-slot" data-size={props.layout} style={customStyle()}>
+    <div class="pg-bento-slot" data-size={props.size}>
       {props.children}
     </div>
   );
 }
 
 export function ProgressBreakdownCardExample() {
-  const [progressLayout, setProgressLayout] = createSignal<ProgressBreakdownLayout>("2x2");
+  const [progressSize, setProgressSize] = createSignal<ProgressBreakdownCardSize>("large");
   const [subjectCount, setSubjectCount] = createSignal<"2" | "3">("3");
   const [bonus, setBonus] = createSignal(0);
   const [clickedItem, setClickedItem] = createSignal<string | null>(null);
@@ -198,8 +188,8 @@ export function ProgressBreakdownCardExample() {
       <div class="flex flex-wrap items-center justify-between gap-2">
         <span class="text-xs font-medium text-st-muted">
           {t(
-            "ProgressBreakdownCard — 1×2 overview, 2×2 expands per-subject breakdown",
-            "ProgressBreakdownCard — 1×2 看总览，2×2 展开各科掌握进度",
+            "ProgressBreakdownCard — wide overview, large expands per-subject breakdown",
+            "ProgressBreakdownCard — 宽卡看总览，大卡展开各科掌握进度",
           )}
         </span>
         <div class="flex flex-wrap items-center gap-2">
@@ -222,20 +212,20 @@ export function ProgressBreakdownCardExample() {
           </Button>
           <CardSizeControl
             ariaLabel={t("Progress card layout", "统计卡布局")}
-            sizes={["1x2", "2x1", "2x2"] as const}
-            value={progressLayout()}
+            sizes={PROGRESS_BREAKDOWN_SIZES}
+            value={progressSize()}
             onChange={(next) => {
-              setProgressLayout(next);
-              if (next === "1x2") setClickedItem(null);
+              setProgressSize(next);
+              if (next === "wide") setClickedItem(null);
             }}
           />
         </div>
       </div>
 
-      <BentoPreviewGrid layout={progressLayout()}>
-        <BentoPreviewSlot layout={progressLayout()}>
+      <BentoPreviewGrid size={progressSize()}>
+        <BentoPreviewSlot size={progressSize()}>
           <ProgressBreakdownCard
-            layout={progressLayout()}
+            size={progressSize()}
             icon={<ProgressIcon variant="luminous" size={16} />}
             title={t("Mastery progress", "学习进度")}
             summary={`${mastered()}/${totalPracticed()}`}
@@ -289,7 +279,7 @@ function formatOffsetDate(daysFromToday: number): string {
 
 export function MetricCardExample() {
   const defaultTargetDate = formatOffsetDate(42);
-  const [metricLayout, setMetricLayout] = createSignal<MetricLayout>("1x1");
+  const [metricSize, setMetricSize] = createSignal<MetricCardSize>("compact");
   const [settingsOpen, setSettingsOpen] = createSignal(false);
   const [targetTitle, setTargetTitle] = createSignal("");
   const [targetDate, setTargetDate] = createSignal(defaultTargetDate);
@@ -315,16 +305,16 @@ export function MetricCardExample() {
         </span>
         <CardSizeControl
           ariaLabel={t("Metric card layout", "指标卡布局")}
-          sizes={["1x1", "1x2", "2x1", "2x2"] as const}
-          value={metricLayout()}
-          onChange={(next) => setMetricLayout(next)}
+          sizes={METRIC_SIZES}
+          value={metricSize()}
+          onChange={(next) => setMetricSize(next)}
         />
       </div>
 
-      <BentoPreviewGrid layout={metricLayout()}>
-        <BentoPreviewSlot layout={metricLayout()}>
+      <BentoPreviewGrid size={metricSize()}>
+        <BentoPreviewSlot size={metricSize()}>
           <MetricCard
-            layout={metricLayout()}
+            size={metricSize()}
             tone={countdownTone()}
             icon={<CalendarIcon variant="luminous" size={16} />}
             title={resolvedTitle()}
@@ -343,9 +333,9 @@ export function MetricCardExample() {
           />
         </BentoPreviewSlot>
 
-        <BentoPreviewSlot layout={metricLayout()}>
+        <BentoPreviewSlot size={metricSize()}>
           <MetricCard
-            layout={metricLayout()}
+            size={metricSize()}
             tone="accent"
             icon={<TargetIcon variant="duotone" size={16} />}
             title={t("Accuracy", "正确率")}
@@ -425,35 +415,31 @@ export function MetricCardExample() {
 }
 
 export function ActionListCardExample() {
-  const [actionLayout, setActionLayout] = createSignal<ActionListLayout>("2x1");
+  const [actionSize, setActionSize] = createSignal<ActionListCardSize>("tall");
   const [lastAction, setLastAction] = createSignal<string | null>(null);
-  const maxVisibleItems = () => {
-    const parsed = parseActionListLayout(actionLayout());
-    if (!parsed) return 2;
-    return parsed.cols === 1 ? Math.max(2, (parsed.rows - 1) * 2) : Math.max(4, parsed.rows * 2);
-  };
+  const maxVisibleItems = () => (actionSize() === "tall" ? 3 : 6);
 
   return (
     <div class="flex flex-col gap-2">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <span class="text-xs font-medium text-st-muted">
           {t(
-            "ActionListCard — supports 2×1, 3×1, 4×1, 2×2… and any RxC bento size",
-            "ActionListCard — 支持 2×1、3×1、4×1、2×2 等任意 RxC 尺寸",
+            "ActionListCard — discrete tall (1×2) and large (2×2) presets",
+            "ActionListCard — 支持竖卡（1×2）与大卡（2×2）两种预设",
           )}
         </span>
         <CardSizeControl
           ariaLabel={t("Action list card size", "行动列表卡尺寸")}
-          sizes={ACTION_LIST_LAYOUTS}
-          value={actionLayout()}
-          onChange={(next) => setActionLayout(next)}
+          sizes={ACTION_LIST_SIZES}
+          value={actionSize()}
+          onChange={(next) => setActionSize(next)}
         />
       </div>
 
-      <BentoPreviewGrid layout={actionLayout()}>
-        <BentoPreviewSlot layout={actionLayout()}>
+      <BentoPreviewGrid size={actionSize()}>
+        <BentoPreviewSlot size={actionSize()}>
           <ActionListCard
-            layout={actionLayout()}
+            size={actionSize()}
             maxItems={maxVisibleItems()}
             icon={<ListIcon variant="luminous" size={16} />}
             title={t("Continue learning", "继续学习")}
@@ -513,9 +499,9 @@ export function ActionListCardExample() {
           />
         </BentoPreviewSlot>
 
-        <BentoPreviewSlot layout={actionLayout()}>
+        <BentoPreviewSlot size={actionSize()}>
           <ActionListCard
-            layout={actionLayout()}
+            size={actionSize()}
             maxItems={maxVisibleItems()}
             icon={<ReviewIcon variant="luminous" size={16} />}
             title={t("Due today", "今日复习")}
@@ -580,114 +566,7 @@ export function ActionListCardExample() {
   );
 }
 
-export function QuickSearchCardExample() {
-  const [searchLayout, setSearchLayout] = createSignal<"1x1" | "1x2" | "2x1" | "2x2">("1x2");
-  const [searchValue, setSearchValue] = createSignal("");
-  const [submittedQuery, setSubmittedQuery] = createSignal<string | null>(null);
-
-  return (
-    <div class="flex flex-col gap-2">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <span class="text-xs font-medium text-st-muted">
-          {t("QuickSearchCard — adaptive instant search", "QuickSearchCard — 自适应快捷搜题")}
-        </span>
-        <CardSizeControl
-          ariaLabel={t("Quick search card size", "快捷搜题卡尺寸")}
-          sizes={["1x1", "1x2", "2x1", "2x2"] as const}
-          value={searchLayout()}
-          onChange={(next) => setSearchLayout(next)}
-        />
-      </div>
-
-      <BentoPreviewGrid layout={searchLayout()}>
-        <BentoPreviewSlot layout={searchLayout()}>
-          <QuickSearchCard
-            data-layout={searchLayout()}
-            icon={<SearchIcon variant="luminous" size={16} />}
-            title={t("Quick search", "快捷搜题")}
-            value={searchValue()}
-            onValueChange={setSearchValue}
-            placeholder={t("Search topics or chapters…", "搜考点或章节…")}
-            clearLabel={t("Clear query", "清空搜索")}
-            submitLabel={t("Search", "查找")}
-            onSubmit={(q) => setSubmittedQuery(q)}
-          />
-        </BentoPreviewSlot>
-      </BentoPreviewGrid>
-
-      <Show when={submittedQuery() !== null}>
-        <div class="flex flex-wrap items-center gap-2 text-xs text-st-muted" role="status">
-          <PgBadge variant="outline">
-            {t("Submitted", "已检索")}: {submittedQuery() || t("(empty)", "（空）")}
-          </PgBadge>
-        </div>
-      </Show>
-    </div>
-  );
-}
-
-export function CalloutCardExample() {
-  const [calloutTone, setCalloutTone] = createSignal<CalloutTone>("blue");
-  const [calloutClicks, setCalloutClicks] = createSignal(0);
-
-  return (
-    <div class="flex flex-col gap-2">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <span class="text-xs font-medium text-st-muted">
-          {t(
-            "CalloutCard — interactive gate & static empty state",
-            "CalloutCard — 居中引导与静态空状态卡",
-          )}
-        </span>
-        <SegmentedControl<CalloutTone>
-          aria-label={t("Callout tone", "提示卡片色调")}
-          value={calloutTone()}
-          onValueChange={(next) => {
-            if (next) setCalloutTone(next);
-          }}
-        >
-          <SegmentedControlItem value="blue">{t("Blue", "蓝")}</SegmentedControlItem>
-          <SegmentedControlItem value="orange">{t("Orange", "橙")}</SegmentedControlItem>
-          <SegmentedControlItem value="green">{t("Green", "绿")}</SegmentedControlItem>
-          <SegmentedControlItem value="accent">{t("Accent", "主题")}</SegmentedControlItem>
-          <SegmentedControlItem value="neutral">{t("Neutral", "中性")}</SegmentedControlItem>
-        </SegmentedControl>
-      </div>
-
-      <div class="grid grid-cols-1 gap-3 @[640px]/catalog:grid-cols-2">
-        <CalloutCard
-          tone={calloutTone()}
-          icon={<LockIcon variant="duotone" size={22} />}
-          title={t("Sign in to sync", "登录同步进度")}
-          description={t("Sync progress across devices", "双端同步练习记录")}
-          actionLabel={t("Sign in", "登录")}
-          ariaHasPopup="dialog"
-          onClick={() => setCalloutClicks((c) => c + 1)}
-        />
-
-        <CalloutCard
-          tone="green"
-          icon={<ReviewIcon variant="duotone" size={22} />}
-          title={t("All caught up", "今日复习已完成")}
-          description={t("No due items left", "暂无待复习题目")}
-        />
-      </div>
-
-      <Show when={calloutClicks() > 0}>
-        <div class="flex flex-wrap items-center gap-2 text-xs text-st-muted" role="status">
-          <PgBadge tone="accent">
-            {t("Callout clicks", "占位卡点击")}: {calloutClicks()}
-          </PgBadge>
-        </div>
-      </Show>
-    </div>
-  );
-}
-
 export function PomodoroCardExample() {
-  const [pomodoroLayout, setPomodoroLayout] = createSignal<"1x1" | "1x2" | "2x1" | "2x2" | "3x2">(
-    "1x2",
-  );
   const [settingsOpen, setSettingsOpen] = createSignal(false);
   const [customFocus, setCustomFocus] = createSignal("30");
   const [customBreak, setCustomBreak] = createSignal("5");
@@ -722,21 +601,16 @@ export function PomodoroCardExample() {
       <div class="flex flex-wrap items-center justify-between gap-2">
         <span class="text-xs font-medium text-st-muted">
           {t(
-            "PomodoroCard — adaptive timer (click clock area for presets, custom duration, sound & phase)",
-            "PomodoroCard — 自适应专注番茄钟（点计时区管理档位、自定义时长、提示音与阶段）",
+            "PomodoroCard — compact 1×1 timer (click clock area for presets, custom duration, sound & phase)",
+            "PomodoroCard — 紧凑 1×1 专注番茄钟（点计时区管理档位、自定义时长、提示音与阶段）",
           )}
         </span>
-        <CardSizeControl
-          ariaLabel={t("Pomodoro card size", "番茄钟卡片尺寸")}
-          sizes={["1x1", "1x2", "2x1", "2x2", "3x2"] as const}
-          value={pomodoroLayout()}
-          onChange={(next) => setPomodoroLayout(next)}
-        />
       </div>
 
-      <BentoPreviewGrid layout={pomodoroLayout()}>
-        <BentoPreviewSlot layout={pomodoroLayout()}>
+      <BentoPreviewGrid size="compact">
+        <BentoPreviewSlot size="compact">
           <PomodoroCard
+            size="compact"
             controller={timer}
             icon={<PomodoroIcon variant="luminous" size={16} />}
             onCardClick={() => setSettingsOpen(true)}
@@ -758,42 +632,42 @@ export function PomodoroCardExample() {
               completedUnit: "",
               soundOn: t("Mute chime", "关闭提示音"),
               soundOff: t("Enable chime", "开启提示音"),
-              presetGroupAriaLabel: t("Pomodoro presets", "番茄时长预设"),
             }}
           />
         </BentoPreviewSlot>
+        <div class="st-surface flex h-full min-w-0 flex-col justify-between gap-2 px-3 py-2.5">
+          <PomodoroSidebarBar
+            controller={timer}
+            visible
+            class="w-full px-0! pt-0! [&>div]:border-t-0 [&>div]:pt-0"
+            labels={{
+              focusing: t("Focusing", "专注中"),
+              resting: t("On break", "休息中"),
+              paused: t("Paused", "已暂停"),
+              focusShort: t("Focus", "专注"),
+              breakShort: t("Break", "休息"),
+              pausedShort: t("Paused", "已暂停"),
+              pause: t("Pause", "暂停"),
+              resume: t("Resume", "继续"),
+              reset: t("Reset", "重置"),
+            }}
+          />
+          <div class="border-t border-st-separator pt-2">
+            <PomodoroHeaderControl
+              controller={timer}
+              visible
+              labels={{
+                focusing: t("Focusing", "专注中"),
+                resting: t("On break", "休息中"),
+                paused: t("Paused", "已暂停"),
+                pause: t("Pause", "暂停"),
+                resume: t("Resume", "继续"),
+                resetAriaLabel: t("Reset timer", "重置番茄钟"),
+              }}
+            />
+          </div>
+        </div>
       </BentoPreviewGrid>
-
-      <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-st-separator bg-st-surface px-3 py-2">
-        <PomodoroSidebarBar
-          controller={timer}
-          visible
-          class="w-56 px-0! pt-0! [&>div]:border-t-0 [&>div]:pt-0"
-          labels={{
-            focusing: t("Focusing", "专注中"),
-            resting: t("On break", "休息中"),
-            paused: t("Paused", "已暂停"),
-            focusShort: t("Focus", "专注"),
-            breakShort: t("Break", "休息"),
-            pausedShort: t("Paused", "已暂停"),
-            pause: t("Pause", "暂停"),
-            resume: t("Resume", "继续"),
-            reset: t("Reset", "重置"),
-          }}
-        />
-        <PomodoroHeaderControl
-          controller={timer}
-          visible
-          labels={{
-            focusing: t("Focusing", "专注中"),
-            resting: t("On break", "休息中"),
-            paused: t("Paused", "已暂停"),
-            pause: t("Pause", "暂停"),
-            resume: t("Resume", "继续"),
-            resetAriaLabel: t("Reset timer", "重置番茄钟"),
-          }}
-        />
-      </div>
 
       <CardSettingsDialog
         trigger={null}
@@ -918,7 +792,7 @@ const DEMO_HEATMAP_DAYS = buildDemoHeatmapDays();
 
 export function ActivityHeatmapCardExample() {
   const [isometric, setIsometric] = createSignal(false);
-  const [heatmapLayout, setHeatmapLayout] = createSignal<ActivityHeatmapLayout>("1x2");
+  const [heatmapSize, setHeatmapSize] = createSignal<ActivityHeatmapCardSize>("wide");
   const [settingsOpen, setSettingsOpen] = createSignal(false);
   const [days, setDays] = createSignal<ActivityHeatmapDay[]>([...DEMO_HEATMAP_DAYS]);
   const [tone, setTone] = createSignal<ActivityHeatmapTone>("success");
@@ -952,22 +826,19 @@ export function ActivityHeatmapCardExample() {
         <div class="min-w-0 max-w-full overflow-x-auto">
           <CardSizeControl
             ariaLabel={t("Activity heatmap card size", "学习热力卡尺寸")}
-            sizes={ACTIVITY_HEATMAP_LAYOUTS}
-            value={heatmapLayout()}
-            onChange={(next) => setHeatmapLayout(next)}
+            sizes={ACTIVITY_HEATMAP_SIZES}
+            value={heatmapSize()}
+            onChange={(next) => setHeatmapSize(next)}
           />
         </div>
       </div>
 
-      <BentoPreviewGrid layout={heatmapLayout()}>
-        <BentoPreviewSlot layout={heatmapLayout()}>
+      <BentoPreviewGrid size={heatmapSize()}>
+        <BentoPreviewSlot size={heatmapSize()}>
           <ActivityHeatmapCard
             view={isometric() ? "isometric" : "grid"}
             selectedDayId={selectedDay()?.id ?? selectedDay()?.date}
-            resetViewLabel={t("Reset view", "重置视角")}
-            zoomInLabel={t("Zoom in", "放大")}
-            zoomOutLabel={t("Zoom out", "缩小")}
-            layout={heatmapLayout()}
+            size={heatmapSize()}
             fitWidth
             icon={<HeatmapIcon variant="luminous" size={16} />}
             title={t("Activity", "学习热力")}
@@ -1046,7 +917,7 @@ export function ActivityHeatmapCardExample() {
 }
 
 export function TrendCardExample() {
-  const [trendLayout, setTrendLayout] = createSignal<TrendLayout>("1x2");
+  const [trendSize, setTrendSize] = createSignal<TrendCardSize>("wide");
   const [settingsOpen, setSettingsOpen] = createSignal(false);
   const [rangeDays, setRangeDays] = createSignal<"7" | "10" | "14">("10");
   const [chartKind, setChartKind] = createSignal<TrendChartKind>("line");
@@ -1107,16 +978,16 @@ export function TrendCardExample() {
         </span>
         <CardSizeControl
           ariaLabel={t("Trend card layout", "趋势卡尺寸")}
-          sizes={["1x1", "1x2", "2x1", "2x2"] as const}
-          value={trendLayout()}
-          onChange={(next) => setTrendLayout(next)}
+          sizes={TREND_SIZES}
+          value={trendSize()}
+          onChange={(next) => setTrendSize(next)}
         />
       </div>
 
-      <BentoPreviewGrid layout={trendLayout()}>
-        <BentoPreviewSlot layout={trendLayout()}>
+      <BentoPreviewGrid size={trendSize()}>
+        <BentoPreviewSlot size={trendSize()}>
           <TrendCard
-            layout={trendLayout()}
+            size={trendSize()}
             kind={chartKind()}
             tone={volumeTone()}
             icon={<SparkleIcon variant="luminous" size={16} />}
@@ -1135,9 +1006,9 @@ export function TrendCardExample() {
           />
         </BentoPreviewSlot>
 
-        <BentoPreviewSlot layout={trendLayout()}>
+        <BentoPreviewSlot size={trendSize()}>
           <TrendCard
-            layout={trendLayout()}
+            size={trendSize()}
             kind={chartKind()}
             tone="success"
             icon={<TargetIcon variant="duotone" size={16} />}
@@ -1212,7 +1083,7 @@ export function TrendCardExample() {
 }
 
 export function QuickNoteCardExample() {
-  const [noteLayout, setNoteLayout] = createSignal<"1x1" | "1x2" | "2x1" | "2x2">("1x2");
+  const [noteSize, setNoteSize] = createSignal<QuickNoteCardSize>("wide");
   const [note, setNote] = createSignal(
     t(
       "Taylor remainder + orthogonal diagonalization steps.",
@@ -1231,15 +1102,16 @@ export function QuickNoteCardExample() {
         </span>
         <CardSizeControl
           ariaLabel={t("Quick note card size", "便签卡尺寸")}
-          sizes={["1x1", "1x2", "2x1", "2x2"] as const}
-          value={noteLayout()}
-          onChange={(next) => setNoteLayout(next)}
+          sizes={QUICK_NOTE_SIZES}
+          value={noteSize()}
+          onChange={(next) => setNoteSize(next)}
         />
       </div>
 
-      <BentoPreviewGrid layout={noteLayout()}>
-        <BentoPreviewSlot layout={noteLayout()}>
+      <BentoPreviewGrid size={noteSize()}>
+        <BentoPreviewSlot size={noteSize()}>
           <QuickNoteCard
+            size={noteSize()}
             icon={<NoteIcon variant="luminous" size={16} />}
             title={t("Memo", "便签")}
             value={note()}
@@ -1280,7 +1152,7 @@ export function ChecklistCardExample() {
       meta: "30m",
     },
   ];
-  const [checklistLayout, setChecklistLayout] = createSignal<"2x1" | "2x2" | "3x1" | "3x2">("2x2");
+  const [checklistSize, setChecklistSize] = createSignal<ChecklistCardSize>("large");
   const [items, setItems] = createSignal<ChecklistItem[]>(initialItems());
   const [settingsOpen, setSettingsOpen] = createSignal(false);
   const [columns, setColumns] = createSignal<"auto" | "1" | "2">("auto");
@@ -1319,15 +1191,16 @@ export function ChecklistCardExample() {
         </span>
         <CardSizeControl
           ariaLabel={t("Checklist card size", "打卡清单卡尺寸")}
-          sizes={["2x1", "2x2", "3x1", "3x2"] as const}
-          value={checklistLayout()}
-          onChange={(next) => setChecklistLayout(next)}
+          sizes={CHECKLIST_SIZES}
+          value={checklistSize()}
+          onChange={(next) => setChecklistSize(next)}
         />
       </div>
 
-      <BentoPreviewGrid layout={checklistLayout()}>
-        <BentoPreviewSlot layout={checklistLayout()}>
+      <BentoPreviewGrid size={checklistSize()}>
+        <BentoPreviewSlot size={checklistSize()}>
           <ChecklistCard
+            size={checklistSize()}
             icon={<CheckCircleIcon variant="luminous" size={16} />}
             title={t("Today", "今日清单")}
             items={items()}
@@ -1443,36 +1316,24 @@ const DEMO_WIDGETS: Record<DemoWidgetId, BentoWidgetSpec<DemoWidgetId>> = {
     label: "Mastery",
     category: "overview",
     description: "Weekly progress breakdown",
-    defaultW: 2,
-    defaultH: 2,
-    minW: 2,
-    minH: 1,
-    maxW: 4,
-    maxH: 2,
+    defaultSize: "large",
+    sizes: ["wide", "large"],
   },
   countdown: {
     id: "countdown",
     label: "Countdown",
     category: "overview",
     description: "Target date milestone",
-    defaultW: 1,
-    defaultH: 1,
-    minW: 1,
-    minH: 1,
-    maxW: 2,
-    maxH: 2,
+    defaultSize: "compact",
+    sizes: ["compact", "wide"],
   },
   focus: {
     id: "focus",
     label: "Focus Block",
     category: "tools",
     description: "Timed session target",
-    defaultW: 1,
-    defaultH: 1,
-    minW: 1,
-    minH: 1,
-    maxW: 2,
-    maxH: 2,
+    defaultSize: "compact",
+    sizes: ["compact", "wide"],
   },
   note: {
     id: "note",
@@ -1480,18 +1341,14 @@ const DEMO_WIDGETS: Record<DemoWidgetId, BentoWidgetSpec<DemoWidgetId>> = {
     category: "tools",
     description: "Repeatable reminder card",
     allowMultiple: true,
-    defaultW: 2,
-    defaultH: 1,
-    minW: 1,
-    minH: 1,
-    maxW: 4,
-    maxH: 2,
+    defaultSize: "wide",
+    sizes: ["compact", "wide", "tall"],
   },
 };
 
 const INITIAL_BENTO_ITEMS: readonly BentoGridItem<DemoWidgetId>[] = [
-  { instanceId: "progress", widgetId: "progress", col: 0, row: 0, colSpan: 2, rowSpan: 2 },
-  { instanceId: "countdown", widgetId: "countdown", col: 2, row: 0, colSpan: 1, rowSpan: 1 },
+  { instanceId: "progress", widgetId: "progress", col: 0, row: 0, size: "large" },
+  { instanceId: "countdown", widgetId: "countdown", col: 2, row: 0, size: "compact" },
 ];
 
 export function BentoGridEditorExample() {
@@ -1535,7 +1392,7 @@ export function BentoGridEditorExample() {
                 addWidgetAriaLabel: (label) => t(`Add ${label}`, `添加 ${label}`),
                 addedWidgetAriaLabel: (label) => t(`Added ${label}`, `已添加 ${label}`),
                 allowMultipleBadge: t("Multi", "可多放"),
-                noSpaceNotice: t("Canvas full — remove or shrink a card", "画布暂无空位"),
+                noSpaceNotice: t("Canvas full — adjust or remove a card", "画布暂无空位"),
               }}
             />
           </Show>
@@ -1584,7 +1441,7 @@ export function BentoGridEditorExample() {
       <div class="@container">
         <BentoGridCanvas
           editor={editor}
-          rowHeightCss="minmax(88px, auto)"
+          rowHeightCss="minmax(108px, auto)"
           renderWidget={(item, size) => {
             const spec = () => DEMO_WIDGETS[item.widgetId];
             if (item.widgetId === "note") {
@@ -1618,7 +1475,7 @@ export function BentoGridEditorExample() {
                 <div class="flex items-center justify-between text-[11px] text-st-subtle-foreground tabular-nums">
                   <span>{spec().description}</span>
                   <span>
-                    ({item.col},{item.row}) · {item.colSpan}×{item.rowSpan}
+                    ({item.col},{item.row}) · {formatCardSizeSpan(item.size)}
                   </span>
                 </div>
               </div>

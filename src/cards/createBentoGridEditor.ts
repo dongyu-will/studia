@@ -3,17 +3,19 @@ import { createMemo, createSignal, onSettled, type Accessor } from "solid-js";
 import {
   canAddBentoWidget,
   clampBentoNumber,
-  clampBentoResizeToFreeSpace,
   computeBentoGridRowCount,
   findFirstAvailableBentoSlot,
   nudgeBentoItem,
   reorderBentoItem,
   resolveBentoGridPlacement,
+  resolveBentoItemSizeChange,
   resolveBentoWidgetConfig,
+  resolveBentoWidgetSizes,
   type BentoGridConfig,
   type BentoGridItem,
   type BentoWidgetSpec,
 } from "./bentoGridMath";
+import { getCardSizeSpan, type CardSize } from "./cardGridSize";
 
 export type BentoPointerInteraction<TWidgetId extends string = string> =
   | {
@@ -22,6 +24,7 @@ export type BentoPointerInteraction<TWidgetId extends string = string> =
       widgetId: TWidgetId;
       originCol: number;
       originRow: number;
+      size: CardSize;
       w: number;
       h: number;
       grabColOffset: number;
@@ -30,20 +33,10 @@ export type BentoPointerInteraction<TWidgetId extends string = string> =
       startY: number;
     }
   | {
-      kind: "resize";
-      instanceId: string;
-      widgetId: TWidgetId;
-      originCol: number;
-      originRow: number;
-      originW: number;
-      originH: number;
-      startX: number;
-      startY: number;
-    }
-  | {
       kind: "add";
       instanceId: string;
       widgetId: TWidgetId;
+      size: CardSize;
       w: number;
       h: number;
       config?: Record<string, unknown>;
@@ -52,8 +45,7 @@ export type BentoPointerInteraction<TWidgetId extends string = string> =
 export interface BentoGhostRect {
   col: number;
   row: number;
-  colSpan: number;
-  rowSpan: number;
+  size: CardSize;
   valid: boolean;
 }
 
@@ -92,6 +84,11 @@ function defaultCreateInstanceId<TWidgetId extends string>(
     suffix += 1;
   }
   return `${widgetId}-${suffix}`;
+}
+
+function sizeArea(size: CardSize): number {
+  const span = getCardSizeSpan(size);
+  return span.colSpan * span.rowSpan;
 }
 
 export function createBentoGridEditor<TWidgetId extends string = string>(
@@ -241,6 +238,11 @@ export function createBentoGridEditor<TWidgetId extends string = string>(
     widgetIds.filter((id) => canAddBentoWidget(options.items(), id, options.widgets)),
   );
 
+  function getWidgetSizes(widgetId: TWidgetId): readonly CardSize[] {
+    const spec = options.widgets[widgetId];
+    return spec ? resolveBentoWidgetSizes(spec) : ["compact"];
+  }
+
   function nextInstanceId(
     widgetId: TWidgetId,
     current: readonly BentoGridItem<TWidgetId>[],
@@ -386,18 +388,6 @@ export function createBentoGridEditor<TWidgetId extends string = string>(
     const baseItems = options.items();
     const existingConfig =
       ix.kind === "add" ? ix.config : baseItems.find((b) => b.instanceId === ix.instanceId)?.config;
-    const resizeOriginItem: BentoGridItem<TWidgetId> | null =
-      ix.kind === "resize"
-        ? {
-            instanceId: ix.instanceId,
-            widgetId: ix.widgetId,
-            col: ix.originCol,
-            row: ix.originRow,
-            colSpan: ix.originW,
-            rowSpan: ix.originH,
-            ...(existingConfig ? { config: existingConfig } : {}),
-          }
-        : null;
     let lastTargetKey: string | null = null;
 
     stopActiveDrag = bindDrag(hostEl, event, {
@@ -430,8 +420,7 @@ export function createBentoGridEditor<TWidgetId extends string = string>(
             widgetId: ix.widgetId,
             col: nextCol,
             row: nextRow,
-            colSpan: ix.w,
-            rowSpan: ix.h,
+            size: ix.size,
             ...(existingConfig ? { config: existingConfig } : {}),
           };
           const resolved = resolveBentoGridPlacement(baseItems, candidate, gridConfig, "move");
@@ -441,8 +430,7 @@ export function createBentoGridEditor<TWidgetId extends string = string>(
             setGhostRect({
               col: placed.col,
               row: placed.row,
-              colSpan: placed.colSpan,
-              rowSpan: placed.rowSpan,
+              size: placed.size,
               valid: true,
             });
           } else {
@@ -450,65 +438,7 @@ export function createBentoGridEditor<TWidgetId extends string = string>(
             setGhostRect({
               col: nextCol,
               row: nextRow,
-              colSpan: ix.w,
-              rowSpan: ix.h,
-              valid: false,
-            });
-          }
-          return;
-        }
-
-        if (ix.kind === "resize") {
-          const spec = options.widgets[ix.widgetId];
-          const cellW = Math.max(12, (rect.width + gapPx) / cols);
-          const cellH = getGridRowStep(rect);
-          const deltaCols = Math.round((x - ix.startX) / cellW);
-          const deltaRows = Math.round((y - ix.startY) / cellH);
-          const targetW = clampBentoNumber(
-            ix.originW + deltaCols,
-            spec.minW,
-            Math.min(spec.maxW, cols - ix.originCol),
-          );
-          const targetH = clampBentoNumber(
-            ix.originH + deltaRows,
-            spec.minH,
-            Math.min(spec.maxH, maxRows - ix.originRow),
-          );
-          const targetKey = `resize:${targetW}:${targetH}`;
-          if (targetKey === lastTargetKey) return;
-          lastTargetKey = targetKey;
-
-          const originItem = resizeOriginItem!;
-          const fitted = clampBentoResizeToFreeSpace(
-            baseItems,
-            originItem,
-            targetW,
-            targetH,
-            gridConfig,
-          );
-          const candidate: BentoGridItem<TWidgetId> = {
-            ...originItem,
-            colSpan: fitted.colSpan,
-            rowSpan: fitted.rowSpan,
-          };
-          const resolved = resolveBentoGridPlacement(baseItems, candidate, gridConfig, "resize");
-          if (resolved) {
-            const placed = resolved.find((r) => r.instanceId === ix.instanceId) ?? candidate;
-            setPreviewItems(resolved);
-            setGhostRect({
-              col: placed.col,
-              row: placed.row,
-              colSpan: placed.colSpan,
-              rowSpan: placed.rowSpan,
-              valid: true,
-            });
-          } else {
-            setPreviewItems(null);
-            setGhostRect({
-              col: ix.originCol,
-              row: ix.originRow,
-              colSpan: ix.originW,
-              rowSpan: ix.originH,
+              size: ix.size,
               valid: false,
             });
           }
@@ -526,21 +456,26 @@ export function createBentoGridEditor<TWidgetId extends string = string>(
           return;
         }
         const spec = options.widgets[ix.widgetId];
-        const sizesToTry: { w: number; h: number }[] = [{ w: ix.w, h: ix.h }];
-        if (ix.w !== spec.minW || ix.h !== spec.minH) {
-          sizesToTry.push({ w: spec.minW, h: spec.minH });
-        }
+        const allowed = resolveBentoWidgetSizes(spec);
+        const defaultArea = sizeArea(ix.size);
+        const sizesToTry: CardSize[] = [
+          ix.size,
+          ...allowed
+            .filter((s) => s !== ix.size && sizeArea(s) <= defaultArea)
+            .sort((a, b) => sizeArea(b) - sizeArea(a)),
+        ];
         for (const sz of sizesToTry) {
-          const nextCol = clampBentoNumber(cell.col - Math.floor(sz.w / 2), 0, cols - sz.w);
-          const maxAddRow = Math.max(0, Math.min(maxRows - sz.h, canvasRows() - 1));
-          const nextRow = clampBentoNumber(cell.row - Math.floor(sz.h / 2), 0, maxAddRow);
+          const { colSpan, rowSpan } = getCardSizeSpan(sz);
+          if (colSpan > cols || rowSpan > maxRows) continue;
+          const nextCol = clampBentoNumber(cell.col - Math.floor(colSpan / 2), 0, cols - colSpan);
+          const maxAddRow = Math.max(0, Math.min(maxRows - rowSpan, canvasRows() - 1));
+          const nextRow = clampBentoNumber(cell.row - Math.floor(rowSpan / 2), 0, maxAddRow);
           const candidate: BentoGridItem<TWidgetId> = {
             instanceId: ix.instanceId,
             widgetId: ix.widgetId,
             col: nextCol,
             row: nextRow,
-            colSpan: sz.w,
-            rowSpan: sz.h,
+            size: sz,
             ...(ix.config ? { config: ix.config } : {}),
           };
           const resolved = resolveBentoGridPlacement(baseItems, candidate, gridConfig, "add");
@@ -550,23 +485,26 @@ export function createBentoGridEditor<TWidgetId extends string = string>(
             setGhostRect({
               col: placed.col,
               row: placed.row,
-              colSpan: placed.colSpan,
-              rowSpan: placed.rowSpan,
+              size: placed.size,
               valid: true,
             });
             return;
           }
         }
+        const smallest = [...allowed].sort((a, b) => sizeArea(a) - sizeArea(b))[0] ?? ix.size;
+        const smallestSpan = getCardSizeSpan(smallest);
         setPreviewItems(null);
         setGhostRect({
-          col: clampBentoNumber(cell.col, 0, cols - spec.minW),
+          col: clampBentoNumber(cell.col, 0, Math.max(0, cols - smallestSpan.colSpan)),
           row: clampBentoNumber(
             cell.row,
             0,
-            Math.max(0, Math.min(maxRows - spec.minH, canvasRows() - spec.minH)),
+            Math.max(
+              0,
+              Math.min(maxRows - smallestSpan.rowSpan, canvasRows() - smallestSpan.rowSpan),
+            ),
           ),
-          colSpan: spec.minW,
-          rowSpan: spec.minH,
+          size: smallest,
           valid: false,
         });
       },
@@ -592,6 +530,7 @@ export function createBentoGridEditor<TWidgetId extends string = string>(
     ) {
       return;
     }
+    const { colSpan, rowSpan } = getCardSizeSpan(item.size);
     const initialRect = gridCanvasEl.getBoundingClientRect();
     const cell = clientToGridCell(event.clientX, event.clientY, initialRect);
     startPointerInteraction(
@@ -602,10 +541,11 @@ export function createBentoGridEditor<TWidgetId extends string = string>(
         widgetId: item.widgetId,
         originCol: item.col,
         originRow: item.row,
-        w: item.colSpan,
-        h: item.rowSpan,
-        grabColOffset: clampBentoNumber(cell.col - item.col, 0, item.colSpan - 1),
-        grabRowOffset: clampBentoNumber(cell.row - item.row, 0, item.rowSpan - 1),
+        size: item.size,
+        w: colSpan,
+        h: rowSpan,
+        grabColOffset: clampBentoNumber(cell.col - item.col, 0, colSpan - 1),
+        grabRowOffset: clampBentoNumber(cell.row - item.row, 0, rowSpan - 1),
         startX: event.clientX,
         startY: event.clientY,
       },
@@ -613,32 +553,20 @@ export function createBentoGridEditor<TWidgetId extends string = string>(
     );
   }
 
-  function startCardResize(event: PointerEvent, item: BentoGridItem<TWidgetId>) {
-    startPointerInteraction(event, {
-      kind: "resize",
-      instanceId: item.instanceId,
-      widgetId: item.widgetId,
-      originCol: item.col,
-      originRow: item.row,
-      originW: item.colSpan,
-      originH: item.rowSpan,
-      startX: event.clientX,
-      startY: event.clientY,
-    });
-  }
-
   function startDockAdd(event: PointerEvent, widgetId: TWidgetId) {
     if (event.pointerType === "touch") return;
     const current = options.items();
     if (!canAddBentoWidget(current, widgetId, options.widgets)) return;
     const spec = options.widgets[widgetId];
+    const span = getCardSizeSpan(spec.defaultSize);
     const itemConfig = resolveBentoWidgetConfig(options.widgets, widgetId);
     startPointerInteraction(event, {
       kind: "add",
       instanceId: nextInstanceId(widgetId, current),
       widgetId,
-      w: spec.defaultW,
-      h: spec.defaultH,
+      size: spec.defaultSize,
+      w: span.colSpan,
+      h: span.rowSpan,
       ...(itemConfig ? { config: itemConfig } : {}),
     });
   }
@@ -682,42 +610,12 @@ export function createBentoGridEditor<TWidgetId extends string = string>(
     return commit(reorderBentoItem(options.items(), instanceId, dir, gridConfig));
   }
 
-  function resolveResizeTarget(
-    instanceId: string,
-    dw: number,
-    dh: number,
-  ): { colSpan: number; rowSpan: number } | null {
-    const current = options.items();
-    const originItem = current.find((item) => item.instanceId === instanceId);
-    if (!originItem) return null;
-    const clamped = clampBentoResizeToFreeSpace(
-      current,
-      originItem,
-      originItem.colSpan + dw,
-      originItem.rowSpan + dh,
-      gridConfig,
-    );
-    if (clamped.colSpan === originItem.colSpan && clamped.rowSpan === originItem.rowSpan) {
-      return null;
-    }
-    return clamped;
+  function canSetWidgetSize(instanceId: string, size: CardSize): boolean {
+    return resolveBentoItemSizeChange(options.items(), instanceId, size, gridConfig) !== null;
   }
 
-  function canResizeWidget(instanceId: string, dw: number, dh: number): boolean {
-    return resolveResizeTarget(instanceId, dw, dh) !== null;
-  }
-
-  function resizeWidget(instanceId: string, dw: number, dh: number): boolean {
-    const clamped = resolveResizeTarget(instanceId, dw, dh);
-    if (!clamped) return false;
-    const next = options
-      .items()
-      .map((item) =>
-        item.instanceId === instanceId
-          ? { ...item, colSpan: clamped.colSpan, rowSpan: clamped.rowSpan }
-          : item,
-      );
-    return commit(next);
+  function setWidgetSize(instanceId: string, size: CardSize): boolean {
+    return commit(resolveBentoItemSizeChange(options.items(), instanceId, size, gridConfig));
   }
 
   return {
@@ -743,17 +641,17 @@ export function createBentoGridEditor<TWidgetId extends string = string>(
     canvasRows,
     addableWidgetIds,
     canAddWidget,
+    getWidgetSizes,
     addWidget,
     removeWidget,
     nudgeWidget,
     reorderWidget,
-    canResizeWidget,
-    resizeWidget,
+    canSetWidgetSize,
+    setWidgetSize,
     enterEditMode,
     toggleEditMode,
     focusSelectedCard,
     startCardMove,
-    startCardResize,
     startDockAdd,
   };
 }

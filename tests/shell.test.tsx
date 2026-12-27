@@ -1,10 +1,15 @@
 import { renderToString } from "@solidjs/web";
 import { describe, expect, expectTypeOf, it } from "vitest";
 import {
+  AppBootScreen,
+  createBootShellController,
   EmptyState,
   ErrorBoundaryFallback,
   filterSettingsSearchEntries,
+  formatOverlayErrorTitle,
+  handleOverlayBoundaryError,
   isSingleKeyShortcut,
+  OverlayBoundary,
   PageHeader,
   SettingRow,
   SettingSection,
@@ -346,5 +351,121 @@ describe("studia-ui/shell", () => {
     ));
     expect(readOnlyHtml).not.toContain('aria-label="启用单键快捷键"');
     expect(readOnlyHtml).not.toContain("data-shortcut-disabled");
+  });
+
+  it("renders AppBootScreen, ErrorBoundaryFallback secondaryAction, and OverlayBoundary on SSR without leaking timers", () => {
+    const graceHtml = renderToString(() => (
+      <StudiaProvider platform="desktop">
+        <AppBootScreen />
+      </StudiaProvider>
+    ));
+    expect(graceHtml).toContain('data-boot-phase="grace"');
+
+    const loadingHtml = renderToString(() => (
+      <StudiaProvider platform="desktop">
+        <AppBootScreen graceMs={0} fullScreen={false} />
+        <ErrorBoundaryFallback
+          error="Oops"
+          onReset={() => {}}
+          secondaryAction={<button type="button">Dismiss</button>}
+        />
+        <OverlayBoundary mode="inline">
+          <span>Overlay body</span>
+        </OverlayBoundary>
+      </StudiaProvider>
+    ));
+    expect(loadingHtml).toContain('data-boot-phase="loading"');
+    expect(loadingHtml).toContain("Loading…");
+    expect(loadingHtml).toContain("Dismiss");
+    expect(loadingHtml).toContain("Overlay body");
+  });
+
+  it("drives boot shell phases and isolates overlay boundary error handlers", () => {
+    const scheduled: Array<{ id: number; fn: () => void; ms: number }> = [];
+    const cleared: number[] = [];
+    let nextId = 1;
+    let retried = 0;
+    let reloaded = 0;
+
+    const ctrl = createBootShellController({
+      graceMs: 250,
+      stallMs: 6000,
+      onRetry: () => {
+        retried += 1;
+      },
+      onReload: () => {
+        reloaded += 1;
+      },
+      setTimer: (fn, ms) => {
+        const id = nextId++;
+        scheduled.push({ id, fn, ms });
+        return id as unknown as ReturnType<typeof setTimeout>;
+      },
+      clearTimer: (handle) => {
+        cleared.push(handle as unknown as number);
+      },
+    });
+
+    expect(ctrl.phase()).toBe("grace");
+    scheduled.shift()?.fn();
+    expect(ctrl.phase()).toBe("loading");
+    scheduled.shift()?.fn();
+    expect(ctrl.phase()).toBe("stalled");
+
+    ctrl.retry();
+    expect(ctrl.phase()).toBe("loading");
+    expect(retried).toBe(1);
+    ctrl.reload();
+    expect(reloaded).toBe(1);
+    ctrl.dispose();
+    ctrl.dispose();
+    expect(cleared.length).toBeGreaterThanOrEqual(1);
+
+    expect(formatOverlayErrorTitle("editor")).toBe("Failed to load editor");
+    expect(formatOverlayErrorTitle()).toBe("Failed to load overlay");
+
+    const dismissedIds: string[] = [];
+    let capturedAction: (() => void) | undefined;
+    let resetCalls = 0;
+    let retryCalls = 0;
+    let seenError: unknown;
+
+    const cleanup = handleOverlayBoundaryError({
+      error: new Error("Chunk missing"),
+      label: "inspector",
+      reset: () => {
+        resetCalls += 1;
+      },
+      onError: (err) => {
+        seenError = err;
+        throw new Error("observer failure");
+      },
+      onDismiss: () => {
+        throw new Error("dismiss failure");
+      },
+      onRetry: () => {
+        retryCalls += 1;
+      },
+      feedback: {
+        notify: () => "n-1",
+        notifyAction: (title, opts) => {
+          expect(title).toBe("Failed to load inspector");
+          expect(opts.description).toBe("Chunk missing");
+          expect(opts.actionLabel).toBe("Retry");
+          capturedAction = opts.onAction;
+          return "a-1";
+        },
+        dismissNotice: (id) => {
+          dismissedIds.push(id);
+        },
+      },
+    });
+
+    expect(seenError).toBeInstanceOf(Error);
+    capturedAction?.();
+    expect(resetCalls).toBe(1);
+    expect(retryCalls).toBe(1);
+    cleanup();
+    expect(dismissedIds).toEqual(["a-1"]);
   });
 });

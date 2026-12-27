@@ -1,57 +1,57 @@
-export { CARD_GRID_SIZES, type CardGridSize, type CardLayout } from "./cardGridSize";
+export {
+  CARD_SIZE_SPANS,
+  CARD_SIZES,
+  formatCardSizeSpan,
+  getCardSizeSpan,
+  isCardSize,
+  type CardSize,
+  type CardSizeSpan,
+} from "./cardGridSize";
 export {
   computeItemPercent,
   computeProgressSegments,
-  PROGRESS_BREAKDOWN_LAYOUTS,
+  PROGRESS_BREAKDOWN_SIZES,
   ProgressBreakdownCard,
   type ComputedProgressSegment,
   type ProgressBreakdownCardProps,
+  type ProgressBreakdownCardSize,
   type ProgressBreakdownItem,
-  type ProgressBreakdownLayout,
   type ProgressSegment,
   type ProgressSegmentTone,
 } from "./ProgressBreakdownCard";
 export {
   computeCountdownDays,
-  METRIC_LAYOUTS,
+  METRIC_SIZES,
   MetricCard,
   type MetricCardProps,
+  type MetricCardSize,
   type MetricDetail,
-  type MetricLayout,
   type MetricTone,
 } from "./MetricCard";
 export {
-  ACTION_LIST_LAYOUTS,
+  ACTION_LIST_SIZES,
   ActionListCard,
-  parseActionListLayout,
   sliceActionListItems,
   type ActionListCardProps,
+  type ActionListCardSize,
   type ActionListItem,
-  type ActionListLayout,
   type ActionListMetric,
   type ActionListProgress,
 } from "./ActionListCard";
-export {
-  normalizeQuickSearchChip,
-  QuickSearchCard,
-  type QuickSearchCardProps,
-  type QuickSearchChip,
-  type QuickSearchGroup,
-} from "./QuickSearchCard";
-export { CalloutCard, type CalloutCardProps, type CalloutTone } from "./CalloutCard";
 export {
   bentoRectsOverlap,
   canAddBentoWidget,
   canPlaceBentoRect,
   clampBentoGridItem,
   clampBentoNumber,
-  clampBentoResizeToFreeSpace,
   computeBentoGridRowCount,
   findFirstAvailableBentoSlot,
   nudgeBentoItem,
   reorderBentoItem,
   resolveBentoGridPlacement,
+  resolveBentoItemSizeChange,
   resolveBentoWidgetConfig,
+  resolveBentoWidgetSizes,
   type BentoGridConfig,
   type BentoGridItem,
   type BentoGridPlacementMode,
@@ -92,12 +92,14 @@ export {
   type PomodoroStatus,
 } from "./pomodoroTimer";
 export {
-  computePomodoroCardMetrics,
+  getPomodoroCardMetrics,
+  POMODORO_SIZES,
   PomodoroCard,
   type PomodoroCardLabels,
   type PomodoroCardMetrics,
   type PomodoroCardMode,
   type PomodoroCardProps,
+  type PomodoroCardSize,
 } from "./PomodoroCard";
 export {
   PomodoroHeaderControl,
@@ -109,7 +111,7 @@ export {
   type PomodoroSidebarBarProps,
 } from "./PomodoroMini";
 export {
-  ACTIVITY_HEATMAP_LAYOUTS,
+  ACTIVITY_HEATMAP_SIZES,
   ActivityHeatmapCard,
   buildActivityHeatmapMatrix,
   computeActivityHeatmapBandCapacity,
@@ -120,9 +122,9 @@ export {
   resolveActivityHeatmapGap,
   type ActivityHeatmapAdaptiveGrid,
   type ActivityHeatmapCardProps,
+  type ActivityHeatmapCardSize,
   type ActivityHeatmapCellLayout,
   type ActivityHeatmapDay,
-  type ActivityHeatmapLayout,
   type ActivityHeatmapLevel,
   type ActivityHeatmapMatrix,
   type ActivityHeatmapMatrixCell,
@@ -130,21 +132,28 @@ export {
 } from "./ActivityHeatmapCard";
 export {
   computeTrendGeometry,
-  TREND_LAYOUTS,
+  TREND_SIZES,
   TrendCard,
   type TrendCardProps,
+  type TrendCardSize,
   type TrendChartKind,
   type TrendCoord,
   type TrendGeometry,
-  type TrendLayout,
   type TrendPoint,
   type TrendTone,
 } from "./TrendCard";
-export { QuickNoteCard, type QuickNoteCardProps } from "./QuickNoteCard";
 export {
+  QUICK_NOTE_SIZES,
+  QuickNoteCard,
+  type QuickNoteCardProps,
+  type QuickNoteCardSize,
+} from "./QuickNoteCard";
+export {
+  CHECKLIST_SIZES,
   ChecklistCard,
   computeChecklistStats,
   type ChecklistCardProps,
+  type ChecklistCardSize,
   type ChecklistItem,
   type ChecklistStats,
 } from "./ChecklistCard";

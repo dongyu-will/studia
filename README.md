@@ -1,6 +1,6 @@
 # Studia — UI and study tools for Solid
 
-Studia provides 34 adaptive UI primitives along with dedicated dashboard cards, study tools, and feature icons for SolidJS 2. Generic headless primitives (`Checkbox`, `Accordion`, `Tabs`, `Command`, `DatePicker`, etc.) can be used directly from `@ui-sdk/solid` with `studia-ui/ui-sdk.css`. Use the same API for compact desktop controls and touch-friendly mobile layouts, and choose a theme, an accent color and a surface material for each part of your app.
+Studia provides 33 adaptive UI primitives along with dedicated dashboard cards, study tools, and feature icons for SolidJS 2. Generic headless primitives (`Checkbox`, `Accordion`, `Tabs`, `Command`, `DatePicker`, etc.) can be used directly from `@ui-sdk/solid` with `studia-ui/ui-sdk.css`. Use the same API for compact desktop controls and touch-friendly mobile layouts, and choose a theme, an accent color and a surface material for each part of your app.
 
 [Playground](https://dongyu-will.github.io/studia/) · [Component exports](src/components/index.ts) · [Design guidelines](DESIGN.md)
 
@@ -21,6 +21,19 @@ For a GitHub revision containing these APIs, replace the first command with the 
 
 ```sh
 pnpm add github:dongyu-will/studia @ui-sdk/core@0.1.0-beta.26 @ui-sdk/solid@0.1.0-beta.26
+```
+
+`studia-ui` also ships `patches/ui-sdk-core.patch` for `@ui-sdk/core@0.1.0-beta.26` (fixing `zh-CN` Calendar `"1日"` day labels and `createVirtualizer` top-edge scroll jumps). pnpm workspaces do not inherit a dependency's `patchedDependencies`, so copy the patch into your host repo so clean CI installs succeed:
+
+```sh
+mkdir -p patches && cp node_modules/studia-ui/patches/ui-sdk-core.patch patches/ui-sdk-core.patch
+```
+
+Then register it in your host `pnpm-workspace.yaml`:
+
+```yaml
+patchedDependencies:
+  "@ui-sdk/core@0.1.0-beta.26": patches/ui-sdk-core.patch
 ```
 
 Merge the plugins and source handling into `vite.config.ts`. The SSR setting lets Vite compile TSX dependencies for Node.
@@ -158,12 +171,8 @@ export default function App() {
         id: "note",
         label: "便签",
         allowMultiple: true,
-        defaultW: 1,
-        defaultH: 1,
-        minW: 1,
-        minH: 1,
-        maxW: 3,
-        maxH: 2,
+        defaultSize: "compact",
+        sizes: ["compact", "wide", "tall"],
       },
     },
   });
@@ -180,7 +189,7 @@ export default function App() {
 }
 ```
 
-The editor supplies the registry, layout, column count, gaps and editing actions to both components. Persist the next array in `onCommit`. Use `editor.nudgeWidget`, `editor.reorderWidget` and `editor.removeWidget` for extra controls. Explicit canvas callbacks and a custom dock list remain supported.
+The editor supplies the registry, layout, column count, gaps and editing actions to both components. Persist the next array in `onCommit`. Use `editor.nudgeWidget`, `editor.reorderWidget`, `editor.setWidgetSize` and `editor.removeWidget` for extra controls. Explicit canvas callbacks and a custom dock list remain supported.
 
 For a dashboard with a read-only view, omit `initialEditMode`, put the canvas inside a Tailwind `@container`, and use `editor.toggleEditMode` to switch modes. Show the dock only when `editor.editMode()` is true.
 
@@ -202,7 +211,7 @@ For a smaller build, replace the full `src/app.css` above with the layers your h
 | `studia-ui/shell.css`  | Tokens, themes, base, controls, `forms-basic.css`, `overlays-basic.css`, and shell surfaces (including settings navigation tabs and search) |
 | `studia-ui/mobile.css` | Mobile glass, sliding loupes and trigger menus                                                                                              |
 | `studia-ui/cards.css`  | Dashboard cards and layout editors                                                                                                          |
-| `studia-ui/study.css`  | Study cards and reading annotations                                                                                                         |
+| `studia-ui/study.css`  | Reading annotations, mastery pills, and attempt barcode styles                                                                              |
 | `studia-ui/icons.css`  | Luminous and animated feature icons (`@layer components`, safe to import directly alongside Tailwind 4)                                     |
 | `studia-ui/styles.css` | Existing combined entry for core and study only                                                                                             |
 
@@ -277,9 +286,9 @@ import { IsometricHeatmap } from "studia-ui/cards";
 </div>;
 ```
 
-Supply unique day IDs or dates. Drag to rotate, Shift-drag to pan, use the wheel or +/− to zoom and 0 to reset. Touch users can pan after zooming in. Arrow keys skip disabled days, Home/End move to the first/last enabled day and Enter/Space select. Localize the toolbar with `resetViewLabel`, `zoomInLabel` and `zoomOutLabel`.
+Supply unique day IDs or dates. Drag to rotate, Shift-drag to pan, use the wheel or +/− to zoom and double-click or press 0 to reset. Touch users can pan after zooming in. Arrow keys skip disabled days, Home/End move to the first/last enabled day and Enter/Space select.
 
-Use `studia-ui/cards` to render individual cards on desktop or mobile. The module includes ten templates and the [desktop grid editor](#desktop-dashboard). The full Tailwind entry includes all card styles. For modular builds, add `studia-ui/cards.css` after `studia-ui/core.css`.
+Use `studia-ui/cards` to render individual cards on desktop or mobile. The module includes eight templates and the [desktop grid editor](#desktop-dashboard). The full Tailwind entry includes all card styles. For modular builds, add `studia-ui/cards.css` after `studia-ui/core.css`.
 
 ```tsx
 import { MetricCard, ProgressBreakdownCard } from "studia-ui/cards";
@@ -303,67 +312,58 @@ export function OverviewCardsExample() {
 
 ## Study tools
 
-The full Tailwind entry includes study styles. For modular builds, import `studia-ui/study.css` after `studia-ui/core.css`, or use `studia-ui/styles.css` for both. The `studia-ui/study` entry provides question cards, choices and review actions. Your app supplies content and scheduling.
+The full Tailwind entry includes study styles. For modular builds, import `studia-ui/study.css` after `studia-ui/core.css`, or use `studia-ui/styles.css` for both. The `studia-ui/study` entry provides `InlineTimerControl`, `AttemptBarcode`, `createAdaptiveOptionColumns`, and `createOptionEliminateGesture` so host apps can assemble their own question and review layouts.
 
 ```tsx
 import { createSignal } from "solid-js";
 import { StudiaProvider } from "studia-ui";
-import {
-  QuestionCard,
-  QuestionCardMeta,
-  QuestionCardStem,
-  QuestionCardBody,
-  OptionList,
-  OptionItem,
-  ReviewBar,
-  DEFAULT_MASTERY_RATINGS,
-} from "studia-ui/study";
+import { AttemptBarcode, InlineTimerControl } from "studia-ui/study";
 
 export function StudyExample() {
-  const [selected, setSelected] = createSignal<string[]>([]);
-  const [revealed, setRevealed] = createSignal(false);
+  const [elapsedSec, setElapsedSec] = createSignal(42);
+  const [paused, setPaused] = createSignal(true);
 
   return (
-    <StudiaProvider platform="auto" appearance="system" material="glass" accent="blue" optics>
-      <QuestionCard>
-        <QuestionCardMeta index="1 / 4">Calculus · Integrals</QuestionCardMeta>
-        <QuestionCardStem>Evaluate ∫₀¹ x·eˣ dx.</QuestionCardStem>
-        <QuestionCardBody>
-          <OptionList
-            value={selected()}
-            onValueChange={setSelected}
-            revealed={revealed()}
-            correctValues={["b"]}
-          >
-            <OptionItem value="a" label="A" shortcut="1">
-              0
-            </OptionItem>
-            <OptionItem value="b" label="B" shortcut="2">
-              1
-            </OptionItem>
-          </OptionList>
-        </QuestionCardBody>
-      </QuestionCard>
-      <ReviewBar
-        revealed={revealed()}
-        onReveal={() => setRevealed(true)}
-        ratings={DEFAULT_MASTERY_RATINGS}
-        onRate={(rating) => console.log("rated:", rating)}
+    <StudiaProvider>
+      <InlineTimerControl
+        elapsedSec={elapsedSec()}
+        paused={paused()}
+        onTogglePause={() => setPaused((p) => !p)}
+        onReset={() => {
+          setPaused(true);
+          setElapsedSec(0);
+        }}
+        labels={{ start: "Start", pause: "Pause", resume: "Resume", reset: "Reset" }}
+      />
+      <AttemptBarcode
+        entries={[
+          {
+            id: "a1",
+            dateKey: "2026-12-01",
+            tone: "danger",
+            durationSec: 38,
+            statusLabel: "Again",
+          },
+          {
+            id: "a2",
+            dateKey: "2026-12-05",
+            tone: "success",
+            durationSec: 132,
+            statusLabel: "Good",
+          },
+        ]}
+        labels={{ ariaLabel: "Attempt history", untimedLabel: "Untimed" }}
       />
     </StudiaProvider>
   );
 }
 ```
 
-On mobile, `ReviewBar` keeps the previous and next buttons in place when ratings replace the reveal action. Supply `onPrev` and `onNext` to show them, and `canPrev` and `canNext` to disable them at queue boundaries. Keep rating labels short. Optional hints appear beneath the labels.
-
-Enable `<OptionList eliminable compact>` for practice. Right-click, hold or press Delete on an unselected choice to cross it out. Activating it once restores it without submitting. Reveal or disable the list to suspend editing. Use `defaultEliminatedValues` for local state or pair `eliminatedValues` with `onEliminatedValuesChange` and reset the array when changing questions. Compact mode keeps letters and announces feedback to screen readers. Use `OptionItem.marker` for a custom marker and children for rich content. With `columns="auto"`, provide a content-specific `cacheKey` and optional `readExternalCache(key)` and `writeExternalCache(key, width)` callbacks to persist the measured two-column threshold.
-
-To localize the study controls, pass `statusLabels={{ correct: "Correct", incorrect: "Incorrect", missed: "Missed", eliminated: "Eliminated" }}` to each `OptionItem`. Use `ratingsLabel="Mastery rating"` on `ReviewBar` for the rating group’s accessible name. Supply the button text with `prevLabel`, `nextLabel`, `revealLabel` and the labels in `ratings`.
+Use `createAdaptiveOptionColumns` with your own option list markup (and optional `cacheKey`, `readExternalCache`, and `writeExternalCache` callbacks) to measure and cache responsive two-column thresholds, and `createOptionEliminateGesture` to handle right-click, touch hold, and Delete-key elimination without submitting an answer. Pass `labels` on `InlineTimerControl` and `AttemptBarcode` to localize accessible names and tooltips; omitted fields keep the default Chinese strings.
 
 ## Companion project: Figra
 
-[**Figra**](https://github.com/dongyu-will/figra) (_Mermaid for Math & STEM_) is an open-source (MIT / Apache-2.0), AI-native diagram language and Rust/WASM engine that compiles concise declarative text into interactive, verifiable 2D and 3D scientific diagrams. Because `studia-ui/study` stays renderer-agnostic, you can drop Figra's `<figra-diagram>` Web Component straight into `QuestionCardStem` or `QuestionCardBody` slots without coupling Studia to any diagram runtime.
+[**Figra**](https://github.com/dongyu-will/figra) (_Mermaid for Math & STEM_) is an open-source (MIT / Apache-2.0), AI-native diagram language and Rust/WASM engine that compiles concise declarative text into interactive, verifiable 2D and 3D scientific diagrams. Because Studia containers stay renderer-agnostic, you can drop Figra's `<figra-diagram>` Web Component straight into `SurfaceCard` or your own reading card slots without coupling Studia to any diagram runtime.
 
 - [Figra Live Playground](https://dongyu-will.github.io/figra/) · [GitHub](https://github.com/dongyu-will/figra) · [npm (`figra`)](https://www.npmjs.com/package/figra)
 

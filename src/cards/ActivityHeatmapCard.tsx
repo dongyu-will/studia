@@ -20,10 +20,8 @@ import {
 } from "./activityMatrix";
 export * from "./activityMatrix";
 
-export const ACTIVITY_HEATMAP_LAYOUTS = ["1x1", "1x2", "2x1", "2x2", "3x2"] as const;
-export type ActivityHeatmapLayout =
-  | (typeof ACTIVITY_HEATMAP_LAYOUTS)[number]
-  | (`${number}x${number}` & {});
+export const ACTIVITY_HEATMAP_SIZES = ["compact", "wide", "large"] as const;
+export type ActivityHeatmapCardSize = (typeof ACTIVITY_HEATMAP_SIZES)[number];
 
 export interface ActivityHeatmapCellLayout {
   cellPx: number;
@@ -169,9 +167,6 @@ export interface ActivityHeatmapCardProps extends Omit<JSX.HTMLAttributes<HTMLEl
   tone?: ActivityHeatmapTone;
   view?: "grid" | "isometric";
   selectedDayId?: string;
-  resetViewLabel?: string;
-  zoomInLabel?: string;
-  zoomOutLabel?: string;
   gridAriaLabel?: string;
   emptyText?: string;
   showLegend?: boolean;
@@ -180,7 +175,7 @@ export interface ActivityHeatmapCardProps extends Omit<JSX.HTMLAttributes<HTMLEl
   formatDayAriaLabel?: (day: ActivityHeatmapDay) => string;
   formatDaySummary?: (day: ActivityHeatmapDay) => JSX.Element;
   onSelectDay?: (day: ActivityHeatmapDay) => void;
-  layout?: ActivityHeatmapLayout;
+  size?: ActivityHeatmapCardSize;
   surface?: "card" | "plain";
   class?: string;
 }
@@ -216,9 +211,6 @@ export function ActivityHeatmapCard(props: ActivityHeatmapCardProps) {
     "gridAriaLabel",
     "view",
     "selectedDayId",
-    "resetViewLabel",
-    "zoomInLabel",
-    "zoomOutLabel",
     "emptyText",
     "showLegend",
     "legendLowLabel",
@@ -226,13 +218,13 @@ export function ActivityHeatmapCard(props: ActivityHeatmapCardProps) {
     "formatDayAriaLabel",
     "formatDaySummary",
     "onSelectDay",
-    "layout",
+    "size",
     "surface",
     "class",
   );
 
   const surfaceMode = () => props.surface ?? "card";
-  const layoutMode = (): ActivityHeatmapLayout => props.layout ?? "1x2";
+  const size = (): ActivityHeatmapCardSize => props.size ?? "wide";
   const tone = (): ActivityHeatmapTone => props.tone ?? "success";
   const fullMatrix = createMemo(() => buildActivityHeatmapMatrix(props.days, props.rows ?? 7));
   const [activeDay, setActiveDay] = createSignal<ActivityHeatmapDay | null>(null);
@@ -407,7 +399,7 @@ export function ActivityHeatmapCard(props: ActivityHeatmapCardProps) {
       {...rest}
       data-slot="activity-heatmap-card"
       data-surface={surfaceMode()}
-      data-layout={layoutMode()}
+      data-size={size()}
       data-tone={tone()}
       data-interactive={isInteractive() ? "true" : undefined}
       onClick={handleCardClick}
@@ -494,9 +486,6 @@ export function ActivityHeatmapCard(props: ActivityHeatmapCardProps) {
                 ariaLabel={
                   props.gridAriaLabel ?? (typeof props.title === "string" ? props.title : undefined)
                 }
-                resetViewLabel={props.resetViewLabel}
-                zoomInLabel={props.zoomInLabel}
-                zoomOutLabel={props.zoomOutLabel}
                 selectedDayId={props.selectedDayId}
                 onActiveDayChange={setActiveDay}
                 onSelectDay={props.onSelectDay}

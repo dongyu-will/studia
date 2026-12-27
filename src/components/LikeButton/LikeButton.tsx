@@ -87,7 +87,7 @@ export function LikeButton(props: LikeButtonProps) {
       data-has-count={hasCount() ? "true" : undefined}
       class={["st-like-button st-focus-ring", props.class]}
     >
-      {renderIcon()}
+      <span class="st-like-button-icon-wrap">{renderIcon()}</span>
       <Show when={hasCount()}>
         <span class="st-like-button-count">{props.count}</span>
       </Show>

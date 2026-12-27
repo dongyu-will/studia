@@ -4,6 +4,40 @@
     color: var(--st-success);
   }
 
+  .st-copy-button-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  @keyframes st-copy-pop {
+    0% {
+      transform: scale(0.76);
+      opacity: 0.4;
+    }
+    65% {
+      transform: scale(1.1);
+      opacity: 1;
+    }
+    100% {
+      transform: scale(1);
+      opacity: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .st-copy-button[data-copied="true"] .st-copy-button-icon {
+      animation: st-copy-pop var(--st-motion-enter) var(--st-ease-enter);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .st-copy-button[data-copied="true"] .st-copy-button-icon {
+      animation: none;
+    }
+  }
+
   .st-sr-only {
     position: absolute;
     width: 1px;

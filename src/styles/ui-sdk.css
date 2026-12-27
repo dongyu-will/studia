@@ -797,6 +797,9 @@
     font-size: var(--st-font-size-muted);
     color: var(--st-foreground);
     cursor: pointer;
+    transition:
+      background-color var(--st-motion-state) var(--st-ease-state),
+      color var(--st-motion-state) var(--st-ease-state);
   }
 
   :where(
@@ -874,6 +877,9 @@
     font-size: var(--st-font-size-control);
     color: var(--st-foreground);
     cursor: pointer;
+    transition:
+      background-color var(--st-motion-state) var(--st-ease-state),
+      color var(--st-motion-state) var(--st-ease-state);
   }
 
   :where([data-slot="command-item"]):is([data-highlighted], [data-selected]) {

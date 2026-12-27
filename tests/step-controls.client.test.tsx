@@ -48,23 +48,19 @@ describe("shared step-control primitives across drag widgets (client)", () => {
     return host;
   }
 
-  it("BentoGridCanvas: moves and resizes 1-column cards on desktop via clicks and Shift+Arrow", () => {
+  it("BentoGridCanvas: omits floating move steppers while keeping preset size buttons and keyboard move/size", () => {
     type WidgetId = "note";
     const widgets: Record<WidgetId, BentoWidgetSpec<WidgetId>> = {
       note: {
         id: "note",
         label: "Note",
         allowMultiple: true,
-        defaultW: 1,
-        defaultH: 1,
-        minW: 1,
-        minH: 1,
-        maxW: 3,
-        maxH: 2,
+        defaultSize: "compact",
+        sizes: ["compact", "wide", "tall", "large"],
       },
     };
     const [items, setItems] = createSignal<BentoGridItem<WidgetId>[]>([
-      { instanceId: "n1", widgetId: "note", col: 0, row: 0, colSpan: 1, rowSpan: 1 },
+      { instanceId: "n1", widgetId: "note", col: 0, row: 0, size: "compact" },
     ]);
 
     const host = mount(() => {
@@ -80,60 +76,60 @@ describe("shared step-control primitives across drag widgets (client)", () => {
       );
     });
 
-    // 1-column card exposes single-pointer move and resize buttons without role="presentation"
-    const resizeGroup = host.querySelector("[data-edit-resize]");
-    expect(resizeGroup).not.toBeNull();
-    expect(resizeGroup?.getAttribute("role")).toBeNull();
+    // Floating move steppers are omitted; multi-size card still exposes preset buttons in a semantic group.
+    expect(host.querySelector(".st-step-pair")).toBeNull();
+    expect(host.querySelector('[role="toolbar"]')).toBeNull();
+    expect(host.querySelector("[data-edit-move]")).toBeNull();
 
-    const moveRightBtn = host.querySelector<HTMLButtonElement>('button[aria-label="右移 Note"]');
-    const growWidthBtn = host.querySelector<HTMLButtonElement>(
-      'button[aria-label="增加 Note 宽度"]',
-    );
-    const shrinkWidthBtn = host.querySelector<HTMLButtonElement>(
-      'button[aria-label="减小 Note 宽度"]',
-    );
-    const growHeightBtn = host.querySelector<HTMLButtonElement>(
-      'button[aria-label="增加 Note 高度"]',
-    );
+    const sizeGroup = host.querySelector("[data-edit-size]");
+    expect(sizeGroup).not.toBeNull();
+    expect(sizeGroup?.getAttribute("role")).toBe("group");
 
-    expect(moveRightBtn).not.toBeNull();
-    expect(growWidthBtn).not.toBeNull();
-    expect(shrinkWidthBtn?.disabled).toBe(true);
+    const wideBtn = host.querySelector<HTMLButtonElement>('button[data-size-option="wide"]');
+    const largeBtn = host.querySelector<HTMLButtonElement>('button[data-size-option="large"]');
 
-    // Click move right
-    moveRightBtn!.click();
-    flush();
-    expect(untrack(items)[0]).toMatchObject({ col: 1, row: 0, colSpan: 1, rowSpan: 1 });
+    expect(wideBtn).not.toBeNull();
+    expect(largeBtn).not.toBeNull();
 
-    // Click grow width and grow height
-    growWidthBtn!.click();
-    flush();
-    expect(untrack(items)[0]).toMatchObject({ col: 1, row: 0, colSpan: 2, rowSpan: 1 });
-    expect(shrinkWidthBtn?.disabled).toBe(false);
-
-    growHeightBtn!.click();
-    flush();
-    expect(untrack(items)[0]).toMatchObject({ col: 1, row: 0, colSpan: 2, rowSpan: 2 });
-
-    // Keyboard Shift+ArrowLeft shrinks width, ArrowLeft nudges left
+    // Keyboard ArrowRight nudges right
     const card = host.querySelector<HTMLDivElement>(".st-bento-cell");
     expect(card).not.toBeNull();
     card!.focus();
+    card!.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
+    flush();
+    expect(untrack(items)[0]).toMatchObject({ col: 1, row: 0, size: "compact" });
+
+    // Click preset wide and large
+    wideBtn!.click();
+    flush();
+    expect(untrack(items)[0]).toMatchObject({ col: 1, row: 0, size: "wide" });
+
+    largeBtn!.click();
+    flush();
+    expect(untrack(items)[0]).toMatchObject({ col: 1, row: 0, size: "large" });
+
+    // Keyboard Shift+ArrowLeft cycles large -> tall, Shift+ArrowRight cycles tall -> large, ArrowLeft nudges left
     card!.dispatchEvent(
       new KeyboardEvent("keydown", { key: "ArrowLeft", shiftKey: true, bubbles: true }),
     );
     flush();
-    expect(untrack(items)[0]).toMatchObject({ col: 1, row: 0, colSpan: 1, rowSpan: 2 });
+    expect(untrack(items)[0]).toMatchObject({ col: 1, row: 0, size: "tall" });
+
+    card!.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "ArrowRight", shiftKey: true, bubbles: true }),
+    );
+    flush();
+    expect(untrack(items)[0]).toMatchObject({ col: 1, row: 0, size: "large" });
 
     card!.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true }));
     flush();
-    expect(untrack(items)[0]).toMatchObject({ col: 0, row: 0, colSpan: 1, rowSpan: 2 });
+    expect(untrack(items)[0]).toMatchObject({ col: 0, row: 0, size: "large" });
 
     const liveRegion = host.querySelector('[role="status"][aria-live="polite"]');
     expect(liveRegion?.textContent).toContain("Note");
   });
 
-  it("SplitPane: steps pane layout via buttons and resets to resetLayout on Enter", async () => {
+  it("SplitPane: omits floating stepper buttons and resets to resetLayout on Enter", async () => {
     const controller = createSplitPaneController();
     const onReset = vi.fn();
 
@@ -158,33 +154,13 @@ describe("shared step-control primitives across drag widgets (client)", () => {
     await Promise.resolve();
     flush();
 
-    const expandBtn = host.querySelector<HTMLButtonElement>(
-      'button[aria-label="Expand left pane"]',
-    );
-    const shrinkBtn = host.querySelector<HTMLButtonElement>(
-      'button[aria-label="Shrink left pane"]',
-    );
-    const resetBtn = host.querySelector<HTMLButtonElement>(
-      'button[aria-label="Reset pane layout"]',
-    );
-    expect(expandBtn).not.toBeNull();
-    expect(shrinkBtn).not.toBeNull();
-    expect(resetBtn).not.toBeNull();
-
-    expandBtn!.click();
-    flush();
-    expect(controller.getLayout()[0]).toBeCloseTo(55, 0);
-    expect(controller.getLayout()[1]).toBeCloseTo(45, 0);
-
-    shrinkBtn!.click();
-    flush();
-    expect(controller.getLayout()[0]).toBeCloseTo(50, 0);
+    expect(host.querySelector(".st-step-pair")).toBeNull();
+    expect(host.querySelector('[role="toolbar"]')).toBeNull();
 
     // Pressing Enter on the focused handle resets to resetLayout
     const handle = host.querySelector<HTMLDivElement>('[data-slot="resizable-handle"]');
     expect(handle).not.toBeNull();
     expect(handle?.getAttribute("role")).toBe("separator");
-    expect(handle?.querySelector("button, [role='toolbar']")).toBeNull();
     handle!.focus();
     handle!.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
     flush();
@@ -197,7 +173,7 @@ describe("shared step-control primitives across drag widgets (client)", () => {
     expect(liveRegion?.textContent).toContain("40% / 60%");
   });
 
-  it("DocumentImageCropper: adjusts crop bounds via single-pointer step buttons without dragging handles", () => {
+  it("DocumentImageCropper: omits floating step toolbars while keeping rotate and crop handles", () => {
     const host = mount(() => (
       <Dialog open={false}>
         <DocumentImageCropper
@@ -219,27 +195,14 @@ describe("shared step-control primitives across drag widgets (client)", () => {
     img!.dispatchEvent(new Event("load"));
     flush();
 
-    const decreaseWidthBtn = host.querySelector<HTMLButtonElement>(
-      'button[aria-label="Decrease crop width"]',
-    );
-    const moveRightBtn = host.querySelector<HTMLButtonElement>(
-      'button[aria-label="Move crop right"]',
-    );
-    expect(decreaseWidthBtn).not.toBeNull();
-    expect(moveRightBtn).not.toBeNull();
-
-    decreaseWidthBtn!.click();
-    flush();
-    const liveRegion = host.querySelector('[role="status"][aria-live="polite"]');
-    expect(liveRegion?.textContent).toContain("Crop");
-
-    const afterShrink = liveRegion?.textContent ?? "";
-    moveRightBtn!.click();
-    flush();
-    expect(liveRegion?.textContent).not.toBe(afterShrink);
+    expect(host.querySelector('[role="toolbar"]')).toBeNull();
+    expect(host.querySelector(".st-step-pad")).toBeNull();
+    expect(host.querySelector(".st-step-pair")).toBeNull();
+    expect(host.textContent).toContain("Rotate 90°");
+    expect(host.querySelectorAll('[data-slot="image-cropper-handle"]').length).toBeGreaterThan(0);
   });
 
-  it("GraphCanvas: exposes role and aria-label on root, pans with arrow keys and single-pointer pad", () => {
+  it("GraphCanvas: omits floating pad by default and supports keyboard pan and API zoom/reset", () => {
     let api: GraphCanvasApi | undefined;
 
     const host = mount(() => (
@@ -260,8 +223,8 @@ describe("shared step-control primitives across drag widgets (client)", () => {
     expect(root?.getAttribute("tabindex")).toBe("0");
     expect(api).toBeDefined();
 
-    const pad = host.querySelector("[data-viewport-control]");
-    expect(pad).not.toBeNull();
+    expect(host.querySelector("[data-viewport-control]")).toBeNull();
+    expect(host.querySelector('[role="toolbar"]')).toBeNull();
 
     // Arrow key pan on focused root
     root!.focus();
@@ -269,39 +232,16 @@ describe("shared step-control primitives across drag widgets (client)", () => {
     flush();
     expect(api!.viewport.get().x).toBeLessThan(0);
 
-    // Single-pointer button pan & zoom & reset
-    const panUpBtn = host.querySelector<HTMLButtonElement>('button[aria-label="Pan up"]');
-    const zoomInBtn = host.querySelector<HTMLButtonElement>('button[aria-label="Zoom in"]');
-    const resetBtn = host.querySelector<HTMLButtonElement>('button[aria-label="Reset view"]');
-    expect(panUpBtn).not.toBeNull();
-    expect(zoomInBtn).not.toBeNull();
-    expect(resetBtn).not.toBeNull();
-
-    panUpBtn!.click();
-    flush();
-    expect(api!.viewport.get().y).toBeGreaterThan(0);
-
-    zoomInBtn!.click();
+    api!.viewport.zoomBy(1.2);
     flush();
     expect(api!.viewport.get().zoom).toBeGreaterThan(1);
 
-    resetBtn!.click();
+    api!.viewport.setViewport({ x: 0, y: 0, zoom: 1 });
     flush();
     expect(api!.viewport.get()).toEqual({ x: 0, y: 0, zoom: 1 });
-
-    // Optional showZoomControls={false} / showResetControl={false} omit zoom/reset while keeping pan
-    const panOnlyHost = mount(() => (
-      <GraphCanvas aria-label="Pan-only graph" showZoomControls={false} showResetControl={false}>
-        <div data-graph-node="">Node B</div>
-      </GraphCanvas>
-    ));
-    expect(panOnlyHost.querySelector('button[aria-label="Pan up"]')).not.toBeNull();
-    expect(panOnlyHost.querySelector('button[aria-label="Zoom in"]')).toBeNull();
-    expect(panOnlyHost.querySelector('button[aria-label="Zoom out"]')).toBeNull();
-    expect(panOnlyHost.querySelector('button[aria-label="Reset view"]')).toBeNull();
   });
 
-  it("ScratchpadSurface: exposes panBy, supports arrow-key panning on focused container, and renders pan/zoom pad", () => {
+  it("ScratchpadSurface: omits floating pad by default while keeping panBy, resetViewport, and keyboard pan", () => {
     let api: ScratchpadSurfaceApi | undefined;
 
     const host = mount(() => (
@@ -317,6 +257,9 @@ describe("shared step-control primitives across drag widgets (client)", () => {
     ));
 
     expect(api).toBeDefined();
+    expect(host.querySelector("[data-viewport-control]")).toBeNull();
+    expect(host.querySelector('[role="toolbar"]')).toBeNull();
+
     api!.panBy(30, -20);
     flush();
     expect(api!.getViewport().x).toBe(30);
@@ -333,37 +276,12 @@ describe("shared step-control primitives across drag widgets (client)", () => {
     flush();
     expect(api!.getViewport().x).toBeGreaterThan(30);
 
-    const panDownBtn = host.querySelector<HTMLButtonElement>('button[aria-label="Pan down"]');
-    const resetBtn = host.querySelector<HTMLButtonElement>('button[aria-label="Reset viewport"]');
-    expect(panDownBtn).not.toBeNull();
-    expect(resetBtn).not.toBeNull();
-
-    panDownBtn!.click();
-    flush();
-    expect(api!.getViewport().y).toBeLessThan(-20);
-
-    resetBtn!.click();
+    api!.resetViewport();
     flush();
     expect(api!.getViewport()).toEqual({ x: 0, y: 0, zoom: 1 });
-
-    // Optional showZoomControls={false} / showResetControl={false} omit zoom/reset while keeping pan
-    const panOnlyHost = mount(() => (
-      <ScratchpadSurface
-        strokes={[]}
-        tool="pen"
-        colorId="ink"
-        strokeSize={2}
-        showZoomControls={false}
-        showResetControl={false}
-      />
-    ));
-    expect(panOnlyHost.querySelector('button[aria-label="Pan up"]')).not.toBeNull();
-    expect(panOnlyHost.querySelector('button[aria-label="Zoom in"]')).toBeNull();
-    expect(panOnlyHost.querySelector('button[aria-label="Zoom out"]')).toBeNull();
-    expect(panOnlyHost.querySelector('button[aria-label="Reset viewport"]')).toBeNull();
   });
 
-  it("IsometricHeatmap: orbits and pans 3D camera via buttons and Shift/Alt+Arrow without breaking cell navigation", () => {
+  it("IsometricHeatmap: orbits, pans, zooms, and resets via keyboard without a redundant toolbar", () => {
     const days = [
       { id: "d1", date: "2026-01-01", count: 3 },
       { id: "d2", date: "2026-01-02", count: 5 },
@@ -372,42 +290,13 @@ describe("shared step-control primitives across drag widgets (client)", () => {
     ];
 
     const host = mount(() => <IsometricHeatmap days={days} rows={2} />);
+    expect(host.querySelector('[role="toolbar"]')).toBeNull();
 
     const group = host.querySelector<SVGGElement>("svg > g");
     expect(group).not.toBeNull();
     const initialTransform = group!.getAttribute("transform");
 
-    // Orbit via single-pointer button
-    const orbitRightBtn = host.querySelector<HTMLButtonElement>('button[aria-label="Orbit right"]');
-    expect(orbitRightBtn).not.toBeNull();
-    orbitRightBtn!.click();
-    flush();
-    const afterOrbit = group!.getAttribute("transform");
-    expect(afterOrbit).not.toBe(initialTransform);
-
-    // Switch to Pan mode and pan via single-pointer button
-    const panModeBtn = host.querySelector<HTMLButtonElement>(
-      'button[aria-label="Pan camera mode"]',
-    );
-    expect(panModeBtn).not.toBeNull();
-    panModeBtn!.click();
-    flush();
-
-    const panRightBtn = host.querySelector<HTMLButtonElement>('button[aria-label="Pan right"]');
-    expect(panRightBtn).not.toBeNull();
-    panRightBtn!.click();
-    flush();
-    const afterPan = group!.getAttribute("transform");
-    expect(afterPan).not.toBe(afterOrbit);
-
-    // Reset view restores initial camera
-    const resetBtn = host.querySelector<HTMLButtonElement>('button[aria-label="Reset view"]');
-    expect(resetBtn).not.toBeNull();
-    resetBtn!.click();
-    flush();
-    expect(group!.getAttribute("transform")).toBe(initialTransform);
-
-    // Keyboard: Shift+Arrow orbits, Alt+Arrow pans, plain Arrow navigates day cells
+    // Keyboard: Shift+Arrow orbits, Alt+Arrow pans, + zooms, 0 resets, plain Arrow navigates day cells
     const cells = Array.from(host.querySelectorAll<SVGGElement>('svg g[role="button"]'));
     expect(cells.length).toBe(4);
     cells[0].focus();
@@ -426,10 +315,20 @@ describe("shared step-control primitives across drag widgets (client)", () => {
     const afterKeyPan = group!.getAttribute("transform");
     expect(afterKeyPan).not.toBe(afterKeyOrbit);
 
+    cells[0].dispatchEvent(new KeyboardEvent("keydown", { key: "+", bubbles: true }));
+    flush();
+    const afterZoom = group!.getAttribute("transform");
+    expect(afterZoom).not.toBe(afterKeyPan);
+
+    // Reset view restores initial camera
+    cells[0].dispatchEvent(new KeyboardEvent("keydown", { key: "0", bubbles: true }));
+    flush();
+    expect(group!.getAttribute("transform")).toBe(initialTransform);
+
     // Plain ArrowDown on cell[0] moves focus to another cell without changing camera
     cells[0].dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
     flush();
-    expect(group!.getAttribute("transform")).toBe(afterKeyPan);
+    expect(group!.getAttribute("transform")).toBe(initialTransform);
     expect(document.activeElement).not.toBe(cells[0]);
   });
 });

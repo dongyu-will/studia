@@ -1,18 +1,7 @@
 import type { JSX } from "@solidjs/web";
-import {
-  createEffect,
-  createMemo,
-  createSignal,
-  For,
-  Match,
-  onCleanup,
-  omit,
-  Show,
-  Switch,
-} from "solid-js";
+import { createEffect, createMemo, createSignal, onCleanup, omit, Show } from "solid-js";
 import { Button } from "../components/Button/Button";
 import { callEventHandler } from "../internal/compose";
-import { createCardBoxSize, isMeasuredBox, mergeElementRefs } from "./cardContainerSize";
 import { isCardInteractiveTarget } from "./CardSettingsDialog";
 import {
   createPomodoroTimer,
@@ -21,7 +10,10 @@ import {
   type PomodoroPhase,
 } from "./pomodoroTimer";
 
-export type PomodoroCardMode = "compact" | "inline" | "stacked" | "spacious";
+export const POMODORO_SIZES = ["compact"] as const;
+export type PomodoroCardSize = (typeof POMODORO_SIZES)[number];
+
+export type PomodoroCardMode = "compact";
 
 export interface PomodoroCardMetrics {
   mode: PomodoroCardMode;
@@ -30,42 +22,15 @@ export interface PomodoroCardMetrics {
   showRingMeta: boolean;
 }
 
+const POMODORO_METRICS_BY_SIZE: Readonly<Record<PomodoroCardSize, PomodoroCardMetrics>> = {
+  compact: { mode: "compact", ringSize: 48, strokeWidth: 4.5, showRingMeta: false },
+};
+
 /**
- * Computes responsive Pomodoro ring dimensions and layout mode for a card container size.
+ * Returns deterministic Pomodoro ring dimensions and layout mode for a semantic card size preset.
  */
-export function computePomodoroCardMetrics(width: number, height: number): PomodoroCardMetrics {
-  if (!isMeasuredBox({ width, height })) {
-    return { mode: "inline", ringSize: 80, strokeWidth: 6, showRingMeta: true };
-  }
-  if (width < 320 && height < 180) {
-    const ringSize = Math.max(44, Math.min(54, Math.floor(height - 48)));
-    return { mode: "compact", ringSize, strokeWidth: 4.5, showRingMeta: false };
-  }
-  if (width < 360 && height >= 180) {
-    const ringSize = Math.max(84, Math.min(128, Math.floor(Math.min(width - 48, height * 0.42))));
-    return {
-      mode: "stacked",
-      ringSize,
-      strokeWidth: ringSize >= 104 ? 7 : 6,
-      showRingMeta: true,
-    };
-  }
-  if (width >= 360 && height >= 180) {
-    const ringSize = Math.max(96, Math.min(156, Math.floor(Math.min(width * 0.3, height * 0.56))));
-    return {
-      mode: "spacious",
-      ringSize,
-      strokeWidth: ringSize >= 116 ? 8 : 7,
-      showRingMeta: true,
-    };
-  }
-  const ringSize = Math.max(60, Math.min(80, Math.floor(height - 36)));
-  return {
-    mode: "inline",
-    ringSize,
-    strokeWidth: ringSize >= 72 ? 6 : 5,
-    showRingMeta: true,
-  };
+export function getPomodoroCardMetrics(size: PomodoroCardSize = "compact"): PomodoroCardMetrics {
+  return POMODORO_METRICS_BY_SIZE[size];
 }
 
 export interface PomodoroCardLabels {
@@ -85,7 +50,6 @@ export interface PomodoroCardLabels {
   completedUnit?: string;
   soundOn?: string;
   soundOff?: string;
-  presetGroupAriaLabel?: string;
 }
 
 export interface PomodoroCardProps extends Omit<JSX.HTMLAttributes<HTMLElement>, "title"> {
@@ -94,8 +58,8 @@ export interface PomodoroCardProps extends Omit<JSX.HTMLAttributes<HTMLElement>,
   headerAction?: JSX.Element;
   onCardClick?: () => void;
   cardClickAriaLabel?: string;
+  size?: PomodoroCardSize;
   surface?: "card" | "plain";
-  showPresets?: boolean;
   showSkipButton?: boolean;
   showPresetBadge?: boolean;
   showSoundToggle?: boolean;
@@ -278,8 +242,8 @@ export function PomodoroCard(props: PomodoroCardProps) {
     "headerAction",
     "onCardClick",
     "cardClickAriaLabel",
+    "size",
     "surface",
-    "showPresets",
     "showSkipButton",
     "showPresetBadge",
     "showSoundToggle",
@@ -308,15 +272,11 @@ export function PomodoroCard(props: PomodoroCardProps) {
   });
 
   const surfaceMode = () => props.surface ?? "card";
-  const cardBox = createCardBoxSize();
-  const metrics = createMemo(() =>
-    computePomodoroCardMetrics(cardBox.size().width, cardBox.size().height),
-  );
-  const showPresets = () => Boolean(props.showPresets);
+  const size = (): PomodoroCardSize => props.size ?? "compact";
+  const metrics = createMemo(() => getPomodoroCardMetrics(size()));
   const showSkipButton = () => Boolean(props.showSkipButton);
   const showPresetBadge = () => props.showPresetBadge !== false;
   const showSoundToggle = () => Boolean(props.showSoundToggle);
-  const hasAuxRow = () => showPresets() || showSoundToggle() || props.headerAction !== undefined;
 
   const phase = () => ctrl().phase();
   const status = () => ctrl().status();
@@ -356,7 +316,9 @@ export function PomodoroCard(props: PomodoroCardProps) {
   const completedText = () =>
     [completedPrefix(), String(completedCount()), completedUnit()].filter(Boolean).join(" ");
   const compactCompletedText = () =>
-    [String(completedCount()), completedUnit()].filter(Boolean).join(" ");
+    completedUnit()
+      ? [String(completedCount()), completedUnit()].filter(Boolean).join(" ")
+      : completedText();
 
   const [liveAnnouncement, setLiveAnnouncement] = createSignal("");
 
@@ -402,62 +364,6 @@ export function PomodoroCard(props: PomodoroCardProps) {
         <SoundGlyph muted={!soundEnabled()} />
       </Button>
     </Show>
-  );
-
-  const renderPresetChips = () => (
-    <div
-      role="group"
-      aria-label={props.labels?.presetGroupAriaLabel ?? "番茄时长预设"}
-      lang={props.labels?.presetGroupAriaLabel === undefined ? "zh-CN" : undefined}
-      class="flex flex-wrap items-center gap-1.5"
-    >
-      <For each={ctrl().presets()}>
-        {(preset) => {
-          const selected = () => ctrl().activePresetId() === preset.id;
-          return (
-            <button
-              type="button"
-              aria-pressed={selected() ? "true" : "false"}
-              data-selected={selected() ? "true" : undefined}
-              onClick={() => ctrl().selectPreset(preset.id)}
-              class="st-pomodoro-preset h-6 px-2 text-[11px] tabular-nums"
-            >
-              {preset.label}
-            </button>
-          );
-        }}
-      </For>
-    </div>
-  );
-
-  const renderPrimaryButton = (size: "xs" | "sm" = "sm") => (
-    <Button
-      variant={isRunning() ? "tinted" : "primary"}
-      size={size}
-      onClick={() => ctrl().toggle()}
-      class="gap-1.5"
-    >
-      <Show when={isRunning()} fallback={<PlayGlyph />}>
-        <PauseGlyph />
-      </Show>
-      <Show when={size !== "xs"}>
-        <span
-          lang={
-            (
-              isRunning()
-                ? props.labels?.pause === undefined
-                : isPaused()
-                  ? props.labels?.resume === undefined
-                  : props.labels?.start === undefined
-            )
-              ? "zh-CN"
-              : undefined
-          }
-        >
-          {primaryActionLabel()}
-        </span>
-      </Show>
-    </Button>
   );
 
   const renderResetButton = (size: "xs" | "sm" = "sm") => (
@@ -512,13 +418,8 @@ export function PomodoroCard(props: PomodoroCardProps) {
     </PomodoroRing>
   );
 
-  const renderStatusLine = (centered = false) => (
-    <span
-      class={[
-        "flex min-w-0 items-center gap-1.5 text-xs font-medium text-st-muted",
-        centered ? "justify-center" : "",
-      ]}
-    >
+  const renderStatusLine = () => (
+    <span class="flex min-w-0 items-center gap-1.5 text-xs font-medium text-st-muted">
       <span class={["flex shrink-0 items-center", phaseToneClass()]}>
         <Show when={props.icon !== undefined} fallback={<DefaultTimerIcon />}>
           {props.icon}
@@ -546,19 +447,6 @@ export function PomodoroCard(props: PomodoroCardProps) {
     </span>
   );
 
-  const clockBlock = (clockSizeClass: string) => (
-    <>
-      {renderRing()}
-      <div class="flex min-w-0 flex-col gap-0.5">
-        {renderStatusLine()}
-        {renderClockText(clockSizeClass)}
-        <Show when={completedCount() > 0}>
-          <span class="text-xs text-st-subtle-foreground tabular-nums">{completedText()}</span>
-        </Show>
-      </div>
-    </>
-  );
-
   const wrapInteractive = (content: JSX.Element, className: string) => (
     <Show when={isInteractive()} fallback={<div class={className}>{content}</div>}>
       <button
@@ -576,9 +464,9 @@ export function PomodoroCard(props: PomodoroCardProps) {
   return (
     <section
       {...rest}
-      ref={mergeElementRefs(rest.ref, cardBox.ref)}
       data-slot="pomodoro-card"
       data-surface={surfaceMode()}
+      data-size={size()}
       data-phase={phase()}
       data-status={status()}
       data-mode={metrics().mode}
@@ -590,145 +478,59 @@ export function PomodoroCard(props: PomodoroCardProps) {
         props.class,
       ]}
     >
-      <Switch>
-        <Match when={metrics().mode === "compact"}>
-          <div class="flex min-h-0 flex-1 flex-col justify-between gap-1.5">
-            <div class="flex shrink-0 items-center justify-between gap-2">
-              {wrapInteractive(renderStatusLine(), "flex min-w-0 items-center gap-1.5")}
+      <div class="flex min-h-0 flex-1 flex-col justify-between gap-1.5">
+        <div class="flex shrink-0 items-center justify-between gap-2">
+          {wrapInteractive(renderStatusLine(), "flex min-w-0 items-center gap-1.5")}
+          <Show when={showSoundToggle() || props.headerAction !== undefined}>
+            <div class="flex shrink-0 items-center gap-0.5">
+              {renderSoundButton()}
               <Show when={props.headerAction !== undefined}>{props.headerAction}</Show>
             </div>
-            <div class="flex min-h-0 flex-1 items-center justify-between gap-2">
-              {wrapInteractive(
-                <>
-                  {renderRing()}
-                  <div class="flex min-w-0 flex-col gap-0.5">
-                    {renderClockText("text-[22px]")}
-                    <Show when={completedCount() > 0}>
-                      <span class="truncate text-[11px] text-st-subtle-foreground tabular-nums">
-                        {compactCompletedText()}
-                      </span>
-                    </Show>
-                  </div>
-                </>,
-                "flex min-w-0 items-center gap-2",
-              )}
-              <div class="flex shrink-0 items-center gap-1">
-                <Button
-                  variant={isRunning() ? "tinted" : "primary"}
-                  size="xs"
-                  iconOnly
-                  aria-label={primaryActionLabel()}
-                  onClick={() => ctrl().toggle()}
-                >
-                  <Show when={isRunning()} fallback={<PlayGlyph />}>
-                    <PauseGlyph />
-                  </Show>
-                </Button>
-                {renderResetButton("xs")}
-              </div>
-            </div>
-          </div>
-        </Match>
-
-        <Match when={metrics().mode === "stacked"}>
-          <div class="flex min-h-0 flex-1 flex-col items-center justify-between gap-2 text-center">
-            <div class="flex w-full shrink-0 items-center justify-between gap-2">
-              {wrapInteractive(renderStatusLine(), "flex min-w-0 items-center gap-1.5")}
-              <Show when={props.headerAction !== undefined}>{props.headerAction}</Show>
-            </div>
-            {wrapInteractive(
-              <>
-                {renderRing()}
-                {renderClockText("text-[28px]")}
+          </Show>
+        </div>
+        <div class="flex min-h-0 flex-1 items-center justify-between gap-2">
+          {wrapInteractive(
+            <>
+              {renderRing()}
+              <div class="flex min-w-0 flex-col gap-0.5">
+                {renderClockText("text-[22px]")}
                 <Show when={completedCount() > 0}>
-                  <span class="text-xs text-st-subtle-foreground tabular-nums">
-                    {completedText()}
+                  <span class="truncate text-[11px] text-st-subtle-foreground tabular-nums">
+                    {compactCompletedText()}
                   </span>
                 </Show>
-              </>,
-              "flex min-w-0 flex-col items-center gap-1.5 text-center",
-            )}
-            <div class="flex shrink-0 items-center justify-center gap-1.5">
-              {renderPrimaryButton()}
-              {renderResetButton()}
-              <Show when={showSkipButton()}>{renderSkipButton()}</Show>
-            </div>
-          </div>
-        </Match>
-
-        <Match when={metrics().mode === "spacious"}>
-          <div class="flex min-h-0 flex-1 flex-col justify-between gap-2">
-            <div class="flex shrink-0 items-center justify-between gap-2">
-              {wrapInteractive(renderStatusLine(), "flex min-w-0 items-center gap-1.5")}
-              <Show when={hasAuxRow()}>
-                <div class="flex shrink-0 items-center gap-1.5">
-                  <Show when={showPresets() || showSoundToggle()}>
-                    <div class="hidden items-center gap-1.5 @[380px]/st-card:flex">
-                      <Show when={showPresets()}>{renderPresetChips()}</Show>
-                      <Show when={showSoundToggle()}>{renderSoundButton()}</Show>
-                    </div>
-                  </Show>
-                  <Show when={props.headerAction !== undefined}>{props.headerAction}</Show>
-                </div>
-              </Show>
-            </div>
-
-            {wrapInteractive(
-              <>
-                {renderRing()}
-                <div class="flex min-w-0 flex-col gap-1">
-                  {renderClockText("text-[34px] @[440px]/st-card:text-[42px]")}
-                  <Show when={completedCount() > 0}>
-                    <span class="text-xs text-st-subtle-foreground tabular-nums">
-                      {completedText()}
-                    </span>
-                  </Show>
-                </div>
-              </>,
-              "flex min-w-0 flex-1 items-center justify-center gap-3.5",
-            )}
-
-            <div class="flex shrink-0 items-center justify-center gap-2">
-              {renderPrimaryButton()}
-              {renderResetButton()}
-              <Show when={showSkipButton()}>{renderSkipButton()}</Show>
-            </div>
-          </div>
-        </Match>
-
-        <Match when={metrics().mode === "inline"}>
-          <div class="flex min-h-0 flex-1 items-center justify-between gap-2">
-            {wrapInteractive(
-              clockBlock("text-[26px] @[420px]/st-card:text-[30px]"),
-              "flex min-w-0 items-center gap-2.5",
-            )}
-
-            <div
-              class={[
-                "flex shrink-0 flex-col items-end gap-1.5",
-                hasAuxRow() ? "justify-between" : "justify-center",
-              ]}
-            >
-              <Show when={hasAuxRow()}>
-                <div class="flex items-center gap-1.5">
-                  <Show when={showPresets() || showSoundToggle()}>
-                    <div class="hidden items-center gap-1.5 @[380px]/st-card:flex">
-                      <Show when={showPresets()}>{renderPresetChips()}</Show>
-                      <Show when={showSoundToggle()}>{renderSoundButton()}</Show>
-                    </div>
-                  </Show>
-                  <Show when={props.headerAction !== undefined}>{props.headerAction}</Show>
-                </div>
-              </Show>
-              <div class="flex items-center gap-1.5">
-                {renderPrimaryButton()}
-                {renderResetButton()}
-                <Show when={showSkipButton()}>{renderSkipButton()}</Show>
               </div>
-            </div>
+            </>,
+            "flex min-w-0 items-center gap-2",
+          )}
+          <div class="flex shrink-0 items-center gap-1">
+            <Button
+              variant={isRunning() ? "tinted" : "primary"}
+              size="xs"
+              iconOnly
+              aria-label={primaryActionLabel()}
+              lang={
+                (
+                  isRunning()
+                    ? props.labels?.pause === undefined
+                    : isPaused()
+                      ? props.labels?.resume === undefined
+                      : props.labels?.start === undefined
+                )
+                  ? "zh-CN"
+                  : undefined
+              }
+              onClick={() => ctrl().toggle()}
+            >
+              <Show when={isRunning()} fallback={<PlayGlyph />}>
+                <PauseGlyph />
+              </Show>
+            </Button>
+            {renderResetButton("xs")}
+            <Show when={showSkipButton()}>{renderSkipButton("xs")}</Show>
           </div>
-        </Match>
-      </Switch>
+        </div>
+      </div>
       <span class="st-sr-only" role="status" aria-live="polite" aria-atomic="true">
         {liveAnnouncement()}
       </span>

@@ -11,7 +11,7 @@ export function CalculusLuminous() {
     <>
       <defs>
         <clipPath id={clipBadge}>
-          <rect x="3" y="3" width="18" height="18" rx="5.04" />
+          <rect x="2" y="2" width="20" height="20" rx="6" />
         </clipPath>
         <linearGradient
           id={gradBadge}
@@ -37,7 +37,16 @@ export function CalculusLuminous() {
         </linearGradient>
       </defs>
 
-      <rect x="3" y="3" width="18" height="18" rx="5.04" fill={`url(#${gradBadge})`} />
+      <rect
+        x="3"
+        y="3"
+        width="18"
+        height="18"
+        rx="5"
+        fill={`url(#${gradBadge})`}
+        stroke={`url(#${gradBadge})`}
+        stroke-width="2"
+      />
       <g clip-path={`url(#${clipBadge})`}>
         <path
           d="M21 2.64V14.88C16.92 15.72 12.72 17.76 9.36 21H2.64C5.88 13.68 12.48 7.08 21 2.64Z"
@@ -45,7 +54,7 @@ export function CalculusLuminous() {
         />
       </g>
       <path
-        d="M14.88 7H17.52M6.48 17H9.12"
+        d="M16 9H17.4M6.6 15H8"
         stroke="#FFFFFF"
         stroke-opacity="0.88"
         stroke-width="2"
@@ -54,7 +63,7 @@ export function CalculusLuminous() {
       <path
         class="st-ic-lum-calc-int"
         pathLength="1"
-        d="M14.64 5.88C13.2 5.16 11.88 6 11.52 7.92L9.84 16.08C9.48 18 8.16 18.84 6.72 18.12"
+        d="M13.6 6.8C12.8 6.3 12.4 7.1 12.3 8.5L11.7 15.5C11.6 16.9 11.2 17.7 10.4 17.2"
         stroke="#FFFFFF"
         stroke-width="2"
         stroke-linecap="round"

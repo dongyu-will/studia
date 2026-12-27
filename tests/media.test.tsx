@@ -7,6 +7,8 @@ import {
   FilePickerTrigger,
   ImageLightbox,
   ImageThumbnailStrip,
+  ImageUploadPickerButton,
+  ImageUploadTrigger,
   type MediaImageItem,
 } from "../src/media";
 import { StudiaProvider } from "../src/provider";
@@ -168,5 +170,32 @@ describe("studia-ui/media", () => {
     expect(html).not.toContain('aria-roledescription="slide"');
     expect(html).not.toContain("Preview image");
     expect(html).not.toContain("Thumbnail 1");
+  });
+
+  it("renders ImageUploadTrigger and ImageUploadPickerButton with busy, variant, custom icon, and lang='en' defaults", () => {
+    const html = renderToString(() => (
+      <StudiaProvider platform="desktop">
+        <FileDropzone variant="plain" onFiles={() => {}}>
+          <ImageUploadTrigger />
+          <ImageUploadTrigger variant="primary" busy busyLabel="上传中…" />
+        </FileDropzone>
+        <ImageUploadPickerButton
+          variant="secondary"
+          disabled
+          icon={<span>IC</span>}
+          onFiles={() => {}}
+        />
+      </StudiaProvider>
+    ));
+
+    expect(html).toContain("st-upload-trigger");
+    expect(html).toContain('data-variant="ghost"');
+    expect(html).toContain('data-variant="primary"');
+    expect(html).toContain('data-variant="secondary"');
+    expect(html).toContain('aria-busy="true"');
+    expect(html).toContain('lang="en">Upload image</span>');
+    expect(html).toContain("上传中…");
+    expect(html).toContain("IC");
+    expect(html).toContain("disabled");
   });
 });

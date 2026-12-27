@@ -15,7 +15,6 @@ import {
   type SettingsPanelItem,
 } from "../src/components/Shell";
 import { StudiaProvider, type PlatformMode } from "../src/provider";
-import { OptionItem, OptionList } from "../src/study";
 
 describe("SettingsDialogShell tab and search lifecycle (client)", () => {
   const cleanups: Array<() => void> = [];
@@ -125,7 +124,7 @@ describe("SettingsDialogShell tab and search lifecycle (client)", () => {
     expect(diagLogs).toEqual([]);
   });
 
-  it("switches shared layout classes on platform toggle without losing active tab, search input, or selected option", () => {
+  it("switches shared layout classes on platform toggle without losing active tab or search input", () => {
     const items: SettingsPanelItem<"general" | "appearance">[] = [
       {
         id: "general",
@@ -164,22 +163,13 @@ describe("SettingsDialogShell tab and search lifecycle (client)", () => {
       timer: {
         id: "timer",
         label: "Timer",
-        defaultW: 1,
-        defaultH: 1,
-        minW: 1,
-        minH: 1,
-        maxW: 2,
-        maxH: 2,
+        defaultSize: "compact",
       },
       notes: {
         id: "notes",
         label: "Notes",
-        defaultW: 2,
-        defaultH: 1,
-        minW: 1,
-        minH: 1,
-        maxW: 4,
-        maxH: 2,
+        defaultSize: "wide",
+        sizes: ["compact", "wide", "tall", "large"],
       },
     };
 
@@ -209,14 +199,6 @@ describe("SettingsDialogShell tab and search lifecycle (client)", () => {
           </SidebarShell>
           <PageHeader title="Bank" chapter="Calculus" subtitle="120 items" overlay />
           <BentoWidgetDock editor={editor} />
-          <OptionList columns={2} defaultValue={["a"]}>
-            <OptionItem value="a" label="A">
-              Alpha
-            </OptionItem>
-            <OptionItem value="b" label="B">
-              Beta
-            </OptionItem>
-          </OptionList>
           <SettingsDialogShell
             open={open()}
             onOpenChange={setOpen}
@@ -236,7 +218,7 @@ describe("SettingsDialogShell tab and search lifecycle (client)", () => {
     editorRef.showDockNotice("No space");
     flush();
 
-    // Mutate state before toggling platform: switch tab, type search, select option B.
+    // Mutate state before toggling platform: switch tab and type search.
     const getTab = (label: string) =>
       Array.from(document.body.querySelectorAll<HTMLElement>('[role="tab"]')).find(
         (el) => el.textContent?.trim() === label,
@@ -249,10 +231,6 @@ describe("SettingsDialogShell tab and search lifecycle (client)", () => {
     )!;
     searchInput.value = "color";
     searchInput.dispatchEvent(new Event("input", { bubbles: true }));
-    flush();
-
-    const optionB = host.querySelector<HTMLButtonElement>('[data-option-value="b"]')!;
-    optionB.click();
     flush();
 
     // Open BentoWidgetDock popover after outside clicks so it remains open while toggling platform.
@@ -323,10 +301,9 @@ describe("SettingsDialogShell tab and search lifecycle (client)", () => {
     expect(freshSettingsAside.className).toContain("w-full");
     expect(freshSettingsList.className).toContain("flex-row");
 
-    // State preservation checks: active tab, search query, and selected option.
+    // State preservation checks: active tab and search query.
     expect(getTab("Appearance").getAttribute("data-active")).toBe("true");
     expect(freshSearchInput.value).toBe("color");
-    expect(optionB.getAttribute("data-selected")).toBe("true");
   });
 
   it("resolves 820px coarse-pointer auto mode to mobile layout across shared components", () => {

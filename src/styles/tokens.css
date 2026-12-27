@@ -108,6 +108,7 @@
   --st-item-highlight: var(--st-surface-hover);
   --st-sheet-backdrop: rgba(0, 0, 0, 0.34);
   --st-scrollbar-thumb: rgba(0, 0, 0, 0.44);
+  --st-scrollbar-thumb-active: rgba(0, 0, 0, 0.62);
   --st-scrollbar-track: transparent;
   --st-dialog-shadow: 0 12px 36px -8px rgba(0, 0, 0, 0.24), 0 2px 8px rgba(0, 0, 0, 0.08);
   --st-lightbox-backdrop: rgba(0, 0, 0, 0.78);
@@ -236,6 +237,7 @@
   --st-item-highlight: var(--st-surface-hover);
   --st-sheet-backdrop: rgba(0, 0, 0, 0.54);
   --st-scrollbar-thumb: rgba(255, 255, 255, 0.42);
+  --st-scrollbar-thumb-active: rgba(255, 255, 255, 0.62);
   --st-scrollbar-track: transparent;
   --st-dialog-shadow:
     inset 0 0.5px 0 rgba(255, 255, 255, 0.12), 0 16px 42px -8px rgba(0, 0, 0, 0.6),
@@ -569,6 +571,18 @@
 }
 
 @media (prefers-contrast: more) {
+  :root,
+  [data-studia-root] {
+    --st-scrollbar-thumb: rgba(0, 0, 0, 0.78);
+    --st-scrollbar-thumb-active: rgba(0, 0, 0, 0.92);
+  }
+
+  :root[data-theme="dark"],
+  [data-studia-root][data-theme="dark"] {
+    --st-scrollbar-thumb: rgba(255, 255, 255, 0.78);
+    --st-scrollbar-thumb-active: rgba(255, 255, 255, 0.92);
+  }
+
   [data-studia-root][data-material],
   [data-material="glass"] {
     --st-border: var(--st-border-strong);

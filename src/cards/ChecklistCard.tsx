@@ -4,6 +4,9 @@ import { Button } from "../components/Button/Button";
 import { Meter, MeterIndicator, MeterTrack, type MeterTone } from "../components/Meter/Meter";
 import { isCardInteractiveTarget } from "./CardSettingsDialog";
 
+export const CHECKLIST_SIZES = ["tall", "large"] as const;
+export type ChecklistCardSize = (typeof CHECKLIST_SIZES)[number];
+
 export interface ChecklistItem {
   id: string;
   label: string;
@@ -38,6 +41,7 @@ export interface ChecklistCardProps extends Omit<JSX.HTMLAttributes<HTMLElement>
   empty?: JSX.Element;
   emptyText?: string;
   footer?: JSX.Element;
+  size?: ChecklistCardSize;
   surface?: "card" | "plain";
   class?: string;
 }
@@ -100,6 +104,7 @@ export function ChecklistCard(props: ChecklistCardProps) {
     "empty",
     "emptyText",
     "footer",
+    "size",
     "surface",
     "class",
   );
@@ -115,6 +120,7 @@ export function ChecklistCard(props: ChecklistCardProps) {
     const cols = props.columns ?? "auto";
     if (cols === 2) return "grid content-start auto-rows-max grid-cols-2 gap-1.5";
     if (cols === 1) return "flex flex-col gap-1.5";
+    if (props.size === "tall") return "flex flex-col gap-1.5";
     return "grid content-start auto-rows-max grid-cols-1 gap-1.5 @[440px]/st-card:grid-cols-2 @[720px]/st-card:grid-cols-3";
   };
 
@@ -154,6 +160,7 @@ export function ChecklistCard(props: ChecklistCardProps) {
       {...rest}
       data-slot="checklist-card"
       data-surface={surfaceMode()}
+      data-size={props.size}
       data-completed={allCompleted() ? "true" : undefined}
       data-interactive={isInteractive() ? "true" : undefined}
       onClick={handleCardClick}

@@ -218,7 +218,11 @@ export function CopyButton(props: CopyButtonProps) {
           ? (props.copiedAriaLabel ?? (hasVisibleLabel() ? undefined : "Copied"))
           : (props.copyAriaLabel ?? (hasVisibleLabel() ? undefined : "Copy to clipboard"))
       }
-      leadingIcon={renderIcon()}
+      leadingIcon={
+        <span class="st-copy-button-icon" data-copied={isCopied() ? "true" : undefined}>
+          {renderIcon()}
+        </span>
+      }
       class={["st-copy-button", props.class]}
     >
       <Show when={hasVisibleLabel()}>

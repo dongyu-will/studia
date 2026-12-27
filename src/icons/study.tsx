@@ -16,12 +16,12 @@ import type { StudiaIconProps } from "./types";
 export function CalculusIcon(props: StudiaIconProps) {
   return (
     <IconBase name="calculus" durationMs={480} luminous={CalculusLuminous} {...props}>
-      <rect class="st-ic-badge st-ic-calc-badge" x="3" y="3" width="18" height="18" rx="5.04" />
-      <path class="st-ic-calc-limits" d="M14.88 7H17.52M6.48 17H9.12" stroke-linecap="round" />
+      <rect class="st-ic-body st-ic-calc-badge" x="3" y="3" width="18" height="18" rx="5" />
+      <path class="st-ic-calc-limits" d="M16 9H17.4M6.6 15H8" stroke-linecap="round" />
       <path
         class="st-ic-calc-int"
         pathLength="1"
-        d="M14.64 5.88C13.2 5.16 11.88 6 11.52 7.92L9.84 16.08C9.48 18 8.16 18.84 6.72 18.12"
+        d="M13.6 6.8C12.8 6.3 12.4 7.1 12.3 8.5L11.7 15.5C11.6 16.9 11.2 17.7 10.4 17.2"
         stroke-linecap="round"
       />
     </IconBase>

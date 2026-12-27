@@ -1,11 +1,11 @@
 import type { JSX } from "@solidjs/web";
-import { createMemo, createSignal, createUniqueId, For, Match, omit, Show, Switch } from "solid-js";
+import { createMemo, createSignal, createUniqueId, For, omit, Show } from "solid-js";
 import { callEventHandler } from "../internal/compose";
-import { createCardBoxSize, isMeasuredBox, mergeElementRefs } from "./cardContainerSize";
+import { createCardBoxSize } from "./cardContainerSize";
 import { isCardInteractiveTarget } from "./CardSettingsDialog";
 
-export const TREND_LAYOUTS = ["1x1", "1x2"] as const;
-export type TrendLayout = (typeof TREND_LAYOUTS)[number] | (`${number}x${number}` & {});
+export const TREND_SIZES = ["compact", "wide"] as const;
+export type TrendCardSize = (typeof TREND_SIZES)[number];
 
 export type TrendChartKind = "line" | "bar";
 export type TrendTone = "accent" | "success" | "warning" | "destructive" | "neutral";
@@ -48,7 +48,7 @@ export interface TrendCardProps extends Omit<JSX.HTMLAttributes<HTMLElement>, "t
   points: readonly TrendPoint[];
   kind?: TrendChartKind;
   tone?: TrendTone;
-  layout?: TrendLayout;
+  size?: TrendCardSize;
   chartAriaLabel?: string;
   emptyText?: string;
   formatPointValue?: (point: TrendPoint) => string;
@@ -177,7 +177,7 @@ export function TrendCard(props: TrendCardProps) {
     "points",
     "kind",
     "tone",
-    "layout",
+    "size",
     "chartAriaLabel",
     "emptyText",
     "formatPointValue",
@@ -187,19 +187,9 @@ export function TrendCard(props: TrendCardProps) {
 
   const gradientId = `st-trend-fill-${createUniqueId()}`;
   const surfaceMode = () => props.surface ?? "card";
-  const layoutMode = (): TrendLayout => props.layout ?? "1x2";
-  const cardBox = createCardBoxSize();
+  const size = (): TrendCardSize => props.size ?? "wide";
   const chartBox = createCardBoxSize();
-  const cardMode = createMemo<"compact" | "inline" | "tall">(() => {
-    const size = cardBox.size();
-    if (isMeasuredBox(size)) {
-      if (size.height >= 180) return "tall";
-      if (size.width < 320) return "compact";
-      return "inline";
-    }
-    return layoutMode() === "1x1" ? "compact" : "inline";
-  });
-  const isCompact = () => cardMode() === "compact";
+  const isCompact = () => size() === "compact";
   const kind = (): TrendChartKind => props.kind ?? "line";
   const tone = (): TrendTone => props.tone ?? "accent";
   const deltaTone = (): TrendTone => props.deltaTone ?? tone();
@@ -468,10 +458,9 @@ export function TrendCard(props: TrendCardProps) {
   return (
     <section
       {...rest}
-      ref={mergeElementRefs(rest.ref, cardBox.ref)}
       data-slot="trend-card"
       data-surface={surfaceMode()}
-      data-layout={layoutMode()}
+      data-size={size()}
       data-kind={kind()}
       data-tone={tone()}
       data-interactive={isInteractive() ? "true" : undefined}
@@ -520,44 +509,9 @@ export function TrendCard(props: TrendCardProps) {
         </Show>
       </div>
 
-      <Switch>
-        <Match when={cardMode() === "compact"}>
-          <div class="flex min-h-0 flex-1 flex-col justify-end gap-1">
-            <div class="flex shrink-0 items-baseline gap-1">
-              <span class="text-[24px] leading-none font-semibold tracking-[-0.03em] text-st-foreground tabular-nums @[260px]/st-card:text-[28px]">
-                {props.value}
-              </span>
-              <Show when={props.unit !== undefined}>
-                <span class="text-xs font-medium text-st-muted">{props.unit}</span>
-              </Show>
-            </div>
-            <div class="flex min-h-0 flex-1 flex-col">{renderChart()}</div>
-          </div>
-        </Match>
-
-        <Match when={cardMode() === "tall"}>
-          <div class="flex min-h-0 flex-1 flex-col gap-1.5">
-            <div class="flex shrink-0 flex-col gap-0.5">
-              <div class="flex items-baseline gap-1.5">
-                <span class="text-[30px] leading-none font-semibold tracking-[-0.03em] text-st-foreground tabular-nums @[380px]/st-card:text-[36px]">
-                  {props.value}
-                </span>
-                <Show when={props.unit !== undefined}>
-                  <span class="text-sm font-medium text-st-muted">{props.unit}</span>
-                </Show>
-              </div>
-              <Show when={activeCaption() !== undefined}>
-                <span class="truncate text-xs text-st-subtle-foreground tabular-nums">
-                  {activeCaption()}
-                </span>
-              </Show>
-            </div>
-
-            <div class="flex min-h-0 flex-1 flex-col">{renderChart()}</div>
-          </div>
-        </Match>
-
-        <Match when={cardMode() === "inline"}>
+      <Show
+        when={isCompact()}
+        fallback={
           <div class="flex min-h-0 flex-1 items-end justify-between gap-2">
             <div class="flex min-w-0 shrink-0 flex-col justify-end gap-0.5">
               <div class="flex items-baseline gap-1.5">
@@ -579,8 +533,20 @@ export function TrendCard(props: TrendCardProps) {
               {renderChart()}
             </div>
           </div>
-        </Match>
-      </Switch>
+        }
+      >
+        <div class="flex min-h-0 flex-1 flex-col justify-end gap-1">
+          <div class="flex shrink-0 items-baseline gap-1">
+            <span class="text-[24px] leading-none font-semibold tracking-[-0.03em] text-st-foreground tabular-nums @[260px]/st-card:text-[28px]">
+              {props.value}
+            </span>
+            <Show when={props.unit !== undefined}>
+              <span class="text-xs font-medium text-st-muted">{props.unit}</span>
+            </Show>
+          </div>
+          <div class="flex min-h-0 flex-1 flex-col">{renderChart()}</div>
+        </div>
+      </Show>
     </section>
   );
 }

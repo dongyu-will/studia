@@ -2,7 +2,6 @@ import type { JSX } from "@solidjs/web";
 import { createMemo, For, omit, Show } from "solid-js";
 import { Button } from "../components/Button/Button";
 import { Meter, MeterIndicator, MeterTrack, type MeterTone } from "../components/Meter/Meter";
-import { createCardBoxSize, mergeElementRefs } from "./cardContainerSize";
 
 export type ProgressSegmentTone = "accent" | "success" | "warning" | "destructive" | "neutral";
 
@@ -29,10 +28,8 @@ export interface ProgressBreakdownItem {
   onClick?: () => void;
 }
 
-export const PROGRESS_BREAKDOWN_LAYOUTS = ["1x2", "2x2"] as const;
-export type ProgressBreakdownLayout =
-  | (typeof PROGRESS_BREAKDOWN_LAYOUTS)[number]
-  | (`${number}x${number}` & {});
+export const PROGRESS_BREAKDOWN_SIZES = ["wide", "large"] as const;
+export type ProgressBreakdownCardSize = (typeof PROGRESS_BREAKDOWN_SIZES)[number];
 
 export interface ProgressBreakdownCardProps extends Omit<JSX.HTMLAttributes<HTMLElement>, "title"> {
   title: JSX.Element;
@@ -43,7 +40,7 @@ export interface ProgressBreakdownCardProps extends Omit<JSX.HTMLAttributes<HTML
   segments?: readonly ProgressSegment[];
   distributionAriaLabel?: string;
   items?: readonly ProgressBreakdownItem[];
-  layout?: ProgressBreakdownLayout;
+  size?: ProgressBreakdownCardSize;
   surface?: "card" | "plain";
   footer?: JSX.Element;
   class?: string;
@@ -186,17 +183,15 @@ export function ProgressBreakdownCard(props: ProgressBreakdownCardProps) {
     "segments",
     "distributionAriaLabel",
     "items",
-    "layout",
+    "size",
     "surface",
     "footer",
     "class",
   );
 
   const surfaceMode = () => props.surface ?? "card";
-  const layoutMode = (): ProgressBreakdownLayout => props.layout ?? "2x2";
-  const cardBox = createCardBoxSize();
-  const showBreakdown = () =>
-    cardBox.size().height > 0 ? cardBox.size().height >= 180 : layoutMode() === "2x2";
+  const size = (): ProgressBreakdownCardSize => props.size ?? "large";
+  const showBreakdown = () => size() === "large";
   const computedSegments = createMemo(() => computeProgressSegments(props.segments ?? []));
   const hasSegments = () => computedSegments().length > 0;
   const hasItems = () => (props.items?.length ?? 0) > 0;
@@ -291,10 +286,9 @@ export function ProgressBreakdownCard(props: ProgressBreakdownCardProps) {
   return (
     <section
       {...rest}
-      ref={mergeElementRefs(rest.ref, cardBox.ref)}
       data-slot="progress-breakdown-card"
       data-surface={surfaceMode()}
-      data-layout={layoutMode()}
+      data-size={size()}
       class={[
         "@container/st-card st-home-card gap-1.5",
         !showItems() && !showFooter() ? "justify-between" : "",

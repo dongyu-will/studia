@@ -1,0 +1,33 @@
+diff --git a/dist/components/calendar/calendar-api.js b/dist/components/calendar/calendar-api.js
+--- a/dist/components/calendar/calendar-api.js
++++ b/dist/components/calendar/calendar-api.js
+@@ -236,9 +236,9 @@
+   const selected = range ? date >= range[0] && date <= range[1] : state.mode === "multiple" ? state.value.includes(date) : state.value === date;
+   return {
+     date,
+-    label: dateFormatter(localeOf(state), { day: "numeric" }).format(
+-      Date.UTC(2e3, 0, Number(date.slice(8)))
+-    ),
++    label: dateFormatter(localeOf(state), { day: "numeric" })
++      .formatToParts(Date.UTC(2e3, 0, Number(date.slice(8))))
++      .find((part) => part.type === "day").value,
+     selected,
+     today: state.today === date,
+     outside: isOutside(state, props),
+diff --git a/dist/foundation/lists/virtualizer.js b/dist/foundation/lists/virtualizer.js
+--- a/dist/foundation/lists/virtualizer.js
++++ b/dist/foundation/lists/virtualizer.js
+@@ -202,8 +202,11 @@
+       return;
+     }
+     layout();
+-    const above = !!scroller && (starts[index] ?? 0) + margin() < offset && !(landed && !sizes.has(key));
+-    const change = size - sizeOf(index);
++    const start = (starts[index] ?? 0) + margin();
++    const prevSize = sizeOf(index);
++    const wasMeasured = sizes.has(key);
++    const above = !!scroller && (wasMeasured ? start + prevSize <= offset : start < offset && !landed);
++    const change = size - prevSize;
+     sizes.set(key, size);
+     if (index < starts.length) {
+       for (let i = index + 1; i < starts.length; i++) {

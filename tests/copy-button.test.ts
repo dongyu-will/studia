@@ -27,6 +27,7 @@ describe("CopyButton clipboard helpers", () => {
 
     const buttonMatch = html.match(/<button[^>]*st-copy-button[^>]*>[\s\S]*?<\/button>/);
     expect(buttonMatch).not.toBeNull();
+    expect(buttonMatch?.[0]).toContain("st-copy-button-icon");
     expect(buttonMatch?.[0]).not.toContain("aria-live");
     expect(buttonMatch?.[0]).not.toContain("st-sr-only");
     expect(html).toContain(

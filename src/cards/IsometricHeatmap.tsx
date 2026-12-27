@@ -3,7 +3,6 @@ import { createMemo, createSignal, For, onCleanup } from "solid-js";
 import {
   createStepAnnouncer,
   handleDirectionalKeyStep,
-  StepDirectionalPad,
   StepLiveRegion,
 } from "../components/StepControls";
 import {
@@ -21,9 +20,6 @@ export interface IsometricHeatmapProps {
   maxCount?: number;
   tone?: ActivityHeatmapTone;
   ariaLabel?: string;
-  resetViewLabel?: string;
-  zoomInLabel?: string;
-  zoomOutLabel?: string;
   selectedDayId?: string;
   formatDayAriaLabel?: (day: ActivityHeatmapDay) => string;
   onActiveDayChange?: (day: ActivityHeatmapDay | null) => void;
@@ -240,7 +236,6 @@ export function IsometricHeatmap(props: IsometricHeatmapProps) {
   );
   const box = createCardBoxSize();
   const [camera, setCamera] = createSignal(initial);
-  const [controlMode, setControlMode] = createSignal<"orbit" | "pan">("orbit");
   const announcer = createStepAnnouncer();
   const [focusId, setFocusId] = createSignal<string>();
   const [hover, setHover] = createSignal<string>();
@@ -306,9 +301,6 @@ export function IsometricHeatmap(props: IsometricHeatmapProps) {
       x: clamp(prev.x + dx, -w, w),
       y: clamp(prev.y + dy, -h, h),
     }));
-  }
-  function resetCamera() {
-    setCamera(initial);
   }
   function drag(event: PointerEvent & { currentTarget: HTMLDivElement }) {
     if (
@@ -517,52 +509,7 @@ export function IsometricHeatmap(props: IsometricHeatmapProps) {
           </g>
         </svg>
       </div>
-      <div class="st-iso-controls">
-        <StepDirectionalPad
-          floating={false}
-          ariaLabel="3D camera controls"
-          modes={[
-            { value: "orbit", label: "Orbit", ariaLabel: "Orbit camera mode" },
-            { value: "pan", label: "Pan", ariaLabel: "Pan camera mode" },
-          ]}
-          activeMode={controlMode()}
-          onModeChange={(mode) => {
-            const next = mode === "pan" ? "pan" : "orbit";
-            setControlMode(next);
-            announcer.announce(next === "orbit" ? "Orbit mode" : "Pan mode");
-          }}
-          upLabel={controlMode() === "orbit" ? "Orbit up" : "Pan up"}
-          downLabel={controlMode() === "orbit" ? "Orbit down" : "Pan down"}
-          leftLabel={controlMode() === "orbit" ? "Orbit left" : "Pan left"}
-          rightLabel={controlMode() === "orbit" ? "Orbit right" : "Pan right"}
-          resetLabel={props.resetViewLabel ?? "Reset view"}
-          zoomInLabel={props.zoomInLabel ?? "Zoom in"}
-          zoomOutLabel={props.zoomOutLabel ?? "Zoom out"}
-          onStep={(dx, dy) => {
-            const dir = dx < 0 ? "left" : dx > 0 ? "right" : dy < 0 ? "up" : "down";
-            if (controlMode() === "orbit") {
-              orbitBy(dx * 0.18, dy * 0.12);
-              announcer.announce(`Orbited ${dir}`);
-            } else {
-              panBy(dx * 24, dy * 24);
-              announcer.announce(`Panned ${dir}`);
-            }
-          }}
-          onReset={() => {
-            resetCamera();
-            announcer.announce("View reset");
-          }}
-          onZoomIn={() => {
-            zoom(1.25);
-            announcer.announce(`Zoom ${Math.round(camera().zoom * 100)}%`);
-          }}
-          onZoomOut={() => {
-            zoom(1 / 1.25);
-            announcer.announce(`Zoom ${Math.round(camera().zoom * 100)}%`);
-          }}
-        />
-        <StepLiveRegion message={announcer.message()} />
-      </div>
+      <StepLiveRegion message={announcer.message()} />
     </div>
   );
 }

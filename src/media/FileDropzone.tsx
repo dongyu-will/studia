@@ -106,6 +106,7 @@ export function FileDropzoneTrigger(props: FileDropzoneTriggerProps) {
   return (
     <FileInputTrigger
       {...rest}
+      data-variant={props.variant}
       class={(state) => {
         const variantClass =
           props.variant === "primary"
@@ -139,6 +140,7 @@ export type FilePickerTriggerProps = Omit<
   class?: FileDropzoneTriggerProps["class"];
   style?: JSX.CSSProperties | string;
   "aria-label"?: string;
+  "aria-busy"?: JSX.AriaAttributes["aria-busy"];
   title?: string;
   onClick?: FileDropzoneTriggerProps["onClick"];
   render?: FileDropzoneTriggerProps["render"];
@@ -187,6 +189,7 @@ export function FilePickerTrigger(props: FilePickerTriggerProps) {
           class={props.class}
           style={props.style}
           aria-label={props["aria-label"]}
+          aria-busy={props["aria-busy"]}
           title={props.title}
           onClick={props.onClick}
           render={props.render}
@@ -382,3 +385,10 @@ export function FileDropzone(props: FileDropzoneProps) {
     </FileInput>
   );
 }
+
+export {
+  ImageUploadPickerButton,
+  ImageUploadTrigger,
+  type ImageUploadPickerButtonProps,
+  type ImageUploadTriggerProps,
+} from "./ImageUploadTrigger";

@@ -6,6 +6,7 @@ import {
   Loading,
   Match,
   onCleanup,
+  onSettled,
   Show,
   Switch,
 } from "solid-js";
@@ -18,6 +19,7 @@ import {
   useRouteFocus,
   type AppearanceMode,
 } from "studia-ui";
+import { initAutoHideScrollbars } from "studia-ui/shell";
 import { PgKbd, PgSkeleton } from "./PlaygroundPrimitives";
 import { SearchIcon } from "studia-ui/icons";
 import {
@@ -248,6 +250,8 @@ export function App() {
   const [appearance, setAppearance] = createSignal<AppearanceMode>("system");
   const [cmdkOpen, setCmdkOpen] = createSignal(false);
   const [cmdkMounted, setCmdkMounted] = createSignal(false);
+
+  onSettled(() => initAutoHideScrollbars());
 
   useRouteFocus(selection, {
     resolveTarget: () => resolveSelectionFocusTarget(selection()),

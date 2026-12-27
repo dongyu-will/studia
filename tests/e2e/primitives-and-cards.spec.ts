@@ -86,12 +86,18 @@ test.describe("extracted primitives and dashboard card customizer", () => {
     tracker.assertNoErrors();
   });
 
-  test("Bento canvas and dock share default keyboard and add actions", async ({ page }) => {
+  test("Bento canvas and dock share default keyboard, preset size, and add actions", async ({
+    page,
+  }) => {
     const tracker = trackPageErrors(page);
     await page.goto("/#/components/bento-grid-editor");
     await page.getByRole("button", { name: "Customize Grid" }).click();
     const card = page.locator(".st-bento-cell").filter({ hasText: "Countdown" });
     await expect(card).toHaveCSS("grid-column-start", "3");
+    await card.locator('[data-edit-size] button[data-size-option="wide"]').click();
+    await expect(card).toHaveCSS("grid-column-end", "span 2");
+    await card.locator('[data-edit-size] button[data-size-option="compact"]').click();
+    await expect(card).toHaveCSS("grid-column-end", "span 1");
     await card.press("ArrowRight");
     await expect(card).toHaveCSS("grid-column-start", "4");
     await card.press("Delete");
@@ -135,7 +141,7 @@ test.describe("extracted primitives and dashboard card customizer", () => {
     tracker.assertNoErrors();
   });
 
-  test("dashboard cards switch across 1x1, 1x2, 2x1, 2x2 bento grid sizes", async ({ page }) => {
+  test("dashboard cards switch across semantic bento size presets", async ({ page }) => {
     const tracker = trackPageErrors(page);
 
     await page.goto("/#/components/progress-breakdown-card");
@@ -150,46 +156,53 @@ test.describe("extracted primitives and dashboard card customizer", () => {
     const progressCard = progressSection.locator('[data-slot="progress-breakdown-card"]').first();
     const progressTiles = progressCard.locator(".st-metric-tile");
 
-    await progressGroup.getByRole("radio", { name: "1×2" }).click();
-    await expect(progressCard).toHaveAttribute("data-layout", "1x2");
+    await progressGroup.getByRole("radio", { name: /Wide|宽卡/i }).click();
+    await expect(progressCard).toHaveAttribute("data-size", "wide");
     await expect(progressTiles).toHaveCount(3);
-    const box1x2 = await progressCard.boundingBox();
-    expect(box1x2).not.toBeNull();
-    const progress1x2Overflow = await progressCard.evaluate((el) => ({
+    await expect(progressCard.locator('[data-slot="meter"]')).toHaveCount(0);
+    const boxWide = await progressCard.boundingBox();
+    expect(boxWide).not.toBeNull();
+    const progressWideOverflow = await progressCard.evaluate((el) => ({
       scrollHeight: el.scrollHeight,
       clientHeight: el.clientHeight,
       scrollWidth: el.scrollWidth,
       clientWidth: el.clientWidth,
     }));
-    expect(progress1x2Overflow.scrollHeight).toBeLessThanOrEqual(
-      progress1x2Overflow.clientHeight + 2,
+    expect(progressWideOverflow.scrollHeight).toBeLessThanOrEqual(
+      progressWideOverflow.clientHeight + 2,
     );
-    expect(progress1x2Overflow.scrollWidth).toBeLessThanOrEqual(
-      progress1x2Overflow.clientWidth + 2,
+    expect(progressWideOverflow.scrollWidth).toBeLessThanOrEqual(
+      progressWideOverflow.clientWidth + 2,
     );
 
-    await progressGroup.getByRole("radio", { name: "2×2" }).click();
-    await expect(progressCard).toHaveAttribute("data-layout", "2x2");
+    await progressGroup.getByRole("radio", { name: /Large|大卡/i }).click();
+    await expect(progressCard).toHaveAttribute("data-size", "large");
+    await expect(progressCard.locator('[data-slot="meter"]')).toHaveCount(3);
     await expect(progressTiles).toHaveCount(3);
-    const box2x2 = await progressCard.boundingBox();
-    expect(box2x2).not.toBeNull();
-    expect(box2x2!.height).toBeGreaterThan(box1x2!.height * 1.5);
-    const progress2x2Overflow = await progressCard.evaluate((el) => ({
+    const boxLarge = await progressCard.boundingBox();
+    expect(boxLarge).not.toBeNull();
+    expect(boxLarge!.height).toBeGreaterThan(boxWide!.height * 1.5);
+    const progressLargeOverflow = await progressCard.evaluate((el) => ({
       scrollHeight: el.scrollHeight,
       clientHeight: el.clientHeight,
       scrollWidth: el.scrollWidth,
       clientWidth: el.clientWidth,
     }));
-    expect(progress2x2Overflow.scrollHeight).toBeLessThanOrEqual(
-      progress2x2Overflow.clientHeight + 2,
+    expect(progressLargeOverflow.scrollHeight).toBeLessThanOrEqual(
+      progressLargeOverflow.clientHeight + 2,
     );
-    expect(progress2x2Overflow.scrollWidth).toBeLessThanOrEqual(
-      progress2x2Overflow.clientWidth + 2,
+    expect(progressLargeOverflow.scrollWidth).toBeLessThanOrEqual(
+      progressLargeOverflow.clientWidth + 2,
     );
 
     // createCardBoxSize ignores hidden-tab resizes and resyncs when visibility returns.
-    const meters2x2 = await progressCard.locator('[data-slot="meter"]').count();
-    expect(meters2x2).toBeGreaterThan(0);
+    await page.goto("/#/components/trend-card");
+    const trendSection = page.locator('[data-example-id="trend-card"]');
+    const trendGrid = trendSection.locator(".pg-bento-grid").first();
+    const trendSvg = trendSection.locator('[data-slot="trend-chart-viewport"] svg').first();
+    await expect(trendSvg).toBeVisible();
+    const initialViewBox = await trendSvg.getAttribute("viewBox");
+    expect(initialViewBox).not.toBeNull();
     await page.evaluate(() => {
       const win = window as Window & { __stHidden?: boolean };
       win.__stHidden = true;
@@ -198,17 +211,18 @@ test.describe("extracted primitives and dashboard card customizer", () => {
         get: () => (win.__stHidden ? "hidden" : "visible"),
       });
     });
-    await progressGroup.getByRole("radio", { name: "1×2" }).click();
-    await expect(progressCard).toHaveAttribute("data-layout", "1x2");
+    await trendGrid.evaluate((el) => {
+      el.style.maxWidth = "22rem";
+    });
     await page.waitForTimeout(100);
-    await expect(progressCard.locator('[data-slot="meter"]')).toHaveCount(meters2x2);
+    await expect(trendSvg).toHaveAttribute("viewBox", initialViewBox!);
     await page.evaluate(() => {
       const win = window as Window & { __stHidden?: boolean };
       win.__stHidden = false;
       document.dispatchEvent(new Event("visibilitychange"));
       Reflect.deleteProperty(document, "visibilityState");
     });
-    await expect(progressCard.locator('[data-slot="meter"]')).toHaveCount(0);
+    await expect(trendSvg).not.toHaveAttribute("viewBox", initialViewBox!);
 
     await page.goto("/#/components/metric-card");
     const metricSection = page.locator('[data-example-id="metric-card"]');
@@ -222,18 +236,18 @@ test.describe("extracted primitives and dashboard card customizer", () => {
     const metricCard = metricSection.locator('[data-slot="metric-card"]').first();
     const metricTiles = metricCard.locator(".st-metric-tile");
 
-    await metricGroup.getByRole("radio", { name: "1×1" }).click();
-    await expect(metricCard).toHaveAttribute("data-layout", "1x1");
+    await metricGroup.getByRole("radio", { name: /Compact|小卡/i }).click();
+    await expect(metricCard).toHaveAttribute("data-size", "compact");
     await expect(metricTiles).toHaveCount(0);
-    const metricBox1x1 = await metricCard.boundingBox();
-    expect(metricBox1x1).not.toBeNull();
+    const metricBoxCompact = await metricCard.boundingBox();
+    expect(metricBoxCompact).not.toBeNull();
 
-    await metricGroup.getByRole("radio", { name: "1×2" }).click();
-    await expect(metricCard).toHaveAttribute("data-layout", "1x2");
+    await metricGroup.getByRole("radio", { name: /Wide|宽卡/i }).click();
+    await expect(metricCard).toHaveAttribute("data-size", "wide");
     await expect(metricTiles).toHaveCount(2);
-    const metricBox1x2 = await metricCard.boundingBox();
-    expect(metricBox1x2).not.toBeNull();
-    expect(metricBox1x2!.width).toBeGreaterThan(metricBox1x1!.width * 1.5);
+    const metricBoxWide = await metricCard.boundingBox();
+    expect(metricBoxWide).not.toBeNull();
+    expect(metricBoxWide!.width).toBeGreaterThan(metricBoxCompact!.width * 1.5);
     const desktopOverflow = await metricCard.evaluate((el) => ({
       scrollHeight: el.scrollHeight,
       clientHeight: el.clientHeight,
@@ -253,37 +267,20 @@ test.describe("extracted primitives and dashboard card customizer", () => {
       name: /Action list card size|行动列表卡尺寸/i,
     });
     const actionCard = actionSection.locator('[data-slot="action-list-card"]').first();
-    for (const [label, layout] of [
-      ["2×1", "2x1"],
-      ["3×1", "3x1"],
-      ["4×1", "4x1"],
-      ["2×2", "2x2"],
-      ["3×2", "3x2"],
-      ["4×2", "4x2"],
-    ] as const) {
-      await actionGroup.getByRole("radio", { name: label }).click();
-      await expect(actionCard).toHaveAttribute("data-layout", layout);
-    }
-
-    await actionGroup.getByRole("radio", { name: "2×1" }).click();
-    await expect(actionCard).toHaveAttribute("data-layout", "2x1");
+    await actionGroup.getByRole("radio", { name: /Tall|竖卡/i }).click();
+    await expect(actionCard).toHaveAttribute("data-size", "tall");
     const firstActionRow = actionCard.locator(".st-home-row").first();
     await expect(firstActionRow).toBeVisible();
     await firstActionRow.evaluate((el) => {
       (el as HTMLElement & { __stRowTag?: string }).__stRowTag = "kept";
     });
-    for (const [label, layout] of [
-      ["2×2", "2x2"],
-      ["3×2", "3x2"],
-    ] as const) {
-      await actionGroup.getByRole("radio", { name: label }).click();
-      await expect(actionCard).toHaveAttribute("data-layout", layout);
-      const tag = await actionCard
-        .locator(".st-home-row")
-        .first()
-        .evaluate((el) => (el as HTMLElement & { __stRowTag?: string }).__stRowTag);
-      expect(tag).toBe("kept");
-    }
+    await actionGroup.getByRole("radio", { name: /Large|大卡/i }).click();
+    await expect(actionCard).toHaveAttribute("data-size", "large");
+    const tag = await actionCard
+      .locator(".st-home-row")
+      .first()
+      .evaluate((el) => (el as HTMLElement & { __stRowTag?: string }).__stRowTag);
+    expect(tag).toBe("kept");
 
     await page.goto("/#/components/checklist-card");
     const checklistSection = page.locator('[data-example-id="checklist-card"]');
@@ -304,93 +301,6 @@ test.describe("extracted primitives and dashboard card customizer", () => {
       focused: document.activeElement === el,
     }));
     expect(checkState).toEqual({ tag: "kept", focused: true });
-
-    await page.goto("/#/components/quick-search-card");
-    const searchSection = page.locator('[data-example-id="quick-search-card"]');
-    await expect(searchSection).toHaveAttribute("data-example-platform", "desktop");
-    await expect(
-      searchSection.getByRole("radiogroup", { name: /Component viewport|组件预览端/i }),
-    ).toHaveCount(0);
-    const searchGroup = searchSection.getByRole("radiogroup", {
-      name: /Quick search card size|快捷搜题卡尺寸/i,
-    });
-    const searchCard = searchSection.locator('[data-slot="quick-search-card"]').first();
-    for (const [label, layout] of [
-      ["1×2", "1x2"],
-      ["2×2", "2x2"],
-    ] as const) {
-      await searchGroup.getByRole("radio", { name: label }).click();
-      await expect(searchCard).toHaveAttribute("data-layout", layout);
-    }
-
-    tracker.assertNoErrors();
-  });
-
-  test("study extension components support interactive option reveal and review rating", async ({
-    page,
-  }) => {
-    const tracker = trackPageErrors(page);
-
-    await page.goto("/#/components/option-list");
-    const optionSection = page.locator('[data-example-id="option-list"]');
-    const resetButton = optionSection.getByRole("button", { name: /Reset|清空/i });
-    const optA = optionSection.locator('[data-option-value="a"]');
-    const optB = optionSection.locator('[data-option-value="b"]');
-
-    await resetButton.click();
-    await optA.focus();
-    await page.keyboard.press("ArrowDown");
-    await expect(optB).toBeFocused();
-    await expect(optB).toHaveAttribute("aria-checked", "true");
-
-    await optionSection.getByRole("switch", { name: /Arrow selects|方向键选中/i }).click();
-    await resetButton.click();
-    await optA.focus();
-    await page.keyboard.press("ArrowDown");
-    await expect(optB).toBeFocused();
-    await expect(optB).toHaveAttribute("aria-checked", "false");
-    await expect(optB).toHaveAttribute("tabindex", "0");
-    await expect(optionSection.getByRole("status")).toContainText(
-      /Selected:\s*(None|无)|已选:\s*无/i,
-    );
-
-    await resetButton.focus();
-    await expect(optA).toHaveAttribute("tabindex", "0");
-    await expect(optB).toHaveAttribute("tabindex", "-1");
-
-    await optA.focus();
-    await page.keyboard.press("End");
-    const optD = optionSection.locator('[data-option-value="d"]');
-    await expect(optD).toBeFocused();
-    await expect(optD).toHaveAttribute("aria-checked", "false");
-
-    await page.keyboard.press("Home");
-    await expect(optA).toBeFocused();
-    await page.keyboard.press("ArrowDown");
-    await expect(optB).toBeFocused();
-    await page.keyboard.press("Enter");
-    await expect(optB).toHaveAttribute("aria-checked", "true");
-
-    await resetButton.click();
-    await optA.focus();
-    await page.keyboard.press("ArrowDown");
-    await expect(optB).toBeFocused();
-    await page.keyboard.press("Space");
-    await expect(optB).toHaveAttribute("aria-checked", "true");
-
-    await optionSection.getByRole("radio", { name: /Lagrange Mean Value/i }).click();
-    await optionSection.getByRole("button", { name: /Check answer/i }).click();
-    await expect(optionSection.getByRole("status")).toContainText(/Answer: A/i);
-    await expect(optionSection.locator('[data-option-value="a"]')).toHaveAttribute(
-      "data-status",
-      "correct",
-    );
-
-    await page.goto("/#/components/review-bar");
-    const reviewSection = page.locator('[data-example-id="review-bar"]');
-    await reviewSection.getByRole("button", { name: /Show answer/i }).click();
-    await reviewSection.getByRole("button", { name: /Mastered/i }).click();
-    await expect(reviewSection.getByRole("status")).toContainText(/Rated: mastered/i);
 
     tracker.assertNoErrors();
   });

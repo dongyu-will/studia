@@ -1,0 +1,10 @@
+patchedDependencies:
+  "@ui-sdk/core@0.1.0-beta.26": patches/ui-sdk-core.patch
+
+permissions:
+  "@solidjs/web":
+    skills: true
+  "@ui-sdk/core":
+    skills: true
+  solid-js:
+    skills: true

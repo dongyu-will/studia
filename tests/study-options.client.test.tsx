@@ -1,10 +1,6 @@
-import { render } from "@solidjs/web";
 import { createRoot, createSignal, flush } from "solid-js";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { StudiaProvider } from "../src/provider";
 import {
-  OptionItem,
-  OptionList,
   clearOptionLayoutCache,
   createAdaptiveOptionColumns,
   setCachedOptionMinTwoColWidth,
@@ -690,88 +686,6 @@ describe("createAdaptiveOptionColumns batching and mutation filtering (client)",
       "mut-key",
       Math.ceil(2 * (160 + 94 + 12) + 10),
     );
-  });
-
-  it("re-measures unkeyed OptionList when revealed toggles so wider status labels can demote columns", () => {
-    const rafQueue = new Map<number, FrameRequestCallback>();
-    let nextRafId = 1;
-    vi.stubGlobal("requestAnimationFrame", (cb: FrameRequestCallback) => {
-      const id = nextRafId++;
-      rafQueue.set(id, cb);
-      return id;
-    });
-    vi.stubGlobal("cancelAnimationFrame", (id: number) => {
-      rafQueue.delete(id);
-    });
-    vi.stubGlobal("ResizeObserver", undefined);
-
-    const flushRaf = () => {
-      const batch = Array.from(rafQueue.entries());
-      rafQueue.clear();
-      for (const [, cb] of batch) cb(16);
-    };
-
-    const host = document.createElement("div");
-    document.body.appendChild(host);
-
-    const origGetRect = HTMLElement.prototype.getBoundingClientRect;
-    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (
-      this: HTMLElement,
-    ) {
-      if (this.classList.contains("st-option-list")) {
-        return { width: 420 } as DOMRect;
-      }
-      if (this.classList.contains("st-option-marker")) {
-        return { width: 24 } as DOMRect;
-      }
-      if (this.classList.contains("st-option-trailing")) {
-        // Wider trailing status label when revealed vs compact shortcut badge before reveal.
-        const hasStatus = this.querySelector(".st-option-status-text") !== null;
-        return { width: hasStatus ? 90 : 18 } as DOMRect;
-      }
-      if (this.classList.contains("st-option-content")) {
-        return { width: 100 } as DOMRect;
-      }
-      return origGetRect.call(this);
-    });
-
-    const [revealed, setRevealed] = createSignal(false);
-    const dispose = render(
-      () => (
-        <StudiaProvider>
-          <OptionList columns="auto" value={["a"]} correctValues={["a"]} revealed={revealed()}>
-            <OptionItem value="a" label="A" shortcut="1">
-              Alpha
-            </OptionItem>
-            <OptionItem value="b" label="B" shortcut="2">
-              Beta
-            </OptionItem>
-          </OptionList>
-        </StudiaProvider>
-      ),
-      host,
-    );
-
-    try {
-      flush();
-      const mountedList = host.querySelector<HTMLElement>(".st-option-list")!;
-      expect(rafQueue.size).toBe(1);
-      flushRaf();
-      flush();
-      // Before reveal: fits in 2 columns at 420px width.
-      expect(mountedList.dataset.columns).toBe("2");
-
-      // Toggle revealed on unkeyed list: must schedule re-measurement and demote to 1 column.
-      setRevealed(true);
-      flush();
-      expect(rafQueue.size).toBe(1);
-      flushRaf();
-      flush();
-      expect(mountedList.dataset.columns).toBe("1");
-    } finally {
-      dispose();
-      host.remove();
-    }
   });
 
   it("limits N = 100 cold option lists to 1 forced reflow and performs 0 reflows and 0 cache writes on warm reveals and eliminations", () => {

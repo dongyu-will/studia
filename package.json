@@ -1,6 +1,6 @@
 {
   "name": "studia-ui",
-  "version": "0.2.3",
+  "version": "0.3.0",
   "description": "Adaptive UI primitives and study tools for SolidJS 2",
   "homepage": "https://dongyu-will.github.io/studia/",
   "license": "MIT",
@@ -10,6 +10,7 @@
   },
   "files": [
     "src",
+    "patches",
     "README.md",
     "LICENSE",
     "THIRD_PARTY_NOTICES.md"
@@ -139,10 +140,6 @@
       "types": "./src/components/HighlightedText/HighlightedText.tsx",
       "default": "./src/components/HighlightedText/HighlightedText.tsx"
     },
-    "./rich-input": {
-      "types": "./src/components/RichInput/index.ts",
-      "default": "./src/components/RichInput/index.ts"
-    },
     "./tooltip": {
       "types": "./src/components/Tooltip/Tooltip.tsx",
       "default": "./src/components/Tooltip/Tooltip.tsx"
@@ -179,6 +176,14 @@
       "types": "./src/components/Scratchpad/index.ts",
       "default": "./src/components/Scratchpad/index.ts"
     },
+    "./handwriting/core": {
+      "types": "./src/components/Handwriting/core.ts",
+      "default": "./src/components/Handwriting/core.ts"
+    },
+    "./handwriting": {
+      "types": "./src/components/Handwriting/index.ts",
+      "default": "./src/components/Handwriting/index.ts"
+    },
     "./cards": {
       "types": "./src/cards/index.ts",
       "default": "./src/cards/index.ts"
@@ -203,6 +208,14 @@
       "types": "./src/icons/index.ts",
       "default": "./src/icons/index.ts"
     },
+    "./icons/kubai": {
+      "types": "./src/icons/kubai/index.ts",
+      "default": "./src/icons/kubai/index.ts"
+    },
+    "./icons/kubai/core": {
+      "types": "./src/icons/kubai/core/index.ts",
+      "default": "./src/icons/kubai/core/index.ts"
+    },
     "./mobile": {
       "types": "./src/mobile/index.ts",
       "default": "./src/mobile/index.ts"
@@ -214,6 +227,18 @@
     "./shell": {
       "types": "./src/components/Shell/index.ts",
       "default": "./src/components/Shell/index.ts"
+    },
+    "./shell/boot": {
+      "types": "./src/components/Shell/bootShellState.ts",
+      "default": "./src/components/Shell/bootShellState.ts"
+    },
+    "./shell/overlay-boundary": {
+      "types": "./src/components/Shell/overlayBoundaryHelpers.ts",
+      "default": "./src/components/Shell/overlayBoundaryHelpers.ts"
+    },
+    "./shell/scroll-activity": {
+      "types": "./src/components/Shell/scrollActivity.ts",
+      "default": "./src/components/Shell/scrollActivity.ts"
     },
     "./media": {
       "types": "./src/media/index.ts",
@@ -251,7 +276,6 @@
     "./components/surfaces-nav.css": "./src/styles/components/surfaces-nav.css",
     "./components/disclosure-feedback.css": "./src/styles/components/disclosure-feedback.css",
     "./components/indicators.css": "./src/styles/components/indicators.css",
-    "./components/data-rich.css": "./src/styles/components/data-rich.css",
     "./ui-sdk.css": "./src/styles/ui-sdk.css",
     "./mobile.css": "./src/styles/mobile.css",
     "./styles.css": "./src/styles/index.css",
@@ -268,6 +292,7 @@
     "typecheck": "tsc --noEmit",
     "lint": "oxlint --deny-warnings . && node scripts/check-tokens.mjs && node scripts/check-icons.mjs && node scripts/check-portal-scope.mjs",
     "check:icons": "node scripts/check-icons.mjs",
+    "sync:kubai-icons": "node scripts/sync-kubai-icons.mjs",
     "format": "oxfmt .",
     "format:check": "oxfmt --check .",
     "test": "vitest run",

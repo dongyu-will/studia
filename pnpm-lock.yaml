@@ -4,6 +4,9 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+patchedDependencies:
+  '@ui-sdk/core@0.1.0-beta.26': c71028bbe4c634eab62e72bf1c2da3023173cb1d9f7fdbf076a27557fc954e26
+
 importers:
 
   .:
@@ -25,10 +28,10 @@ importers:
         version: 26.6.12
       '@ui-sdk/core':
         specifier: 0.1.0-beta.26
-        version: 0.1.0-beta.26
+        version: 0.1.0-beta.26(patch_hash=c71028bbe4c634eab62e72bf1c2da3023173cb1d9f7fdbf076a27557fc954e26)
       '@ui-sdk/solid':
         specifier: 0.1.0-beta.26
-        version: 0.1.0-beta.26(@solidjs/web@2.0.5(solid-js@2.0.5))(@ui-sdk/core@0.1.0-beta.26)(solid-js@2.0.5)
+        version: 0.1.0-beta.26(@solidjs/web@2.0.5(solid-js@2.0.5))(@ui-sdk/core@0.1.0-beta.26(patch_hash=c71028bbe4c634eab62e72bf1c2da3023173cb1d9f7fdbf076a27557fc954e26))(solid-js@2.0.5)
       eslint-plugin-solid:
         specifier: ~0.20.1
         version: 0.20.1
@@ -1642,12 +1645,12 @@ snapshots:
   '@typescript/typescript-win32-x64@7.1.2':
     optional: true
 
-  '@ui-sdk/core@0.1.0-beta.26': {}
+  '@ui-sdk/core@0.1.0-beta.26(patch_hash=c71028bbe4c634eab62e72bf1c2da3023173cb1d9f7fdbf076a27557fc954e26)': {}
 
-  '@ui-sdk/solid@0.1.0-beta.26(@solidjs/web@2.0.5(solid-js@2.0.5))(@ui-sdk/core@0.1.0-beta.26)(solid-js@2.0.5)':
+  '@ui-sdk/solid@0.1.0-beta.26(@solidjs/web@2.0.5(solid-js@2.0.5))(@ui-sdk/core@0.1.0-beta.26(patch_hash=c71028bbe4c634eab62e72bf1c2da3023173cb1d9f7fdbf076a27557fc954e26))(solid-js@2.0.5)':
     dependencies:
       '@solidjs/web': 2.0.5(solid-js@2.0.5)
-      '@ui-sdk/core': 0.1.0-beta.26
+      '@ui-sdk/core': 0.1.0-beta.26(patch_hash=c71028bbe4c634eab62e72bf1c2da3023173cb1d9f7fdbf076a27557fc954e26)
       solid-js: 2.0.5
 
   '@vitest/mocker@5.1.2(vite@8.4.4(@types/node@26.6.12)(jiti@2.7.0))':

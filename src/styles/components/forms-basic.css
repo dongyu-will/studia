@@ -530,6 +530,9 @@
     user-select: none;
     outline: 2px solid transparent;
     outline-offset: -2px;
+    transition:
+      background-color var(--st-motion-state) var(--st-ease-state),
+      color var(--st-motion-state) var(--st-ease-state);
   }
 
   .st-select-item-label {

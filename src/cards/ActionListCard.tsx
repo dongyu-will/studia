@@ -29,24 +29,8 @@ export interface ActionListItem {
   onClick?: () => void;
 }
 
-export const ACTION_LIST_LAYOUTS = ["2x1", "3x1", "4x1", "2x2", "3x2", "4x2"] as const;
-export type ActionListLayout = (typeof ACTION_LIST_LAYOUTS)[number] | (`${number}x${number}` & {});
-
-/**
- * Parses an `RxC` layout token (e.g. `"2x1"`, `"3x1"`, `"4x2"`) into positive integer row/column spans.
- * Returns `undefined` when the string is not a valid `RxC` tuple.
- */
-export function parseActionListLayout(
-  layout: string | undefined,
-): { rows: number; cols: number } | undefined {
-  if (!layout) return undefined;
-  const match = /^([1-9]\d*)x([1-9]\d*)$/.exec(layout.trim());
-  if (!match) return undefined;
-  const rows = Number(match[1]);
-  const cols = Number(match[2]);
-  if (!Number.isSafeInteger(rows) || !Number.isSafeInteger(cols)) return undefined;
-  return { rows, cols };
-}
+export const ACTION_LIST_SIZES = ["tall", "large"] as const;
+export type ActionListCardSize = (typeof ACTION_LIST_SIZES)[number];
 
 export interface ActionListCardProps extends Omit<JSX.HTMLAttributes<HTMLElement>, "title"> {
   title?: JSX.Element;
@@ -69,7 +53,7 @@ export interface ActionListCardProps extends Omit<JSX.HTMLAttributes<HTMLElement
   actionDisabled?: boolean;
   onAction?: () => void;
   footer?: JSX.Element;
-  layout?: ActionListLayout;
+  size?: ActionListCardSize;
   surface?: "card" | "plain";
   class?: string;
 }
@@ -208,13 +192,13 @@ export function ActionListCard(props: ActionListCardProps) {
     "actionDisabled",
     "onAction",
     "footer",
-    "layout",
+    "size",
     "surface",
     "class",
   );
 
   const surfaceMode = () => props.surface ?? "card";
-  const layoutMode = (): ActionListLayout => props.layout ?? "2x2";
+  const size = (): ActionListCardSize => props.size ?? "large";
   const visibleItems = createMemo(() => sliceActionListItems(props.items, props.maxItems));
   const hasHeader = () =>
     props.title !== undefined || props.meta !== undefined || props.headerAction !== undefined;
@@ -277,7 +261,7 @@ export function ActionListCard(props: ActionListCardProps) {
     if (cols === 1) {
       return "flex flex-col gap-1.5";
     }
-    if (parseActionListLayout(layoutMode())?.cols === 1) {
+    if (size() === "tall") {
       return "flex flex-col gap-1.5";
     }
     return "grid content-start auto-rows-max grid-cols-1 gap-1.5 @[440px]/st-card:grid-cols-2 @[720px]/st-card:grid-cols-3";
@@ -288,7 +272,7 @@ export function ActionListCard(props: ActionListCardProps) {
       {...rest}
       data-slot="action-list-card"
       data-surface={surfaceMode()}
-      data-layout={layoutMode()}
+      data-size={size()}
       class={[
         "@container/st-card st-home-card justify-between gap-1.5",
         surfaceMode() === "card" ? "st-surface" : "",

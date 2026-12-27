@@ -17,34 +17,21 @@ const widgets: Record<WidgetId, BentoWidgetSpec<WidgetId>> = {
   stats: {
     id: "stats",
     label: "Stats",
-    defaultW: 2,
-    defaultH: 2,
-    minW: 1,
-    minH: 1,
-    maxW: 4,
-    maxH: 3,
+    defaultSize: "large",
+    sizes: ["wide", "tall", "large"],
     defaultConfig: { showPercent: true },
   },
   timer: {
     id: "timer",
     label: "Timer",
-    defaultW: 1,
-    defaultH: 1,
-    minW: 1,
-    minH: 1,
-    maxW: 2,
-    maxH: 2,
+    defaultSize: "compact",
   },
   notes: {
     id: "notes",
     label: "Notes",
     allowMultiple: true,
-    defaultW: 2,
-    defaultH: 1,
-    minW: 1,
-    minH: 1,
-    maxW: 4,
-    maxH: 2,
+    defaultSize: "wide",
+    sizes: ["compact", "wide", "tall", "large"],
   },
 };
 
@@ -65,10 +52,12 @@ function makeDomRect(width: number, height: number, left = 0, top = 0): DOMRect 
 describe("BentoGridEditor drag caching, cell/span guards, and indexed lookups (client)", () => {
   const cleanups: Array<() => void> = [];
 
-  afterEach(() => {
+  afterEach(async () => {
     while (cleanups.length > 0) {
       cleanups.pop()?.();
     }
+    // Let @ui-sdk/core bindDrag's post-drag swallowNextClick macrotask clear between tests.
+    await new Promise((resolve) => setTimeout(resolve, 0));
     vi.restoreAllMocks();
   });
 
@@ -173,11 +162,10 @@ describe("BentoGridEditor drag caching, cell/span guards, and indexed lookups (c
         widgetId: "timer",
         col: 0,
         row: 0,
-        colSpan: 1,
-        rowSpan: 1,
+        size: "compact",
         config: { preset: 25 },
       },
-      { instanceId: "notes", widgetId: "notes", col: 2, row: 0, colSpan: 2, rowSpan: 1 },
+      { instanceId: "notes", widgetId: "notes", col: 2, row: 0, size: "wide" },
     ]);
 
     // 4 cols x 4 rows => 250px per col, 150px per row
@@ -210,7 +198,7 @@ describe("BentoGridEditor drag caching, cell/span guards, and indexed lookups (c
     expect(rectSpy).toHaveBeenCalledTimes(1);
     expect(editor.pointerPos()).toBeNull();
     expect(previewRefs).toHaveLength(1);
-    expect(editor.ghostRect()).toEqual({ col: 0, row: 0, colSpan: 1, rowSpan: 1, valid: true });
+    expect(editor.ghostRect()).toEqual({ col: 0, row: 0, size: "compact", valid: true });
 
     // Cross into col 1, row 0 and wiggle inside col 1
     for (let x = 260; x <= 450; x += 20) {
@@ -219,7 +207,7 @@ describe("BentoGridEditor drag caching, cell/span guards, and indexed lookups (c
     }
     expect(rectSpy).toHaveBeenCalledTimes(1);
     expect(previewRefs).toHaveLength(2);
-    expect(editor.ghostRect()).toEqual({ col: 1, row: 0, colSpan: 1, rowSpan: 1, valid: true });
+    expect(editor.ghostRect()).toEqual({ col: 1, row: 0, size: "compact", valid: true });
 
     dispatchPointer(document, "pointerup", 450, 50);
     flush();
@@ -229,65 +217,69 @@ describe("BentoGridEditor drag caching, cell/span guards, and indexed lookups (c
     expect(movedTimer).toMatchObject({ col: 1, row: 0, config: { preset: 25 } });
   });
 
-  it("guards blocked resize moves on unchanged target span and avoids redundant layout reads", () => {
-    const raf = setupRafQueue();
-    const { host, canvas, editor, commits } = mountEditorCanvas([
-      { instanceId: "timer", widgetId: "timer", col: 0, row: 0, colSpan: 1, rowSpan: 1 },
-      { instanceId: "stats", widgetId: "stats", col: 1, row: 0, colSpan: 2, rowSpan: 2 },
+  it("switches discrete presets via buttons, disables blocked presets, shifts inward at edges, and hides controls for single-size widgets", () => {
+    const { host, commits, items } = mountEditorCanvas([
+      { instanceId: "timer", widgetId: "timer", col: 2, row: 0, size: "compact" },
+      { instanceId: "notes", widgetId: "notes", col: 3, row: 0, size: "compact" },
+      { instanceId: "stats", widgetId: "stats", col: 0, row: 0, size: "large" },
     ]);
 
-    const rectSpy = vi
-      .spyOn(canvas, "getBoundingClientRect")
-      .mockReturnValue(makeDomRect(1000, 600));
+    const cards = host.querySelectorAll<HTMLDivElement>(".st-bento-cell");
+    const statsCard = cards[0];
+    const timerCard = cards[1];
+    const notesCard = cards[2];
 
-    const previewRefs: Array<BentoGridItem<WidgetId>[] | null> = [];
-    const disposeTracker = render(() => {
-      createEffect(
-        () => editor.previewItems(),
-        (val) => {
-          previewRefs.push(val);
-        },
-      );
-      return null;
-    }, document.createElement("div"));
-    cleanups.push(disposeTracker);
+    // Single-size timer omits the size preset switcher.
+    expect(timerCard.querySelector("[data-edit-size]")).toBeNull();
+
+    // Notes at col 3 is blocked by timer at col 2, so wide and large are disabled while tall is allowed.
+    const notesWide = notesCard.querySelector<HTMLButtonElement>(
+      '[data-edit-size] button[data-size-option="wide"]',
+    )!;
+    const notesTall = notesCard.querySelector<HTMLButtonElement>(
+      '[data-edit-size] button[data-size-option="tall"]',
+    )!;
+    const notesLarge = notesCard.querySelector<HTMLButtonElement>(
+      '[data-edit-size] button[data-size-option="large"]',
+    )!;
+    expect(notesWide.disabled).toBe(true);
+    expect(notesLarge.disabled).toBe(true);
+    expect(notesTall.disabled).toBe(false);
+
+    // Switch notes to tall.
+    notesTall.click();
     flush();
-    previewRefs.length = 0;
-
-    const resizeHandle = host.querySelectorAll<HTMLDivElement>("[data-edit-resize]")[0];
-    dispatchPointer(resizeHandle, "pointerdown", 240, 140);
-
-    // Drag right across blocked space (targetW = 2, targetH = 1 repeatedly)
-    for (let x = 400; x <= 560; x += 20) {
-      dispatchPointer(document, "pointermove", x, 140);
-      raf.drain();
-    }
-    expect(rectSpy).toHaveBeenCalledTimes(1);
-    expect(editor.pointerPos()).toBeNull();
-    // Only evaluated once for target (2, 1), clamped to (1, 1) because stats blocks col 1
-    expect(previewRefs).toHaveLength(1);
-    expect(editor.ghostRect()).toEqual({ col: 0, row: 0, colSpan: 1, rowSpan: 1, valid: true });
-
-    // Drag down into free space (targetW = 2, targetH = 2 -> clamped to 1x2)
-    dispatchPointer(document, "pointermove", 500, 300);
-    raf.drain();
-    expect(rectSpy).toHaveBeenCalledTimes(1);
-    expect(previewRefs).toHaveLength(2);
-    expect(editor.ghostRect()).toEqual({ col: 0, row: 0, colSpan: 1, rowSpan: 2, valid: true });
-
-    dispatchPointer(document, "pointerup", 500, 300);
-    flush();
-    expect(commits).toHaveLength(1);
-    expect(commits[0].find((i) => i.instanceId === "timer")).toMatchObject({
-      colSpan: 1,
-      rowSpan: 2,
+    expect(items().find((i) => i.instanceId === "notes")).toMatchObject({
+      col: 3,
+      row: 0,
+      size: "tall",
     });
+    expect(commits).toHaveLength(1);
+
+    // Remove timer blocking col 2, then switch notes from tall -> wide (must shift inward from col 3 -> col 2).
+    timerCard.querySelector<HTMLButtonElement>("[data-edit-remove]")!.click();
+    flush();
+    expect(notesWide.disabled).toBe(false);
+    notesWide.click();
+    flush();
+    expect(items().find((i) => i.instanceId === "notes")).toMatchObject({
+      col: 2,
+      row: 0,
+      size: "wide",
+    });
+
+    // Stats card shows active state on its current preset button.
+    expect(
+      statsCard
+        .querySelector('[data-edit-size] button[data-size-option="large"]')
+        ?.getAttribute("aria-pressed"),
+    ).toBe("true");
   });
 
   it("updates pointerPos and floating badge continuously in add mode while guarding placement by cell", () => {
     const raf = setupRafQueue();
     const { host, canvas, editor, commits } = mountEditorCanvas([
-      { instanceId: "stats", widgetId: "stats", col: 0, row: 0, colSpan: 2, rowSpan: 2 },
+      { instanceId: "stats", widgetId: "stats", col: 0, row: 0, size: "large" },
     ]);
 
     const rectSpy = vi
@@ -344,7 +336,7 @@ describe("BentoGridEditor drag caching, cell/span guards, and indexed lookups (c
     expect(rectSpy).toHaveBeenCalledTimes(1);
     expect(editor.pointerPos()).toEqual({ x: 700, y: 160 });
     expect(previewRefs).toHaveLength(1);
-    expect(editor.ghostRect()).toEqual({ col: 2, row: 0, colSpan: 1, rowSpan: 1, valid: true });
+    expect(editor.ghostRect()).toEqual({ col: 2, row: 0, size: "compact", valid: true });
 
     const floating = host.querySelector<HTMLDivElement>(".st-floating")!;
     expect(floating.style.left).toBe("712px");
@@ -360,8 +352,8 @@ describe("BentoGridEditor drag caching, cell/span guards, and indexed lookups (c
     const raf = setupRafQueue();
     const { host, canvas, editor } = mountEditorCanvas(
       [
-        { instanceId: "timer", widgetId: "timer", col: 0, row: 0, colSpan: 1, rowSpan: 1 },
-        { instanceId: "notes", widgetId: "notes", col: 0, row: 2, colSpan: 2, rowSpan: 1 },
+        { instanceId: "timer", widgetId: "timer", col: 0, row: 0, size: "compact" },
+        { instanceId: "notes", widgetId: "notes", col: 0, row: 2, size: "wide" },
       ],
       { maxRows: 8, minEditRows: 3 },
     );
@@ -412,8 +404,8 @@ describe("BentoGridEditor drag caching, cell/span guards, and indexed lookups (c
 
   it("supports BentoPlacedCard fallback lookup when originalItemsById is omitted", () => {
     const initial: BentoGridItem<WidgetId>[] = [
-      { instanceId: "stats", widgetId: "stats", col: 0, row: 0, colSpan: 2, rowSpan: 2 },
-      { instanceId: "timer", widgetId: "timer", col: 2, row: 0, colSpan: 1, rowSpan: 1 },
+      { instanceId: "stats", widgetId: "stats", col: 0, row: 0, size: "large" },
+      { instanceId: "timer", widgetId: "timer", col: 2, row: 0, size: "compact" },
     ];
     const host = document.createElement("div");
     document.body.appendChild(host);
@@ -461,7 +453,7 @@ describe("BentoGridEditor drag caching, cell/span guards, and indexed lookups (c
     });
 
     const initial: BentoGridItem<WidgetId>[] = [
-      { instanceId: "timer", widgetId: "timer", col: 0, row: 0, colSpan: 1, rowSpan: 1 },
+      { instanceId: "timer", widgetId: "timer", col: 0, row: 0, size: "compact" },
     ];
     let editorRef!: BentoGridEditorController<WidgetId>;
     const host = document.createElement("div");
