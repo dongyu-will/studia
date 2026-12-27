@@ -65,7 +65,7 @@ PRODUCT.md
 
 - 当前 Solid 2 + Tailwind 4 宿主优先使用 `studia-ui/tailwind.css` 自动扫描包内源码。按需组合时使用 `@source`、`studia-ui/core.css` 和各模块样式。`studia-ui/styles.css` 保留核心和学习样式的组合。对外正式发布前提供不依赖 Tailwind 的预编译独立样式（隔离前缀、不注入全局 Preflight，且限制默认规则作用域）。
 - `src/optics/` 为轻量级渐进增强引擎（零外部依赖的 SVG `feDisplacementMap` 折射与阻尼弹簧物理），仅在受支持浏览器且 `optics` 开启时作用于标志性交互控件，不引入 WebGL 或第三方动画库，不支持时自动无损退回纯 CSS 玻璃。
-- 实际兼容性验证后才对外发布。
+- 实际兼容性验证后才对外发布。常规 bug 修复直接提交并推送到 `main`，无需每次修改 `package.json` 版本号或打补丁 tag；下游宿主通过 `github:dongyu-will/studia#main` 追踪主干并用 `pnpm-lock.yaml` 锁定精确 commit SHA（通过 `pnpm up studia-ui` 同步更新），仅在破坏性 API 变更或里程碑节点才升级版本号并打 `vX.Y.Z` tag。
 
 ## 6. 验证与完成标准
 
