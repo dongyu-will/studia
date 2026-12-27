@@ -763,4 +763,37 @@ describe("extracted stylesheet architecture & token integrity", () => {
     const hitAreaBlock = mobileCss.slice(hitAreaIdx, mobileCss.indexOf("}", hitAreaIdx) + 1);
     expect(hitAreaBlock).toContain("inset: -0.3125rem;");
   });
+
+  it("keeps stretched row triggers position: static so ::after spans the row under coarse pointers", () => {
+    const mobileCss = readStyle("mobile.css");
+    const mobileTriggerIdx = mobileCss.indexOf(".st-mobile-list-row-trigger {");
+    expect(mobileTriggerIdx).toBeGreaterThan(-1);
+    const mobileTriggerBlock = mobileCss.slice(
+      mobileTriggerIdx,
+      mobileCss.indexOf("}", mobileTriggerIdx) + 1,
+    );
+    expect(mobileTriggerBlock).toContain("position: static;");
+    const mobileAfterIdx = mobileCss.indexOf(".st-mobile-list-row-trigger::after {");
+    expect(mobileAfterIdx).toBeGreaterThan(-1);
+    const mobileAfterBlock = mobileCss.slice(
+      mobileAfterIdx,
+      mobileCss.indexOf("}", mobileAfterIdx) + 1,
+    );
+    expect(mobileAfterBlock).toContain("position: absolute;");
+    expect(mobileAfterBlock).toContain("inset: 0;");
+
+    const cardsCss = readStyle("cards.css");
+    const homeTriggerIdx = cardsCss.indexOf(".st-home-row-trigger {");
+    expect(homeTriggerIdx).toBeGreaterThan(-1);
+    const homeTriggerBlock = cardsCss.slice(
+      homeTriggerIdx,
+      cardsCss.indexOf("}", homeTriggerIdx) + 1,
+    );
+    expect(homeTriggerBlock).toContain("position: static;");
+    const homeAfterIdx = cardsCss.indexOf(".st-home-row-trigger::after {");
+    expect(homeAfterIdx).toBeGreaterThan(-1);
+    const homeAfterBlock = cardsCss.slice(homeAfterIdx, cardsCss.indexOf("}", homeAfterIdx) + 1);
+    expect(homeAfterBlock).toContain("position: absolute;");
+    expect(homeAfterBlock).toContain("inset: 0;");
+  });
 });

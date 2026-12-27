@@ -661,6 +661,8 @@
   }
 
   .st-mobile-list-row-trigger {
+    /* Override @ui-sdk/core coarse-pointer button[data-slot] position: relative so ::after spans the full row. */
+    position: static;
     cursor: pointer;
     text-align: left;
     color: inherit;
