@@ -518,9 +518,14 @@
     color: var(--st-foreground);
   }
 
-  /* Dim the whole dropzone only in default standalone empty-card mode; composite wrappers
-     keep sibling editors, thumbnails, and submit buttons at full contrast while the nested
+  /* Override @ui-sdk/core/web.css's default [data-disabled] opacity on composite wrappers so
+     sibling editors, thumbnails, and submit buttons stay at full contrast while the nested
      FileDropzoneTrigger carries its own disabled styling. */
+  .st-file-dropzone[data-slot="file-input-dropzone"][data-disabled] {
+    opacity: 1;
+    cursor: auto;
+  }
+
   .st-file-dropzone[data-slot="file-input-dropzone"][data-disabled]:has(> .st-file-dropzone-empty) {
     opacity: 0.55;
     cursor: not-allowed;

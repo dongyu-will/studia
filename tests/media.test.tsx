@@ -203,11 +203,11 @@ describe("studia-ui/media", () => {
 
   it("scopes FileDropzone disabled dimming to standalone empty-card mode", () => {
     const css = readFileSync(resolve("src/styles/components/surfaces-nav.css"), "utf8");
-    expect(css).toContain(
-      '.st-file-dropzone[data-slot="file-input-dropzone"][data-disabled]:has(> .st-file-dropzone-empty)',
+    expect(css).toMatch(
+      /\.st-file-dropzone\[data-slot="file-input-dropzone"\]\[data-disabled\]\s*\{\s*opacity:\s*1;\s*cursor:\s*auto;\s*\}/,
     );
-    expect(css).not.toMatch(
-      /\.st-file-dropzone\[data-slot="file-input-dropzone"\]\[data-disabled\]\s*\{/,
+    expect(css).toMatch(
+      /\.st-file-dropzone\[data-slot="file-input-dropzone"\]\[data-disabled\]:has\(> \.st-file-dropzone-empty\)\s*\{\s*opacity:\s*0\.55;\s*cursor:\s*not-allowed;\s*\}/,
     );
   });
 });
