@@ -98,4 +98,41 @@ test.describe("SplitPane and FileDropzone", () => {
 
     tracker.assertNoErrors();
   });
+
+  test("keeps composite dropzone wrappers at full contrast when disabled at max files", async ({
+    page,
+  }) => {
+    const tracker = trackPageErrors(page);
+    await page.goto("/#/components/file-dropzone");
+
+    const section = page.locator('[data-example-id="file-dropzone"]');
+    const dropzone = section.locator(".st-file-dropzone");
+    const loadSample = section.getByRole("button", { name: "Load sample scan" });
+
+    for (let i = 0; i < 4; i += 1) {
+      await loadSample.click();
+    }
+
+    await expect(dropzone).toHaveAttribute("data-disabled", "");
+    const style = await dropzone.evaluate((el) => {
+      const computed = getComputedStyle(el);
+      return { opacity: computed.opacity, cursor: computed.cursor };
+    });
+    expect(style.opacity).toBe("1");
+    expect(style.cursor).not.toBe("not-allowed");
+
+    const cropFirst = section.getByRole("button", { name: "Crop #1" });
+    await expect(cropFirst).toBeVisible();
+    await expect(cropFirst).toBeEnabled();
+
+    const removeButtons = section.getByRole("button", { name: "Remove image" });
+    await expect(removeButtons).toHaveCount(4);
+    await expect(removeButtons.first()).toBeEnabled();
+
+    await removeButtons.first().click();
+    await expect(dropzone).not.toHaveAttribute("data-disabled", "");
+    await expect(removeButtons).toHaveCount(3);
+
+    tracker.assertNoErrors();
+  });
 });

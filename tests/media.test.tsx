@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { renderToString } from "@solidjs/web";
 import { describe, expect, it } from "vitest";
 import {
@@ -197,5 +199,15 @@ describe("studia-ui/media", () => {
     expect(html).toContain("上传中…");
     expect(html).toContain("IC");
     expect(html).toContain("disabled");
+  });
+
+  it("scopes FileDropzone disabled dimming to standalone empty-card mode", () => {
+    const css = readFileSync(resolve("src/styles/components/surfaces-nav.css"), "utf8");
+    expect(css).toContain(
+      '.st-file-dropzone[data-slot="file-input-dropzone"][data-disabled]:has(> .st-file-dropzone-empty)',
+    );
+    expect(css).not.toMatch(
+      /\.st-file-dropzone\[data-slot="file-input-dropzone"\]\[data-disabled\]\s*\{/,
+    );
   });
 });

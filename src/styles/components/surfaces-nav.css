@@ -518,7 +518,10 @@
     color: var(--st-foreground);
   }
 
-  .st-file-dropzone[data-slot="file-input-dropzone"][data-disabled] {
+  /* Dim the whole dropzone only in default standalone empty-card mode; composite wrappers
+     keep sibling editors, thumbnails, and submit buttons at full contrast while the nested
+     FileDropzoneTrigger carries its own disabled styling. */
+  .st-file-dropzone[data-slot="file-input-dropzone"][data-disabled]:has(> .st-file-dropzone-empty) {
     opacity: 0.55;
     cursor: not-allowed;
   }
