@@ -136,7 +136,7 @@ export function MobileTabBar<T extends string>(props: MobileTabBarProps<T>) {
       aria-label={props.ariaLabel}
       onPointerDown={loupe.onPointerDown}
       class={[
-        "st-mobile-glass pointer-events-auto relative flex h-full min-w-0 flex-1 touch-pan-y select-none items-center rounded-full p-1.5",
+        "st-mobile-glass st-mobile-tabbar pointer-events-auto relative flex h-full min-w-0 flex-1 touch-pan-y select-none items-center rounded-full p-1.5",
         props.class,
       ]}
     >

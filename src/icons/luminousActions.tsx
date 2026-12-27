@@ -21,8 +21,8 @@ export function EditLuminous() {
           y2="4.08"
           gradientUnits="userSpaceOnUse"
         >
-          <stop offset="0%" stop-color="#3B82F6" />
-          <stop offset="100%" stop-color="#1D4ED8" />
+          <stop offset="0%" stop-color="var(--st-icon-accent-start, #3B82F6)" />
+          <stop offset="100%" stop-color="var(--st-icon-accent-end, #1D4ED8)" />
         </linearGradient>
         <linearGradient
           id={gradEraser}
@@ -43,8 +43,8 @@ export function EditLuminous() {
           y2="19.92"
           gradientUnits="userSpaceOnUse"
         >
-          <stop offset="0%" stop-color="#0EA5E9" />
-          <stop offset="100%" stop-color="#4F46E5" />
+          <stop offset="0%" stop-color="var(--st-icon-accent-mid, #0EA5E9)" />
+          <stop offset="100%" stop-color="var(--st-icon-accent-end, #4F46E5)" />
         </linearGradient>
       </defs>
 
@@ -171,8 +171,8 @@ export function RefreshLuminous() {
           y2="19.92"
           gradientUnits="userSpaceOnUse"
         >
-          <stop offset="0%" stop-color="#0EA5E9" />
-          <stop offset="100%" stop-color="#4F46E5" />
+          <stop offset="0%" stop-color="var(--st-icon-accent-start, #0EA5E9)" />
+          <stop offset="100%" stop-color="var(--st-icon-accent-end, #4F46E5)" />
         </linearGradient>
       </defs>
 
@@ -282,8 +282,8 @@ export function UploadLuminous() {
           y2="20.16"
           gradientUnits="userSpaceOnUse"
         >
-          <stop offset="0%" stop-color="#6366F1" />
-          <stop offset="100%" stop-color="#2563EB" />
+          <stop offset="0%" stop-color="var(--st-icon-accent-alt-start, #6366F1)" />
+          <stop offset="100%" stop-color="var(--st-icon-accent-end, #2563EB)" />
         </linearGradient>
         <linearGradient
           id={gradArrow}
@@ -293,8 +293,8 @@ export function UploadLuminous() {
           y2="15.12"
           gradientUnits="userSpaceOnUse"
         >
-          <stop offset="0%" stop-color="#38BDF8" />
-          <stop offset="100%" stop-color="#2563EB" />
+          <stop offset="0%" stop-color="var(--st-icon-accent-start, #38BDF8)" />
+          <stop offset="100%" stop-color="var(--st-icon-accent-end, #2563EB)" />
         </linearGradient>
       </defs>
 

@@ -9,6 +9,8 @@ import {
   ProbabilityLuminous,
   StudyHistoryLuminous,
   TargetLuminous,
+  TranslateLuminous,
+  VocabLuminous,
 } from "./luminousStudy";
 import type { StudiaIconProps } from "./types";
 
@@ -126,6 +128,47 @@ export function PomodoroIcon(props: StudiaIconProps) {
       />
       <path class="st-ic-stroke-muted" d="M8 4L12 7L16 4M12 7V2" />
       <path class="st-ic-stroke st-ic-pomodoro-hand" d="M12 10V14L15 16" />
+    </IconBase>
+  );
+}
+
+/** Vocabulary wordbook icon with tucked page trough and bold geometric "A" emblem. */
+export function VocabIcon(props: StudiaIconProps) {
+  return (
+    <IconBase name="vocab" durationMs={420} luminous={VocabLuminous} {...props}>
+      <path
+        class="st-ic-body st-ic-vocab-cover"
+        d="M6 3H18C19.1 3 20 3.9 20 5V17H6C4.9 17 4 17.9 4 19V5C4 3.9 4.9 3 6 3Z"
+      />
+      <path class="st-ic-stroke" d="M4 19C4 20.1 4.9 21 6 21H20" stroke-linecap="round" />
+      <g class="st-ic-vocab-letter">
+        <path
+          class="st-ic-cut-stroke"
+          d="M8.2 13.6L12 6.4L15.8 13.6M9.1 12H14.9"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </g>
+    </IconBase>
+  );
+}
+
+/** Bilingual translation icon pairing geometric "文" and "A" strokes on the 24px grid. */
+export function TranslateIcon(props: StudiaIconProps) {
+  return (
+    <IconBase name="translate" durationMs={420} luminous={TranslateLuminous} {...props}>
+      <path
+        class="st-ic-stroke st-ic-translate-zh"
+        d="M8 3V6M3 6H13M10.6 6C9.9 9.5 7.7 12.3 4 14M5.4 6C6.1 9.5 8.3 12.3 12 14"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+      <path
+        class="st-ic-stroke-muted st-ic-translate-en"
+        d="M13 21L17 11L21 21M14.2 18H19.8"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
     </IconBase>
   );
 }

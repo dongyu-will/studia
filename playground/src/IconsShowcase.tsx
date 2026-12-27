@@ -41,8 +41,12 @@ import {
   StudiaIcon,
   SuspendIcon,
   TimerIcon,
+  TranslateIcon,
   TrashIcon,
   UploadIcon,
+  VocabIcon,
+  VolumeIcon,
+  VolumeOffIcon,
   type StudiaIconCategory,
   type StudiaIconName,
   type StudiaIconTone,
@@ -105,6 +109,8 @@ const ICON_LABELS: Record<StudiaIconName, () => string> = {
   pomodoro: () => t("Pomodoro", "番茄专注"),
   heatmap: () => t("Activity heatmap", "学习热力图"),
   progress: () => t("Learning progress", "学习进度"),
+  vocab: () => t("Vocabulary", "单词词汇"),
+  translate: () => t("Translate / Bilingual", "中英双语"),
   flame: () => t("Streak", "连续打卡"),
   formula: () => t("Formula sheet", "公式表"),
   "remove-from-list": () => t("Remove from list", "移出题单"),
@@ -155,6 +161,8 @@ const ICON_LABELS: Record<StudiaIconName, () => string> = {
   "rotate-ccw": () => t("Rotate / Reset left", "逆时针重置"),
   "rotate-cw": () => t("Rotate / Redo right", "顺时针重做"),
   "check-double": () => t("Mark all read", "全部已读"),
+  volume: () => t("Audio / Speak", "发音朗读"),
+  "volume-off": () => t("Muted", "静音关闭"),
   pen: () => t("Draw pen", "画笔工具"),
   hand: () => t("Pan hand", "抓手平移"),
   eraser: () => t("Eraser", "橡皮擦"),
@@ -451,6 +459,9 @@ export function IconsMotionLabExample() {
   const [downloadTrigger, setDownloadTrigger] = createSignal(0);
   const [slidersTrigger, setSlidersTrigger] = createSignal(0);
   const [layersTrigger, setLayersTrigger] = createSignal(0);
+  const [vocabTrigger, setVocabTrigger] = createSignal(0);
+  const [translateTrigger, setTranslateTrigger] = createSignal(0);
+  const [volumeMuted, setVolumeMuted] = createSignal(false);
 
   let copyTimer: ReturnType<typeof setTimeout> | undefined;
   onCleanup(() => {
@@ -798,6 +809,36 @@ export function IconsMotionLabExample() {
           onClick={() => setLayersTrigger((n) => n + 1)}
         >
           {t("Materials", "光学材质")}
+        </Button>
+
+        <Button
+          variant="secondary"
+          leadingIcon={<VocabIcon trigger={vocabTrigger()} size={16} class="text-st-system-teal" />}
+          onClick={() => setVocabTrigger((n) => n + 1)}
+        >
+          {t("Vocabulary", "单词词汇")}
+        </Button>
+
+        <Button
+          variant="secondary"
+          leadingIcon={<TranslateIcon trigger={translateTrigger()} size={16} />}
+          onClick={() => setTranslateTrigger((n) => n + 1)}
+        >
+          {t("Bilingual", "中英双语")}
+        </Button>
+
+        <Button
+          variant={volumeMuted() ? "tinted" : "secondary"}
+          leadingIcon={
+            volumeMuted() ? (
+              <VolumeOffIcon active size={16} class="text-st-system-red" />
+            ) : (
+              <VolumeIcon active size={16} />
+            )
+          }
+          onClick={() => setVolumeMuted((v) => !v)}
+        >
+          {volumeMuted() ? t("Muted", "已静音") : t("Audio", "发音朗读")}
         </Button>
 
         <Switch checked={reviewLoading()} onCheckedChange={setReviewLoading}>

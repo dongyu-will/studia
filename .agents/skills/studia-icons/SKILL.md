@@ -7,7 +7,7 @@ description: "在 Studia 组件库（studia-ui/icons）中设计、重绘、对�
 
 ## 1. 定位、模式与许可红线
 
-- **零依赖图标子入口**：`studia-ui/icons` 面向 SolidJS 2，不依赖任何第三方图标库或 JS 动效运行时。当前共维护 **116** 个成对图标（13 个分类模块），仅在确有已验证的宿主需求（如大观园 2.0 接入或缺口补齐）时新增或替换，避免无依据扩编。
+- **零依赖图标子入口**：`studia-ui/icons` 面向 SolidJS 2，不依赖任何第三方图标库或 JS 动效运行时。当前共维护 **120** 个成对图标（13 个分类模块），仅在确有已验证的宿主需求（如大观园 2.0 接入或缺口补齐）时新增或替换，避免无依据扩编。
 - **三种渲染模式（`variant`）**：
   - `hybrid`（默认）：非激活态渲染 `duotone`，`active` 时切换为 `luminous`。
   - `duotone`：强制锁定双层实色线框（不输出 `<defs>`）。
@@ -82,6 +82,7 @@ description: "在 Studia 组件库（studia-ui/icons）中设计、重绘、对�
 - **`luminous`（炫彩）**：
   - 每个 `*Luminous()` 必须调用 `nextIconUid()` 生成唯一 `<linearGradient>` / `<clipPath>` ID。
   - 仅使用线性渐变 `<linearGradient>`，禁止 `<radialGradient>` 浑浊扩散，禁止对 `.st-ic-lum-root` 使用 `transform: scale(...)`。
+  - `tone: "accent"` 的炫彩图标渐变色应使用 `var(--st-icon-accent-{start,end,mid,soft,alt-start,alt-end}, <fallback>)`，确保随宿主 `data-accent`（如 `teal`）自动联动换色，同时保留独立使用时的色值回退。
   - 描边全部显式写 `stroke-width="2"`。纯填充外轮廓必须向外补偿对齐双态 `stroke-width: 2` 的绘制外框（每侧外扩 `1px`，或补充同渐变 `stroke="url(#...)" stroke-width="2" stroke-linejoin="round"`），确保 `scripts/check-icons.mjs` 外框一致性校验误差 `≤ 0.65`。
 - **静态检查白名单提示**：`scripts/check-icons.mjs` 依据 `STROKED_CLASSES` 判定 `duotone` 元素是否带描边（并据此计算外扩 `1px` 的绘制外框）。新增自定义类名时，应同时组合共享描边基类（例如 `class="st-ic-body st-ic-my-part"`）或显式写 `stroke-width="2"`，避免外框比对误报。
 - **Solid 2.0 组件规范**：禁止解构 `props`；直接将 `{...props}` 透传给 `<IconBase>`。纯装饰性图标省略 `label`（自动输出 `aria-hidden="true"`），语义独立图标传入 `label`（自动输出 `role="img"` 与 `aria-label`）。

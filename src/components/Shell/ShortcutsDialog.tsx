@@ -109,7 +109,7 @@ export function ShortcutsDialog(props: ShortcutsDialogProps) {
           </Show>
         </header>
 
-        <div class="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain px-5 py-4">
+        <div class="st-scrollbar-gutter-stable flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain px-5 py-4">
           <For each={props.groups}>
             {(group) => (
               <SettingSection title={group.title} description={group.description}>

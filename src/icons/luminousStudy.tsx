@@ -257,8 +257,8 @@ export function TargetLuminous() {
           y2="20.4"
           gradientUnits="userSpaceOnUse"
         >
-          <stop offset="0%" stop-color="#38BDF8" />
-          <stop offset="100%" stop-color="#2563EB" />
+          <stop offset="0%" stop-color="var(--st-icon-accent-start, #38BDF8)" />
+          <stop offset="100%" stop-color="var(--st-icon-accent-end, #2563EB)" />
         </linearGradient>
         <linearGradient
           id={gradMid}
@@ -268,8 +268,8 @@ export function TargetLuminous() {
           y2="17.04"
           gradientUnits="userSpaceOnUse"
         >
-          <stop offset="0%" stop-color="#60A5FA" />
-          <stop offset="100%" stop-color="#4F46E5" />
+          <stop offset="0%" stop-color="var(--st-icon-accent-alt-start, #60A5FA)" />
+          <stop offset="100%" stop-color="var(--st-icon-accent-alt-end, #4F46E5)" />
         </linearGradient>
         <linearGradient
           id={gradCore}
@@ -289,7 +289,7 @@ export function TargetLuminous() {
         cx="12"
         cy="12"
         r="8.52"
-        fill="#3B82F6"
+        fill="var(--st-icon-accent-start, #3B82F6)"
         fill-opacity="0.1"
         stroke={`url(#${gradOuter})`}
         stroke-width="2"
@@ -299,7 +299,7 @@ export function TargetLuminous() {
         cx="12"
         cy="12"
         r="5.16"
-        fill="#6366F1"
+        fill="var(--st-icon-accent-alt-start, #6366F1)"
         fill-opacity="0.14"
         stroke={`url(#${gradMid})`}
         stroke-width="2"
@@ -506,6 +506,103 @@ export function ProgressLuminous() {
         stroke-linejoin="round"
         stroke-linecap="round"
         d="M8 12L11 15L16 9"
+      />
+    </>
+  );
+}
+
+/** Crisp teal-emerald vocabulary wordbook with luminous paper trough and white "A" glyph. */
+export function VocabLuminous() {
+  const uid = nextIconUid();
+  const gradCover = `${uid}-vocab-cover`;
+  const gradSpine = `${uid}-vocab-spine`;
+
+  return (
+    <>
+      <defs>
+        <linearGradient id={gradCover} x1="4" y1="3" x2="20" y2="19" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#14B8A6" />
+          <stop offset="100%" stop-color="#007A7C" />
+        </linearGradient>
+        <linearGradient
+          id={gradSpine}
+          x1="4"
+          y1="17"
+          x2="20"
+          y2="21"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop offset="0%" stop-color="#0D9488" />
+          <stop offset="100%" stop-color="#115E59" />
+        </linearGradient>
+      </defs>
+
+      <path d="M5 17H19.5V21H6C4.9 21 4 20.1 4 19C4 17.9 4.9 17 5 17Z" fill="#CCFBF1" />
+      <path
+        class="st-ic-vocab-cover"
+        d="M6 3H18C19.1 3 20 3.9 20 5V17H6C4.9 17 4 17.9 4 19V5C4 3.9 4.9 3 6 3Z"
+        fill={`url(#${gradCover})`}
+        stroke={`url(#${gradCover})`}
+        stroke-width="2"
+        stroke-linejoin="round"
+      />
+      <path
+        d="M4 19C4 20.1 4.9 21 6 21H20"
+        fill="none"
+        stroke={`url(#${gradSpine})`}
+        stroke-width="2"
+        stroke-linecap="round"
+      />
+      <g class="st-ic-vocab-letter">
+        <path
+          d="M8.2 13.6L12 6.4L15.8 13.6M9.1 12H14.9"
+          fill="none"
+          stroke="#FFFFFF"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </g>
+    </>
+  );
+}
+
+/** Crisp accent-linked bilingual "文 / A" luminous strokes with exact duotone grid parity. */
+export function TranslateLuminous() {
+  const uid = nextIconUid();
+  const gradZh = `${uid}-tr-zh`;
+  const gradEn = `${uid}-tr-en`;
+
+  return (
+    <>
+      <defs>
+        <linearGradient id={gradZh} x1="3" y1="3" x2="13" y2="14" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="var(--st-icon-accent-start, #38BDF8)" />
+          <stop offset="100%" stop-color="var(--st-icon-accent-end, #2563EB)" />
+        </linearGradient>
+        <linearGradient id={gradEn} x1="13" y1="11" x2="21" y2="21" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="var(--st-icon-accent-alt-start, #2DD4BF)" />
+          <stop offset="100%" stop-color="var(--st-icon-accent-alt-end, #0D9488)" />
+        </linearGradient>
+      </defs>
+
+      <path
+        class="st-ic-translate-zh"
+        d="M8 3V6M3 6H13M10.6 6C9.9 9.5 7.7 12.3 4 14M5.4 6C6.1 9.5 8.3 12.3 12 14"
+        fill="none"
+        stroke={`url(#${gradZh})`}
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+      <path
+        class="st-ic-translate-en"
+        d="M13 21L17 11L21 21M14.2 18H19.8"
+        fill="none"
+        stroke={`url(#${gradEn})`}
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
       />
     </>
   );

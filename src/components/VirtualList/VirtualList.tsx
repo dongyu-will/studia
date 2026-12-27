@@ -373,7 +373,10 @@ export function VirtualList<T>(props: VirtualListProps<T>) {
       role={normalizedAriaLabel() ? "region" : undefined}
       aria-label={normalizedAriaLabel()}
       style={props.style}
-      class={props.class ?? "st-scrollbar-thin relative min-h-0 flex-1 overflow-y-auto"}
+      class={
+        props.class ??
+        "st-scrollbar-thin st-scrollbar-gutter-stable relative min-h-0 flex-1 overflow-y-auto"
+      }
     >
       <div class={props.innerClass} style={props.innerStyle}>
         <div

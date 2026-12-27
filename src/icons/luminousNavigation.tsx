@@ -18,8 +18,8 @@ export function BankLuminous() {
           y2="7.2"
           gradientUnits="userSpaceOnUse"
         >
-          <stop offset="0%" stop-color="#38BDF8" />
-          <stop offset="100%" stop-color="#0284C7" />
+          <stop offset="0%" stop-color="var(--st-icon-accent-soft, #38BDF8)" />
+          <stop offset="100%" stop-color="var(--st-icon-accent-mid, #0284C7)" />
         </linearGradient>
         <linearGradient
           id={gradMid}
@@ -29,12 +29,12 @@ export function BankLuminous() {
           y2="10.56"
           gradientUnits="userSpaceOnUse"
         >
-          <stop offset="0%" stop-color="#818CF8" />
-          <stop offset="100%" stop-color="#4F46E5" />
+          <stop offset="0%" stop-color="var(--st-icon-accent-alt-start, #818CF8)" />
+          <stop offset="100%" stop-color="var(--st-icon-accent-alt-end, #4F46E5)" />
         </linearGradient>
         <linearGradient id={gradFront} x1="2" y1="9" x2="22" y2="22" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#3B82F6" />
-          <stop offset="100%" stop-color="#1D4ED8" />
+          <stop offset="0%" stop-color="var(--st-icon-accent-start, #3B82F6)" />
+          <stop offset="100%" stop-color="var(--st-icon-accent-end, #1D4ED8)" />
         </linearGradient>
       </defs>
 
@@ -71,28 +71,28 @@ export function ReviewLuminous() {
       <defs>
         <linearGradient
           id={gradBack}
-          x1="3.08"
-          y1="4.52"
-          x2="20.2"
-          y2="18.76"
+          x1="4.1"
+          y1="4.6"
+          x2="20.3"
+          y2="17.8"
           gradientUnits="userSpaceOnUse"
         >
-          <stop offset="0%" stop-color="#2DD4BF" />
-          <stop offset="100%" stop-color="#0D9488" />
+          <stop offset="0%" stop-color="var(--st-icon-accent-alt-start, #2DD4BF)" />
+          <stop offset="100%" stop-color="var(--st-icon-accent-alt-end, #0D9488)" />
         </linearGradient>
         <linearGradient id={gradFront} x1="3" y1="6" x2="21" y2="20" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#38BDF8" />
-          <stop offset="100%" stop-color="#2563EB" />
+          <stop offset="0%" stop-color="var(--st-icon-accent-start, #38BDF8)" />
+          <stop offset="100%" stop-color="var(--st-icon-accent-end, #2563EB)" />
         </linearGradient>
       </defs>
 
       <g class="st-ic-review-back">
         <rect
-          transform="rotate(-11 12 12.6)"
-          x="3.08"
-          y="4.52"
-          width="17.12"
-          height="14.24"
+          transform="rotate(-9 12 12.6)"
+          x="4.1"
+          y="4.6"
+          width="16.2"
+          height="13.2"
           rx="3.88"
           fill={`url(#${gradBack})`}
         />
@@ -102,7 +102,7 @@ export function ReviewLuminous() {
         <path
           class="st-ic-review-check"
           pathLength="1"
-          d="M8.76 13.68L11.04 15.96L15.6 11.28"
+          d="M8.8 13.2L11 15.4L15.4 10.8"
           fill="none"
           stroke="#FFFFFF"
           stroke-width="2"
@@ -176,8 +176,8 @@ export function SettingsLuminous() {
           y2="20.4"
           gradientUnits="userSpaceOnUse"
         >
-          <stop offset="0%" stop-color="#3B82F6" />
-          <stop offset="100%" stop-color="#4338CA" />
+          <stop offset="0%" stop-color="var(--st-icon-accent-start, #3B82F6)" />
+          <stop offset="100%" stop-color="var(--st-icon-accent-end, #4338CA)" />
         </linearGradient>
       </defs>
 
@@ -212,8 +212,8 @@ export function SearchLuminous() {
           y2="16.8"
           gradientUnits="userSpaceOnUse"
         >
-          <stop offset="0%" stop-color="#0EA5E9" />
-          <stop offset="100%" stop-color="#2563EB" />
+          <stop offset="0%" stop-color="var(--st-icon-accent-mid, #0EA5E9)" />
+          <stop offset="100%" stop-color="var(--st-icon-accent-end, #2563EB)" />
         </linearGradient>
         <linearGradient
           id={gradHandle}
@@ -223,8 +223,8 @@ export function SearchLuminous() {
           y2="20"
           gradientUnits="userSpaceOnUse"
         >
-          <stop offset="0%" stop-color="#2563EB" />
-          <stop offset="100%" stop-color="#4338CA" />
+          <stop offset="0%" stop-color="var(--st-icon-accent-start, #2563EB)" />
+          <stop offset="100%" stop-color="var(--st-icon-accent-end, #4338CA)" />
         </linearGradient>
       </defs>
 
@@ -232,7 +232,7 @@ export function SearchLuminous() {
         cx="10.5"
         cy="10.5"
         r="6.5"
-        fill="#38BDF8"
+        fill="var(--st-icon-accent-start, #38BDF8)"
         fill-opacity="0.14"
         stroke={`url(#${gradRim})`}
         stroke-width="2"
@@ -266,8 +266,8 @@ export function FilterLuminous() {
           y2="7.5"
           gradientUnits="userSpaceOnUse"
         >
-          <stop offset="0%" stop-color="#38BDF8" />
-          <stop offset="100%" stop-color="#2563EB" />
+          <stop offset="0%" stop-color="var(--st-icon-accent-start, #38BDF8)" />
+          <stop offset="100%" stop-color="var(--st-icon-accent-end, #2563EB)" />
         </linearGradient>
         <linearGradient
           id={grad2}
@@ -277,8 +277,8 @@ export function FilterLuminous() {
           y2="13.26"
           gradientUnits="userSpaceOnUse"
         >
-          <stop offset="0%" stop-color="#60A5FA" />
-          <stop offset="100%" stop-color="#4F46E5" />
+          <stop offset="0%" stop-color="var(--st-icon-accent-mid, #60A5FA)" />
+          <stop offset="100%" stop-color="var(--st-icon-accent-end, #4F46E5)" />
         </linearGradient>
         <linearGradient
           id={grad3}
@@ -288,8 +288,8 @@ export function FilterLuminous() {
           y2="19.02"
           gradientUnits="userSpaceOnUse"
         >
-          <stop offset="0%" stop-color="#A78BFA" />
-          <stop offset="100%" stop-color="#6366F1" />
+          <stop offset="0%" stop-color="var(--st-icon-accent-alt-start, #A78BFA)" />
+          <stop offset="100%" stop-color="var(--st-icon-accent-alt-end, #6366F1)" />
         </linearGradient>
       </defs>
 

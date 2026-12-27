@@ -10,8 +10,8 @@ export function PenLuminous() {
     <>
       <defs>
         <linearGradient id={gradShaft} x1="4" y1="20" x2="20" y2="4" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#38BDF8" />
-          <stop offset="100%" stop-color="#2563EB" />
+          <stop offset="0%" stop-color="var(--st-icon-accent-start, #38BDF8)" />
+          <stop offset="100%" stop-color="var(--st-icon-accent-end, #2563EB)" />
         </linearGradient>
         <linearGradient id={gradCap} x1="14" y1="4" x2="20" y2="10" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stop-color="#FB7185" />
@@ -217,12 +217,12 @@ export function CropLuminous() {
     <>
       <defs>
         <linearGradient id={gradA} x1="6" y1="3" x2="21" y2="18" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#38BDF8" />
-          <stop offset="100%" stop-color="#2563EB" />
+          <stop offset="0%" stop-color="var(--st-icon-accent-start, #38BDF8)" />
+          <stop offset="100%" stop-color="var(--st-icon-accent-end, #2563EB)" />
         </linearGradient>
         <linearGradient id={gradB} x1="3" y1="6" x2="18" y2="21" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#2DD4BF" />
-          <stop offset="100%" stop-color="#0284C7" />
+          <stop offset="0%" stop-color="var(--st-icon-accent-alt-start, #2DD4BF)" />
+          <stop offset="100%" stop-color="var(--st-icon-accent-alt-end, #0284C7)" />
         </linearGradient>
       </defs>
 

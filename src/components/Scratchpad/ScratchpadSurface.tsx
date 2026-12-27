@@ -609,6 +609,30 @@ export function ScratchpadSurface(props: ScratchpadSurfaceProps) {
     });
   }
 
+  function clearBrowserTextSelection(onlyIfInsideSurface = false) {
+    if (typeof window === "undefined" || typeof document === "undefined") return;
+    const sel = window.getSelection?.();
+    if (!sel || sel.rangeCount === 0 || sel.isCollapsed) return;
+    let intersectsSurface = Boolean(
+      containerEl &&
+      ((sel.anchorNode && containerEl.contains(sel.anchorNode)) ||
+        (sel.focusNode && containerEl.contains(sel.focusNode))),
+    );
+    if (!intersectsSurface && containerEl) {
+      for (let i = 0; i < sel.rangeCount; i += 1) {
+        const range = sel.getRangeAt(i);
+        if (typeof range.intersectsNode === "function" && range.intersectsNode(containerEl)) {
+          intersectsSurface = true;
+          break;
+        }
+      }
+    }
+    if (onlyIfInsideSurface && !intersectsSurface) return;
+    // Preserve caret/selection inside external editors (e.g. HandwritingDocument insert-at-cursor).
+    if (isEditableElement(document.activeElement) && !intersectsSurface) return;
+    sel.removeAllRanges();
+  }
+
   function clearSelection(clearMode: "reactive" | "bitmap" | "none" = "reactive") {
     lassoPoints = [];
     lassoDragStartWorld = null;
@@ -1055,7 +1079,7 @@ export function ScratchpadSurface(props: ScratchpadSurfaceProps) {
     },
   );
 
-  // Sync container size and non-passive wheel / Safari gesture listeners while active
+  // Sync container size and non-passive wheel / touch / Safari gesture listeners while active
   createEffect(isActive, (visible) => {
     if (!visible || !containerEl) {
       cancelEraseFrame();
@@ -1067,6 +1091,7 @@ export function ScratchpadSurface(props: ScratchpadSurfaceProps) {
       setIsPanning(false);
       return;
     }
+    const surfaceEl = containerEl;
     const syncSize = () => {
       if (!containerEl) return;
       const rect = containerEl.getBoundingClientRect();
@@ -1078,11 +1103,28 @@ export function ScratchpadSurface(props: ScratchpadSurfaceProps) {
     };
     syncSize();
     const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(syncSize) : null;
-    ro?.observe(containerEl);
+    ro?.observe(surfaceEl);
+
+    const handleSelectStart = (event: Event) => {
+      const target = event.target;
+      const targetEl =
+        target instanceof Element ? target : target instanceof Node ? target.parentElement : null;
+      if (
+        targetEl &&
+        (isEditableElement(targetEl) || Boolean(targetEl.closest("[data-scratchpad-selectable]")))
+      ) {
+        return;
+      }
+      event.preventDefault();
+    };
+    surfaceEl.addEventListener("selectstart", handleSelectStart);
 
     const canvasEl = liveCanvasEl;
     if (!canvasEl) {
-      return () => ro?.disconnect();
+      return () => {
+        ro?.disconnect();
+        surfaceEl.removeEventListener("selectstart", handleSelectStart);
+      };
     }
 
     const handleWheel = (event: WheelEvent) => {
@@ -1094,13 +1136,22 @@ export function ScratchpadSurface(props: ScratchpadSurfaceProps) {
       event.preventDefault();
     };
 
+    const preventTouchDefault = (event: TouchEvent) => {
+      if (event.cancelable) event.preventDefault();
+    };
+
     canvasEl.addEventListener("wheel", handleWheel, { passive: false });
+    canvasEl.addEventListener("touchstart", preventTouchDefault, { passive: false });
+    canvasEl.addEventListener("touchmove", preventTouchDefault, { passive: false });
     canvasEl.addEventListener("gesturestart", preventWebkitGesture, { passive: false });
     canvasEl.addEventListener("gesturechange", preventWebkitGesture, { passive: false });
 
     return () => {
       ro?.disconnect();
+      surfaceEl.removeEventListener("selectstart", handleSelectStart);
       canvasEl.removeEventListener("wheel", handleWheel);
+      canvasEl.removeEventListener("touchstart", preventTouchDefault);
+      canvasEl.removeEventListener("touchmove", preventTouchDefault);
       canvasEl.removeEventListener("gesturestart", preventWebkitGesture);
       canvasEl.removeEventListener("gesturechange", preventWebkitGesture);
       touchGesture.reset();
@@ -1444,6 +1495,7 @@ export function ScratchpadSurface(props: ScratchpadSurfaceProps) {
 
   function handleCanvasContextMenu(event: MouseEvent) {
     if (
+      activePointerId !== null ||
       tempStylusEraser() ||
       shouldSuppressCanvasContextMenu(
         event as MouseEvent & { pointerType?: string },
@@ -1472,19 +1524,25 @@ export function ScratchpadSurface(props: ScratchpadSurfaceProps) {
           penSessionActive: penOnly() || lastPenTimestampMs > 0,
         })
       ) {
+        if (event.cancelable) event.preventDefault();
+        clearBrowserTextSelection(true);
         return;
       }
       const panMode = isPanMode() || penOnly();
       const outcome = touchGesture.onPointerDown(event, { panMode });
       if (outcome === "promoted") {
+        if (event.cancelable) event.preventDefault();
+        clearBrowserTextSelection();
         return;
       }
       if (outcome === "viewport") {
+        clearBrowserTextSelection();
         handOffPointerToViewport(event);
         return;
       }
       if (outcome === "hold") {
         event.preventDefault();
+        clearBrowserTextSelection();
         safeSetPointerCapture(event.pointerId);
         return;
       }
@@ -1509,11 +1567,13 @@ export function ScratchpadSurface(props: ScratchpadSurfaceProps) {
 
     const shouldPan = isPanMode() || (event.pointerType === "mouse" && event.button === 1);
     if (shouldPan) {
+      clearBrowserTextSelection();
       handOffPointerToViewport(event);
       return;
     }
 
     event.preventDefault();
+    clearBrowserTextSelection();
 
     const hardwareEraser = !isPanMode() && isStylusEraserPointer(event);
     const effectiveTool = hardwareEraser ? "eraser" : props.tool;
@@ -2065,7 +2125,11 @@ export function ScratchpadSurface(props: ScratchpadSurfaceProps) {
       role="region"
       aria-label={props.ariaLabel ?? "Scratchpad canvas"}
       onKeyDown={handleContainerKeyDown}
-      class={["relative min-h-0 flex-1 overflow-hidden bg-st-surface", paperClass(), props.class]}
+      class={[
+        "st-scratchpad-surface relative min-h-0 flex-1 overflow-hidden bg-st-surface select-none",
+        paperClass(),
+        props.class,
+      ]}
       style={paperStyle()}
     >
       <canvas
@@ -2091,7 +2155,7 @@ export function ScratchpadSurface(props: ScratchpadSurfaceProps) {
       />
 
       <Show when={!pageHasInk() && props.emptyHint}>
-        <div class="pointer-events-none absolute inset-0 flex items-center justify-center pt-10 text-center text-xs text-st-subtle-foreground">
+        <div class="pointer-events-none absolute inset-0 flex items-center justify-center pt-10 text-center text-xs text-st-subtle-foreground select-none">
           {props.emptyHint}
         </div>
       </Show>

@@ -29,6 +29,8 @@ export {
   ProbabilityIcon,
   StudyHistoryIcon,
   TargetIcon,
+  TranslateIcon,
+  VocabIcon,
 } from "./study";
 export type {
   StudiaIconCategory,
@@ -82,6 +84,8 @@ export {
   RotateCcwIcon,
   RotateCwIcon,
   StopIcon,
+  VolumeIcon,
+  VolumeOffIcon,
   WarningCircleIcon,
   WarningIcon,
 } from "./status";

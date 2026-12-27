@@ -28,7 +28,7 @@ import {
   type CommandItemProps,
 } from "@ui-sdk/solid/command";
 import type { JSX } from "@solidjs/web";
-import { omit, Show } from "solid-js";
+import { omit, onFlush, Show } from "solid-js";
 import { Dialog, DialogBackdrop, DialogContent, DialogTitle } from "../Dialog/Dialog";
 
 export {
@@ -161,9 +161,14 @@ export function CommandDialog(props: CommandDialogProps) {
           onQueryChange={props.onQueryChange}
           class={props.commandClass}
           onAction={(value, details) => {
-            props.onAction?.(value, details);
-            if (props.closeOnAction !== false && !details.event?.defaultPrevented) {
-              props.onOpenChange(false);
+            if (props.closeOnAction === false || details.event?.defaultPrevented) {
+              props.onAction?.(value, details);
+              return;
+            }
+            props.onOpenChange(false);
+            if (props.onAction) {
+              const run = props.onAction;
+              onFlush(() => run(value, details));
             }
           }}
         >

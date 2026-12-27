@@ -1698,7 +1698,7 @@ export function HandwritingDocument(props: HandwritingDocumentProps) {
                               }
                             }}
                             class={[
-                              "cursor-text rounded-md focus-visible:outline-2 focus-visible:outline-st-focus",
+                              "cursor-text select-text rounded-md focus-visible:outline-2 focus-visible:outline-st-focus",
                               isLatestAlt() && getPureMathLineKind(line.content) !== "display"
                                 ? "pr-14"
                                 : "",

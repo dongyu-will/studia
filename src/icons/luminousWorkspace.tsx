@@ -140,12 +140,12 @@ export function PrintLuminous() {
     <>
       <defs>
         <linearGradient id={gradBody} x1="2" y1="6" x2="22" y2="17" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#3B82F6" />
-          <stop offset="100%" stop-color="#1D4ED8" />
+          <stop offset="0%" stop-color="var(--st-icon-accent-start, #3B82F6)" />
+          <stop offset="100%" stop-color="var(--st-icon-accent-end, #1D4ED8)" />
         </linearGradient>
         <linearGradient id={gradPaper} x1="5" y1="2" x2="19" y2="8" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#93C5FD" />
-          <stop offset="100%" stop-color="#60A5FA" />
+          <stop offset="0%" stop-color="var(--st-icon-accent-soft, #93C5FD)" />
+          <stop offset="100%" stop-color="var(--st-icon-accent-mid, #60A5FA)" />
         </linearGradient>
       </defs>
 
@@ -160,13 +160,13 @@ export function PrintLuminous() {
           height="8"
           rx="1.68"
           fill="#FFFFFF"
-          stroke="#2563EB"
+          stroke="var(--st-icon-accent-end, #2563EB)"
           stroke-width="2"
         />
         <path
           d="M8.64 17H15.36"
           fill="none"
-          stroke="#2563EB"
+          stroke="var(--st-icon-accent-end, #2563EB)"
           stroke-width="2"
           stroke-linecap="round"
         />
@@ -320,8 +320,8 @@ export function ShortcutLuminous() {
           y2="20.4"
           gradientUnits="userSpaceOnUse"
         >
-          <stop offset="0%" stop-color="#38BDF8" />
-          <stop offset="100%" stop-color="#1D4ED8" />
+          <stop offset="0%" stop-color="var(--st-icon-accent-start, #38BDF8)" />
+          <stop offset="100%" stop-color="var(--st-icon-accent-end, #1D4ED8)" />
         </linearGradient>
       </defs>
 

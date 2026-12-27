@@ -9,8 +9,8 @@ export function UserLuminous() {
     <>
       <defs>
         <linearGradient id={grad} x1="4" y1="4" x2="20" y2="20" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#38BDF8" />
-          <stop offset="100%" stop-color="#2563EB" />
+          <stop offset="0%" stop-color="var(--st-icon-accent-start, #38BDF8)" />
+          <stop offset="100%" stop-color="var(--st-icon-accent-end, #2563EB)" />
         </linearGradient>
       </defs>
 
@@ -44,8 +44,8 @@ export function UserCircleLuminous() {
     <>
       <defs>
         <linearGradient id={grad} x1="3" y1="3" x2="21" y2="21" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#0EA5E9" />
-          <stop offset="100%" stop-color="#4F46E5" />
+          <stop offset="0%" stop-color="var(--st-icon-accent-start, #0EA5E9)" />
+          <stop offset="100%" stop-color="var(--st-icon-accent-end, #4F46E5)" />
         </linearGradient>
       </defs>
 
@@ -126,8 +126,8 @@ export function ChatLuminous() {
     <>
       <defs>
         <linearGradient id={grad} x1="4" y1="4" x2="21" y2="20" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#38BDF8" />
-          <stop offset="100%" stop-color="#2563EB" />
+          <stop offset="0%" stop-color="var(--st-icon-accent-start, #38BDF8)" />
+          <stop offset="100%" stop-color="var(--st-icon-accent-end, #2563EB)" />
         </linearGradient>
       </defs>
 
@@ -399,8 +399,8 @@ export function DiamondLuminous() {
     <>
       <defs>
         <linearGradient id={grad} x1="3" y1="4" x2="21" y2="20" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#38BDF8" />
-          <stop offset="100%" stop-color="#2563EB" />
+          <stop offset="0%" stop-color="var(--st-icon-accent-start, #38BDF8)" />
+          <stop offset="100%" stop-color="var(--st-icon-accent-end, #2563EB)" />
         </linearGradient>
       </defs>
 

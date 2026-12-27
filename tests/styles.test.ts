@@ -176,6 +176,7 @@ describe("extracted stylesheet architecture & token integrity", () => {
       ".st-responsive-nav-tabs",
       ".st-paper-dot",
       ".st-paper-grid",
+      ".st-scratchpad-surface",
       ".st-scan-image",
     ]) {
       expect(surfacesCss).toContain(selector);
@@ -400,6 +401,15 @@ describe("extracted stylesheet architecture & token integrity", () => {
     expect(surfacesCss).toMatch(
       /@media \(forced-colors: active\)\s*\{[\s\S]*?\.st-scrollbar-auto-hide[\s\S]*?scrollbar-color:\s*auto;/,
     );
+    expect(surfacesCss).toMatch(
+      /:where\(html\[data-st-auto-hide-scrollbars="true"\]\)\s*\{\s*scrollbar-gutter:\s*stable;/,
+    );
+    expect(surfacesCss).toMatch(
+      /\.st-sidebar-floating:not\(\[data-rail\],\s*\[data-panel\]\)\s+\.st-sidebar-main\s*\{\s*scrollbar-gutter:\s*stable;/,
+    );
+    expect(surfacesCss).toMatch(/\.st-dialog-scroll\s*\{[^}]*scrollbar-gutter:\s*stable;/);
+    expect(sheetCss).toMatch(/\.st-sheet-body\s*\{[^}]*scrollbar-gutter:\s*stable;/);
+    expect(sheetCss).not.toMatch(/\.st-sheet-content\s*\{[^}]*scrollbar-gutter:\s*stable;/);
     expect(readStyle("components/surfaces-nav.css")).toContain(".st-upload-trigger");
     expect(surfacesCss).toMatch(
       /\.st-sidebar-floating \.st-sidebar-footer\s*\{[^}]*padding-top var\(--st-motion-disclosure\) var\(--st-ease-disclosure\),[^}]*padding-right var\(--st-motion-disclosure\) var\(--st-ease-disclosure\);/,
@@ -565,5 +575,157 @@ describe("extracted stylesheet architecture & token integrity", () => {
     expect(widgetsCss).toMatch(
       /\.st-responsive-nav-tabs:where\(:not\(\[data-platform\], \[data-platform\] \*\)\)\s+\[data-slot="tabs-list"\]/,
     );
+  });
+
+  it("provides flat segmented control variant and unified press micro-motion", () => {
+    const controlsCss = readStyle("controls.css");
+    const shellCss = readStyle("surfaces-shell.css");
+
+    expect(controlsCss).toContain('.st-segmented[data-variant="flat"]');
+    expect(controlsCss).toMatch(
+      /\.st-segmented-item:not\(\[data-disabled\], :disabled\):active\s*\{\s*transform: scale\(var\(--st-press-scale\)\);/,
+    );
+    expect(shellCss).toMatch(
+      /\.st-nav-item:not\(:disabled, \[data-disabled\]\):active\s*\{\s*transform: scale\(var\(--st-press-scale-surface\)\);/,
+    );
+  });
+
+  it("exposes shared extracted utilities for focus rings, keycaps, badges, nav pending, sidebar guards, and header search", () => {
+    const baseCss = readStyle("base.css");
+    const shellCss = readStyle("surfaces-shell.css");
+
+    expect(baseCss).toContain(".st-focus-ring-inset:focus-visible");
+    expect(baseCss).toContain(".st-focus-ring-group:has(:focus-visible)");
+    expect(shellCss).toContain(".st-nav-item[data-pending]");
+    expect(shellCss).toContain('.st-sidebar-floating:is([data-animated="false"], [data-resizing])');
+    expect(shellCss).toContain(
+      '[data-page-header-bar] .st-expandable-search[data-expanded="false"]',
+    );
+    expect(shellCss).toContain(".st-keycap");
+    expect(shellCss).toContain(".st-badge");
+  });
+
+  it("prevents accidental text selection and touch callouts on buttons and interactive triggers", () => {
+    const baseCss = readStyle("base.css");
+    const baseLayerBlock = baseCss.match(/@layer base\s*\{[\s\S]*?\n\}/)?.[0] ?? "";
+    for (const selector of [
+      "button",
+      "summary",
+      "kbd",
+      '[role="button"]',
+      '[role="tab"]',
+      '[role="menuitem"]',
+      '[role="menuitemcheckbox"]',
+      '[role="menuitemradio"]',
+      '[role="option"]',
+      '[role="switch"]',
+      '[role="checkbox"]',
+      '[role="radio"]',
+      '[role="treeitem"]',
+      '[role="slider"]',
+      '[data-slot="resizable-handle"]',
+      '[data-slot="slider-control"]',
+      '[data-slot="number-input-scrub-area"]',
+      '[data-slot="color-picker-area"]',
+      '[data-slot="color-picker-slider"]',
+      '[data-slot="image-cropper-viewport"]',
+      '[data-slot="graph-canvas"]',
+      ".st-nav-item",
+      ".st-keycap",
+    ]) {
+      expect(baseLayerBlock).toContain(selector);
+    }
+    expect(baseLayerBlock).toContain(":where(");
+    expect(baseLayerBlock).toContain("user-select: none;");
+    expect(baseLayerBlock).toContain("-webkit-user-select: none;");
+    expect(baseLayerBlock).toContain("-webkit-touch-callout: none;");
+    expect(baseLayerBlock).toMatch(/label:has\(/);
+    expect(baseLayerBlock).toMatch(
+      /:where\(\s*input:not\([\s\S]*?\),\s*textarea,\s*\[contenteditable="true"\]\s*\)\s*\{\s*user-select:\s*text;\s*-webkit-user-select:\s*text;/,
+    );
+
+    const expectNonSelectableBlock = (css: string, selector: string, requireCallout = true) => {
+      const idx = css.indexOf(selector);
+      expect(idx, `missing selector ${selector}`).toBeGreaterThanOrEqual(0);
+      const block = css.slice(idx, css.indexOf("}", idx) + 1);
+      expect(block).toContain("user-select: none;");
+      expect(block).toContain("-webkit-user-select: none;");
+      if (requireCallout) {
+        expect(block).toContain("-webkit-touch-callout: none;");
+      }
+    };
+
+    const controlsCss = readStyle("controls.css");
+    expectNonSelectableBlock(controlsCss, ".st-button {");
+    expectNonSelectableBlock(controlsCss, ".st-segmented {");
+
+    const navCss = readStyle("components/surfaces-nav.css");
+    expectNonSelectableBlock(navCss, ".st-toolbar-button,");
+    expectNonSelectableBlock(navCss, ".st-tabbar {");
+    expectNonSelectableBlock(navCss, ".st-tabbar-item {");
+    expectNonSelectableBlock(navCss, ".st-tabbar-orb {");
+    expectNonSelectableBlock(navCss, '.st-split-pane-handle[data-slot="resizable-handle"] {');
+    expectNonSelectableBlock(navCss, ':where([data-slot="image-cropper-viewport"]) {');
+    expectNonSelectableBlock(navCss, ':where([data-slot="image-cropper-image"]) {');
+
+    const disclosureCss = readStyle("components/disclosure-feedback.css");
+    expectNonSelectableBlock(disclosureCss, ".st-toggle {");
+
+    const mobileCss = readStyle("mobile.css");
+    expectNonSelectableBlock(mobileCss, ".st-mobile-glass-interactive,");
+    expect(mobileCss).toContain(".st-mobile-tabbar,");
+    expect(mobileCss).toContain(".st-mobile-tabbar a");
+    expectNonSelectableBlock(mobileCss, ".st-mobile-list-row {");
+
+    const mobileGlassTsx = readFileSync(join(ROOT_DIR, "src/mobile/MobileGlass.tsx"), "utf8");
+    expect(mobileGlassTsx).toContain("st-mobile-tabbar");
+
+    const cardsCss = readStyle("cards.css");
+    expectNonSelectableBlock(cardsCss, '.st-home-card[data-interactive="true"] {');
+    expectNonSelectableBlock(cardsCss, '.st-home-row:not([data-static="true"]) {');
+    expectNonSelectableBlock(cardsCss, '.st-bento-cell[data-editing="true"] [data-widget-body] {');
+
+    const bentoGridTsx = readFileSync(join(ROOT_DIR, "src/cards/BentoGridCanvas.tsx"), "utf8");
+    expect(bentoGridTsx).toContain('data-editing={props.editor.editMode() ? "true" : undefined}');
+
+    const shellCss = readStyle("surfaces-shell.css");
+    expectNonSelectableBlock(shellCss, ".st-sidebar-floating[data-resizing] {", false);
+    expectNonSelectableBlock(shellCss, ".st-sidebar-floating .st-sidebar-nav-pane {");
+    expectNonSelectableBlock(shellCss, ".st-keycap {");
+
+    const sheetCss = readStyle("sheet.css");
+    expectNonSelectableBlock(sheetCss, "\n  .st-sheet-handle {");
+
+    const studyCss = readStyle("study.css");
+    const annotationIdx = studyCss.indexOf(".st-annotation-mark {");
+    const annotationBlock = studyCss.slice(annotationIdx, studyCss.indexOf("}", annotationIdx) + 1);
+    expect(annotationBlock).toContain("user-select: text;");
+    expect(annotationBlock).toContain("-webkit-user-select: text;");
+    expect(annotationBlock).toContain("-webkit-touch-callout: default;");
+
+    const handwritingDoc = readFileSync(
+      join(ROOT_DIR, "src/components/Handwriting/HandwritingDocument.tsx"),
+      "utf8",
+    );
+    expect(handwritingDoc).toContain(
+      '"cursor-text select-text rounded-md focus-visible:outline-2 focus-visible:outline-st-focus"',
+    );
+  });
+
+  it("pairs every user-select: none declaration with -webkit-user-select: none across src/styles", () => {
+    const missing: string[] = [];
+    for (const file of collectCssFiles(STYLES_DIR)) {
+      const text = readFileSync(file, "utf8");
+      for (const match of text.matchAll(/\{[^{}]*\}/g)) {
+        const block = match[0];
+        if (
+          /\buser-select:\s*none\s*;/.test(block) &&
+          !/-webkit-user-select:\s*none\s*;/.test(block)
+        ) {
+          missing.push(`${file.slice(STYLES_DIR.length + 1)}: ${block.trim().slice(0, 80)}`);
+        }
+      }
+    }
+    expect(missing).toEqual([]);
   });
 });

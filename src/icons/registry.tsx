@@ -29,6 +29,8 @@ import {
   ProbabilityIcon,
   StudyHistoryIcon,
   TargetIcon,
+  TranslateIcon,
+  VocabIcon,
 } from "./study";
 import type { StudiaIconMeta, StudiaIconName, StudiaIconProps } from "./types";
 import {
@@ -73,6 +75,8 @@ import {
   RotateCcwIcon,
   RotateCwIcon,
   StopIcon,
+  VolumeIcon,
+  VolumeOffIcon,
   WarningCircleIcon,
   WarningIcon,
 } from "./status";
@@ -164,6 +168,8 @@ export const STUDIA_ICONS: readonly StudiaIconMeta[] = [
   { name: "progress", category: "study", tone: "teal", component: ProgressIcon },
   { name: "heatmap", category: "study", tone: "green", component: HeatmapIcon },
   { name: "pomodoro", category: "study", tone: "red", component: PomodoroIcon },
+  { name: "vocab", category: "study", tone: "teal", component: VocabIcon },
+  { name: "translate", category: "study", tone: "accent", component: TranslateIcon },
 
   // Practice Workflow & Study Modes
   { name: "formula", category: "workflow", tone: "indigo", component: FormulaIcon },
@@ -242,6 +248,8 @@ export const STUDIA_ICONS: readonly StudiaIconMeta[] = [
   { name: "rotate-ccw", category: "status", tone: "accent", component: RotateCcwIcon },
   { name: "rotate-cw", category: "status", tone: "accent", component: RotateCwIcon },
   { name: "check-double", category: "status", tone: "green", component: CheckDoubleIcon },
+  { name: "volume", category: "status", tone: "accent", component: VolumeIcon },
+  { name: "volume-off", category: "status", tone: "red", component: VolumeOffIcon },
 
   // Scratchpad & Canvas Tools
   { name: "pen", category: "canvas", tone: "accent", component: PenIcon },

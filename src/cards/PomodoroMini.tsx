@@ -212,7 +212,9 @@ export function PomodoroSidebarBar(props: PomodoroSidebarBarProps) {
 
   const primaryClass = () => [
     "st-nav-item inline-flex h-full w-full items-center overflow-hidden pl-[9px] text-left text-sm font-medium no-underline! focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-st-focus",
-    info().isRunning ? "pr-9" : "pr-16",
+    info().isRunning
+      ? "pr-9.5 [@media(pointer:coarse)]:pr-10"
+      : "pr-[68px] [@media(pointer:coarse)]:pr-20",
   ];
 
   return (
@@ -276,7 +278,7 @@ export function PomodoroSidebarBar(props: PomodoroSidebarBarProps) {
                 )}
               </Show>
 
-              <div class="absolute top-1/2 right-1 flex -translate-y-1/2 items-center gap-0.5">
+              <div class="absolute top-1/2 right-1.5 flex -translate-y-1/2 items-center gap-0.5 [@media(pointer:coarse)]:right-0.5">
                 <HintTooltip
                   label={
                     info().isRunning

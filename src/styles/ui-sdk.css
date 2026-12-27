@@ -565,11 +565,11 @@
     transition-timing-function: var(--st-ease-exit);
   }
 
+  /* Keep dialogs at 1:1 scale to avoid subpixel/compositor snapping at fractional browser zoom. */
   :where([data-slot="dialog-content"], [data-slot="alert-dialog-content"]):where(
     :not(.st-mobile-dialog-sheet)
   ) {
-    transform-origin: center;
-    transition: opacity var(--st-motion-state) var(--st-ease-state);
+    transition: opacity var(--st-motion-enter) var(--st-ease-state);
   }
 
   :where([data-slot="dialog-content"], [data-slot="alert-dialog-content"]):where(
@@ -583,30 +583,6 @@
     ):where([data-ending-style]) {
     transition-duration: var(--st-motion-exit);
     transition-timing-function: var(--st-ease-exit);
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    :where([data-slot="dialog-content"], [data-slot="alert-dialog-content"]):where(
-      :not(.st-mobile-dialog-sheet)
-    ) {
-      transition:
-        opacity var(--st-motion-enter) var(--st-ease-state),
-        scale var(--st-motion-slow) var(--st-ease-enter);
-    }
-
-    :where([data-slot="dialog-content"], [data-slot="alert-dialog-content"]):where(
-        :not(.st-mobile-dialog-sheet)
-      ):where([data-starting-style]:not([data-motion-instant])) {
-      scale: 0.98;
-    }
-
-    :where([data-slot="dialog-content"], [data-slot="alert-dialog-content"]):where(
-        :not(.st-mobile-dialog-sheet)
-      ):where([data-ending-style]) {
-      scale: 0.99;
-      transition-duration: var(--st-motion-exit);
-      transition-timing-function: var(--st-ease-exit);
-    }
   }
 
   :where(

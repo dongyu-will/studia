@@ -17,6 +17,7 @@ import {
   SkipLink,
   StudiaProvider,
   useRouteFocus,
+  useStudia,
   type AppearanceMode,
 } from "studia-ui";
 import { initAutoHideScrollbars } from "studia-ui/shell";
@@ -122,8 +123,8 @@ function AppHeader(props: AppHeaderProps) {
   ];
 
   return (
-    <header class="pg-app-header sticky top-0 z-30 border-b border-st-separator">
-      <div class="mx-auto flex h-14 max-w-[90rem] items-center justify-between gap-1 px-2 min-[380px]:gap-2 min-[380px]:px-3 sm:px-6">
+    <header class="pg-app-header sticky top-0 z-30 h-14 border-b border-st-separator">
+      <div class="mx-auto flex h-full max-w-[90rem] items-center justify-between gap-1 px-2 min-[380px]:gap-2 min-[380px]:px-3 sm:px-6">
         <div class="flex min-w-0 items-center gap-1 sm:gap-2.5">
           <CategoryPicker selection={props.selection} onSelect={props.onSelect} />
           <a
@@ -244,6 +245,24 @@ function AppHeader(props: AppHeaderProps) {
   );
 }
 
+function RootThemeSync() {
+  const studia = useStudia();
+
+  createEffect(
+    () => studia.theme(),
+    (theme) => {
+      document.documentElement.dataset.theme = theme;
+    },
+  );
+  onCleanup(() => {
+    if (typeof document !== "undefined") {
+      delete document.documentElement.dataset.theme;
+    }
+  });
+
+  return null;
+}
+
 export function App() {
   const initialSelection = readInitialSelection();
   const [selection, setSelection] = createSignal<CatalogSelection>(initialSelection);
@@ -332,8 +351,9 @@ export function App() {
       material="solid"
       accent="blue"
       optics
-      class="relative min-h-screen overflow-x-clip bg-st-background text-st-foreground"
+      class="relative flex min-h-dvh flex-col overflow-x-clip bg-st-background text-st-foreground"
     >
+      <RootThemeSync />
       <SkipLink targetId="main-content">{t("Skip to main content", "跳到主内容")}</SkipLink>
 
       <AppHeader
@@ -344,7 +364,7 @@ export function App() {
         onOpenSearch={openCmdk}
       />
 
-      <div class="mx-auto flex min-h-[calc(100dvh-3.5rem)] w-full max-w-[90rem]">
+      <div class="mx-auto flex w-full max-w-[90rem] flex-1">
         <CatalogDirectory selection={selection()} onSelect={navigate} />
 
         <main

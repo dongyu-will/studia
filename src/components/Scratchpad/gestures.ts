@@ -69,7 +69,8 @@ export function shouldSuppressCanvasContextMenu(
   lastPenTimestampMs: number,
   nowMs: number,
 ): boolean {
-  if (event.pointerType === "pen") return true;
+  if (event.pointerType === "pen" || event.pointerType === "touch") return true;
+  if (!event.pointerType && lastPointerType === "touch") return true;
   if (!event.pointerType && lastPointerType === "pen" && nowMs - lastPenTimestampMs < 1000) {
     return true;
   }

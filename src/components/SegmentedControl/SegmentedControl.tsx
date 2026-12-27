@@ -22,6 +22,7 @@ export interface SegmentedControlProps<T extends string = string> extends Omit<
   UiSegmentedControlProps<T>,
   "class" | "children"
 > {
+  variant?: "default" | "flat";
   optics?: boolean;
   fullWidth?: boolean;
   indicatorTrack?: Pick<LoupeTrackHandle, "loupeRef" | "pressed" | "dragging">;
@@ -52,11 +53,12 @@ export function SegmentedControl<T extends string = string>(props: SegmentedCont
     dispersion: 0.06,
   });
 
-  const rest = omit(props, "optics", "fullWidth", "indicatorTrack", "class", "children");
+  const rest = omit(props, "variant", "optics", "fullWidth", "indicatorTrack", "class", "children");
 
   return (
     <UiSegmentedControl
       {...rest}
+      data-variant={props.variant === "flat" ? "flat" : undefined}
       data-full-width={props.fullWidth ? "true" : undefined}
       data-optics-active={opticsActive() ? "true" : "false"}
       class={["st-segmented", props.class]}

@@ -9,8 +9,8 @@ export function InfoLuminous() {
     <>
       <defs>
         <linearGradient id={grad} x1="3" y1="3" x2="21" y2="21" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#38BDF8" />
-          <stop offset="100%" stop-color="#2563EB" />
+          <stop offset="0%" stop-color="var(--st-icon-accent-start, #38BDF8)" />
+          <stop offset="100%" stop-color="var(--st-icon-accent-end, #2563EB)" />
         </linearGradient>
       </defs>
 
@@ -139,8 +139,8 @@ export function PlayLuminous() {
     <>
       <defs>
         <linearGradient id={grad} x1="7" y1="4" x2="19" y2="20" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#38BDF8" />
-          <stop offset="100%" stop-color="#2563EB" />
+          <stop offset="0%" stop-color="var(--st-icon-accent-start, #38BDF8)" />
+          <stop offset="100%" stop-color="var(--st-icon-accent-end, #2563EB)" />
         </linearGradient>
       </defs>
 
@@ -165,8 +165,8 @@ export function PauseLuminous() {
     <>
       <defs>
         <linearGradient id={grad} x1="6" y1="4" x2="18" y2="20" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#38BDF8" />
-          <stop offset="100%" stop-color="#4F46E5" />
+          <stop offset="0%" stop-color="var(--st-icon-accent-start, #38BDF8)" />
+          <stop offset="100%" stop-color="var(--st-icon-accent-end, #4F46E5)" />
         </linearGradient>
       </defs>
 
@@ -234,8 +234,8 @@ export function PlayCircleLuminous() {
     <>
       <defs>
         <linearGradient id={grad} x1="3" y1="3" x2="21" y2="21" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#0EA5E9" />
-          <stop offset="100%" stop-color="#1D4ED8" />
+          <stop offset="0%" stop-color="var(--st-icon-accent-start, #0EA5E9)" />
+          <stop offset="100%" stop-color="var(--st-icon-accent-end, #1D4ED8)" />
         </linearGradient>
       </defs>
 
@@ -265,12 +265,18 @@ export function RotateCcwLuminous() {
     <>
       <defs>
         <linearGradient id={grad} x1="4" y1="4" x2="20" y2="20" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#0EA5E9" />
-          <stop offset="100%" stop-color="#2563EB" />
+          <stop offset="0%" stop-color="var(--st-icon-accent-start, #0EA5E9)" />
+          <stop offset="100%" stop-color="var(--st-icon-accent-end, #2563EB)" />
         </linearGradient>
       </defs>
 
-      <circle cx="12" cy="12" r="8" fill="#3B82F6" fill-opacity="0.1" />
+      <circle
+        cx="12"
+        cy="12"
+        r="8"
+        fill="var(--st-icon-accent-start, #3B82F6)"
+        fill-opacity="0.1"
+      />
       <g class="st-ic-rotate-ccw">
         <path
           d="M5.28 8.16A7.8 7.8 0 1 1 4.44 13.92M5 4.56V8H8.4"
@@ -294,12 +300,18 @@ export function RotateCwLuminous() {
     <>
       <defs>
         <linearGradient id={grad} x1="4" y1="4" x2="20" y2="20" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#38BDF8" />
-          <stop offset="100%" stop-color="#4F46E5" />
+          <stop offset="0%" stop-color="var(--st-icon-accent-start, #38BDF8)" />
+          <stop offset="100%" stop-color="var(--st-icon-accent-end, #4F46E5)" />
         </linearGradient>
       </defs>
 
-      <circle cx="12" cy="12" r="8" fill="#4F46E5" fill-opacity="0.1" />
+      <circle
+        cx="12"
+        cy="12"
+        r="8"
+        fill="var(--st-icon-accent-start, #4F46E5)"
+        fill-opacity="0.1"
+      />
       <g class="st-ic-rotate-cw">
         <path
           d="M18.72 8.16A7.8 7.8 0 1 0 19.56 13.92M19 4.56V8H15.6"
@@ -358,6 +370,112 @@ export function CheckDoubleLuminous() {
         stroke-linecap="round"
         stroke-linejoin="round"
       />
+    </>
+  );
+}
+
+/** Crisp azure-cobalt acoustic speaker with layered teal-sky sound waves. */
+export function VolumeLuminous() {
+  const uid = nextIconUid();
+  const gradCone = `${uid}-vol-cone`;
+  const gradWave1 = `${uid}-vol-w1`;
+  const gradWave2 = `${uid}-vol-w2`;
+
+  return (
+    <>
+      <defs>
+        <linearGradient id={gradCone} x1="3" y1="5" x2="11" y2="19" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="var(--st-icon-accent-start, #0EA5E9)" />
+          <stop offset="100%" stop-color="var(--st-icon-accent-end, #2563EB)" />
+        </linearGradient>
+        <linearGradient
+          id={gradWave1}
+          x1="14"
+          y1="8"
+          x2="16"
+          y2="16"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop offset="0%" stop-color="var(--st-icon-accent-mid, #2DD4BF)" />
+          <stop offset="100%" stop-color="var(--st-icon-accent-start, #0EA5E9)" />
+        </linearGradient>
+        <linearGradient
+          id={gradWave2}
+          x1="17"
+          y1="5"
+          x2="21"
+          y2="19"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop offset="0%" stop-color="var(--st-icon-accent-alt-start, #38BDF8)" />
+          <stop offset="100%" stop-color="var(--st-icon-accent-alt-end, #4F46E5)" />
+        </linearGradient>
+      </defs>
+
+      <path
+        class="st-ic-vol-cone"
+        d="M11 5L6 9H4C3.45 9 3 9.45 3 10V14C3 14.55 3.45 15 4 15H6L11 19V5Z"
+        fill={`url(#${gradCone})`}
+        stroke={`url(#${gradCone})`}
+        stroke-width="2"
+        stroke-linejoin="round"
+      />
+      <path
+        class="st-ic-vol-wave-1"
+        d="M14.6 8.5A5 5 0 0 1 14.6 15.5"
+        fill="none"
+        stroke={`url(#${gradWave1})`}
+        stroke-width="2"
+        stroke-linecap="round"
+      />
+      <path
+        class="st-ic-vol-wave-2"
+        d="M17.6 5.4A9.5 9.5 0 0 1 17.6 18.6"
+        fill="none"
+        stroke={`url(#${gradWave2})`}
+        stroke-width="2"
+        stroke-linecap="round"
+      />
+    </>
+  );
+}
+
+/** Muted slate speaker cone paired with a crisp crimson-rose cross mark. */
+export function VolumeOffLuminous() {
+  const uid = nextIconUid();
+  const gradCone = `${uid}-voloff-cone`;
+  const gradMute = `${uid}-voloff-x`;
+
+  return (
+    <>
+      <defs>
+        <linearGradient id={gradCone} x1="3" y1="5" x2="11" y2="19" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#64748B" />
+          <stop offset="100%" stop-color="#475569" />
+        </linearGradient>
+        <linearGradient id={gradMute} x1="15" y1="9" x2="20" y2="15" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#FB7185" />
+          <stop offset="100%" stop-color="#E11D48" />
+        </linearGradient>
+      </defs>
+
+      <path
+        class="st-ic-vol-cone"
+        d="M11 5L6 9H4C3.45 9 3 9.45 3 10V14C3 14.55 3.45 15 4 15H6L11 19V5Z"
+        fill={`url(#${gradCone})`}
+        stroke={`url(#${gradCone})`}
+        stroke-width="2"
+        stroke-linejoin="round"
+      />
+      <g class="st-ic-vol-mute">
+        <path
+          d="M15 9.5L20 14.5M20 9.5L15 14.5"
+          fill="none"
+          stroke={`url(#${gradMute})`}
+          stroke-width="2"
+          stroke-linecap="round"
+        />
+      </g>
     </>
   );
 }

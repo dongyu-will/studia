@@ -34,11 +34,11 @@ export function ReviewIcon(props: StudiaIconProps) {
       <g class="st-ic-review-back">
         <rect
           class="st-ic-tint"
-          transform="rotate(-11 12 12.6)"
-          x="4.08"
-          y="5.52"
-          width="15.12"
-          height="12.24"
+          transform="rotate(-9 12 12.6)"
+          x="5.1"
+          y="5.6"
+          width="14.2"
+          height="11.2"
           rx="2.88"
         />
       </g>
@@ -47,7 +47,7 @@ export function ReviewIcon(props: StudiaIconProps) {
         <path
           class="st-ic-cut-stroke st-ic-review-check"
           pathLength="1"
-          d="M8.76 13.68L11.04 15.96L15.6 11.28"
+          d="M8.8 13.2L11 15.4L15.4 10.8"
           stroke-linecap="round"
           stroke-linejoin="round"
         />

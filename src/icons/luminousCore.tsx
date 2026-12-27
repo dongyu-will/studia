@@ -20,8 +20,8 @@ export function HomeLuminous() {
           y2="21.6"
           gradientUnits="userSpaceOnUse"
         >
-          <stop offset="0%" stop-color="#3B82F6" />
-          <stop offset="100%" stop-color="#1D4ED8" />
+          <stop offset="0%" stop-color="var(--st-icon-accent-start, #3B82F6)" />
+          <stop offset="100%" stop-color="var(--st-icon-accent-end, #1D4ED8)" />
         </linearGradient>
         <linearGradient
           id={gradDoor}
@@ -32,7 +32,7 @@ export function HomeLuminous() {
           gradientUnits="userSpaceOnUse"
         >
           <stop offset="0%" stop-color="#FFFFFF" />
-          <stop offset="100%" stop-color="#DBEAFE" />
+          <stop offset="100%" stop-color="var(--st-icon-accent-soft, #DBEAFE)" />
         </linearGradient>
       </defs>
 
@@ -56,7 +56,7 @@ export function StarLuminous() {
   const gradFacet = `${uid}-star-facet`;
 
   const starD =
-    "M11 3.81C11.4 2.95 12.6 2.95 13 3.81L14.8 8.14C15 8.54 15.4 8.81 15.84 8.88L20.59 9.56C21.57 9.72 21.95 10.92 21.26 11.6L17.79 14.96C17.48 15.27 17.34 15.69 17.42 16.12L18.24 20.89C18.4 21.86 17.38 22.61 16.51 22.14L12.55 20.06C12.21 19.88 11.79 19.88 11.45 20.06L7.49 22.14C6.62 22.61 5.6 21.86 5.76 20.89L6.58 16.12C6.66 15.69 6.52 15.27 6.21 14.96L2.74 11.6C2.05 10.92 2.43 9.72 3.41 9.56L8.16 8.88C8.6 8.81 9 8.54 9.2 8.14Z";
+    "M11.06 3.58C11.44 2.8 12.56 2.8 12.94 3.58L14.63 7.53C14.82 7.89 15.19 8.14 15.61 8.2L20.07 8.82C20.99 8.96 21.34 10.06 20.69 10.68L17.44 13.74C17.15 14.02 17.01 14.4 17.09 14.79L17.86 19.13C18.01 20.02 17.05 20.7 16.23 20.27L12.52 18.38C12.2 18.21 11.8 18.21 11.48 18.38L7.77 20.27C6.95 20.7 5.99 20.02 6.14 19.13L6.91 14.79C6.99 14.4 6.85 14.02 6.56 13.74L3.31 10.68C2.66 10.06 3.01 8.96 3.93 8.82L8.39 8.2C8.81 8.14 9.18 7.89 9.37 7.53Z";
 
   return (
     <>
@@ -66,10 +66,10 @@ export function StarLuminous() {
         </clipPath>
         <linearGradient
           id={gradBody}
-          x1="4.8"
-          y1="3.6"
-          x2="18"
-          y2="20.4"
+          x1="5.2"
+          y1="3.4"
+          x2="17.6"
+          y2="19"
           gradientUnits="userSpaceOnUse"
         >
           <stop offset="0%" stop-color="#FBBF24" />
@@ -77,10 +77,10 @@ export function StarLuminous() {
         </linearGradient>
         <linearGradient
           id={gradFacet}
-          x1="13.2"
-          y1="7.2"
-          x2="19.2"
-          y2="20.4"
+          x1="13"
+          y1="6.8"
+          x2="18.8"
+          y2="19"
           gradientUnits="userSpaceOnUse"
         >
           <stop offset="0%" stop-color="#F97316" stop-opacity="0.72" />
@@ -89,14 +89,14 @@ export function StarLuminous() {
       </defs>
 
       <g class="st-ic-lum-star-rays" stroke="#F59E0B" stroke-width="2" stroke-linecap="round">
-        <line x1="12" y1="2" x2="12" y2="3" />
-        <line x1="20" y1="6" x2="19" y2="7" />
-        <line x1="4" y1="6" x2="5" y2="7" />
+        <line x1="12" y1="1.3" x2="12" y2="1.7" />
+        <line x1="19.4" y1="5.2" x2="18.6" y2="6" />
+        <line x1="4.6" y1="5.2" x2="5.4" y2="6" />
       </g>
       <g class="st-ic-star-body">
         <path d={starD} fill={`url(#${gradBody})`} />
         <g clip-path={`url(#${clipStar})`}>
-          <path d="M12 12L22.4 9.2L19.2 22.8L9.6 20.2L12 12Z" fill={`url(#${gradFacet})`} />
+          <path d="M12 11.4L21.6 8.8L18.6 21L9.8 18.8L12 11.4Z" fill={`url(#${gradFacet})`} />
         </g>
       </g>
     </>
@@ -314,8 +314,8 @@ export function KnowledgeLuminous() {
           y2="19.88"
           gradientUnits="userSpaceOnUse"
         >
-          <stop offset="0%" stop-color="#3B82F6" />
-          <stop offset="100%" stop-color="#1D4ED8" />
+          <stop offset="0%" stop-color="var(--st-icon-accent-start, #3B82F6)" />
+          <stop offset="100%" stop-color="var(--st-icon-accent-end, #1D4ED8)" />
         </linearGradient>
         <linearGradient
           id={gradRight}
@@ -325,8 +325,8 @@ export function KnowledgeLuminous() {
           y2="19.88"
           gradientUnits="userSpaceOnUse"
         >
-          <stop offset="0%" stop-color="#38BDF8" />
-          <stop offset="100%" stop-color="#0284C7" />
+          <stop offset="0%" stop-color="var(--st-icon-accent-mid, #38BDF8)" />
+          <stop offset="100%" stop-color="var(--st-icon-accent-start, #0284C7)" />
         </linearGradient>
         <linearGradient
           id={gradRibbon}

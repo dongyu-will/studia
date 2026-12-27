@@ -6,16 +6,16 @@ const { AiIcon, CopyIcon, RefreshIcon, STUDIA_ICONS, StudiaIcon, StudyHistoryIco
   StudiaIcons;
 
 describe("studia-ui/icons", () => {
-  it("exports all 116 unique feature-driven icons in canonical order", () => {
-    expect(STUDIA_ICONS).toHaveLength(116);
+  it("exports all 120 unique feature-driven icons in canonical order", () => {
+    expect(STUDIA_ICONS).toHaveLength(120);
     const names = STUDIA_ICONS.map((entry) => entry.name);
-    expect(new Set(names).size).toBe(116);
+    expect(new Set(names).size).toBe(120);
     for (const entry of STUDIA_ICONS) {
       expect(typeof entry.component).toBe("function");
     }
   });
 
-  it("renders all 116 icons in hybrid, duotone, and luminous modes with clean SVG semantics", () => {
+  it("renders all 120 icons in hybrid, duotone, and luminous modes with clean SVG semantics", () => {
     for (const entry of STUDIA_ICONS) {
       const Icon = entry.component;
       const htmlDefault = renderToString(() => <Icon />);
@@ -46,8 +46,12 @@ describe("studia-ui/icons", () => {
       "remove-from-list": StudiaIcons.RemoveFromListIcon,
       "review-mark": StudiaIcons.ReviewMarkIcon,
       pomodoro: StudiaIcons.PomodoroIcon,
+      vocab: StudiaIcons.VocabIcon,
+      translate: StudiaIcons.TranslateIcon,
       heatmap: StudiaIcons.HeatmapIcon,
       progress: StudiaIcons.ProgressIcon,
+      volume: StudiaIcons.VolumeIcon,
+      "volume-off": StudiaIcons.VolumeOffIcon,
     };
     for (const [name, Icon] of Object.entries(actions)) {
       expect(STUDIA_ICONS.find((entry) => entry.name === name)?.component).toBe(Icon);
@@ -107,6 +111,10 @@ describe("studia-ui/icons", () => {
         <StudiaIcon name="wings-shield" size={20} active />
         <StudiaIcon name="redo" size={20} />
         <StudiaIcon name="check-circle" size={20} active />
+        <StudiaIcon name="vocab" size={20} active />
+        <StudiaIcon name="translate" size={20} active />
+        <StudiaIcon name="volume" size={20} active />
+        <StudiaIcon name="volume-off" size={20} />
         <StudiaIcon name="eraser" size={20} />
         <StudiaIcon name="sparkle" size={20} active />
         <StudiaIcon name="chevron-right" size={20} />
@@ -139,6 +147,10 @@ describe("studia-ui/icons", () => {
       "coins",
       "level-up",
       "wings-shield",
+      "vocab",
+      "translate",
+      "volume",
+      "volume-off",
       "redo",
       "ai",
       "review",
@@ -152,5 +164,21 @@ describe("studia-ui/icons", () => {
     expect(html).toContain('aria-label="Snap scan question"');
     expect(html).toContain("--st-icon-size:24px");
     expect(html).toContain('data-st-loading="true"');
+  });
+
+  it("themes accent-toned luminous icons via --st-icon-accent-* tokens with fallbacks", () => {
+    const accentIcons = [
+      StudiaIcons.HomeIcon,
+      StudiaIcons.ReviewIcon,
+      StudiaIcons.BankIcon,
+      StudiaIcons.EditIcon,
+      StudiaIcons.ExamPaperIcon,
+      StudiaIcons.VolumeIcon,
+    ];
+    for (const Icon of accentIcons) {
+      const html = renderToString(() => <Icon variant="luminous" />);
+      expect(html).toContain("var(--st-icon-accent-start,");
+      expect(html).toContain("var(--st-icon-accent-end,");
+    }
   });
 });

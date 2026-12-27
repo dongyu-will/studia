@@ -3,11 +3,13 @@ import { Button, Dialog, DialogBackdrop, DialogContent, Switch } from "studia-ui
 import { DocumentImageCropper } from "studia-ui/document-cropper";
 import {
   AppBootScreen,
+  createSidebarState,
   EmptyState,
   OverlayBoundary,
   PageHeader,
   SettingsDialogShell,
   ShortcutsDialog,
+  SidebarNavAction,
   SidebarNavItem,
   SidebarShell,
   StatusDot,
@@ -51,7 +53,9 @@ const SAMPLE_CARD_B =
 
 export function ShellPrimitivesExample() {
   const [compactEmpty, setCompactEmpty] = createSignal(false);
-  const [rail, setRail] = createSignal(false);
+  const { collapsed: rail, onCollapsedChange: setRail } = createSidebarState(
+    "studia:playground:sidebar",
+  );
   const [settingsOpen, setSettingsOpen] = createSignal(false);
   const [shortcutsOpen, setShortcutsOpen] = createSignal(false);
   const [singleKeyEnabled, setSingleKeyEnabled] = createSignal(true);
@@ -104,12 +108,59 @@ export function ShellPrimitivesExample() {
             rail={rail()}
             active
             icon={<span class="text-xs">H</span>}
+            trailingAction={
+              <SidebarNavAction
+                label={t("Edit home layout", "编辑首页布局")}
+                icon={
+                  <svg
+                    aria-hidden="true"
+                    class="size-4 shrink-0"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M12 20h9" />
+                    <path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z" />
+                  </svg>
+                }
+                onClick={() => setSettingsOpen(true)}
+              />
+            }
+          />
+          <SidebarNavItem
+            label={t("Library", "题库中心")}
+            rail={rail()}
+            icon={<span class="text-xs">L</span>}
+            trailing={
+              <svg
+                aria-hidden="true"
+                class="size-4 shrink-0"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2Z" />
+              </svg>
+            }
           />
           <SidebarNavItem
             label={t("Review", "智能复习")}
             rail={rail()}
             badgeCount={8}
             icon={<span class="text-xs">R</span>}
+          />
+          <SidebarNavItem
+            label={t("Inbox", "待审队列")}
+            rail={rail()}
+            badgeCount={12}
+            badgeVariant="accent"
+            icon={<span class="text-xs">I</span>}
           />
         </SidebarShell>
         <div class="flex flex-1 items-center justify-center p-4 text-xs text-st-muted">

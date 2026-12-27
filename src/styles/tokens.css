@@ -28,6 +28,12 @@
     inset 0 0.5px 0 rgba(255, 255, 255, 0.28), 0 1px 2px rgba(0, 113, 227, 0.24),
     0 0.5px 1px rgba(0, 0, 0, 0.1);
   --st-on-accent: #ffffff;
+  --st-icon-accent-start: #38bdf8;
+  --st-icon-accent-end: #2563eb;
+  --st-icon-accent-mid: #0ea5e9;
+  --st-icon-accent-soft: #dbeafe;
+  --st-icon-accent-alt-start: #2dd4bf;
+  --st-icon-accent-alt-end: #0d9488;
   --st-system-blue: #007aff;
   --st-system-green: #34c759;
   --st-system-orange: #ff9500;
@@ -156,6 +162,12 @@
   --st-accent-bg: rgba(10, 132, 255, 0.2);
   --st-accent-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.22), 0 1px 2px rgba(0, 0, 0, 0.32);
   --st-on-accent: #ffffff;
+  --st-icon-accent-start: #38bdf8;
+  --st-icon-accent-end: #2563eb;
+  --st-icon-accent-mid: #0ea5e9;
+  --st-icon-accent-soft: #dbeafe;
+  --st-icon-accent-alt-start: #2dd4bf;
+  --st-icon-accent-alt-end: #0d9488;
   --st-system-blue: #0a84ff;
   --st-system-green: #30d158;
   --st-system-orange: #ff9f0a;
@@ -278,6 +290,12 @@
   --st-on-accent: #ffffff;
   --st-focus: #007a7c;
   --st-item-highlight: rgba(0, 143, 145, 0.12);
+  --st-icon-accent-start: #14b8a6;
+  --st-icon-accent-end: #007a7c;
+  --st-icon-accent-mid: #2dd4bf;
+  --st-icon-accent-soft: #ccfbf1;
+  --st-icon-accent-alt-start: #5eead4;
+  --st-icon-accent-alt-end: #14b8a6;
 }
 
 [data-accent="amber"] {
@@ -289,6 +307,12 @@
   --st-on-accent: #1c1c1e;
   --st-focus: #9a6800;
   --st-item-highlight: rgba(214, 152, 0, 0.16);
+  --st-icon-accent-start: #fbbf24;
+  --st-icon-accent-end: #d97706;
+  --st-icon-accent-mid: #fcd34d;
+  --st-icon-accent-soft: #fef3c7;
+  --st-icon-accent-alt-start: #fde047;
+  --st-icon-accent-alt-end: #f59e0b;
 }
 
 [data-accent="orange"] {
@@ -300,6 +324,12 @@
   --st-on-accent: #ffffff;
   --st-focus: #b85600;
   --st-item-highlight: rgba(255, 149, 0, 0.15);
+  --st-icon-accent-start: #fb923c;
+  --st-icon-accent-end: #ea580c;
+  --st-icon-accent-mid: #fdba74;
+  --st-icon-accent-soft: #ffedd5;
+  --st-icon-accent-alt-start: #fbbf24;
+  --st-icon-accent-alt-end: #f59e0b;
 }
 
 [data-accent="red"] {
@@ -311,6 +341,12 @@
   --st-on-accent: #ffffff;
   --st-focus: #d92b21;
   --st-item-highlight: rgba(255, 59, 48, 0.13);
+  --st-icon-accent-start: #fb7185;
+  --st-icon-accent-end: #dc2626;
+  --st-icon-accent-mid: #fda4af;
+  --st-icon-accent-soft: #ffe4e6;
+  --st-icon-accent-alt-start: #fb923c;
+  --st-icon-accent-alt-end: #f97316;
 }
 
 [data-accent="green"] {
@@ -322,6 +358,12 @@
   --st-on-accent: #ffffff;
   --st-focus: #1b7a34;
   --st-item-highlight: rgba(52, 199, 89, 0.15);
+  --st-icon-accent-start: #34d399;
+  --st-icon-accent-end: #15803d;
+  --st-icon-accent-mid: #6ee7b7;
+  --st-icon-accent-soft: #dcfce7;
+  --st-icon-accent-alt-start: #2dd4bf;
+  --st-icon-accent-alt-end: #0d9488;
 }
 
 [data-accent="graphite"] {
@@ -333,6 +375,12 @@
   --st-on-accent: #ffffff;
   --st-focus: #636366;
   --st-item-highlight: rgba(118, 118, 128, 0.16);
+  --st-icon-accent-start: #6e6e73;
+  --st-icon-accent-end: #3a3a3c;
+  --st-icon-accent-mid: #8e8e93;
+  --st-icon-accent-soft: #e5e5ea;
+  --st-icon-accent-alt-start: #a1a1aa;
+  --st-icon-accent-alt-end: #71717a;
 }
 
 /* Accent presets (Dark) */
@@ -345,6 +393,12 @@
   --st-on-accent: #ffffff;
   --st-focus: #45d3d5;
   --st-item-highlight: rgba(46, 199, 202, 0.18);
+  --st-icon-accent-start: #2dd4bf;
+  --st-icon-accent-end: #0d8385;
+  --st-icon-accent-mid: #5eead4;
+  --st-icon-accent-soft: #ccfbf1;
+  --st-icon-accent-alt-start: #99f6e4;
+  --st-icon-accent-alt-end: #2dd4bf;
 }
 
 [data-theme="dark"][data-accent="amber"] {
@@ -356,6 +410,12 @@
   --st-on-accent: #1c1c1e;
   --st-focus: #ffd60a;
   --st-item-highlight: rgba(255, 214, 10, 0.18);
+  --st-icon-accent-start: #fcd34d;
+  --st-icon-accent-end: #f59e0b;
+  --st-icon-accent-mid: #fde68a;
+  --st-icon-accent-soft: #fef3c7;
+  --st-icon-accent-alt-start: #fef08a;
+  --st-icon-accent-alt-end: #fbbf24;
 }
 
 [data-theme="dark"][data-accent="orange"] {
@@ -367,6 +427,12 @@
   --st-on-accent: #1c1c1e;
   --st-focus: #ff9f0a;
   --st-item-highlight: rgba(255, 159, 10, 0.2);
+  --st-icon-accent-start: #fdba74;
+  --st-icon-accent-end: #f97316;
+  --st-icon-accent-mid: #fed7aa;
+  --st-icon-accent-soft: #ffedd5;
+  --st-icon-accent-alt-start: #fcd34d;
+  --st-icon-accent-alt-end: #fb923c;
 }
 
 [data-theme="dark"][data-accent="red"] {
@@ -378,6 +444,12 @@
   --st-on-accent: #1c1c1e;
   --st-focus: #ff6961;
   --st-item-highlight: rgba(255, 69, 58, 0.2);
+  --st-icon-accent-start: #fda4af;
+  --st-icon-accent-end: #f43f5e;
+  --st-icon-accent-mid: #fecdd3;
+  --st-icon-accent-soft: #ffe4e6;
+  --st-icon-accent-alt-start: #fdba74;
+  --st-icon-accent-alt-end: #fb923c;
 }
 
 [data-theme="dark"][data-accent="green"] {
@@ -389,6 +461,12 @@
   --st-on-accent: #1c1c1e;
   --st-focus: #30d158;
   --st-item-highlight: rgba(48, 209, 88, 0.2);
+  --st-icon-accent-start: #4ade80;
+  --st-icon-accent-end: #16a34a;
+  --st-icon-accent-mid: #86efac;
+  --st-icon-accent-soft: #dcfce7;
+  --st-icon-accent-alt-start: #5eead4;
+  --st-icon-accent-alt-end: #14b8a6;
 }
 
 [data-theme="dark"][data-accent="graphite"] {
@@ -400,6 +478,12 @@
   --st-on-accent: #1c1c1e;
   --st-focus: #aeaeb2;
   --st-item-highlight: rgba(174, 174, 178, 0.2);
+  --st-icon-accent-start: #aeaeb2;
+  --st-icon-accent-end: #636366;
+  --st-icon-accent-mid: #d1d1d6;
+  --st-icon-accent-soft: #e5e5ea;
+  --st-icon-accent-alt-start: #d4d4d8;
+  --st-icon-accent-alt-end: #a1a1aa;
 }
 
 /* Shared layout, concentric geometry, glass, and motion defaults (desktop baseline) */

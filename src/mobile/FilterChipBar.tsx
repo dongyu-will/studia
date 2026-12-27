@@ -66,7 +66,7 @@ export function FilterChipBar<T extends string = string>(props: FilterChipBarPro
       }}
       class={[
         "st-no-scrollbar st-scroll-fade-x flex flex-nowrap items-center gap-1.5 overflow-x-auto border-0 bg-transparent pr-7",
-        props.bleed !== false ? "-mx-4 px-4" : "",
+        props.bleed !== false ? "-mx-4 px-4" : "ps-0",
         props.class,
       ]}
     >
@@ -95,7 +95,7 @@ export function FilterChipBar<T extends string = string>(props: FilterChipBarPro
           return (
             <Toggle
               value={id}
-              class="st-plain-button ms-0! inline-flex! min-h-11! shrink-0 cursor-pointer items-center! border-0! bg-transparent! px-0! py-1.5! shadow-none! data-pressed:bg-transparent!"
+              class="st-plain-button ms-0! inline-flex! min-h-11! shrink-0 cursor-pointer items-center! rounded-full! border-0! bg-transparent! px-0! py-1.5! shadow-none! data-pressed:bg-transparent!"
             >
               <span
                 style={pillStyle()}

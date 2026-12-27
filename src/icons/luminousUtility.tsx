@@ -17,8 +17,8 @@ export function DownloadLuminous() {
           y2="20.64"
           gradientUnits="userSpaceOnUse"
         >
-          <stop offset="0%" stop-color="#6366F1" />
-          <stop offset="100%" stop-color="#2563EB" />
+          <stop offset="0%" stop-color="var(--st-icon-accent-alt-start, #6366F1)" />
+          <stop offset="100%" stop-color="var(--st-icon-accent-end, #2563EB)" />
         </linearGradient>
         <linearGradient
           id={gradArrow}
@@ -28,8 +28,8 @@ export function DownloadLuminous() {
           y2="14.88"
           gradientUnits="userSpaceOnUse"
         >
-          <stop offset="0%" stop-color="#38BDF8" />
-          <stop offset="100%" stop-color="#2563EB" />
+          <stop offset="0%" stop-color="var(--st-icon-accent-start, #38BDF8)" />
+          <stop offset="100%" stop-color="var(--st-icon-accent-end, #2563EB)" />
         </linearGradient>
       </defs>
 
@@ -288,8 +288,8 @@ export function SlidersLuminous() {
           y2="12"
           gradientUnits="userSpaceOnUse"
         >
-          <stop offset="0%" stop-color="#60A5FA" />
-          <stop offset="100%" stop-color="#6366F1" />
+          <stop offset="0%" stop-color="var(--st-icon-accent-mid, #60A5FA)" />
+          <stop offset="100%" stop-color="var(--st-icon-accent-end, #6366F1)" />
         </linearGradient>
         <linearGradient
           id={gradK1}
@@ -299,8 +299,8 @@ export function SlidersLuminous() {
           y2="9.22"
           gradientUnits="userSpaceOnUse"
         >
-          <stop offset="0%" stop-color="#38BDF8" />
-          <stop offset="100%" stop-color="#2563EB" />
+          <stop offset="0%" stop-color="var(--st-icon-accent-start, #38BDF8)" />
+          <stop offset="100%" stop-color="var(--st-icon-accent-end, #2563EB)" />
         </linearGradient>
         <linearGradient
           id={gradK2}
@@ -310,8 +310,8 @@ export function SlidersLuminous() {
           y2="15.22"
           gradientUnits="userSpaceOnUse"
         >
-          <stop offset="0%" stop-color="#14B8A6" />
-          <stop offset="100%" stop-color="#0284C7" />
+          <stop offset="0%" stop-color="var(--st-icon-accent-alt-start, #14B8A6)" />
+          <stop offset="100%" stop-color="var(--st-icon-accent-alt-end, #0284C7)" />
         </linearGradient>
         <linearGradient
           id={gradK3}
@@ -321,8 +321,8 @@ export function SlidersLuminous() {
           y2="21.22"
           gradientUnits="userSpaceOnUse"
         >
-          <stop offset="0%" stop-color="#818CF8" />
-          <stop offset="100%" stop-color="#4338CA" />
+          <stop offset="0%" stop-color="var(--st-icon-accent-mid, #818CF8)" />
+          <stop offset="100%" stop-color="var(--st-icon-accent-end, #4338CA)" />
         </linearGradient>
       </defs>
 

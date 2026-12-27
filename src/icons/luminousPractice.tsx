@@ -13,8 +13,8 @@ export function ThumbsUpLuminous() {
     <>
       <defs>
         <linearGradient id={gradCuff} x1="2" y1="10" x2="8" y2="21" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#38BDF8" />
-          <stop offset="100%" stop-color="#4F46E5" />
+          <stop offset="0%" stop-color="var(--st-icon-accent-alt-start, #38BDF8)" />
+          <stop offset="100%" stop-color="var(--st-icon-accent-alt-end, #4F46E5)" />
         </linearGradient>
         <linearGradient
           id={gradHand}
@@ -24,8 +24,8 @@ export function ThumbsUpLuminous() {
           y2="21"
           gradientUnits="userSpaceOnUse"
         >
-          <stop offset="0%" stop-color="#3B82F6" />
-          <stop offset="100%" stop-color="#1D4ED8" />
+          <stop offset="0%" stop-color="var(--st-icon-accent-start, #3B82F6)" />
+          <stop offset="100%" stop-color="var(--st-icon-accent-end, #1D4ED8)" />
         </linearGradient>
       </defs>
 
@@ -52,8 +52,8 @@ export function NoteLuminous() {
     <>
       <defs>
         <linearGradient id={gradBase} x1="4" y1="2" x2="20" y2="22" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#3B82F6" />
-          <stop offset="100%" stop-color="#1D4ED8" />
+          <stop offset="0%" stop-color="var(--st-icon-accent-start, #3B82F6)" />
+          <stop offset="100%" stop-color="var(--st-icon-accent-end, #1D4ED8)" />
         </linearGradient>
       </defs>
 
@@ -101,8 +101,8 @@ export function ScratchpadLuminous() {
           y2="19.68"
           gradientUnits="userSpaceOnUse"
         >
-          <stop offset="0%" stop-color="#0EA5E9" />
-          <stop offset="100%" stop-color="#4F46E5" />
+          <stop offset="0%" stop-color="var(--st-icon-accent-mid, #0EA5E9)" />
+          <stop offset="100%" stop-color="var(--st-icon-accent-end, #4F46E5)" />
         </linearGradient>
         <linearGradient
           id={gradCurve}
@@ -112,8 +112,8 @@ export function ScratchpadLuminous() {
           y2="16.56"
           gradientUnits="userSpaceOnUse"
         >
-          <stop offset="0%" stop-color="#2563EB" />
-          <stop offset="100%" stop-color="#4338CA" />
+          <stop offset="0%" stop-color="var(--st-icon-accent-start, #2563EB)" />
+          <stop offset="100%" stop-color="var(--st-icon-accent-end, #4338CA)" />
         </linearGradient>
         <linearGradient
           id={gradPen}
@@ -128,7 +128,15 @@ export function ScratchpadLuminous() {
         </linearGradient>
       </defs>
 
-      <rect x="3" y="6" width="18" height="14" rx="2.88" fill="#38BDF8" fill-opacity="0.12" />
+      <rect
+        x="3"
+        y="6"
+        width="18"
+        height="14"
+        rx="2.88"
+        fill="var(--st-icon-accent-start, #38BDF8)"
+        fill-opacity="0.12"
+      />
       <path
         d="M14 6H5.76C4.16 6 3 7.04 3 8.64V16.8C3 18.4 4.16 20 5.76 20H17.8C19.4 20 21 18.4 21 16.8V11.52"
         fill="none"
@@ -225,8 +233,8 @@ export function SnapScanLuminous() {
           y2="20.4"
           gradientUnits="userSpaceOnUse"
         >
-          <stop offset="0%" stop-color="#0EA5E9" />
-          <stop offset="100%" stop-color="#2563EB" />
+          <stop offset="0%" stop-color="var(--st-icon-accent-start, #0EA5E9)" />
+          <stop offset="100%" stop-color="var(--st-icon-accent-end, #2563EB)" />
         </linearGradient>
         <linearGradient
           id={gradLine}
@@ -236,12 +244,20 @@ export function SnapScanLuminous() {
           y2="12"
           gradientUnits="userSpaceOnUse"
         >
-          <stop offset="0%" stop-color="#06B6D4" />
-          <stop offset="100%" stop-color="#4F46E5" />
+          <stop offset="0%" stop-color="var(--st-icon-accent-mid, #06B6D4)" />
+          <stop offset="100%" stop-color="var(--st-icon-accent-end, #4F46E5)" />
         </linearGradient>
       </defs>
 
-      <rect x="7" y="7" width="10" height="10" rx="2.16" fill="#38BDF8" fill-opacity="0.16" />
+      <rect
+        x="7"
+        y="7"
+        width="10"
+        height="10"
+        rx="2.16"
+        fill="var(--st-icon-accent-start, #38BDF8)"
+        fill-opacity="0.16"
+      />
       <path
         class="st-ic-lum-scan-frame"
         d="M4 8.16V6.24C4 4.78 4.78 4 6.24 4H8.16M15.84 4H17.76C19.22 4 20 4.78 20 6.24V8.16M20 15.84V17.76C20 19.22 19.22 20 17.76 20H15.84M8.16 20H6.24C4.78 20 4 19.22 4 17.76V15.84"

@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import {
   Avatar,
   AvatarFallback,
+  AvatarPresetPicker,
   Command,
   CommandEmpty,
   CommandGroup,
@@ -71,6 +72,34 @@ describe("extracted daguan-2.0 primitives", () => {
       expect(html).toContain('data-slot="command-item"');
     },
   );
+
+  it("renders AvatarPresetPicker with image and color presets", () => {
+    const html = renderInProvider("desktop", () => (
+      <AvatarPresetPicker
+        value="img-a"
+        onValueChange={() => {}}
+        ariaLabel="Pick avatar"
+        imageLabel="Featured"
+        colorLabel="Colors"
+        imageFallbackText="林"
+        imagePresets={[
+          { id: "initial", label: "Initial", fallbackClass: "custom-initial" },
+          { id: "img-a", label: "Fox", src: "data:image/svg+xml,<svg/>" },
+        ]}
+        colorPresets={[{ id: "blue", label: "Blue", color: "var(--st-accent)" }]}
+      />
+    ));
+
+    expect(html).toContain('aria-label="Pick avatar"');
+    expect(html).toContain('aria-label="Initial"');
+    expect(html).toContain("custom-initial");
+    expect(html).toContain("林");
+    expect(html).toContain('aria-label="Fox"');
+    expect(html).toContain('aria-label="Blue"');
+    expect(html).toContain("data-pressed");
+    expect(html).toContain("Featured");
+    expect(html).toContain("Colors");
+  });
 
   it("renders LikeButton, RangeSelect, GroupPicker, and DialogParts with expected semantics", () => {
     const html = renderInProvider("desktop", () => (

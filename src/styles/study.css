@@ -4,6 +4,9 @@
     --st-annotation-color: var(--st-accent-text);
     display: inline;
     cursor: pointer;
+    user-select: text;
+    -webkit-user-select: text;
+    -webkit-touch-callout: default;
     border-radius: 0.1875rem;
     padding: 0 0.06em;
     background-color: transparent;

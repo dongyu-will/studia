@@ -35,6 +35,9 @@ describe("Scratchpad core & surface", () => {
     expect(isStylusEraserPointer({ pointerType: "pen", button: 0, buttons: 32 })).toBe(true);
     expect(isStylusEraserPointer({ pointerType: "touch", button: 2, buttons: 2 })).toBe(false);
     expect(shouldSuppressCanvasContextMenu({}, "pen", 1000, 1500)).toBe(true);
+    expect(shouldSuppressCanvasContextMenu({ pointerType: "touch" }, "mouse", 0, 2000)).toBe(true);
+    expect(shouldSuppressCanvasContextMenu({}, "touch", 0, 2000)).toBe(true);
+    expect(shouldSuppressCanvasContextMenu({ pointerType: "mouse" }, "mouse", 0, 2000)).toBe(false);
     expect(isLikelyPalmContact({ pointerType: "touch", width: 42, height: 18 })).toBe(true);
     expect(
       shouldRejectPalmTouch(
@@ -240,6 +243,7 @@ describe("Scratchpad core & surface", () => {
     ));
     expect(html).toContain('data-scratchpad-layer="base"');
     expect(html).toContain('data-scratchpad-layer="live"');
+    expect(html).toContain("st-scratchpad-surface");
     expect(html).toContain("st-paper-dot");
     expect(html).toContain("Write here");
   });

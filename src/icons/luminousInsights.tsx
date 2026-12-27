@@ -125,8 +125,8 @@ export function SolutionCompareLuminous() {
     <>
       <defs>
         <linearGradient id={gradLeft} x1="2" y1="3" x2="11" y2="21" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#3B82F6" />
-          <stop offset="100%" stop-color="#1D4ED8" />
+          <stop offset="0%" stop-color="var(--st-icon-accent-start, #3B82F6)" />
+          <stop offset="100%" stop-color="var(--st-icon-accent-end, #1D4ED8)" />
         </linearGradient>
         <linearGradient
           id={gradRight}

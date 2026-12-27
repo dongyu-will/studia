@@ -478,4 +478,149 @@ describe("ScratchpadSurface stroke geometry caching (client)", () => {
     expect(base.strokePaths).toEqual([undefined]);
     expect(base.directTraceOps).toBeGreaterThan(opsAfterInitial);
   });
+
+  it("prevents touch defaults, palm selection, selectstart outside selectable regions, and clears stray DOM selection", () => {
+    const canvasMock = installCanvasMock();
+    cleanups.push(canvasMock.restore);
+
+    const committed: ScratchpadStroke[] = [];
+    const host = mount(() => (
+      <ScratchpadSurface
+        strokes={[]}
+        tool="pen"
+        colorId="ink"
+        strokeSize={3}
+        penOnly
+        onCommitStroke={(stroke) => committed.push(stroke)}
+      >
+        <div data-scratchpad-selectable>
+          <span class="selectable-copy">Selectable review text</span>
+        </div>
+        <textarea class="inline-editor" />
+      </ScratchpadSurface>
+    ));
+    flush();
+
+    const surface = host.querySelector<HTMLDivElement>(".st-scratchpad-surface")!;
+    const live = host.querySelector<HTMLCanvasElement>('[data-scratchpad-layer="live"]')!;
+    const selectableText = host.querySelector<HTMLSpanElement>(".selectable-copy")!.firstChild!;
+    const editor = host.querySelector<HTMLTextAreaElement>(".inline-editor")!;
+
+    // 1. Non-passive touchstart / touchmove on live canvas must call preventDefault().
+    const touchStart = new Event("touchstart", { bubbles: true, cancelable: true });
+    live.dispatchEvent(touchStart);
+    expect(touchStart.defaultPrevented).toBe(true);
+
+    const touchMove = new Event("touchmove", { bubbles: true, cancelable: true });
+    live.dispatchEvent(touchMove);
+    expect(touchMove.defaultPrevented).toBe(true);
+
+    // 2. Palm-rejected touch pointerdown calls preventDefault() and does not commit a stroke.
+    const palmDown = new PointerEvent("pointerdown", {
+      pointerId: 11,
+      pointerType: "touch",
+      button: 0,
+      buttons: 1,
+      width: 48,
+      height: 48,
+      clientX: 40,
+      clientY: 40,
+      bubbles: true,
+      cancelable: true,
+    });
+    live.dispatchEvent(palmDown);
+    expect(palmDown.defaultPrevented).toBe(true);
+    live.dispatchEvent(
+      new PointerEvent("pointerup", {
+        pointerId: 11,
+        pointerType: "touch",
+        button: 0,
+        buttons: 0,
+        clientX: 40,
+        clientY: 40,
+        bubbles: true,
+        cancelable: true,
+      }),
+    );
+    expect(committed).toHaveLength(0);
+
+    // 3. selectstart on the surface is prevented, but allowed inside [data-scratchpad-selectable] (even on Text node) and textarea.
+    const surfaceSelectStart = new Event("selectstart", { bubbles: true, cancelable: true });
+    surface.dispatchEvent(surfaceSelectStart);
+    expect(surfaceSelectStart.defaultPrevented).toBe(true);
+
+    const selectableSelectStart = new Event("selectstart", { bubbles: true, cancelable: true });
+    selectableText.dispatchEvent(selectableSelectStart);
+    expect(selectableSelectStart.defaultPrevented).toBe(false);
+
+    const editorSelectStart = new Event("selectstart", { bubbles: true, cancelable: true });
+    editor.dispatchEvent(editorSelectStart);
+    expect(editorSelectStart.defaultPrevented).toBe(false);
+
+    // 4. Pen pointerdown clears stray DOM selection, while preserving selection in an active external textarea.
+    const externalSpan = document.createElement("span");
+    externalSpan.textContent = "External chrome text";
+    const externalEditor = document.createElement("textarea");
+    externalEditor.value = "Draft text";
+    document.body.append(externalSpan, externalEditor);
+    cleanups.push(() => {
+      externalSpan.remove();
+      externalEditor.remove();
+    });
+
+    const selectExternalText = () => {
+      const range = document.createRange();
+      range.selectNodeContents(externalSpan);
+      const sel = window.getSelection()!;
+      sel.removeAllRanges();
+      sel.addRange(range);
+      return sel;
+    };
+
+    const penDown = () =>
+      live.dispatchEvent(
+        new PointerEvent("pointerdown", {
+          pointerId: 21,
+          pointerType: "pen",
+          button: 0,
+          buttons: 1,
+          clientX: 60,
+          clientY: 60,
+          pressure: 0.5,
+          bubbles: true,
+          cancelable: true,
+        }),
+      );
+    const penUp = () =>
+      live.dispatchEvent(
+        new PointerEvent("pointerup", {
+          pointerId: 21,
+          pointerType: "pen",
+          button: 0,
+          buttons: 0,
+          clientX: 80,
+          clientY: 80,
+          pressure: 0,
+          bubbles: true,
+          cancelable: true,
+        }),
+      );
+
+    const sel = selectExternalText();
+    expect(sel.isCollapsed).toBe(false);
+    penDown();
+    penUp();
+    expect(sel.rangeCount === 0 || sel.isCollapsed).toBe(true);
+
+    const removeAllRangesSpy = vi.spyOn(sel, "removeAllRanges");
+    selectExternalText();
+    removeAllRangesSpy.mockClear();
+    externalEditor.focus();
+    expect(document.activeElement).toBe(externalEditor);
+    penDown();
+    penUp();
+    expect(removeAllRangesSpy).not.toHaveBeenCalled();
+    externalEditor.blur();
+    sel.removeAllRanges();
+  });
 });

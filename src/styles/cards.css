@@ -23,6 +23,9 @@
 
   .st-home-card[data-interactive="true"] {
     cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
     transition:
       background-color var(--st-motion-hover) var(--st-ease-state),
       border-color var(--st-motion-hover) var(--st-ease-state);
@@ -74,6 +77,12 @@
     text-decoration: none;
     color: var(--st-foreground);
     transition: background-color var(--st-motion-hover) var(--st-ease-state);
+  }
+
+  .st-home-row:not([data-static="true"]) {
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
   }
 
   .st-home-row[data-disabled] {
@@ -261,6 +270,8 @@
     width: 100%;
     overflow: hidden;
     user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
     touch-action: none;
     cursor: grab;
     --st-iso-tone: var(--st-system-green);
@@ -715,6 +726,12 @@
 
   .st-bento-cell {
     min-width: 0;
+  }
+
+  .st-bento-cell[data-editing="true"] [data-widget-body] {
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
   }
 
   .st-bento-cell:focus-visible {

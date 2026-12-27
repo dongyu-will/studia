@@ -106,7 +106,9 @@ export function SettingRow(props: SettingRowProps) {
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="min-w-0 flex-1">
           <div class="flex items-center gap-2">
-            <span class="text-sm font-medium text-st-foreground">{props.title}</span>
+            <span class="text-[length:var(--st-sidebar-item-font-size,0.875rem)] font-medium text-st-foreground">
+              {props.title}
+            </span>
             <Show when={props.badge}>{props.badge}</Show>
           </div>
           <Show when={props.description}>
@@ -239,6 +241,14 @@ interface SettingsDialogBaseProps<TTabId extends string> {
   onOpenChange: (next: boolean) => void;
   title?: string;
   initialTab?: TTabId;
+  /** Use compact macOS System Settings dimensions (`740×500`, `196px` sidebar) and omit the right-pane header by default. */
+  compact?: boolean;
+  /** Explicitly show or hide the right-pane header bar. Defaults to `!compact`. Always shown during search. */
+  showHeader?: boolean;
+  /** Return `false` (or resolve to `false`) to intercept and cancel switching tabs. */
+  onBeforeTabChange?: (nextTab: TTabId, currentTab: TTabId) => boolean | Promise<boolean>;
+  /** Return `false` (or resolve to `false`) to intercept and cancel closing the dialog. */
+  onBeforeClose?: () => boolean | Promise<boolean>;
   searchPlaceholder?: string;
   searchAriaLabel?: string;
   clearSearchAriaLabel?: string;
@@ -282,8 +292,55 @@ export function SettingsDialogShell<TTabId extends string = string>(
   let addedTempTabIndex = false;
   let pendingFrameId: number | undefined;
   let highlightTimerId: ReturnType<typeof setTimeout> | undefined;
+  let switchingTab = false;
+  let closingGuard = false;
 
   const isSearching = () => searchQuery().trim().length > 0;
+  const showHeaderBar = () => isSearching() || (props.showHeader ?? !props.compact);
+
+  async function handleTabChange(next: TTabId) {
+    const current = activeTab();
+    if (!next || next === current || switchingTab) return;
+    if (props.onBeforeTabChange) {
+      switchingTab = true;
+      let ok = true;
+      try {
+        ok = await props.onBeforeTabChange(next, current);
+      } finally {
+        switchingTab = false;
+      }
+      if (!ok) return;
+    }
+    setSearchQuery("");
+    clearSectionHighlight();
+    setActiveTab(() => next);
+  }
+
+  async function requestClose(details?: { cancel?: () => void }) {
+    if (closingGuard) {
+      details?.cancel?.();
+      return;
+    }
+    const guard = props.onBeforeClose;
+    if (!guard) {
+      props.onOpenChange(false);
+      return;
+    }
+    const result = guard();
+    if (result === true) {
+      props.onOpenChange(false);
+      return;
+    }
+    details?.cancel?.();
+    if (result === false) return;
+    closingGuard = true;
+    try {
+      const ok = await result;
+      if (ok) props.onOpenChange(false);
+    } finally {
+      closingGuard = false;
+    }
+  }
   const searchEntries = createMemo(() =>
     props.renderPanel ? (props.searchEntries ?? []) : panelSearchEntries(props.items),
   );
@@ -325,8 +382,9 @@ export function SettingsDialogShell<TTabId extends string = string>(
   createEffect(
     () => props.open,
     (open) => {
-      if (!open) {
+      if (open) {
         setSearchQuery("");
+      } else {
         clearSectionHighlight();
       }
     },
@@ -397,13 +455,26 @@ export function SettingsDialogShell<TTabId extends string = string>(
   }
 
   return (
-    <Dialog open={props.open} onOpenChange={(next) => props.onOpenChange(next)}>
+    <Dialog
+      open={props.open}
+      onOpenChange={(next, details) => {
+        if (next) {
+          props.onOpenChange(true);
+          return;
+        }
+        void requestClose(details);
+      }}
+    >
       <DialogBackdrop />
       <DialogContent
         class={
-          props.class
-            ? `flex h-[min(580px,84dvh)] w-[860px] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-2xl bg-st-surface p-0 ${props.class}`
-            : "flex h-[min(580px,84dvh)] w-[860px] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-2xl bg-st-surface p-0"
+          props.compact
+            ? props.class
+              ? `flex h-[min(500px,82dvh)] w-[740px] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-2xl bg-st-surface p-0 ${props.class}`
+              : "flex h-[min(500px,82dvh)] w-[740px] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-2xl bg-st-surface p-0"
+            : props.class
+              ? `flex h-[min(580px,84dvh)] w-[860px] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-2xl bg-st-surface p-0 ${props.class}`
+              : "flex h-[min(580px,84dvh)] w-[860px] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-2xl bg-st-surface p-0"
         }
       >
         <DialogTitle class="sr-only">{props.title ?? "设置"}</DialogTitle>
@@ -414,9 +485,7 @@ export function SettingsDialogShell<TTabId extends string = string>(
           data-searching={isSearching() ? "true" : "false"}
           onValueChange={(next) => {
             if (next) {
-              setSearchQuery("");
-              clearSectionHighlight();
-              setActiveTab(() => next);
+              void handleTabChange(next as TTabId);
             }
           }}
           class={
@@ -430,10 +499,16 @@ export function SettingsDialogShell<TTabId extends string = string>(
           <aside
             class={
               platform() === "desktop"
-                ? "flex w-[232px] shrink-0 flex-col border-r border-b-0 border-st-separator bg-st-background"
+                ? props.compact
+                  ? "flex w-[196px] shrink-0 flex-col border-r border-b-0 border-st-separator bg-st-background dark:bg-st-sidebar"
+                  : "flex w-[232px] shrink-0 flex-col border-r border-b-0 border-st-separator bg-st-background"
                 : platform() === "mobile"
-                  ? "flex w-full shrink-0 flex-col border-b border-st-separator bg-st-background"
-                  : "flex w-full shrink-0 flex-col border-b border-st-separator bg-st-background sm:w-[232px] sm:border-r sm:border-b-0"
+                  ? props.compact
+                    ? "flex w-full shrink-0 flex-col border-b border-st-separator bg-st-background dark:bg-st-sidebar"
+                    : "flex w-full shrink-0 flex-col border-b border-st-separator bg-st-background"
+                  : props.compact
+                    ? "flex w-full shrink-0 flex-col border-b border-st-separator bg-st-background dark:bg-st-sidebar sm:w-[196px] sm:border-r sm:border-b-0"
+                    : "flex w-full shrink-0 flex-col border-b border-st-separator bg-st-background sm:w-[232px] sm:border-r sm:border-b-0"
             }
           >
             <Show when={searchEntries().length > 0}>
@@ -523,7 +598,7 @@ export function SettingsDialogShell<TTabId extends string = string>(
                         </Show>
                         <span
                           class={[
-                            "truncate text-sm leading-tight",
+                            "truncate text-[length:var(--st-sidebar-item-font-size,0.875rem)] leading-tight",
                             showAccentPill()
                               ? "font-semibold text-st-on-accent"
                               : "font-medium text-st-foreground",
@@ -541,32 +616,34 @@ export function SettingsDialogShell<TTabId extends string = string>(
           </aside>
 
           <div class="flex min-h-0 flex-1 flex-col bg-st-surface">
-            <header class="flex h-13 shrink-0 items-center justify-between gap-3 border-b border-st-separator/70 px-6">
-              <h2 class="truncate text-[15px] font-semibold tracking-[-0.015em] text-st-foreground">
-                {isSearching() ? (props.searchResultsTitle ?? "搜索结果") : activeTabLabel()}
-              </h2>
-              <span
-                role="status"
-                aria-live="polite"
-                aria-atomic="true"
-                class={[
-                  "shrink-0 text-xs text-st-subtle-foreground tabular-nums",
-                  isSearching() ? "" : "st-sr-only",
-                ]}
-              >
-                <Show when={isSearching()}>
-                  {props.resultCountLabel
-                    ? props.resultCountLabel(searchMatches().length)
-                    : `共 ${searchMatches().length} 项`}
-                </Show>
-              </span>
-            </header>
+            <Show when={showHeaderBar()}>
+              <header class="flex h-13 shrink-0 items-center justify-between gap-3 border-b border-st-separator/70 px-6">
+                <h2 class="truncate text-[15px] font-semibold tracking-[-0.015em] text-st-foreground">
+                  {isSearching() ? (props.searchResultsTitle ?? "搜索结果") : activeTabLabel()}
+                </h2>
+                <span
+                  role="status"
+                  aria-live="polite"
+                  aria-atomic="true"
+                  class={[
+                    "shrink-0 text-xs text-st-subtle-foreground tabular-nums",
+                    isSearching() ? "" : "st-sr-only",
+                  ]}
+                >
+                  <Show when={isSearching()}>
+                    {props.resultCountLabel
+                      ? props.resultCountLabel(searchMatches().length)
+                      : `共 ${searchMatches().length} 项`}
+                  </Show>
+                </span>
+              </header>
+            </Show>
 
             <div
               ref={(el) => {
                 detailScrollRef = el;
               }}
-              class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 py-5"
+              class="st-scrollbar-gutter-stable min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 py-5"
             >
               <Show when={isSearching()}>
                 <Show

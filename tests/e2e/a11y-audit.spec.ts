@@ -137,6 +137,15 @@ test.describe("WCAG 2.2 accessibility audit (skip link, focus order, reduced mot
 
     const main = page.locator("#main-content");
     await expect(main.getByRole("button", { name: "Collapse sidebar" })).toBeVisible();
+    const collapse = main.getByRole("button", { name: "Collapse sidebar" });
+    const expand = main.getByRole("button", { name: "Expand sidebar" });
+    await collapse.click();
+    await expect(expand).toBeVisible();
+    await page.reload();
+    await expand.click();
+    await expect(collapse).toBeVisible();
+    await page.reload();
+    await expect(collapse).toBeVisible();
     await expect(main.getByRole("navigation", { name: "Primary navigation" })).toBeVisible();
     await expect(main.locator('[aria-label="收起侧栏"], [aria-label="主导航"]')).toHaveCount(0);
 

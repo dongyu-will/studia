@@ -755,8 +755,9 @@ export function DocumentImageCropper(props: DocumentImageCropperProps) {
                 <Toggle
                   pressed={whiteoutActive()}
                   onPressedChange={setWhiteoutActive}
+                  data-variant="outline"
                   data-size="sm"
-                  class="st-toggle st-focus-ring bg-st-surface shadow-2xs"
+                  class="st-toggle st-focus-ring"
                 >
                   <Show when={props.eraserIcon} fallback={<EraserSvg />}>
                     {props.eraserIcon}

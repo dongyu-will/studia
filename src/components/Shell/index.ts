@@ -5,6 +5,21 @@ export {
   type BootShellControllerOptions,
   type BootShellPhase,
 } from "./bootShellState";
+export {
+  CreditsBalanceCard,
+  CreditsDialogShell,
+  CreditsLedgerSection,
+  CreditsPackGrid,
+  CreditsPaymentPanel,
+  type CreditsBalanceCardProps,
+  type CreditsDialogShellProps,
+  type CreditsDialogTab,
+  type CreditsLedgerEntry,
+  type CreditsLedgerSectionProps,
+  type CreditsPackGridProps,
+  type CreditsPackItem,
+  type CreditsPaymentPanelProps,
+} from "./CreditsDialogShell";
 export { EmptyState, type EmptyStateProps } from "./EmptyState";
 export { ErrorBoundaryFallback, type ErrorBoundaryFallbackProps } from "./ErrorBoundaryFallback";
 export { OverlayBoundary, type OverlayBoundaryProps } from "./OverlayBoundary";
@@ -38,11 +53,26 @@ export {
   type SettingsSearchEntry,
 } from "./SettingsDialogShell";
 export {
+  SidebarNavAction,
   SidebarNavItem,
   SidebarShell,
+  type SidebarNavActionProps,
+  type SidebarNavBadgeVariant,
   type SidebarNavItemProps,
   type SidebarShellProps,
 } from "./SidebarShell";
+export { createSidebarState } from "./sidebarState";
+export {
+  SPLIT_PRIMARY_TRIGGER_CLASS,
+  SPLIT_SECONDARY_TRIGGER_CLASS,
+  SplitPrimaryAction,
+  StageToolbar,
+  TOOLBAR_ICON_TRIGGER_CLASS,
+  ToolbarIconButton,
+  type SplitPrimaryActionProps,
+  type StageToolbarProps,
+  type ToolbarIconButtonProps,
+} from "./StageToolbar";
 export {
   isSingleKeyShortcut,
   ShortcutHintChip,

@@ -170,4 +170,108 @@ test.describe("playground routing, lazy chunks, search, theme & language", () =>
 
     tracker.assertNoErrors();
   });
+
+  test("keeps widths stable when vertical scrollbars appear and syncs root dark theme", async ({
+    page,
+  }) => {
+    const tracker = trackPageErrors(page);
+
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto("/#/components/buttons");
+    await expect(page.getByRole("heading", { level: 1, name: "Buttons" })).toBeVisible();
+
+    const shortMetrics = await page.evaluate(() => {
+      const html = document.documentElement;
+      const headerInner = document.querySelector("header")?.firstElementChild;
+      const headerRect = headerInner?.getBoundingClientRect();
+      const mainRect = document.querySelector("main")?.getBoundingClientRect();
+      const sidebar = document.querySelector<HTMLElement>(".catalog-sidebar");
+      const firstItem = sidebar?.querySelector<HTMLElement>(".pg-dir-item");
+      return {
+        scrollHeight: html.scrollHeight,
+        clientHeight: html.clientHeight,
+        bodyWidth: document.body.getBoundingClientRect().width,
+        headerLeft: headerRect?.left ?? 0,
+        headerWidth: headerRect?.width ?? 0,
+        mainLeft: mainRect?.left ?? 0,
+        mainWidth: mainRect?.width ?? 0,
+        sidebarClientWidth: sidebar?.clientWidth ?? 0,
+        itemWidth: firstItem?.getBoundingClientRect().width ?? 0,
+      };
+    });
+    expect(shortMetrics.scrollHeight).toBeLessThanOrEqual(shortMetrics.clientHeight);
+
+    // Expand all sidebar groups at a shorter height so the sidebar overflows vertically.
+    await page.setViewportSize({ width: 1280, height: 700 });
+    await page.evaluate(() => {
+      for (const btn of document.querySelectorAll<HTMLButtonElement>(
+        '.catalog-sidebar button[aria-expanded="false"]',
+      )) {
+        btn.click();
+      }
+    });
+    const expandedSidebar = await page.evaluate(() => {
+      const sidebar = document.querySelector<HTMLElement>(".catalog-sidebar");
+      const firstItem = sidebar?.querySelector<HTMLElement>(".pg-dir-item");
+      return {
+        overflows: (sidebar?.scrollHeight ?? 0) > (sidebar?.clientHeight ?? 0),
+        clientWidth: sidebar?.clientWidth ?? 0,
+        itemWidth: firstItem?.getBoundingClientRect().width ?? 0,
+      };
+    });
+    expect(expandedSidebar.overflows).toBe(true);
+    expect(expandedSidebar.clientWidth).toBe(shortMetrics.sidebarClientWidth);
+    expect(expandedSidebar.itemWidth).toBe(shortMetrics.itemWidth);
+
+    // Navigate to a tall route so the document overflows vertically.
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page
+      .getByRole("navigation", { name: "Primary navigation" })
+      .getByRole("link", { name: "Icons" })
+      .click();
+    await expect(page).toHaveURL(/#\/components\/icons-wall$/);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect
+      .poll(() =>
+        page.evaluate(
+          () => document.documentElement.scrollHeight > document.documentElement.clientHeight,
+        ),
+      )
+      .toBe(true);
+
+    const tallMetrics = await page.evaluate(() => {
+      const html = document.documentElement;
+      const headerInner = document.querySelector("header")?.firstElementChild;
+      const headerRect = headerInner?.getBoundingClientRect();
+      const mainRect = document.querySelector("main")?.getBoundingClientRect();
+      const sidebar = document.querySelector<HTMLElement>(".catalog-sidebar");
+      return {
+        overflows: html.scrollHeight > html.clientHeight,
+        bodyWidth: document.body.getBoundingClientRect().width,
+        headerLeft: headerRect?.left ?? 0,
+        headerWidth: headerRect?.width ?? 0,
+        mainLeft: mainRect?.left ?? 0,
+        mainWidth: mainRect?.width ?? 0,
+        sidebarClientWidth: sidebar?.clientWidth ?? 0,
+      };
+    });
+    expect(tallMetrics.overflows).toBe(true);
+    expect(tallMetrics.bodyWidth).toBe(shortMetrics.bodyWidth);
+    expect(tallMetrics.headerLeft).toBe(shortMetrics.headerLeft);
+    expect(tallMetrics.headerWidth).toBe(shortMetrics.headerWidth);
+    expect(tallMetrics.mainLeft).toBe(shortMetrics.mainLeft);
+    expect(tallMetrics.mainWidth).toBe(shortMetrics.mainWidth);
+    expect(tallMetrics.sidebarClientWidth).toBe(shortMetrics.sidebarClientWidth);
+
+    // Switching to dark mode syncs html[data-theme] and root background to match the app gutter.
+    await page.getByRole("radio", { name: "Dark" }).click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    const themeColors = await page.evaluate(() => ({
+      htmlBg: getComputedStyle(document.documentElement).backgroundColor,
+      rootBg: getComputedStyle(document.querySelector("[data-studia-root]")!).backgroundColor,
+    }));
+    expect(themeColors.htmlBg).toBe(themeColors.rootBg);
+
+    tracker.assertNoErrors();
+  });
 });

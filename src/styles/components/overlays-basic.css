@@ -91,8 +91,7 @@
     border-radius: var(--st-panel-radius);
     box-shadow: var(--st-dialog-shadow);
     outline: none;
-    transform-origin: center;
-    transition: opacity var(--st-motion-state) var(--st-ease-state);
+    transition: opacity var(--st-motion-enter) var(--st-ease-state);
   }
 
   .st-dialog-content::backdrop {
@@ -107,24 +106,6 @@
   .st-dialog-content[data-ending-style] {
     transition-duration: var(--st-motion-exit);
     transition-timing-function: var(--st-ease-exit);
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .st-dialog-content {
-      transition:
-        opacity var(--st-motion-enter) var(--st-ease-state),
-        scale var(--st-motion-slow) var(--st-ease-enter);
-    }
-
-    .st-dialog-content[data-starting-style]:not([data-motion-instant]) {
-      scale: 0.98;
-    }
-
-    .st-dialog-content[data-ending-style] {
-      scale: 0.99;
-      transition-duration: var(--st-motion-exit);
-      transition-timing-function: var(--st-ease-exit);
-    }
   }
 
   .st-dialog-content[data-presentation="sheet"] {
@@ -189,6 +170,8 @@
     color: var(--st-foreground);
     cursor: pointer;
     user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
     outline: 2px solid transparent;
     outline-offset: -2px;
     transition:

@@ -210,4 +210,20 @@ describe("studia-ui/media", () => {
       /\.st-file-dropzone\[data-slot="file-input-dropzone"\]\[data-disabled\]:has\(> \.st-file-dropzone-empty\)\s*\{\s*opacity:\s*0\.55;\s*cursor:\s*not-allowed;\s*\}/,
     );
   });
+
+  it("keeps DocumentImageList toggle on variant styling and resets toggle-group offsets", () => {
+    const html = renderToString(() => (
+      <StudiaProvider platform="desktop">
+        <DocumentImageList images={SAMPLE_IMAGES} />
+      </StudiaProvider>
+    ));
+    const toggleTag = html.match(/<button\b[^>]*data-slot="toggle"[^>]*>/)?.[0];
+    expect(toggleTag).toBeDefined();
+    expect(toggleTag).toContain('data-variant="subtle"');
+    expect(toggleTag).not.toContain("bg-st-surface-subtle");
+
+    const css = readFileSync(resolve("src/styles/components/disclosure-feedback.css"), "utf8");
+    expect(css).toMatch(/\.st-toggle-group\s*\{[^}]*padding-inline-start:\s*0;/);
+    expect(css).toMatch(/\.st-toggle-group\s+\.st-toggle\s*\{[^}]*margin-inline-start:\s*0;/);
+  });
 });

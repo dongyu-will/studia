@@ -3,6 +3,11 @@ import { describe, expect, expectTypeOf, it } from "vitest";
 import {
   AppBootScreen,
   createBootShellController,
+  CreditsBalanceCard,
+  CreditsDialogShell,
+  CreditsLedgerSection,
+  CreditsPackGrid,
+  CreditsPaymentPanel,
   EmptyState,
   ErrorBoundaryFallback,
   filterSettingsSearchEntries,
@@ -18,11 +23,15 @@ import {
   ShortcutsDialog,
   type SettingsDialogShellProps,
   type SettingsPanelItem,
+  SidebarNavAction,
   SidebarNavItem,
   SidebarShell,
+  SplitPrimaryAction,
+  StageToolbar,
   STATUS_DOT_TONES,
   StatusDot,
   SurfaceCard,
+  ToolbarIconButton,
 } from "../src/components/Shell";
 import { StudiaProvider } from "../src/provider";
 
@@ -192,6 +201,70 @@ describe("studia-ui/shell", () => {
     ));
     expect(unscopedHtml).toContain("md:fixed");
     expect(unscopedHtml).toContain("md:block");
+  });
+
+  it("supports aligned trailing icons, badge variants, uncapped counts, and passthrough attributes on SidebarNavItem", () => {
+    const html = renderToString(() => (
+      <StudiaProvider platform="desktop">
+        <SidebarNavItem
+          href="#/home"
+          label="Home"
+          ariaLabel="Home nav"
+          tooltip="Go home"
+          icon={<span>H</span>}
+          data-return-active=""
+          data-guest-allow=""
+          trailingAction={<SidebarNavAction label="Edit layout" icon={<span>E</span>} />}
+        />
+        <SidebarNavItem
+          href="#/library"
+          label="Library"
+          icon={<span>L</span>}
+          trailing={<span data-testid="static-trailing">B</span>}
+        />
+        <SidebarNavItem
+          href="#/review"
+          label="Review"
+          icon={<span>R</span>}
+          badgeCount={128}
+          badgeMax={null}
+        />
+        <SidebarNavItem
+          href="#/queue"
+          label="Queue"
+          icon={<span>Q</span>}
+          badgeCount={128}
+          badgeVariant="subtle"
+        />
+        <SidebarNavItem
+          href="#/admin"
+          label="Admin"
+          icon={<span>A</span>}
+          badgeCount={12}
+          badgeVariant="accent"
+        />
+        <SidebarNavItem
+          label="Sponsor"
+          icon={<span>S</span>}
+          data-active="true"
+          data-guest-allow=""
+        />
+      </StudiaProvider>
+    ));
+
+    expect(html).toContain('aria-label="Home nav"');
+    expect(html).toContain("data-return-active");
+    expect(html).toContain("data-guest-allow");
+    expect(html).toContain('aria-label="Edit layout"');
+    expect(html).toContain("pr-10");
+    expect(html).toContain('data-testid="static-trailing"');
+    expect(html).toContain("pr-[3px]");
+    expect(html).toContain(">128<");
+    expect(html).toContain(">99+<");
+    expect(html).toContain("bg-st-surface-subtle");
+    expect(html).toContain("bg-st-accent-bg");
+    expect(html).toContain('data-active="true"');
+    expect(html).not.toContain('aria-current="page"');
   });
 
   it("renders searchable sections and distinct same-title rows from a single declaration", () => {
@@ -467,5 +540,145 @@ describe("studia-ui/shell", () => {
     expect(retryCalls).toBe(1);
     cleanup();
     expect(dismissedIds).toEqual(["a-1"]);
+  });
+
+  it("renders StageToolbar, ToolbarIconButton, SplitPrimaryAction, and SidebarShell animated={false}", () => {
+    const html = renderToString(() => (
+      <StudiaProvider platform="desktop">
+        <StageToolbar
+          divider
+          leading={<span>Views</span>}
+          actions={
+            <>
+              <ToolbarIconButton label="Export" active>
+                <span>E</span>
+              </ToolbarIconButton>
+              <SplitPrimaryAction
+                label="Create"
+                onClick={() => {}}
+                trailing={<button type="button">More</button>}
+              />
+            </>
+          }
+        />
+        <SidebarShell
+          collapsed={false}
+          animated={false}
+          onCollapsedChange={() => {}}
+          brand={<span>D</span>}
+          title="Daguan"
+        >
+          <SidebarNavItem href="#/" label="Home" icon={<span>H</span>} active />
+        </SidebarShell>
+      </StudiaProvider>
+    ));
+
+    expect(html).toContain("data-stage-toolbar");
+    expect(html).toContain("Views");
+    expect(html).toContain('aria-label="Export"');
+    expect(html).toContain('aria-pressed="true"');
+    expect(html).toContain("bg-st-accent-bg!");
+    expect(html).toContain("Create");
+    expect(html).toContain("More");
+    expect(html).toContain('data-animated="false"');
+
+    const defaultAnimatedHtml = renderToString(() => (
+      <StudiaProvider platform="desktop">
+        <SidebarShell
+          collapsed={false}
+          onCollapsedChange={() => {}}
+          brand={<span>D</span>}
+          title="Daguan"
+        >
+          <SidebarNavItem href="#/" label="Home" icon={<span>H</span>} active />
+        </SidebarShell>
+      </StudiaProvider>
+    ));
+    expect(defaultAnimatedHtml).not.toContain("data-animated=");
+  });
+
+  it("supports SettingsDialogShell compact mode and renders generic CreditsDialogShell primitives", () => {
+    const compactHtml = renderToString(() => (
+      <StudiaProvider platform="desktop">
+        <SettingsDialogShell
+          open
+          compact
+          onOpenChange={() => {}}
+          items={[
+            {
+              id: "general",
+              label: "General",
+              tone: "teal",
+              sections: [{ rows: [{ title: "Target", renderControl: () => <button /> }] }],
+            },
+          ]}
+        />
+      </StudiaProvider>
+    ));
+    expect(compactHtml).toContain("w-[740px]");
+    expect(compactHtml).toContain("h-[min(500px,82dvh)]");
+    expect(compactHtml).toContain("w-[196px]");
+    expect(compactHtml).not.toContain("<header ");
+
+    const blockedHref = ["java", "script:alert(1)"].join("");
+    const creditsHtml = renderToString(() => (
+      <StudiaProvider platform="desktop">
+        <CreditsDialogShell
+          open
+          onOpenChange={() => {}}
+          title="Credits & Billing"
+          tabs={[
+            { value: "purchase", label: "Top up" },
+            { value: "ledger", label: "Usage" },
+          ]}
+          activeTab="purchase"
+          onRefresh={() => {}}
+          balanceCard={<CreditsBalanceCard value={120} unit="credits" />}
+        >
+          <CreditsPackGrid
+            items={[
+              {
+                id: "starter",
+                name: "Starter Pack",
+                subtitle: "100 credits",
+                priceLabel: "¥10",
+                actionLabel: "Buy ¥10",
+                selected: true,
+              },
+            ]}
+            onSelect={() => {}}
+          />
+          <CreditsPaymentPanel
+            qrSrc="https://example.com/qr.png"
+            qrAlt="Pay QR"
+            expiryLabel="Valid until 20:00"
+            actionHref="https://example.com/pay"
+            actionLabel="Open checkout"
+          />
+          {/* oxlint-disable-next-line solid/jsx-no-script-url -- verifies protocol guard rejects script URLs */}
+          <CreditsPaymentPanel actionHref={blockedHref} actionLabel="Blocked link" />
+          <CreditsLedgerSection
+            title="Grants"
+            entries={[
+              {
+                id: 1,
+                title: "Welcome bonus",
+                timestamp: "Today",
+                amountLabel: "+100",
+                amountTone: "success",
+              },
+            ]}
+          />
+        </CreditsDialogShell>
+      </StudiaProvider>
+    ));
+    expect(creditsHtml).toContain("Credits &amp; Billing");
+    expect(creditsHtml).toContain("120");
+    expect(creditsHtml).toContain("Starter Pack");
+    expect(creditsHtml).toContain("https://example.com/pay");
+    expect(creditsHtml).not.toContain("javascript:alert(1)");
+    expect(creditsHtml).not.toContain("Blocked link");
+    expect(creditsHtml).toContain("Welcome bonus");
+    expect(creditsHtml).toContain("+100");
   });
 });

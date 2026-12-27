@@ -14,10 +14,14 @@ body,
 
 html {
   scroll-padding-block-start: 4.5rem;
+  scrollbar-gutter: stable;
+  background-color: var(--st-background);
+  color: var(--st-foreground);
 }
 
 .catalog-sidebar {
   width: 14.5rem;
+  scrollbar-gutter: stable;
 }
 
 .catalog-items .pg-dir-group,

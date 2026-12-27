@@ -20,6 +20,26 @@ test.describe("platform-scoped shared layout modes", () => {
     const navPane = stage.locator(".st-sidebar-floating .st-sidebar-nav-pane");
     await expect(navPane).toHaveCSS("width", "224px");
 
+    const collapseBox = await stage.getByRole("button", { name: "Collapse sidebar" }).boundingBox();
+    const editBox = await stage.getByRole("button", { name: "Edit home layout" }).boundingBox();
+    const trailingBoxes = await stage
+      .locator(".st-sidebar-floating .st-nav-item-trailing")
+      .evaluateAll((els) =>
+        els.map((el) => {
+          const r = el.getBoundingClientRect();
+          return { text: el.textContent?.trim() ?? "", cx: r.left + r.width / 2 };
+        }),
+      );
+    expect(collapseBox).not.toBeNull();
+    expect(editBox).not.toBeNull();
+    expect(trailingBoxes).toHaveLength(3);
+    const centers = [
+      (collapseBox?.x ?? 0) + (collapseBox?.width ?? 0) / 2,
+      (editBox?.x ?? 0) + (editBox?.width ?? 0) / 2,
+      ...trailingBoxes.map((b) => b.cx),
+    ];
+    expect(Math.max(...centers) - Math.min(...centers)).toBeLessThanOrEqual(1);
+
     await stage.getByRole("button", { name: "Settings Shell" }).click();
     const dialog = page.getByRole("dialog", { name: "Settings" });
     await expect(dialog).toHaveAttribute("data-platform", "desktop");

@@ -3,6 +3,7 @@ import {
   Avatar,
   AvatarFallback,
   AvatarImage,
+  AvatarPresetPicker,
   Button,
   CommandDialog,
   CommandEmpty,
@@ -39,10 +40,19 @@ const YEAR_OPTIONS = Array.from({ length: 10 }, (_, idx) => {
   return { value: String(year), label: t(`${year}`, `${year} 年`) };
 });
 
+const SAMPLE_AVATAR_SVG =
+  "data:image/svg+xml;utf8," +
+  encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#dceeff"/><circle cx="32" cy="26" r="12" fill="#1e6ae1"/><path d="M14 56c2-11 34-11 36 0" fill="#1e6ae1"/></svg>`,
+  );
+
 export function AvatarHoverCommandExample() {
   const [paletteOpen, setPaletteOpen] = createSignal(false);
   const [paletteQuery, setPaletteQuery] = createSignal("");
   const [lastCmd, setLastCmd] = createSignal<string | null>(null);
+  const [avatarPreset, setAvatarPreset] = createSignal<"badge" | "blue" | "teal" | "amber">(
+    "badge",
+  );
 
   return (
     <div class="flex flex-col gap-4">
@@ -63,6 +73,28 @@ export function AvatarHoverCommandExample() {
           <AvatarImage src="" alt="Studia" />
           <AvatarFallback tone="destructive">DA</AvatarFallback>
         </Avatar>
+      </div>
+
+      <div class="rounded-xl border border-st-separator bg-st-surface p-3.5">
+        <AvatarPresetPicker
+          value={avatarPreset()}
+          onValueChange={setAvatarPreset}
+          ariaLabel={t("Choose avatar preset", "选择头像预设")}
+          imageLabel={t("Featured", "特色头像")}
+          colorLabel={t("Colors", "首字配色")}
+          imagePresets={[
+            {
+              id: "badge",
+              label: t("Scholar badge", "学者徽章"),
+              src: SAMPLE_AVATAR_SVG,
+            },
+          ]}
+          colorPresets={[
+            { id: "blue", label: t("Blue", "经典蓝"), color: "var(--st-system-blue)" },
+            { id: "teal", label: t("Teal", "青碧色"), color: "var(--st-system-teal)" },
+            { id: "amber", label: t("Amber", "琥珀金"), color: "var(--st-system-orange)" },
+          ]}
+        />
       </div>
 
       <div class="flex flex-wrap items-center gap-3">

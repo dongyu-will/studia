@@ -2,10 +2,11 @@ import { render } from "@solidjs/web";
 import { flush } from "solid-js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { MetricCard, PomodoroCard, TrendCard } from "../src/cards";
+import { CommandDialog, CommandItem, CommandList } from "../src/components/Command/Command";
 import { CopyButton } from "../src/components/CopyButton/CopyButton";
 import { LikeButton } from "../src/components/LikeButton/LikeButton";
 import { SelectionFloatingToolbar } from "../src/components/SelectionFloatingToolbar/SelectionFloatingToolbar";
-import { SidebarNavItem } from "../src/components/Shell/SidebarShell";
+import { SidebarNavAction, SidebarNavItem } from "../src/components/Shell/SidebarShell";
 import { Switch } from "../src/components/Switch/Switch";
 import { MobileGlassSurface } from "../src/mobile/MobileGlass";
 import { StudiaProvider } from "../src/provider";
@@ -54,6 +55,39 @@ describe("wrapper prop, ref, and event handler composition", () => {
     expect(() =>
       linkNoHandler.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })),
     ).not.toThrow();
+  });
+
+  it("renders SidebarNavItem trailingAction as a sibling button and collapses counts/actions into a rail dot", () => {
+    const navClick = vi.fn();
+    const actionClick = vi.fn();
+    const host = mount(() => (
+      <>
+        <SidebarNavItem
+          label="Home"
+          href="#/"
+          icon={<span />}
+          onClick={navClick}
+          trailingAction={
+            <SidebarNavAction label="Edit layout" icon={<span>E</span>} onClick={actionClick} />
+          }
+        />
+        <SidebarNavItem label="Alerts" href="#/alerts" icon={<span />} rail badgeDot />
+      </>
+    ));
+
+    const links = host.querySelectorAll("a");
+    const homeLink = links[0];
+    const editBtn = host.querySelector<HTMLButtonElement>('button[aria-label="Edit layout"]')!;
+    expect(editBtn).not.toBeNull();
+    expect(homeLink.contains(editBtn)).toBe(false);
+
+    editBtn.click();
+    expect(actionClick).toHaveBeenCalledTimes(1);
+    expect(navClick).toHaveBeenCalledTimes(0);
+
+    const alertsLink = links[1];
+    expect(alertsLink.querySelector("span.rounded-full.bg-st-accent")).not.toBeNull();
+    expect(host.querySelectorAll(".st-nav-item-action")).toHaveLength(1);
   });
 
   it("preserves caller ref, aria-describedby, pointer, focus, and click handlers on LikeButton and CopyButton with tooltips", () => {
@@ -210,5 +244,63 @@ describe("wrapper prop, ref, and event handler composition", () => {
     pomo.click();
     expect(pomoClickTuple).toHaveBeenCalledWith("p-click", expect.any(MouseEvent));
     expect(cardClick).toHaveBeenCalledTimes(3);
+  });
+
+  it("closes CommandDialog before running onAction unless closeOnAction is false", async () => {
+    const order: string[] = [];
+    const onOpenChange = vi.fn((next: boolean) => {
+      order.push(`open:${next}`);
+    });
+    const onAction = vi.fn((value: string) => {
+      order.push(`action:${value}`);
+    });
+
+    const host = mount(() => (
+      <CommandDialog open onOpenChange={onOpenChange} onAction={onAction} title="Commands">
+        <CommandList>
+          <CommandItem value="settings">Settings</CommandItem>
+        </CommandList>
+      </CommandDialog>
+    ));
+    flush();
+
+    const item = (document.querySelector('[role="option"]') ??
+      host.querySelector('[role="option"]')) as HTMLElement;
+    expect(item).toBeTruthy();
+    item.click();
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+    expect(onAction).not.toHaveBeenCalled();
+    await Promise.resolve();
+    expect(order).toEqual(["open:false", "action:settings"]);
+
+    const stayOrder: string[] = [];
+    const stayOpenChange = vi.fn((next: boolean) => {
+      stayOrder.push(`open:${next}`);
+    });
+    const stayAction = vi.fn((value: string) => {
+      stayOrder.push(`action:${value}`);
+    });
+
+    mount(() => (
+      <CommandDialog
+        open
+        closeOnAction={false}
+        onOpenChange={stayOpenChange}
+        onAction={stayAction}
+        title="Stay open"
+      >
+        <CommandList>
+          <CommandItem value="keep">Keep</CommandItem>
+        </CommandList>
+      </CommandDialog>
+    ));
+    flush();
+
+    const stayItems = Array.from(document.querySelectorAll<HTMLElement>('[role="option"]'));
+    const keepItem = stayItems.find((el) => el.textContent?.includes("Keep"));
+    expect(keepItem).toBeTruthy();
+    keepItem!.click();
+    expect(stayOpenChange).not.toHaveBeenCalled();
+    expect(stayOrder).toEqual(["action:keep"]);
   });
 });

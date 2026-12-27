@@ -12,6 +12,10 @@
     scrollbar-width: thin;
   }
 
+  :where(html[data-st-auto-hide-scrollbars="true"]) {
+    scrollbar-gutter: stable;
+  }
+
   @supports not (scrollbar-color: auto) {
     :where(html[data-st-auto-hide-scrollbars="true"]),
     :where(html[data-st-auto-hide-scrollbars="true"]) *,
@@ -121,7 +125,8 @@
     transition:
       background-color var(--st-motion-hover) var(--st-ease-state),
       color var(--st-motion-hover) var(--st-ease-state),
-      box-shadow var(--st-motion-hover) var(--st-ease-state);
+      box-shadow var(--st-motion-hover) var(--st-ease-state),
+      transform var(--st-motion-press) var(--st-ease-state);
   }
 
   @media (hover: hover) {
@@ -129,6 +134,10 @@
       background-color: var(--st-sidebar-hover);
       color: var(--st-foreground);
     }
+  }
+
+  .st-nav-item:not(:disabled, [data-disabled]):active {
+    transform: scale(var(--st-press-scale-surface));
   }
 
   .st-nav-item:is(
@@ -142,6 +151,67 @@
     box-shadow: none;
   }
 
+  .st-nav-item .st-nav-item-icon {
+    color: var(--st-subtle-foreground);
+  }
+
+  .st-nav-item:is(
+      [data-active]:not([data-active="false"]),
+      [data-return-active],
+      [aria-current="page"],
+      [data-pending]
+    )
+    .st-nav-item-icon {
+    color: var(--st-foreground);
+  }
+
+  .st-nav-item-trailing {
+    color: var(--st-subtle-foreground);
+  }
+
+  .st-nav-item[data-pending] {
+    background-color: var(--st-sidebar-active);
+    color: var(--st-foreground);
+    font-weight: 600;
+    box-shadow: none;
+  }
+
+  .st-nav-item[data-pending] .st-nav-item-icon {
+    color: var(--st-foreground);
+  }
+
+  .st-nav-item:is(
+      [data-active]:not([data-active="false"]),
+      [data-return-active],
+      [aria-current="page"]
+    ):where(aside:has(.st-nav-item[data-pending]) *) {
+    background-color: transparent;
+    color: color-mix(in oklab, var(--st-foreground) 88%, transparent);
+    font-weight: 500;
+  }
+
+  .st-nav-item:is(
+      [data-active]:not([data-active="false"]),
+      [data-return-active],
+      [aria-current="page"]
+    ):where(aside:has(.st-nav-item[data-pending]) *)
+    .st-nav-item-icon {
+    color: var(--st-subtle-foreground);
+  }
+
+  nav:has([data-return-active])
+    .st-nav-item[data-active]:not([data-return-active], [data-pending]) {
+    background-color: transparent;
+    color: color-mix(in oklab, var(--st-foreground) 88%, transparent);
+    font-weight: 500;
+  }
+
+  nav:has([data-return-active])
+    .st-nav-item[data-active]:not([data-return-active], [data-pending])
+    .st-nav-item-icon {
+    color: var(--st-subtle-foreground);
+  }
+
   /* Floating collapsible macOS sidebar shell */
   .st-sidebar-floating {
     background-color: var(--st-surface);
@@ -149,8 +219,36 @@
     box-shadow: var(--st-surface-shadow);
   }
 
+  .st-sidebar-floating:is([data-animated="false"], [data-resizing]) {
+    transition: none !important;
+  }
+
+  .st-sidebar-floating:is([data-animated="false"], [data-resizing])
+    :is(
+      .st-sidebar-nav-pane,
+      .st-sidebar-caption,
+      .st-sidebar-footer,
+      .st-sidebar-actions,
+      .st-sidebar-panel-pane,
+      .st-sidebar-panel-toggle
+    ) {
+    transition: none !important;
+  }
+
+  .st-sidebar-spacer:is([data-animated="false"], [data-resizing]) {
+    transition: none !important;
+  }
+
+  .st-sidebar-floating[data-resizing] {
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
   .st-sidebar-floating .st-sidebar-nav-pane {
     width: 100%;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
   }
 
   :where([data-platform="desktop"])
@@ -181,6 +279,10 @@
   .st-sidebar-floating .st-sidebar-main,
   .st-sidebar-floating .st-sidebar-footer {
     width: 100%;
+  }
+
+  .st-sidebar-floating:not([data-rail], [data-panel]) .st-sidebar-main {
+    scrollbar-gutter: stable;
   }
 
   .st-sidebar-floating .st-sidebar-footer {
@@ -413,6 +515,74 @@
   html[data-scrolled="true"] .st-header-frost,
   [data-scrolled="true"] > .st-header-frost {
     opacity: 1;
+  }
+
+  [data-page-header-bar] .st-expandable-search[data-expanded="false"] {
+    border-width: 0;
+  }
+
+  @container header (width < 40rem) {
+    [data-page-header-bar]:has(.st-expandable-search[data-expanded="true"]) .page-header-secondary {
+      display: none !important;
+    }
+
+    [data-page-header-bar] .st-expandable-search {
+      max-width: 42cqw;
+      transition-property: background-color, border-color, box-shadow;
+    }
+  }
+
+  /* Keyboard shortcut cap & semantic pill badge */
+  .st-keycap {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.25rem;
+    height: 1.25rem;
+    padding-inline: 0.3125rem;
+    border-radius: 0.3125rem;
+    border: 1px solid var(--st-border-strong);
+    background-color: var(--st-surface);
+    color: var(--st-subtle-foreground);
+    font-size: var(--st-font-size-muted);
+    font-weight: 500;
+    line-height: 1;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  .st-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.125rem 0.5rem;
+    border-radius: var(--st-capsule-radius);
+    background-color: var(--st-surface-subtle);
+    color: var(--st-muted);
+    font-size: var(--st-font-size-muted);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .st-badge[data-tone="accent"] {
+    background-color: var(--st-accent-bg);
+    color: var(--st-accent-text);
+  }
+
+  .st-badge[data-tone="success"] {
+    background-color: var(--st-success-bg);
+    color: var(--st-success);
+  }
+
+  .st-badge[data-tone="warning"] {
+    background-color: var(--st-warning-bg);
+    color: var(--st-warning);
+  }
+
+  .st-badge[data-tone="danger"] {
+    background-color: var(--st-destructive-bg);
+    color: var(--st-destructive-text);
   }
 
   /* Scrollbar utilities */
@@ -907,6 +1077,7 @@
     flex: 1 1 auto;
     overflow-y: auto;
     overscroll-behavior: contain;
+    scrollbar-gutter: stable;
     margin-inline: -0.25rem;
     padding-inline: 0.25rem;
   }

@@ -9,6 +9,8 @@ import {
   RotateCcwLuminous,
   RotateCwLuminous,
   StopLuminous,
+  VolumeLuminous,
+  VolumeOffLuminous,
   WarningCircleLuminous,
   WarningLuminous,
 } from "./luminousStatus";
@@ -167,6 +169,45 @@ export function CheckDoubleIcon(props: StudiaIconProps) {
         stroke-linecap="round"
         stroke-linejoin="round"
       />
+    </IconBase>
+  );
+}
+
+/** Acoustic speaker with concentric sound waves for pronunciation and read-aloud controls. */
+export function VolumeIcon(props: StudiaIconProps) {
+  return (
+    <IconBase name="volume" durationMs={440} luminous={VolumeLuminous} {...props}>
+      <path
+        class="st-ic-body st-ic-vol-cone"
+        d="M11 5L6 9H4C3.45 9 3 9.45 3 10V14C3 14.55 3.45 15 4 15H6L11 19V5Z"
+        stroke-linejoin="round"
+      />
+      <path
+        class="st-ic-stroke st-ic-vol-wave-1"
+        d="M14.6 8.5A5 5 0 0 1 14.6 15.5"
+        stroke-linecap="round"
+      />
+      <path
+        class="st-ic-stroke-muted st-ic-vol-wave-2"
+        d="M17.6 5.4A9.5 9.5 0 0 1 17.6 18.6"
+        stroke-linecap="round"
+      />
+    </IconBase>
+  );
+}
+
+/** Muted speaker icon paired with VolumeIcon, featuring a crisp diagonal cross mark. */
+export function VolumeOffIcon(props: StudiaIconProps) {
+  return (
+    <IconBase name="volume-off" durationMs={420} luminous={VolumeOffLuminous} {...props}>
+      <path
+        class="st-ic-body st-ic-vol-cone"
+        d="M11 5L6 9H4C3.45 9 3 9.45 3 10V14C3 14.55 3.45 15 4 15H6L11 19V5Z"
+        stroke-linejoin="round"
+      />
+      <g class="st-ic-vol-mute">
+        <path class="st-ic-stroke" d="M15 9.5L20 14.5M20 9.5L15 14.5" stroke-linecap="round" />
+      </g>
     </IconBase>
   );
 }
