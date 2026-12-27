@@ -607,7 +607,7 @@ export function SettingsDialogShell<TTabId extends string = string>(
                           {item.label}
                         </span>
                       </span>
-                      <Show when={item.indicator?.()}>{(node) => node()}</Show>
+                      {item.indicator?.()}
                     </TabsTab>
                   );
                 }}

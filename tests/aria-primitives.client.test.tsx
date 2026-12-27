@@ -227,6 +227,8 @@ describe("standardized ARIA roles, names, and states across 13 shared primitives
   });
 
   it("3. SettingsDialogShell omits aria-label on TabsTab so label and indicator form the accessible name", () => {
+    const warn = vi.spyOn(console, "warn");
+    const [pending, setPending] = createSignal(3);
     const items: SettingsNavItem<"general" | "sync">[] = [
       {
         id: "general",
@@ -237,7 +239,7 @@ describe("standardized ARIA roles, names, and states across 13 shared primitives
         id: "sync",
         label: "Sync",
         icon: () => <span aria-hidden="true">S</span>,
-        indicator: () => <span>3 pending</span>,
+        indicator: () => (pending() ? <span>{pending()} pending</span> : undefined),
       },
     ];
 
@@ -258,6 +260,13 @@ describe("standardized ARIA roles, names, and states across 13 shared primitives
     }
     expect(tabs[1]?.textContent).toContain("Sync");
     expect(tabs[1]?.textContent).toContain("3 pending");
+    setPending(0);
+    flush();
+    expect(tabs[1]?.textContent).not.toContain("pending");
+    setPending(5);
+    flush();
+    expect(tabs[1]?.textContent).toContain("5 pending");
+    expect(warn.mock.calls.flat().join(" ")).not.toContain("STRICT_READ_UNTRACKED");
   });
 
   it("4. LikeButton keeps a stable aria-label while aria-pressed toggles", () => {
