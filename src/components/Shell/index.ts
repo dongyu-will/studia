@@ -34,6 +34,7 @@ export { PageHeader, type PageHeaderProps } from "./PageHeader";
 export {
   AUTO_HIDE_SCROLLBAR_ATTR,
   AUTO_HIDE_SCROLLBAR_ROOT_ATTR,
+  AUTO_HIDE_SCROLLBAR_WIDTH_VAR,
   initAutoHideScrollbars,
   type AutoHideScrollbarsOptions,
 } from "./scrollActivity";

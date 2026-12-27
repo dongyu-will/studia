@@ -109,7 +109,7 @@ export function CreditsDialogShell<TTabId extends string = string>(
           </Show>
         </div>
 
-        <div class="st-scrollbar-gutter-stable min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-4">
+        <div class="st-scroll-gutter-balanced min-h-0 flex-1 overflow-y-auto overscroll-contain py-4 [--st-scroll-px:1.25rem]">
           <div class="flex min-w-0 flex-col gap-3.5">
             <Show when={props.error}>
               <div

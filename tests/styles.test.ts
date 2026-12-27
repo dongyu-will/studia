@@ -28,6 +28,7 @@ function collectCssFiles(dir: string, out: string[] = []): string[] {
 }
 
 const RUNTIME_OR_OPTIONAL_ST_VARS = new Set([
+  "--st-auto-hide-scrollbar-width",
   "--st-bento-row",
   "--st-button-filter",
   "--st-button-gap",
@@ -47,6 +48,8 @@ const RUNTIME_OR_OPTIONAL_ST_VARS = new Set([
   "--st-pill-radius",
   "--st-px",
   "--st-py",
+  "--st-scroll-pe-min",
+  "--st-scroll-px",
   "--st-segmented-border",
   "--st-segmented-count-size",
   "--st-segmented-drag-gap",
@@ -385,6 +388,11 @@ describe("extracted stylesheet architecture & token integrity", () => {
     expect(materialsCss).toMatch(
       /\.st-switch-thumb\[data-checked\]\s*\{[^}]*margin-inline-start:\s*0;/,
     );
+    const switchSource = readFileSync(join(ROOT_DIR, "src/components/Switch/Switch.tsx"), "utf8");
+    expect(switchSource).toContain(
+      "var(--st-switch-width) - var(--st-switch-thumb-width) - var(--st-switch-pad) * 2",
+    );
+    expect(switchSource).not.toContain("--st-switch-pad) * 2 - 2px");
     expect(surfacesCss).toMatch(
       /\[data-slot="carousel"\]\.st-lightbox-carousel\s*\{[^}]*max-width:\s*none;/,
     );
@@ -400,6 +408,12 @@ describe("extracted stylesheet architecture & token integrity", () => {
     expect(surfacesCss).toContain(".st-scrollbar-auto-hide");
     expect(surfacesCss).toMatch(
       /@media \(forced-colors: active\)\s*\{[\s\S]*?\.st-scrollbar-auto-hide[\s\S]*?scrollbar-color:\s*auto;/,
+    );
+    expect(surfacesCss).toMatch(
+      /\.st-scroll-gutter-balanced\s*\{[\s\S]*?--st-auto-hide-scrollbar-width/,
+    );
+    expect(surfacesCss).toMatch(
+      /@media \(forced-colors: active\)\s*\{[\s\S]*?\.st-scroll-gutter-balanced\s*\{[^}]*padding-inline-end:\s*var\(--st-scroll-px,\s*var\(--st-space-md\)\);/,
     );
     expect(surfacesCss).toMatch(
       /:where\(html\[data-st-auto-hide-scrollbars="true"\]\)\s*\{\s*scrollbar-gutter:\s*stable;/,

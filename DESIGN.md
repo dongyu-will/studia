@@ -112,7 +112,7 @@ Studia 的视觉语言以清晰的文字层级、稳定的布局和可预期的�
 
 [组件目录](src/components/index.ts) 统一导出 33 个精选核心原语（高阶交互原语、光学/双端标杆件与扩展底座）；通用无头控件直接配合 `studia-ui/ui-sdk.css` 消费。按钮、分段选择和面板共用基础组件实现。等宽分段选择器在拖动过程中预览，松手确认，取消时恢复原选项。`Input`、折叠搜索与组合输入框共用完整一致的外框与聚焦态（`--st-input-*`），组合输入内部插槽自动去框。可展开底部面板默认停靠于视口的 50% 和 85%，内容区按可见高度滚动；全宽面板使用 `st-sheet-inset`，底部安全区由 `st-sheet-body` 统一留出。表面与移动样式（`surfaces.css` / `mobile.css` / `ui-sdk.css`）沉淀磨砂页头、锚定弹窗、高对比提示条（Toast）、草稿底纹（点阵/网格）、移动端液态玻璃搜索胶囊与触发器变形菜单，并遵循作用域材质与实色降级。搜索高亮用语义化 `mark` 标记命中片段，保留原文大小写与顺序，支持宿主替换高亮样式。
 
-热力图的二维格和立体柱共享 0–4 档色阶。立体柱高按计数平方根缩放，描边标识焦点和选中日期。卡片保持实色。操作型 Toast 可在底边显示细倒计时线，玻璃通知不显示；移动端底部抽屉打开时，底部 Toast 上移至顶部安全区并重置 `margin-top: 0` 防止下沉。滚动条支持静止透明、滚动显现（`initAutoHideScrollbars` + `data-st-auto-hide-scrollbars` / `.st-scrollbar-auto-hide`），在拖拽滚动条时不隐藏并保留 `prefers-contrast: more`（`--st-scrollbar-thumb-active`）与 `forced-colors: active` 原生降级。启动缓冲屏（`AppBootScreen`）与浮层错误边界（`OverlayBoundary`）统一复用 `ErrorBoundaryFallback` 的主/次操作布局，图片上传触发器（`ImageUploadTrigger` / `ImageUploadPickerButton`）统一使用 `.st-upload-trigger` 紧凑尺寸与触控高度。
+热力图的二维格和立体柱共享 0–4 档色阶。立体柱高按计数平方根缩放，描边标识焦点和选中日期。卡片保持实色。操作型 Toast 可在底边显示细倒计时线，玻璃通知不显示；移动端底部抽屉打开时，底部 Toast 上移至顶部安全区并重置 `margin-top: 0` 防止下沉。滚动条支持静止透明、滚动显现（`initAutoHideScrollbars` + `data-st-auto-hide-scrollbars` / `.st-scrollbar-auto-hide`），在启动与窗口 `resize` 时实测写入 `--st-auto-hide-scrollbar-width` 并配合 `.st-scroll-gutter-balanced` 抵消经典滚动条占位以保持左右对称留白，在拖拽滚动条时不隐藏并保留 `prefers-contrast: more`（`--st-scrollbar-thumb-active`）与 `forced-colors: active` 原生降级。启动缓冲屏（`AppBootScreen`）与浮层错误边界（`OverlayBoundary`）统一复用 `ErrorBoundaryFallback` 的主/次操作布局，图片上传触发器（`ImageUploadTrigger` / `ImageUploadPickerButton`）统一使用 `.st-upload-trigger` 紧凑尺寸与触控高度。
 
 ## 学习工具组件（`studia-ui/study`）
 

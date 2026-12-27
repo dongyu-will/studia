@@ -1,9 +1,21 @@
 export const AUTO_HIDE_SCROLLBAR_ATTR = "data-st-scrolling";
 export const AUTO_HIDE_SCROLLBAR_ROOT_ATTR = "data-st-auto-hide-scrollbars";
+export const AUTO_HIDE_SCROLLBAR_WIDTH_VAR = "--st-auto-hide-scrollbar-width";
 
 const DEFAULT_HIDE_DELAY_MS = 750;
 const DEFAULT_SKIP_CLASSES = ["no-scrollbar", "st-no-scrollbar"] as const;
-const rootStyleCounts = new WeakMap<HTMLElement, number>();
+const rootStyleCounts = new WeakMap<HTMLElement, { count: number; onResize: () => void }>();
+
+function measureAutoHideScrollbarWidth(): number {
+  if (typeof document === "undefined" || !document.body) return 0;
+  const probe = document.createElement("div");
+  probe.style.cssText =
+    "position:fixed;top:-9999px;left:-9999px;width:100px;height:100px;overflow-y:scroll;visibility:hidden;pointer-events:none;";
+  document.body.appendChild(probe);
+  const width = Math.max(0, probe.offsetWidth - probe.clientWidth);
+  probe.remove();
+  return width;
+}
 
 export interface AutoHideScrollbarsOptions {
   /** Delay in milliseconds before hiding the scrollbar after scrolling stops. Defaults to 750. */
@@ -80,10 +92,20 @@ export function initAutoHideScrollbars(options?: AutoHideScrollbarsOptions): () 
 
   const rootEl = enableDocumentStyle ? document.documentElement : null;
   if (rootEl) {
-    const prevCount = rootStyleCounts.get(rootEl) ?? 0;
-    rootStyleCounts.set(rootEl, prevCount + 1);
-    if (prevCount === 0) {
+    const existing = rootStyleCounts.get(rootEl);
+    if (existing) {
+      existing.count += 1;
+    } else {
       rootEl.setAttribute(AUTO_HIDE_SCROLLBAR_ROOT_ATTR, "true");
+      const syncWidth = () => {
+        rootEl.style.setProperty(
+          AUTO_HIDE_SCROLLBAR_WIDTH_VAR,
+          `${measureAutoHideScrollbarWidth()}px`,
+        );
+      };
+      syncWidth();
+      window.addEventListener("resize", syncWidth, { passive: true });
+      rootStyleCounts.set(rootEl, { count: 1, onResize: syncWidth });
     }
   }
 
@@ -156,12 +178,15 @@ export function initAutoHideScrollbars(options?: AutoHideScrollbarsOptions): () 
     }
     timers.clear();
     if (rootEl) {
-      const nextCount = (rootStyleCounts.get(rootEl) ?? 1) - 1;
-      if (nextCount <= 0) {
-        rootStyleCounts.delete(rootEl);
-        rootEl.removeAttribute(AUTO_HIDE_SCROLLBAR_ROOT_ATTR);
-      } else {
-        rootStyleCounts.set(rootEl, nextCount);
+      const entry = rootStyleCounts.get(rootEl);
+      if (entry) {
+        entry.count -= 1;
+        if (entry.count <= 0) {
+          window.removeEventListener("resize", entry.onResize);
+          rootStyleCounts.delete(rootEl);
+          rootEl.removeAttribute(AUTO_HIDE_SCROLLBAR_ROOT_ATTR);
+          rootEl.style.removeProperty(AUTO_HIDE_SCROLLBAR_WIDTH_VAR);
+        }
       }
     }
   };

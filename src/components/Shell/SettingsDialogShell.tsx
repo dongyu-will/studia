@@ -643,7 +643,7 @@ export function SettingsDialogShell<TTabId extends string = string>(
               ref={(el) => {
                 detailScrollRef = el;
               }}
-              class="st-scrollbar-gutter-stable min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 py-5"
+              class="st-scroll-gutter-balanced min-h-0 flex-1 overflow-y-auto overscroll-contain py-5 [--st-scroll-px:1.5rem]"
             >
               <Show when={isSearching()}>
                 <Show

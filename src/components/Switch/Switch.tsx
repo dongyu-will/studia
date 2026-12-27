@@ -125,7 +125,7 @@ export function Switch(props: SwitchProps) {
     const scaleY = pressed() ? 1.16 : Math.max(0.92, 1 - speedStretch * 0.3);
 
     return {
-      transform: `translate3d(calc((var(--st-switch-width) - var(--st-switch-thumb-width) - var(--st-switch-pad) * 2 - 2px) * ${pos.value.toFixed(4)}), 0, 0) scale(${pressScale.toFixed(4)}, ${scaleY.toFixed(4)})`,
+      transform: `translate3d(calc((var(--st-switch-width) - var(--st-switch-thumb-width) - var(--st-switch-pad) * 2) * ${pos.value.toFixed(4)}), 0, 0) scale(${pressScale.toFixed(4)}, ${scaleY.toFixed(4)})`,
     };
   });
 

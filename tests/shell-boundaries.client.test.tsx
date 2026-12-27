@@ -5,6 +5,7 @@ import {
   AppBootScreen,
   AUTO_HIDE_SCROLLBAR_ATTR,
   AUTO_HIDE_SCROLLBAR_ROOT_ATTR,
+  AUTO_HIDE_SCROLLBAR_WIDTH_VAR,
   initAutoHideScrollbars,
   OverlayBoundary,
 } from "../src/components/Shell";
@@ -58,6 +59,7 @@ describe("initAutoHideScrollbars (client)", () => {
     vi.restoreAllMocks();
     document.documentElement.removeAttribute(AUTO_HIDE_SCROLLBAR_ROOT_ATTR);
     document.documentElement.removeAttribute(AUTO_HIDE_SCROLLBAR_ATTR);
+    document.documentElement.style.removeProperty(AUTO_HIDE_SCROLLBAR_WIDTH_VAR);
   });
 
   it("reveals scrolling elements, respects hold/RTL/skipClasses, ref-counts root attr, and cleans up idempotently", () => {
@@ -76,6 +78,9 @@ describe("initAutoHideScrollbars (client)", () => {
     const cleanupA = initAutoHideScrollbars({ hideDelayMs: 500 });
     const cleanupB = initAutoHideScrollbars({ hideDelayMs: 500 });
     expect(document.documentElement.getAttribute(AUTO_HIDE_SCROLLBAR_ROOT_ATTR)).toBe("true");
+    expect(document.documentElement.style.getPropertyValue(AUTO_HIDE_SCROLLBAR_WIDTH_VAR)).toMatch(
+      /^\d+px$/,
+    );
 
     // Root scroll reveals and extends on repeated scroll events.
     document.dispatchEvent(new Event("scroll", { bubbles: false }));
@@ -124,12 +129,16 @@ describe("initAutoHideScrollbars (client)", () => {
     vi.advanceTimersByTime(500);
     expect(rtlEl.getAttribute(AUTO_HIDE_SCROLLBAR_ATTR)).toBeNull();
 
-    // Ref-count keeps root attr until last cleanup runs; duplicate cleanup is safe.
+    // Ref-count keeps root attr and width var until last cleanup runs; duplicate cleanup is safe.
     cleanupA();
     cleanupA();
     expect(document.documentElement.getAttribute(AUTO_HIDE_SCROLLBAR_ROOT_ATTR)).toBe("true");
+    expect(document.documentElement.style.getPropertyValue(AUTO_HIDE_SCROLLBAR_WIDTH_VAR)).toMatch(
+      /^\d+px$/,
+    );
     cleanupB();
     expect(document.documentElement.getAttribute(AUTO_HIDE_SCROLLBAR_ROOT_ATTR)).toBeNull();
+    expect(document.documentElement.style.getPropertyValue(AUTO_HIDE_SCROLLBAR_WIDTH_VAR)).toBe("");
 
     ltrEl.remove();
     rtlEl.remove();

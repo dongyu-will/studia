@@ -604,6 +604,15 @@
     scrollbar-gutter: stable;
   }
 
+  .st-scroll-gutter-balanced {
+    scrollbar-gutter: stable;
+    padding-inline-start: var(--st-scroll-px, var(--st-space-md));
+    padding-inline-end: max(
+      var(--st-scroll-pe-min, 1px),
+      calc(var(--st-scroll-px, var(--st-space-md)) - var(--st-auto-hide-scrollbar-width, 0px))
+    );
+  }
+
   @supports not (scrollbar-color: auto) {
     .st-scrollbar-thin {
       scrollbar-width: auto;
@@ -670,6 +679,10 @@
     .st-scrollbar-auto-hide[data-st-scrolling="true"] {
       scrollbar-width: auto;
       scrollbar-color: auto;
+    }
+
+    .st-scroll-gutter-balanced {
+      padding-inline-end: var(--st-scroll-px, var(--st-space-md));
     }
   }
 

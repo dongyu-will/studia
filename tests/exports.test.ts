@@ -333,6 +333,7 @@ describe("studia-ui public core exports", () => {
         "initAutoHideScrollbars",
         "AUTO_HIDE_SCROLLBAR_ATTR",
         "AUTO_HIDE_SCROLLBAR_ROOT_ATTR",
+        "AUTO_HIDE_SCROLLBAR_WIDTH_VAR",
       ],
       "./media": ["ImageUploadTrigger", "ImageUploadPickerButton"],
       "./file-dropzone": ["ImageUploadTrigger", "ImageUploadPickerButton"],
