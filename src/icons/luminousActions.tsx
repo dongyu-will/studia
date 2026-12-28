@@ -359,3 +359,57 @@ export function SidebarLuminous() {
     </>
   );
 }
+
+/** Crisp azure-to-indigo paragraph format lines with a highlighted first-line indent arrow. */
+export function ParagraphFormatLuminous() {
+  const uid = nextIconUid();
+  const gradIndent = `${uid}-fmt-indent`;
+  const gradLines = `${uid}-fmt-lines`;
+
+  return (
+    <>
+      <defs>
+        <linearGradient id={gradIndent} x1="4" y1="5" x2="7" y2="9" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="var(--st-icon-accent-start, #38BDF8)" />
+          <stop offset="100%" stop-color="var(--st-icon-accent-end, #2563EB)" />
+        </linearGradient>
+        <linearGradient id={gradLines} x1="4" y1="7" x2="20" y2="19" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="var(--st-icon-accent-alt-start, #6366F1)" />
+          <stop offset="100%" stop-color="var(--st-icon-accent-end, #2563EB)" />
+        </linearGradient>
+      </defs>
+
+      <path
+        class="st-ic-format-indent"
+        d="M4 5L7 7L4 9"
+        fill="none"
+        stroke={`url(#${gradIndent})`}
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+      <path
+        class="st-ic-format-l1"
+        d="M11 7H20"
+        fill="none"
+        stroke={`url(#${gradLines})`}
+        stroke-width="2"
+        stroke-linecap="round"
+      />
+      <path
+        d="M4 13H20"
+        fill="none"
+        stroke={`url(#${gradLines})`}
+        stroke-width="2"
+        stroke-linecap="round"
+      />
+      <path
+        d="M4 19H16"
+        fill="none"
+        stroke={`url(#${gradLines})`}
+        stroke-width="2"
+        stroke-linecap="round"
+      />
+    </>
+  );
+}

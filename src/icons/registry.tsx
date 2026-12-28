@@ -1,6 +1,14 @@
 import { Dynamic } from "@solidjs/web";
 import { omit } from "solid-js";
-import { EditIcon, RefreshIcon, ShareIcon, SidebarIcon, TrashIcon, UploadIcon } from "./actions";
+import {
+  EditIcon,
+  ParagraphFormatIcon,
+  RefreshIcon,
+  ShareIcon,
+  SidebarIcon,
+  TrashIcon,
+  UploadIcon,
+} from "./actions";
 import { AiIcon, BellIcon, CopyIcon, HomeIcon, KnowledgeIcon, StarIcon } from "./core";
 import {
   AiHistoryIcon,
@@ -222,6 +230,12 @@ export const STUDIA_ICONS: readonly StudiaIconMeta[] = [
   { name: "share", category: "actions", tone: "teal", component: ShareIcon },
   { name: "upload", category: "actions", tone: "accent", component: UploadIcon },
   { name: "sidebar", category: "actions", tone: "indigo", component: SidebarIcon },
+  {
+    name: "paragraph-format",
+    category: "actions",
+    tone: "accent",
+    component: ParagraphFormatIcon,
+  },
 
   // Utility & Material Controls
   { name: "download", category: "utility", tone: "accent", component: DownloadIcon },

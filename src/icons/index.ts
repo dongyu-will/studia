@@ -1,5 +1,13 @@
 export { IconBase, type IconBaseProps } from "./IconBase";
-export { EditIcon, RefreshIcon, ShareIcon, SidebarIcon, TrashIcon, UploadIcon } from "./actions";
+export {
+  EditIcon,
+  ParagraphFormatIcon,
+  RefreshIcon,
+  ShareIcon,
+  SidebarIcon,
+  TrashIcon,
+  UploadIcon,
+} from "./actions";
 export { AiIcon, BellIcon, CopyIcon, HomeIcon, KnowledgeIcon, StarIcon } from "./core";
 export {
   AiHistoryIcon,

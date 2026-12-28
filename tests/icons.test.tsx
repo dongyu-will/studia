@@ -6,16 +6,16 @@ const { AiIcon, CopyIcon, RefreshIcon, STUDIA_ICONS, StudiaIcon, StudyHistoryIco
   StudiaIcons;
 
 describe("studia-ui/icons", () => {
-  it("exports all 120 unique feature-driven icons in canonical order", () => {
-    expect(STUDIA_ICONS).toHaveLength(120);
+  it("exports all 121 unique feature-driven icons in canonical order", () => {
+    expect(STUDIA_ICONS).toHaveLength(121);
     const names = STUDIA_ICONS.map((entry) => entry.name);
-    expect(new Set(names).size).toBe(120);
+    expect(new Set(names).size).toBe(121);
     for (const entry of STUDIA_ICONS) {
       expect(typeof entry.component).toBe("function");
     }
   });
 
-  it("renders all 120 icons in hybrid, duotone, and luminous modes with clean SVG semantics", () => {
+  it("renders all 121 icons in hybrid, duotone, and luminous modes with clean SVG semantics", () => {
     for (const entry of STUDIA_ICONS) {
       const Icon = entry.component;
       const htmlDefault = renderToString(() => <Icon />);
@@ -110,6 +110,7 @@ describe("studia-ui/icons", () => {
         <StudiaIcon name="level-up" size={20} active />
         <StudiaIcon name="wings-shield" size={20} active />
         <StudiaIcon name="redo" size={20} />
+        <StudiaIcon name="paragraph-format" size={20} />
         <StudiaIcon name="check-circle" size={20} active />
         <StudiaIcon name="vocab" size={20} active />
         <StudiaIcon name="translate" size={20} active />
@@ -152,6 +153,7 @@ describe("studia-ui/icons", () => {
       "volume",
       "volume-off",
       "redo",
+      "paragraph-format",
       "ai",
       "review",
       "study-history",
@@ -172,6 +174,7 @@ describe("studia-ui/icons", () => {
       StudiaIcons.ReviewIcon,
       StudiaIcons.BankIcon,
       StudiaIcons.EditIcon,
+      StudiaIcons.ParagraphFormatIcon,
       StudiaIcons.ExamPaperIcon,
       StudiaIcons.VolumeIcon,
     ];

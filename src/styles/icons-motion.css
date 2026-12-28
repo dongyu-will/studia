@@ -799,6 +799,14 @@
     animation: st-slide-x 380ms cubic-bezier(0.22, 1.08, 0.36, 1);
   }
 
+  .st-icon[data-st-anim="true"] .st-ic-format-indent {
+    animation: st-slide-x 360ms cubic-bezier(0.22, 1.08, 0.36, 1);
+  }
+
+  .st-icon[data-st-anim="true"] .st-ic-format-l1 {
+    animation: st-slide-x 360ms cubic-bezier(0.22, 1.08, 0.36, 1) 45ms;
+  }
+
   .st-icon[data-st-anim="true"] .st-ic-cal-group {
     animation: st-hop 380ms cubic-bezier(0.22, 1.08, 0.36, 1);
   }

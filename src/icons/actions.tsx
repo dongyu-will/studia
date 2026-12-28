@@ -1,6 +1,7 @@
 import { IconBase } from "./IconBase";
 import {
   EditLuminous,
+  ParagraphFormatLuminous,
   RefreshLuminous,
   ShareLuminous,
   SidebarLuminous,
@@ -122,6 +123,28 @@ export function SidebarIcon(props: StudiaIconProps) {
         d="M5.52 9H6.96M5.52 12H6.96"
         stroke-linecap="round"
       />
+    </IconBase>
+  );
+}
+
+/** Paragraph formatting icon depicting an indented first line and aligned body strokes. */
+export function ParagraphFormatIcon(props: StudiaIconProps) {
+  return (
+    <IconBase
+      name="paragraph-format"
+      durationMs={400}
+      luminous={ParagraphFormatLuminous}
+      {...props}
+    >
+      <path
+        class="st-ic-detail st-ic-format-indent"
+        d="M4 5L7 7L4 9"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+      <path class="st-ic-stroke st-ic-format-l1" d="M11 7H20" stroke-linecap="round" />
+      <path class="st-ic-stroke st-ic-format-l2" d="M4 13H20" stroke-linecap="round" />
+      <path class="st-ic-stroke-muted st-ic-format-l3" d="M4 19H16" stroke-linecap="round" />
     </IconBase>
   );
 }

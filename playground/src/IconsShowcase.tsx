@@ -139,6 +139,7 @@ const ICON_LABELS: Record<StudiaIconName, () => string> = {
   share: () => t("Share list", "分享题单"),
   upload: () => t("Upload file", "上传附件"),
   sidebar: () => t("Sidebar nav", "侧栏布局"),
+  "paragraph-format": () => t("Paragraph format", "段落格式化"),
   download: () => t("Backup / Save", "备份下载"),
   shuffle: () => t("Shuffle", "乱序刷题"),
   eye: () => t("Preview", "预览显示"),

@@ -76,6 +76,7 @@ export type StudiaIconName =
   | "share"
   | "upload"
   | "sidebar"
+  | "paragraph-format"
   | "download"
   | "shuffle"
   | "eye"
