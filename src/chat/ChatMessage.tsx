@@ -35,6 +35,7 @@ export interface ChatUserMessageProps {
   copied?: boolean;
   onCopy?: () => void;
   copyLabel?: string;
+  copiedLabel?: string;
   copyIcon?: (copied: boolean) => JSX.Element;
   onEdit?: (nextContent: string) => void | Promise<unknown>;
   editLabel?: string;
@@ -121,7 +122,9 @@ export function ChatUserMessage(props: ChatUserMessageProps) {
                   copied={props.copied}
                   icon={props.copyIcon}
                   copyAriaLabel={props.copyLabel ?? "复制提问"}
+                  copiedAriaLabel={props.copiedLabel ?? "已复制"}
                   tooltip={props.copyLabel ?? "复制提问"}
+                  copiedTooltip={props.copiedLabel ?? "已复制"}
                   onClick={() => props.onCopy?.()}
                   class="st-chat-msg-action size-6"
                 />
@@ -260,6 +263,7 @@ export interface ChatAssistantMessageProps {
   copied?: boolean;
   onCopy?: () => void;
   copyLabel?: string;
+  copiedLabel?: string;
   copyIcon?: (copied: boolean) => JSX.Element;
   likeIcon?: (liked: boolean) => JSX.Element;
   liked?: boolean;
@@ -565,7 +569,9 @@ export function ChatAssistantMessage(props: ChatAssistantMessageProps) {
                   copied={props.copied}
                   icon={props.copyIcon}
                   copyAriaLabel={props.copyLabel ?? "复制回复"}
+                  copiedAriaLabel={props.copiedLabel ?? "已复制"}
                   tooltip={props.copyLabel ?? "复制回复"}
+                  copiedTooltip={props.copiedLabel ?? "已复制"}
                   onClick={() => props.onCopy?.()}
                   class="st-chat-msg-action size-6"
                 />

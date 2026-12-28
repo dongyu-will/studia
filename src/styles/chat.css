@@ -204,7 +204,7 @@
   }
 
   .st-chat-bubble-edit--page {
-    max-width: min(100%, 38rem);
+    max-width: 100%;
   }
 
   .st-chat-bubble-edit--dock {
