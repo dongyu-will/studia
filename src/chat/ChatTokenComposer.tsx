@@ -17,14 +17,61 @@ import {
   TriggerMenu,
   TriggerMenuContent,
   TriggerMenuEmpty,
+  TriggerMenuGroup,
+  TriggerMenuGroupLabel,
+  TriggerMenuItem,
+  TriggerMenuItemIcon,
+  TriggerMenuItems,
   TriggerMenuList,
+  TriggerMenuSeparator,
   createTriggerMenuController,
-  type TriggerDefinition,
+  type TriggerDefinition as SdkTriggerDefinition,
   type TriggerMenuData,
+  type TriggerMenuDataItem,
   type TriggerMenuSelectDetails,
 } from "@ui-sdk/solid/trigger-menu";
-import { createEffect, createSignal, onSettled, Show } from "solid-js";
+import { createEffect, createSignal, For, onSettled, Show } from "solid-js";
 import { ChatCloseIcon } from "./icons";
+
+type TriggerDefinition<T = string> = SdkTriggerDefinition<T> & {
+  renderIcon?: (value: string) => JSX.Element;
+};
+
+function IconSuggestions(props: {
+  items: TriggerMenuData<unknown>;
+  renderIcon: (value: string) => JSX.Element;
+}) {
+  function suggestion(item: string | TriggerMenuDataItem<unknown>) {
+    const data = typeof item === "string" ? { value: item, label: item } : item;
+    return (
+      <TriggerMenuItem
+        value={data.value}
+        label={data.label}
+        disabled={data.disabled}
+        keywords={data.keywords}
+      >
+        <TriggerMenuItemIcon>{props.renderIcon(String(data.value))}</TriggerMenuItemIcon>
+        {data.label}
+      </TriggerMenuItem>
+    );
+  }
+  return (
+    <For each={props.items}>
+      {(entry) => {
+        if (typeof entry === "string" || !("type" in entry)) return suggestion(entry);
+        if (entry.type === "separator") return <TriggerMenuSeparator />;
+        return (
+          <TriggerMenuGroup>
+            <Show when={entry.label}>
+              <TriggerMenuGroupLabel>{entry.label}</TriggerMenuGroupLabel>
+            </Show>
+            <For each={entry.items}>{suggestion}</For>
+          </TriggerMenuGroup>
+        );
+      }}
+    </For>
+  );
+}
 
 export {
   fromText,
@@ -193,7 +240,18 @@ export function ChatTokenComposer<TValue extends string = string>(
             sideOffset={8}
             class={props.menuContentClass ?? "st-chat-trigger-content"}
           >
-            <TriggerMenuList class={props.menuListClass ?? "st-chat-trigger-list"} />
+            <TriggerMenuList class={props.menuListClass ?? "st-chat-trigger-list"}>
+              {(state) => (
+                <Show
+                  when={
+                    props.triggers?.find((trigger) => trigger.char === state.trigger)?.renderIcon
+                  }
+                  fallback={<TriggerMenuItems items={state.items} />}
+                >
+                  {(icon) => <IconSuggestions items={state.items} renderIcon={icon()} />}
+                </Show>
+              )}
+            </TriggerMenuList>
             <TriggerMenuEmpty class="st-chat-trigger-empty">
               {(state) =>
                 state.loading

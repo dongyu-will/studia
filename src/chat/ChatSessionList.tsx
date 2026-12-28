@@ -15,6 +15,7 @@ import {
   ChatHistoryIcon,
   ChatMoreVerticalIcon,
   ChatPinIcon,
+  ChatPlusIcon,
   ChatSearchIcon,
   ChatTrashIcon,
 } from "./icons";
@@ -35,6 +36,7 @@ export interface ChatSessionListProps<TSession extends ChatSessionListItem = Cha
   onRename?: (id: string, nextTitle: string) => boolean | void;
   onTogglePin?: (id: string) => void;
   onDelete?: (id: string) => void;
+  /** An empty title places the new-session action beside search. */
   headerTitle?: string;
   newLabel?: JSX.Element;
   searchPlaceholder?: string;
@@ -83,10 +85,11 @@ export function ChatSessionList<TSession extends ChatSessionListItem = ChatSessi
   });
 
   const hasRowMenu = () => Boolean(props.onRename || props.onTogglePin || props.onDelete);
+  const newSessionLabel = () => (typeof props.newLabel === "string" ? props.newLabel : "新对话");
 
   return (
     <div class={["flex min-h-0 flex-1 flex-col", props.class]}>
-      <Show when={props.headerTitle !== undefined || props.onNew}>
+      <Show when={props.headerTitle !== "" && (props.headerTitle || props.onNew)}>
         <div class="flex shrink-0 items-center justify-between gap-2 pb-2">
           <span class="pl-1 text-xs font-semibold text-st-muted">
             {props.headerTitle ?? "对话历史"}
@@ -104,26 +107,41 @@ export function ChatSessionList<TSession extends ChatSessionListItem = ChatSessi
         </div>
       </Show>
 
-      <InputGroup class="st-chat-search flex h-8 shrink-0 items-center gap-1.5 rounded-xl px-2.5 shadow-none!">
-        <Show
-          when={props.searchIcon}
-          fallback={<ChatSearchIcon class="size-3.5 shrink-0 text-st-subtle-foreground" />}
-        >
-          {props.searchIcon}
-        </Show>
-        <Input
-          value={query()}
-          onValueChange={(next) => setQuery(next)}
-          aria-label={props.searchAriaLabel ?? "搜索对话历史"}
-          placeholder={props.searchPlaceholder ?? "搜索标题或关键词…"}
-          class="h-full flex-1 px-0! text-xs"
-        />
-        <InputClear aria-label={props.clearSearchLabel ?? "清空搜索"}>
-          <Show when={props.clearIcon} fallback={<ChatCloseIcon class="size-3.5 shrink-0" />}>
-            {props.clearIcon}
+      <div class="flex shrink-0 items-center gap-1.5">
+        <InputGroup class="st-chat-search flex h-8 min-w-0 flex-1 items-center gap-1.5 rounded-xl px-2.5 shadow-none!">
+          <Show
+            when={props.searchIcon}
+            fallback={<ChatSearchIcon class="size-3.5 shrink-0 text-st-subtle-foreground" />}
+          >
+            {props.searchIcon}
           </Show>
-        </InputClear>
-      </InputGroup>
+          <Input
+            value={query()}
+            onValueChange={(next) => setQuery(next)}
+            aria-label={props.searchAriaLabel ?? "搜索对话历史"}
+            placeholder={props.searchPlaceholder ?? "搜索标题或关键词…"}
+            class="h-full min-w-0 flex-1 px-0! text-xs"
+          />
+          <InputClear aria-label={props.clearSearchLabel ?? "清空搜索"}>
+            <Show when={props.clearIcon} fallback={<ChatCloseIcon class="size-3.5 shrink-0" />}>
+              {props.clearIcon}
+            </Show>
+          </InputClear>
+        </InputGroup>
+        <Show when={props.headerTitle === "" && props.onNew}>
+          <Tooltip type="label">
+            <TooltipTrigger
+              type="button"
+              class="st-button-ghost st-focus-ring inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-lg p-0!"
+              onClick={() => props.onNew?.()}
+            >
+              <ChatPlusIcon class="size-4 shrink-0" />
+              <span class="sr-only">{newSessionLabel()}</span>
+            </TooltipTrigger>
+            <TooltipContent side="bottom">{newSessionLabel()}</TooltipContent>
+          </Tooltip>
+        </Show>
+      </div>
 
       <div class="st-chat-session-list">
         <Show

@@ -9,6 +9,22 @@ async function loadSdkSkin(page: Page) {
   await page.addStyleTag({ content: `@layer components { ${readFileSync(sdk, "utf8")} }` });
 }
 
+test("grouped commands keep keyboard insertion independent of icons", async ({ page }) => {
+  const tracker = trackPageErrors(page);
+  await page.goto("/#/components/chat-suite");
+  const editor = page.getByRole("textbox", { name: "Message input" }).first();
+  await editor.click();
+  await page.keyboard.type("/");
+  const group = page.getByRole("group", { name: "Help", exact: true });
+  await expect(group.getByRole("option")).toHaveCount(2);
+  await expect(group.locator("svg")).toHaveCount(2);
+  await page.keyboard.type("pit");
+  await expect(group.getByRole("option")).toHaveCount(1);
+  await page.keyboard.press("Tab");
+  await expect(editor).toContainText("List the most common edge cases here.");
+  tracker.assertNoErrors();
+});
+
 test("chat composers retain their surfaces inside plain file dropzones", async ({ page }) => {
   const tracker = trackPageErrors(page);
   await page.goto("/#/components/chat-suite");
@@ -85,10 +101,20 @@ test("keyboard users can reach and dismiss the session menu", async ({ page, bro
   const menu = row.locator(".st-chat-session-menu-trigger");
   // macOS WebKit uses Option-Tab to include buttons in sequential navigation.
   const tab = browserName === "webkit" && process.platform === "darwin" ? "Alt+Tab" : "Tab";
+  const search = page.getByRole("textbox", { name: "Search conversations" });
+  const create = page.getByRole("button", { name: "New conversation", exact: true }).first();
+  await search.focus();
+  await page.keyboard.press(tab);
+  await expect(create).toBeFocused();
+  await expect(page.getByRole("tooltip", { name: "New conversation" })).toBeVisible();
+  const field = await search.boundingBox();
+  const action = await create.boundingBox();
+  expect(action!.x).toBeGreaterThan(field!.x + field!.width);
+  expect(Math.abs(action!.y + action!.height / 2 - (field!.y + field!.height / 2))).toBeLessThan(2);
   await menu.focus();
   await page.keyboard.press("Shift+" + tab);
   await expect(session).toBeFocused();
-  await expect(page.getByRole("tooltip")).toBeVisible();
+  await expect(page.getByRole("tooltip", { name: await session.innerText() })).toBeVisible();
   await page.keyboard.press(tab);
   await expect(menu).toBeFocused();
   await expect(menu).toHaveCSS("opacity", "1");

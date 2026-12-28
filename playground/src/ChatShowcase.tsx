@@ -20,7 +20,7 @@ import {
   type ChatSessionListItem,
   type TriggerDefinition,
 } from "studia-ui/chat";
-import { CopyIcon, PlusIcon, ThumbsUpIcon } from "studia-ui/icons";
+import { CopyIcon, PlusIcon, ThumbsUpIcon, LightbulbIcon, MistakesIcon } from "studia-ui/icons";
 import {
   ChatActionsExample,
   ChatComposerExample,
@@ -95,9 +95,17 @@ export function ChatSuiteExample() {
       char: "/",
       boundary: "word",
       items: [
-        { value: "hint", label: t("/hint", "/思路提示"), keywords: ["hint", "思路"] },
-        { value: "pitfall", label: t("/pitfall", "/易错排查"), keywords: ["pitfall", "易错"] },
+        {
+          type: "group",
+          label: t("Help", "解题辅助"),
+          items: [
+            { value: "hint", label: t("Hint", "思路提示"), keywords: ["hint", "思路"] },
+            { value: "pitfall", label: t("Pitfalls", "易错排查"), keywords: ["pitfall", "易错"] },
+          ],
+        },
       ],
+      renderIcon: (value) =>
+        value === "hint" ? <LightbulbIcon class="size-4" /> : <MistakesIcon class="size-4" />,
       insert: (item) =>
         item.value === "hint"
           ? t("Give me a non-spoiler starting hint.", "先不要给答案，给我一个切入提示。")
@@ -462,13 +470,8 @@ export function ChatSuiteExample() {
             <ChatSessionList
               sessions={displaySessions()}
               activeId={activeSessionId()}
-              headerTitle={t("Conversations", "对话历史")}
-              newLabel={
-                <>
-                  <PlusIcon variant="duotone" class="size-3.5 shrink-0" />
-                  {t("New", "新对话")}
-                </>
-              }
+              headerTitle=""
+              newLabel={t("New conversation", "新对话")}
               searchPlaceholder={t("Search title or keyword…", "搜索标题或关键词…")}
               searchAriaLabel={t("Search conversations", "搜索对话历史")}
               clearSearchLabel={t("Clear search", "清空搜索")}

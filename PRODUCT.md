@@ -77,6 +77,10 @@ Studia 是面向 **SolidJS 2** 的多产品共享 UI 与能力底座，包含基
 
 接入示例见 [README](README.md)。保留 `tokens.css`、`theme.css`、`base.css` 供需要自行组合样式的项目使用。
 
+`ChatSessionList` 设置 `headerTitle=""` 可将新对话按钮放在搜索框右侧，`newLabel` 传入按钮的文字提示。
+
+`ChatTokenComposer` 的每个触发器可用 `renderIcon(value)` 为候选项提供图标，分组、搜索和插入仍由 UI SDK 处理。
+
 ## 平台和主题
 
 | StudiaProvider 属性 | 默认值   | 可选行为                                                                |
