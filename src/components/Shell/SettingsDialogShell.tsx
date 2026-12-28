@@ -547,10 +547,10 @@ export function SettingsDialogShell<TTabId extends string = string>(
               aria-label={props.navAriaLabel ?? "设置分类"}
               class={[
                 platform() === "desktop"
-                  ? "flex min-h-0 flex-1 flex-col gap-1 overflow-x-auto overflow-y-auto overscroll-contain px-2.5 pb-3"
+                  ? "flex min-h-0 flex-1 flex-col gap-0.5 overflow-x-auto overflow-y-auto overscroll-contain px-2.5 pb-3"
                   : platform() === "mobile"
                     ? "flex min-h-0 flex-1 flex-row gap-1 overflow-x-auto overscroll-contain px-2.5 pb-2.5"
-                    : "flex min-h-0 flex-1 flex-row gap-1 overflow-x-auto overscroll-contain px-2.5 pb-2.5 sm:flex-col sm:overflow-y-auto sm:px-2.5 sm:pb-3",
+                    : "flex min-h-0 flex-1 flex-row gap-1 overflow-x-auto overscroll-contain px-2.5 pb-2.5 sm:flex-col sm:gap-0.5 sm:overflow-y-auto sm:px-2.5 sm:pb-3",
                 searchEntries().length === 0 ? "pt-3" : "",
               ]}
             >

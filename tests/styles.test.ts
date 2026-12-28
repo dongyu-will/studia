@@ -57,6 +57,7 @@ const RUNTIME_OR_OPTIONAL_ST_VARS = new Set([
   "--st-segmented-highlight",
   "--st-segmented-px",
   "--st-sidebar-panel-width",
+  "--st-sidebar-item-height",
   "--st-sidebar-rail-width",
   "--st-sidebar-visual-width",
   "--st-sidebar-width",
@@ -421,10 +422,37 @@ describe("extracted stylesheet architecture & token integrity", () => {
     expect(surfacesCss).toMatch(
       /\.st-sidebar-floating:not\(\[data-rail\],\s*\[data-panel\]\)\s+\.st-sidebar-main\s*\{\s*scrollbar-gutter:\s*stable;/,
     );
+    expect(surfacesCss).toMatch(
+      /\.st-sidebar-floating:not\(\[data-rail\],\s*\[data-panel\]\)\s+\.st-sidebar-main\s*\{[\s\S]*?--st-auto-hide-scrollbar-width/,
+    );
+    expect(surfacesCss).toMatch(
+      /@media \(forced-colors: active\)\s*\{[\s\S]*?\.st-sidebar-floating:not\(\[data-rail\],\s*\[data-panel\]\)\s+\.st-sidebar-main\s*\{\s*padding-inline-end:\s*8px;/,
+    );
+    expect(surfacesCss).toMatch(
+      /\.st-sidebar-floating:is\(\[data-rail\],\s*\[data-panel\]\)\s+\.st-sidebar-main\s*\{\s*scrollbar-gutter:\s*auto;\s*scrollbar-width:\s*none;/,
+    );
+    expect(surfacesCss).toMatch(
+      /\.st-sidebar-floating:is\(\[data-rail\],\s*\[data-panel\]\)\s+\.st-sidebar-main::-webkit-scrollbar\s*\{\s*display:\s*none;/,
+    );
     expect(surfacesCss).toMatch(/\.st-dialog-scroll\s*\{[^}]*scrollbar-gutter:\s*stable;/);
     expect(sheetCss).toMatch(/\.st-sheet-body\s*\{[^}]*scrollbar-gutter:\s*stable;/);
     expect(sheetCss).not.toMatch(/\.st-sheet-content\s*\{[^}]*scrollbar-gutter:\s*stable;/);
     expect(readStyle("components/surfaces-nav.css")).toContain(".st-upload-trigger");
+    expect(surfacesCss).toMatch(
+      /\.st-sidebar-floating \.st-sidebar-footer\s*\{[^}]*padding-top:\s*2px;[^}]*padding-right:\s*max\(8px,\s*var\(--st-auto-hide-scrollbar-width,\s*0px\)\);/,
+    );
+    expect(surfacesCss).toMatch(
+      /\.st-sidebar-floating\[data-rail\] \.st-sidebar-footer\[data-actions="1"\]\s*\{[^}]*padding-top:\s*calc\(var\(--st-sidebar-item-height,\s*2\.125rem\)\s*\+\s*4px\);/,
+    );
+    expect(surfacesCss).toMatch(
+      /\.st-sidebar-floating\[data-rail\] \.st-sidebar-footer\[data-actions="2"\]\s*\{[^}]*padding-top:\s*calc\(var\(--st-sidebar-item-height,\s*2\.125rem\)\s*\*\s*2\s*\+\s*6px\);/,
+    );
+    expect(surfacesCss).toMatch(
+      /\.st-sidebar-floating\[data-rail\] \.st-sidebar-actions\s*\{[^}]*right:\s*8px;[^}]*translate:\s*0 -42px;[^}]*gap:\s*2px;/,
+    );
+    expect(surfacesCss).toMatch(
+      /\.st-settings-nav-tabs \[data-slot="tabs-tab"\]\s*\{[^}]*min-height:\s*var\(--st-sidebar-item-height,\s*2\.125rem\);/,
+    );
     expect(surfacesCss).toMatch(
       /\.st-sidebar-floating \.st-sidebar-footer\s*\{[^}]*padding-top var\(--st-motion-disclosure\) var\(--st-ease-disclosure\),[^}]*padding-right var\(--st-motion-disclosure\) var\(--st-ease-disclosure\);/,
     );

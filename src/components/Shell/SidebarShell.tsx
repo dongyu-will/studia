@@ -163,7 +163,7 @@ export function SidebarShell(props: SidebarShellProps) {
       >
         <div class="st-sidebar-shell relative flex min-h-0 flex-1 overflow-clip rounded-[inherit]">
           <div class="st-sidebar-nav-pane flex min-h-0 shrink-0 flex-col overflow-x-hidden">
-            <div class="st-sidebar-main flex min-h-0 flex-1 flex-col gap-3.5 overflow-x-hidden overflow-y-auto overscroll-contain px-2 py-3">
+            <div class="st-sidebar-main flex min-h-0 flex-1 flex-col gap-3 overflow-x-hidden overflow-y-auto overscroll-contain pt-3 pb-2">
               <div class="relative flex h-8 shrink-0 items-center pl-[7px] [@media(pointer:coarse)]:h-11">
                 <div
                   class="mr-9 flex min-w-0 items-center gap-[7px] overflow-hidden [@media(pointer:coarse)]:mr-11"
@@ -234,10 +234,10 @@ export function SidebarShell(props: SidebarShellProps) {
                 </div>
               </Show>
 
-              <nav aria-label={props.navAriaLabel ?? "主导航"} class="flex flex-col gap-3.5">
-                <div class="flex flex-col gap-1">{props.children}</div>
+              <nav aria-label={props.navAriaLabel ?? "主导航"} class="flex flex-col gap-3">
+                <div class="flex flex-col gap-0.5">{props.children}</div>
                 <Show when={props.secondary}>
-                  <div class="flex flex-col gap-1 border-t border-st-separator/75 pt-3">
+                  <div class="flex flex-col gap-0.5 border-t border-st-separator/75 pt-2.5">
                     {props.secondary}
                   </div>
                 </Show>
@@ -332,7 +332,7 @@ export function SidebarNavAction(props: SidebarNavActionProps) {
         disabled={props.disabled}
         aria-label={props.label}
         class={[
-          "size-8! shrink-0 rounded-lg p-0! text-st-muted [@media(hover:hover)]:hover:text-st-foreground [@media(pointer:coarse)]:size-10!",
+          "size-7! shrink-0 rounded-lg p-0! text-st-muted [@media(hover:hover)]:hover:text-st-foreground [@media(pointer:coarse)]:size-10!",
           props.class,
         ]}
       >
@@ -438,7 +438,7 @@ export function SidebarNavItem(props: SidebarNavItemProps) {
   };
 
   const baseClass = (isButton: boolean): JSX.HTMLAttributes<HTMLElement>["class"] => [
-    "st-nav-item relative inline-flex h-9.5 w-full items-center justify-between gap-1 overflow-hidden pl-[9px] text-left text-[length:var(--st-sidebar-item-font-size,0.875rem)] font-medium no-underline! focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-st-focus [@media(pointer:coarse)]:h-11",
+    "st-nav-item relative inline-flex h-[var(--st-sidebar-item-height,2.125rem)] w-full items-center justify-between gap-1 overflow-hidden pl-[9px] text-left text-[length:var(--st-sidebar-item-font-size,0.875rem)] font-medium no-underline! focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-st-focus [@media(pointer:coarse)]:h-11",
     isButton ? "cursor-pointer" : "",
     props.rail
       ? "pr-0!"
@@ -543,7 +543,7 @@ export function SidebarNavItem(props: SidebarNavItemProps) {
         )}
       />
       <Show when={showTrailingAction()}>
-        <div class="st-nav-item-action st-sidebar-caption absolute top-1/2 right-1 flex -translate-y-1/2 items-center [@media(pointer:coarse)]:right-0">
+        <div class="st-nav-item-action st-sidebar-caption absolute top-1/2 right-1.5 flex -translate-y-1/2 items-center [@media(pointer:coarse)]:right-0">
           {props.trailingAction}
         </div>
       </Show>

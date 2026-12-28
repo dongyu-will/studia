@@ -219,7 +219,7 @@ export function PomodoroSidebarBar(props: PomodoroSidebarBarProps) {
 
   return (
     <Show when={isVisible()}>
-      <div class={["shrink-0 px-2 pt-1.5", props.class]}>
+      <div class={["shrink-0 px-2 pt-1", props.class]}>
         <div class="border-t border-st-separator/55 pt-1.5">
           <Show
             when={!props.collapsed}
@@ -235,7 +235,7 @@ export function PomodoroSidebarBar(props: PomodoroSidebarBarProps) {
                     size="sm"
                     iconOnly
                     aria-label={info().toggleAriaLabel}
-                    class="st-nav-item size-9.5! w-full! shrink-0 rounded-lg p-0! [@media(pointer:coarse)]:size-11!"
+                    class="st-nav-item h-[var(--st-sidebar-item-height,2.125rem)]! w-full! shrink-0 rounded-lg p-0! [@media(pointer:coarse)]:h-11!"
                   >
                     <PomodoroMiniRing
                       progress={props.controller.progress()}
@@ -247,7 +247,7 @@ export function PomodoroSidebarBar(props: PomodoroSidebarBarProps) {
               />
             }
           >
-            <div class="relative h-9.5 w-full min-w-0 shrink-0 rounded-lg [@media(pointer:coarse)]:h-11">
+            <div class="relative h-[var(--st-sidebar-item-height,2.125rem)] w-full min-w-0 shrink-0 rounded-lg [@media(pointer:coarse)]:h-11">
               <Show
                 when={props.href}
                 fallback={

@@ -256,6 +256,9 @@ describe("studia-ui/shell", () => {
     expect(html).toContain("data-return-active");
     expect(html).toContain("data-guest-allow");
     expect(html).toContain('aria-label="Edit layout"');
+    expect(html).toContain("h-[var(--st-sidebar-item-height,2.125rem)]");
+    expect(html).toContain("size-7!");
+    expect(html).toContain("right-1.5");
     expect(html).toContain("pr-10");
     expect(html).toContain('data-testid="static-trailing"');
     expect(html).toContain("pr-[3px]");

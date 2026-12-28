@@ -9,8 +9,12 @@ const rootStyleCounts = new WeakMap<HTMLElement, { count: number; onResize: () =
 function measureAutoHideScrollbarWidth(): number {
   if (typeof document === "undefined" || !document.body) return 0;
   const probe = document.createElement("div");
-  probe.style.cssText =
-    "position:fixed;top:-9999px;left:-9999px;width:100px;height:100px;overflow-y:scroll;visibility:hidden;pointer-events:none;";
+  probe.className = "st-scrollbar-auto-hide";
+  const supportsScrollbarColor =
+    typeof CSS !== "undefined" &&
+    typeof CSS.supports === "function" &&
+    CSS.supports("scrollbar-color", "auto");
+  probe.style.cssText = `position:fixed;top:-9999px;left:-9999px;width:100px;height:100px;overflow-y:scroll;${supportsScrollbarColor ? "scrollbar-width:thin;" : ""}visibility:hidden;pointer-events:none;`;
   document.body.appendChild(probe);
   const width = Math.max(0, probe.offsetWidth - probe.clientWidth);
   probe.remove();
