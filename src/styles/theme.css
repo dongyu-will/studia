@@ -27,8 +27,10 @@
   --color-st-border: var(--st-border);
   --color-st-border-strong: var(--st-border-strong);
   --color-st-success: var(--st-success);
+  --color-st-success-bg: var(--st-success-bg);
   --color-st-success-border: var(--st-success-border);
   --color-st-warning: var(--st-warning);
+  --color-st-warning-bg: var(--st-warning-bg);
   --color-st-warning-border: var(--st-warning-border);
   --color-st-destructive: var(--st-destructive);
   --color-st-destructive-text: var(--st-destructive-text);

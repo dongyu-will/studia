@@ -61,11 +61,12 @@ describe("playground hash routing", () => {
       "layout-editors",
       "study",
       "app-shell-media",
+      "chat-suite",
       "mobile-suite",
       "study-styles",
     ]);
     expect(examplesForSection("core")).toHaveLength(24);
-    expect(examplesForSection("extensions")).toHaveLength(18);
+    expect(examplesForSection("extensions")).toHaveLength(19);
     expect(examplesForSection("icons")).toHaveLength(2);
 
     const coreStart = parseHashToSelection("#/core");

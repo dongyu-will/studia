@@ -80,6 +80,7 @@ describe("playground production bundle boundaries", () => {
     // Non-core library stylesheets and colocated overlay/showcase styles must stay out of entry CSS.
     expect(entryCss).not.toContain(".st-mobile-push-drawer");
     expect(entryCss).not.toContain(".st-home-card");
+    expect(entryCss).not.toContain(".st-chat-dock-panel");
     expect(entryCss).not.toContain(".st-attempt-barcode-bar");
     expect(entryCss).not.toContain(".st-annotation-mark");
     expect(entryCss).not.toContain("@keyframes st-ic-");

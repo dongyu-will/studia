@@ -173,6 +173,33 @@ try {
       'import { render } from "@solidjs/web";',
       'import { AvatarPresetPicker, Button } from "studia-ui";',
       'import { MetricCard } from "studia-ui/cards";',
+      "import {",
+      "  ChatAgentPlan,",
+      "  ChatApprovalCard,",
+      "  ChatAssistantMessage,",
+      "  ChatAttachmentList,",
+      "  ChatBranchPicker,",
+      "  ChatComposer,",
+      "  ChatContextMeter,",
+      "  ChatDataTable,",
+      "  ChatElicitationForm,",
+      "  ChatFloatingDock,",
+      "  ChatFollowUpSuggestions,",
+      "  ChatInlinePanel,",
+      "  ChatOptionList,",
+      "  ChatPageLayout,",
+      "  ChatQuotePreview,",
+      "  ChatSessionList,",
+      "  ChatSources,",
+      "  ChatStarterGrid,",
+      "  ChatThread,",
+      "  ChatTokenComposer,",
+      "  ChatToolCall,",
+      "  ChatToolGroup,",
+      "  ChatUserMessage,",
+      "  createChatStickToBottom,",
+      "  isSafeChatHref,",
+      '} from "studia-ui/chat";',
       'import { Dialog } from "studia-ui/dialog";',
       'import { HandwritingDocument } from "studia-ui/handwriting";',
       "import {",
@@ -229,6 +256,31 @@ try {
       "  Toggle,",
       "  Toolbar,",
       "  MetricCard,",
+      "  ChatAgentPlan,",
+      "  ChatApprovalCard,",
+      "  ChatAssistantMessage,",
+      "  ChatAttachmentList,",
+      "  ChatBranchPicker,",
+      "  ChatComposer,",
+      "  ChatContextMeter,",
+      "  ChatDataTable,",
+      "  ChatElicitationForm,",
+      "  ChatFloatingDock,",
+      "  ChatFollowUpSuggestions,",
+      "  ChatInlinePanel,",
+      "  ChatOptionList,",
+      "  ChatPageLayout,",
+      "  ChatQuotePreview,",
+      "  ChatSessionList,",
+      "  ChatSources,",
+      "  ChatStarterGrid,",
+      "  ChatThread,",
+      "  ChatTokenComposer,",
+      "  ChatToolCall,",
+      "  ChatToolGroup,",
+      "  ChatUserMessage,",
+      "  createChatStickToBottom,",
+      "  isSafeChatHref,",
       "  HandwritingDocument,",
       "  chooseDualRecognitionResult,",
       "  extractInkFeatures,",
@@ -304,6 +356,15 @@ try {
   if (!css.includes(".border-st-border-strong") || !css.includes(".bg-st-destructive-bg\\/50")) {
     throw new Error(
       "Bento edit styles are missing from the packed CSS. Map --color-st-border-strong and --color-st-destructive-bg in src/styles/theme.css.",
+    );
+  }
+  if (
+    !css.includes(".st-chat-dock-panel") ||
+    !css.includes(".st-chat-table-wrap") ||
+    !css.includes(".st-chat-inline-panel")
+  ) {
+    throw new Error(
+      "Chat styles are missing from the packed CSS. Check src/styles/chat.css import in src/styles/tailwind.css.",
     );
   }
 

@@ -53,6 +53,8 @@ const MediaViewerExample = lazy(loadExtractedShowcase, { export: "MediaViewerExa
 const MobileSuiteExample = lazy(loadExtractedShowcase, { export: "MobileSuiteExample" });
 const ShellPrimitivesExample = lazy(loadExtractedShowcase, { export: "ShellPrimitivesExample" });
 const VirtualListExample = lazy(loadExtractedShowcase, { export: "VirtualListExample" });
+const loadChatShowcase = () => import("./ChatShowcase");
+const ChatSuiteExample = lazy(loadChatShowcase, { export: "ChatSuiteExample" });
 
 const loadIconsShowcase = () => import("./IconsShowcase");
 const IconsMotionLabExample = lazy(loadIconsShowcase, { export: "IconsMotionLabExample" });
@@ -496,6 +498,10 @@ export function ComponentCatalog(props: {
 
         <Example id="virtual-list">
           <VirtualListExample />
+        </Example>
+
+        <Example id="chat-suite">
+          <ChatSuiteExample />
         </Example>
 
         <Example id="mobile-suite">

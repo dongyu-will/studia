@@ -95,8 +95,8 @@ export function DocsShowcase(props: DocsShowcaseProps) {
     {
       path: "studia-ui/tailwind.css",
       desc: t(
-        "Includes core, mobile, cards, study and icons. Tailwind scans the package automatically.",
-        "自动扫描包内源码，包含 core、mobile、cards、study 和 icons 五层样式。",
+        "Includes core, mobile, cards, chat, study and icons. Tailwind scans the package automatically.",
+        "自动扫描包内源码，包含 core、mobile、cards、chat、study 和 icons 六层样式。",
       ),
     },
     {
@@ -109,6 +109,13 @@ export function DocsShowcase(props: DocsShowcaseProps) {
     {
       path: "studia-ui/cards.css",
       desc: t("Dashboard cards and the Bento grid editor.", "看板数据卡与 Bento 网格编辑器。"),
+    },
+    {
+      path: "studia-ui/chat.css",
+      desc: t(
+        "AI chat workbench, composer attachments, context meter, tool traces, action cards, and responsive data tables.",
+        "AI 对话工作台、附件与上下文指示器、工具调用轨迹、人机协作卡片与响应式数据表样式。",
+      ),
     },
     {
       path: "studia-ui/study.css",
@@ -171,6 +178,15 @@ export function DocsShowcase(props: DocsShowcaseProps) {
       summary: t(
         "8 dashboard cards and a shared editor for BentoGridCanvas and BentoWidgetDock.",
         "8 个首屏数据卡片，以及画布和组件库共用的 Bento 编辑器。",
+      ),
+    },
+    {
+      entry: "studia-ui/chat",
+      categoryId: "chat-suite",
+      exampleId: "chat-suite",
+      summary: t(
+        "Domain-agnostic AI chat workbench, inline card panel, token composer, attachments, context meter, branch picker, tool calls/groups, agent plan, sources, approval card, option list, elicitation form, and sortable data table.",
+        "领域无关的 AI 对话工作台、题卡内嵌追问面板、富输入框、附件、上下文用量指示器、分支切换、工具组、执行计划、安全引用、审批卡、选项列表、信息收集表单与响应式数据表。",
       ),
     },
     {

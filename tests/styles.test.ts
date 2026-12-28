@@ -37,6 +37,8 @@ const RUNTIME_OR_OPTIONAL_ST_VARS = new Set([
   "--st-button-px-xs",
   "--st-button-radius-sm",
   "--st-button-tracking",
+  "--st-chat-dock-bottom",
+  "--st-chat-dock-right",
   "--st-dialog-limit",
   "--st-dialog-top",
   "--st-drawer-progress",
@@ -70,6 +72,7 @@ describe("extracted stylesheet architecture & token integrity", () => {
       '@import "./core.css";',
       '@import "./mobile.css";',
       '@import "./cards.css";',
+      '@import "./chat.css";',
       '@import "./study.css";',
       '@import "./icons.css";',
     ]);
