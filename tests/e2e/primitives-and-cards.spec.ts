@@ -91,8 +91,20 @@ test.describe("extracted primitives and dashboard card customizer", () => {
   }) => {
     const tracker = trackPageErrors(page);
     await page.goto("/#/components/bento-grid-editor");
-    await page.getByRole("button", { name: "Customize Grid" }).click();
     const card = page.locator(".st-bento-cell").filter({ hasText: "Countdown" });
+    const body = card.locator("[data-widget-body]");
+    const contentSize = () =>
+      body.evaluate((el) => {
+        const style = getComputedStyle(el);
+        return [
+          el.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight),
+          el.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom),
+        ];
+      });
+    const initialSize = await contentSize();
+    await page.getByRole("button", { name: "Customize Grid" }).click();
+    await expect(card.locator("[data-edit-size]")).toBeVisible();
+    expect(await contentSize()).toEqual(initialSize);
     await expect(card).toHaveCSS("grid-column-start", "3");
     await card.locator('[data-edit-size] button[data-size-option="wide"]').click();
     await expect(card).toHaveCSS("grid-column-end", "span 2");
@@ -271,6 +283,16 @@ test.describe("extracted primitives and dashboard card customizer", () => {
     await expect(actionCard).toHaveAttribute("data-size", "tall");
     const firstActionRow = actionCard.locator(".st-home-row").first();
     await expect(firstActionRow).toBeVisible();
+    const listSpace = await firstActionRow.evaluate((row) => {
+      const list = row.parentElement!;
+      const last = list.lastElementChild!;
+      return {
+        remaining: list.getBoundingClientRect().bottom - last.getBoundingClientRect().bottom,
+        height: last.getBoundingClientRect().height,
+        cap: 4.75 * parseFloat(getComputedStyle(document.documentElement).fontSize),
+      };
+    });
+    expect(Math.min(listSpace.remaining, listSpace.cap - listSpace.height)).toBeLessThanOrEqual(1);
     await firstActionRow.evaluate((el) => {
       (el as HTMLElement & { __stRowTag?: string }).__stRowTag = "kept";
     });

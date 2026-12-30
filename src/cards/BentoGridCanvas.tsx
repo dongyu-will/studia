@@ -376,11 +376,7 @@ export function BentoPlacedCard<TWidgetId extends string = string>(
           onPointerDown={(e: PointerEvent) => props.editor.startCardMove(e, props.item)}
           class={[
             "flex min-h-0 flex-1 flex-col",
-            props.editor.editMode() && !isCompactEdit()
-              ? "px-4 pt-8 pb-7"
-              : itemSpan().colSpan >= 2
-                ? "p-4"
-                : "p-3.5 @max-[238px]/widget:p-3",
+            itemSpan().colSpan >= 2 ? "p-4" : "p-3.5 @max-[238px]/widget:p-3",
             props.editor.editMode()
               ? [
                   "cursor-grab select-none active:cursor-grabbing [&>*]:pointer-events-none",
@@ -480,7 +476,7 @@ export function BentoPlacedCard<TWidgetId extends string = string>(
               "absolute inline-flex items-center gap-0.5 rounded-full border border-st-border-strong bg-st-surface-elevated p-0.5 shadow-sm transition-opacity duration-150 ease-out",
               isCompactEdit()
                 ? ["top-full z-40 mt-1.5", compactPillAlignClass()]
-                : "-right-1.5 -bottom-1.5 z-30",
+                : "top-full -right-1.5 z-30 -translate-y-3.5",
               isInteracting()
                 ? "pointer-events-none opacity-0"
                 : "opacity-95 group-hover/card:opacity-100",

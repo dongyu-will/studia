@@ -258,11 +258,8 @@ export function ActionListCard(props: ActionListCardProps) {
     if (cols === 2) {
       return "grid content-start auto-rows-max grid-cols-2 gap-1.5";
     }
-    if (cols === 1) {
-      return "flex flex-col gap-1.5";
-    }
-    if (size() === "tall") {
-      return "flex flex-col gap-1.5";
+    if (cols === 1 || size() === "tall") {
+      return "grid grid-cols-1 content-start auto-rows-[minmax(max-content,4.75rem)] gap-1.5";
     }
     return "grid content-start auto-rows-max grid-cols-1 gap-1.5 @[440px]/st-card:grid-cols-2 @[720px]/st-card:grid-cols-3";
   };

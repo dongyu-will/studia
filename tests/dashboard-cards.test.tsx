@@ -614,7 +614,7 @@ describe("first-screen data card SSR across desktop & mobile", () => {
         ]}
       />
     ));
-    expect(html).toContain("flex flex-col gap-1.5");
+    expect(html).toContain("grid-cols-1 content-start auto-rows-[minmax(max-content,4.75rem)]");
     expect(html).not.toContain("grid-cols-2");
 
     const defaultAutoHtml = renderInProvider("desktop", () => (
@@ -639,7 +639,7 @@ describe("first-screen data card SSR across desktop & mobile", () => {
       />
     ));
     expect(tallHtml).toContain('data-size="tall"');
-    expect(tallHtml).toContain("flex flex-col gap-1.5");
+    expect(tallHtml).toContain("grid-cols-1 content-start auto-rows-[minmax(max-content,4.75rem)]");
     expect(tallHtml).not.toContain("grid-cols-2");
 
     const largeHtml = renderInProvider("desktop", () => (
