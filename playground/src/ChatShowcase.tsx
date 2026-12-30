@@ -1,5 +1,6 @@
 import { createMemo, createSignal, For, onCleanup, Show } from "solid-js";
 import { Button } from "studia-ui";
+import { AiSettingsSection, createAiServiceStore } from "studia-ui/ai";
 import "studia-ui/chat.css";
 import {
   ChatAssistantMessage,
@@ -8,6 +9,7 @@ import {
   ChatFloatingDock,
   ChatFollowUpSuggestions,
   ChatInlinePanel,
+  ChatInlinePromptsDialog,
   ChatPageLayout,
   ChatQuotePreview,
   ChatSessionList,
@@ -16,6 +18,7 @@ import {
   ChatTokenComposer,
   ChatUserMessage,
   createChatStickToBottom,
+  createInlinePromptsStore,
   type ChatInlinePresetItem,
   type ChatSessionListItem,
   type TriggerDefinition,
@@ -159,8 +162,25 @@ export function ChatSuiteExample() {
   const [inlineDraft, setInlineDraft] = createSignal("");
   const [inlineQuote, setInlineQuote] = createSignal<string | null>(null);
   const [inlineStreamingId, setInlineStreamingId] = createSignal<string | null>(null);
-  const [inlineCustomPreset, setInlineCustomPreset] = createSignal(false);
+  const [inlinePromptsOpen, setInlinePromptsOpen] = createSignal(false);
   const [inlineCopiedId, setInlineCopiedId] = createSignal<string | null>(null);
+  const promptMemory = new Map<string, string>();
+  const inlinePromptStore = createInlinePromptsStore({
+    storage: {
+      get: () => promptMemory.get("demo") ?? null,
+      set: (value) => promptMemory.set("demo", value),
+      remove: () => promptMemory.delete("demo"),
+    },
+    defaults: [
+      { id: "hint", label: "思路提示", prompt: "给我一个不剧透的切入提示" },
+      { id: "pitfall", label: "易错排查", prompt: "排查常见易错点" },
+      { id: "variant", label: "同类变式", prompt: "给一道同类变式题" },
+    ],
+  });
+  const demoAiStore = createAiServiceStore({
+    byokStorageKey: "studia-playground:ai-byok:v1",
+    serviceModeStorageKey: "studia-playground:ai-mode:v1",
+  });
   const scroll = createChatStickToBottom();
   const inlineScroll = createChatStickToBottom();
 
@@ -258,33 +278,13 @@ export function ChatSuiteExample() {
     scroll.scrollToBottom("smooth");
   }
 
-  const inlinePresets = createMemo<ChatInlinePresetItem[]>(() => {
-    const base: ChatInlinePresetItem[] = [
-      {
-        id: "hint",
-        label: t("Step hint", "思路提示"),
-        onSelect: () => appendInlineMessage(t("Give me a starting hint", "给我一个切入提示")),
-      },
-      {
-        id: "pitfall",
-        label: t("Edge cases", "易错排查"),
-        onSelect: () => appendInlineMessage(t("What are the common pitfalls?", "排查常见易错点")),
-      },
-      {
-        id: "variant",
-        label: t("Similar variant", "同类变式"),
-        onSelect: () => appendInlineMessage(t("Show a similar practice item", "给一道同类变式题")),
-      },
-    ];
-    if (inlineCustomPreset()) {
-      base.push({
-        id: "custom",
-        label: t("3-line summary", "三行速记"),
-        onSelect: () => appendInlineMessage(t("Summarize in 3 short lines", "用三句话总结要点")),
-      });
-    }
-    return base;
-  });
+  const inlinePresets = createMemo<ChatInlinePresetItem[]>(() =>
+    inlinePromptStore.prompts.map((item) => ({
+      id: item.id,
+      label: item.label,
+      onSelect: () => appendInlineMessage(item.prompt),
+    })),
+  );
 
   function stopStreaming() {
     if (streamTimer !== undefined) {
@@ -808,12 +808,8 @@ export function ChatSuiteExample() {
                 variant="ghost"
                 size="xs"
                 iconOnly
-                aria-label={
-                  inlineCustomPreset()
-                    ? t("Remove custom preset", "移除自定义提示词")
-                    : t("Add custom preset", "添加自定义提示词")
-                }
-                onClick={() => setInlineCustomPreset((v) => !v)}
+                aria-label={t("Manage custom presets", "自定义快捷提示词")}
+                onClick={() => setInlinePromptsOpen(true)}
                 class="size-7 shrink-0 rounded-full text-st-subtle-foreground"
               >
                 <PlusIcon class="size-3.5 shrink-0" />
@@ -986,6 +982,34 @@ export function ChatSuiteExample() {
         </div>
         <ChatGenerativeUiExample />
       </section>
+
+      <section class="flex flex-col gap-3 border-t border-st-separator pt-6">
+        <div>
+          <h2 class="text-base font-semibold tracking-[-0.015em] text-st-foreground">
+            {t("AI service & BYOK settings", "统一 AI 服务与 BYOK 配置")}
+          </h2>
+          <p class="mt-0.5 text-xs leading-relaxed text-st-subtle-foreground">
+            {t(
+              "Shared AiSettingsSection backed by createAiServiceStore with origin-bound credentials and official/BYOK mode switching.",
+              "由 createAiServiceStore 驱动的通用 AiSettingsSection，支持官方服务/自带 API Key 切换、来源绑定与连接测试。",
+            )}
+          </p>
+        </div>
+        <AiSettingsSection store={demoAiStore} />
+      </section>
+
+      <ChatInlinePromptsDialog
+        open={inlinePromptsOpen()}
+        onOpenChange={setInlinePromptsOpen}
+        items={inlinePromptStore.prompts}
+        isDefault={inlinePromptStore.isDefault()}
+        onAdd={inlinePromptStore.add}
+        onUpdate={inlinePromptStore.update}
+        onRemove={(id) => {
+          inlinePromptStore.remove(id);
+        }}
+        onReset={inlinePromptStore.reset}
+      />
     </div>
   );
 }

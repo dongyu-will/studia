@@ -188,6 +188,34 @@
       "types": "./src/cards/index.ts",
       "default": "./src/cards/index.ts"
     },
+    "./ai/core": {
+      "types": "./src/ai/core.ts",
+      "default": "./src/ai/core.ts"
+    },
+    "./ai": {
+      "types": "./src/ai/index.ts",
+      "default": "./src/ai/index.ts"
+    },
+    "./auth/core": {
+      "types": "./src/auth/core.ts",
+      "default": "./src/auth/core.ts"
+    },
+    "./auth": {
+      "types": "./src/auth/index.ts",
+      "default": "./src/auth/index.ts"
+    },
+    "./billing/core": {
+      "types": "./src/billing/core.ts",
+      "default": "./src/billing/core.ts"
+    },
+    "./billing": {
+      "types": "./src/billing/index.ts",
+      "default": "./src/billing/index.ts"
+    },
+    "./chat/prompts": {
+      "types": "./src/chat/createInlinePromptsStore.ts",
+      "default": "./src/chat/createInlinePromptsStore.ts"
+    },
     "./chat": {
       "types": "./src/chat/index.ts",
       "default": "./src/chat/index.ts"
@@ -287,6 +315,7 @@
     "./base.css": "./src/styles/base.css",
     "./study.css": "./src/styles/study.css",
     "./cards.css": "./src/styles/cards.css",
+    "./auth.css": "./src/styles/auth.css",
     "./chat.css": "./src/styles/chat.css",
     "./tokens.css": "./src/styles/tokens.css",
     "./theme.css": "./src/styles/theme.css"

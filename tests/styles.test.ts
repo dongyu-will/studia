@@ -72,6 +72,7 @@ describe("extracted stylesheet architecture & token integrity", () => {
       '@import "./core.css";',
       '@import "./mobile.css";',
       '@import "./cards.css";',
+      '@import "./auth.css";',
       '@import "./chat.css";',
       '@import "./study.css";',
       '@import "./icons.css";',

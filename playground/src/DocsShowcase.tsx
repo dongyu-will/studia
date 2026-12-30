@@ -1,5 +1,6 @@
 import { createSignal, For } from "solid-js";
 import { Button, CopyButton, SegmentedOptions } from "studia-ui";
+import { STUDIA_ICON_COUNT } from "studia-ui/icons";
 import { githubInstall, localInstall, tailwindInstall } from "./quickstart/install";
 import viteConfig from "./quickstart/vite.config.ts?raw";
 import appCss from "./quickstart/app.css?raw";
@@ -128,7 +129,7 @@ export function DocsShowcase(props: DocsShowcaseProps) {
       path: "studia-ui/icons.css",
       desc: t(
         "Luminous gradients and pure-CSS semantic micro-motion keyframes for feature icons.",
-        "120 个图标的炫彩渐变与纯 CSS 微动效关键帧。",
+        `${STUDIA_ICON_COUNT} 个图标的炫彩渐变与纯 CSS 微动效关键帧。`,
       ),
     },
     {
@@ -272,8 +273,8 @@ export function DocsShowcase(props: DocsShowcaseProps) {
       entry: "studia-ui/icons",
       categoryId: "icons",
       summary: t(
-        "120 zero-dependency 24×24 SVG icons with duotone, luminous, and CSS micro-motion modes.",
-        "120 枚零依赖 24×24 功能图标，支持双态实色、炫彩线性渐变与微动效。",
+        `${STUDIA_ICON_COUNT} zero-dependency 24×24 SVG icons with duotone, luminous, and CSS micro-motion modes.`,
+        `${STUDIA_ICON_COUNT} 枚零依赖 24×24 功能图标，支持双态实色、炫彩线性渐变与微动效。`,
       ),
     },
     {

@@ -1,8 +1,11 @@
 export { IconBase, type IconBaseProps } from "./IconBase";
 export {
+  CompressIcon,
   EditIcon,
+  MergeIcon,
   ParagraphFormatIcon,
   RefreshIcon,
+  SendIcon,
   ShareIcon,
   SidebarIcon,
   TrashIcon,
@@ -40,6 +43,7 @@ export {
   TranslateIcon,
   VocabIcon,
 } from "./study";
+export { STUDIA_ICON_COUNT, STUDIA_ICON_NAMES } from "./types";
 export type {
   StudiaIconCategory,
   StudiaIconMeta,
@@ -97,7 +101,15 @@ export {
   WarningCircleIcon,
   WarningIcon,
 } from "./status";
-export { CropIcon, EraserIcon, HandIcon, LassoIcon, PenIcon } from "./canvas";
+export {
+  CropIcon,
+  EraserIcon,
+  HandIcon,
+  LassoIcon,
+  PenIcon,
+  ScissorsIcon,
+  StampIcon,
+} from "./canvas";
 export {
   BrainIcon,
   ChatIcon,
@@ -105,6 +117,7 @@ export {
   CrownIcon,
   CubeIcon,
   DiamondIcon,
+  FileImageIcon,
   FileTextIcon,
   FlagIcon,
   FolderIcon,

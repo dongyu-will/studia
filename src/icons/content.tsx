@@ -6,6 +6,7 @@ import {
   CrownLuminous,
   CubeLuminous,
   DiamondLuminous,
+  FileImageLuminous,
   FileTextLuminous,
   FlagLuminous,
   FolderLuminous,
@@ -112,6 +113,27 @@ export function FileTextIcon(props: StudiaIconProps) {
       />
       <path class="st-ic-detail" d="M14 3V8H19" stroke-linejoin="round" />
       <path class="st-ic-cut-stroke" d="M9 12H15M9 16H13" stroke-linecap="round" />
+    </IconBase>
+  );
+}
+
+/** Folded-corner document sheet containing a picture frame for image-to-PDF conversion. */
+export function FileImageIcon(props: StudiaIconProps) {
+  return (
+    <IconBase name="file-image" durationMs={400} luminous={FileImageLuminous} {...props}>
+      <path
+        class="st-ic-body"
+        d="M7 3H14L19 8V19C19 20.1 18.1 21 17 21H7C5.9 21 5 20.1 5 19V5C5 3.9 5.9 3 7 3Z"
+        stroke-linejoin="round"
+      />
+      <path class="st-ic-detail" d="M14 3V8H19" stroke-linejoin="round" />
+      <circle class="st-ic-cut" cx="9.5" cy="11" r="1.3" />
+      <path
+        class="st-ic-cut-stroke st-ic-file-img-hills"
+        d="M6.5 19L13 13L18.5 18.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
     </IconBase>
   );
 }

@@ -11,7 +11,13 @@ import {
 import { PgBadge, PgStatusDot } from "./PlaygroundPrimitives";
 import { MetricCard, ProgressBreakdownCard } from "studia-ui/cards";
 import "studia-ui/cards.css";
-import { AiIcon, CalendarIcon, StudyHistoryIcon, TargetIcon } from "studia-ui/icons";
+import {
+  AiIcon,
+  CalendarIcon,
+  STUDIA_ICON_COUNT,
+  StudyHistoryIcon,
+  TargetIcon,
+} from "studia-ui/icons";
 import "studia-ui/icons-motion.css";
 import {
   CATALOG_CATEGORIES,
@@ -265,8 +271,8 @@ export function OverviewShowcase(props: OverviewShowcaseProps) {
 
         <p class="max-w-2xl text-sm leading-relaxed text-st-muted sm:text-[15px]">
           {t(
-            "33 adaptive primitives, dashboard cards, study tools, 120 feature icons and progressive SVG glass for SolidJS 2 and Tailwind CSS 4.",
-            "提供 33 个双端交互原语，以及可按需引入的看板数据卡、学习工具、120 枚零依赖功能图标与渐进式 SVG 液态玻璃。",
+            `33 adaptive primitives, dashboard cards, study tools, ${STUDIA_ICON_COUNT} feature icons and progressive SVG glass for SolidJS 2 and Tailwind CSS 4.`,
+            `提供 33 个双端交互原语，以及可按需引入的看板数据卡、学习工具、${STUDIA_ICON_COUNT} 枚零依赖功能图标与渐进式 SVG 液态玻璃。`,
           )}
         </p>
 

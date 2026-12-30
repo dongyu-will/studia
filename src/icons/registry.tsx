@@ -1,9 +1,12 @@
 import { Dynamic } from "@solidjs/web";
 import { omit } from "solid-js";
 import {
+  CompressIcon,
   EditIcon,
+  MergeIcon,
   ParagraphFormatIcon,
   RefreshIcon,
+  SendIcon,
   ShareIcon,
   SidebarIcon,
   TrashIcon,
@@ -88,7 +91,15 @@ import {
   WarningCircleIcon,
   WarningIcon,
 } from "./status";
-import { CropIcon, EraserIcon, HandIcon, LassoIcon, PenIcon } from "./canvas";
+import {
+  CropIcon,
+  EraserIcon,
+  HandIcon,
+  LassoIcon,
+  PenIcon,
+  ScissorsIcon,
+  StampIcon,
+} from "./canvas";
 import {
   BrainIcon,
   ChatIcon,
@@ -96,6 +107,7 @@ import {
   CrownIcon,
   CubeIcon,
   DiamondIcon,
+  FileImageIcon,
   FileTextIcon,
   FlagIcon,
   FolderIcon,
@@ -236,6 +248,9 @@ export const STUDIA_ICONS: readonly StudiaIconMeta[] = [
     tone: "accent",
     component: ParagraphFormatIcon,
   },
+  { name: "send", category: "actions", tone: "accent", component: SendIcon },
+  { name: "merge", category: "actions", tone: "teal", component: MergeIcon },
+  { name: "compress", category: "actions", tone: "indigo", component: CompressIcon },
 
   // Utility & Material Controls
   { name: "download", category: "utility", tone: "accent", component: DownloadIcon },
@@ -271,6 +286,8 @@ export const STUDIA_ICONS: readonly StudiaIconMeta[] = [
   { name: "eraser", category: "canvas", tone: "orange", component: EraserIcon },
   { name: "lasso", category: "canvas", tone: "indigo", component: LassoIcon },
   { name: "crop", category: "canvas", tone: "accent", component: CropIcon },
+  { name: "scissors", category: "canvas", tone: "accent", component: ScissorsIcon },
+  { name: "stamp", category: "canvas", tone: "orange", component: StampIcon },
 
   // Account, Content & List Badges
   { name: "user", category: "content", tone: "accent", component: UserIcon },
@@ -278,6 +295,7 @@ export const STUDIA_ICONS: readonly StudiaIconMeta[] = [
   { name: "sign-out", category: "content", tone: "red", component: SignOutIcon },
   { name: "chat", category: "content", tone: "accent", component: ChatIcon },
   { name: "image", category: "content", tone: "teal", component: ImageIcon },
+  { name: "file-image", category: "content", tone: "teal", component: FileImageIcon },
   { name: "file-text", category: "content", tone: "indigo", component: FileTextIcon },
   { name: "folder", category: "content", tone: "orange", component: FolderIcon },
   { name: "toc", category: "content", tone: "indigo", component: TocIcon },

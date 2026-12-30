@@ -2,20 +2,31 @@ import { renderToString } from "@solidjs/web";
 import { describe, expect, it } from "vitest";
 import * as StudiaIcons from "../src/icons/index";
 
-const { AiIcon, CopyIcon, RefreshIcon, STUDIA_ICONS, StudiaIcon, StudyHistoryIcon, TimerIcon } =
-  StudiaIcons;
+const {
+  AiIcon,
+  CopyIcon,
+  RefreshIcon,
+  STUDIA_ICON_COUNT,
+  STUDIA_ICON_NAMES,
+  STUDIA_ICONS,
+  StudiaIcon,
+  StudyHistoryIcon,
+  TimerIcon,
+} = StudiaIcons;
 
 describe("studia-ui/icons", () => {
-  it("exports all 121 unique feature-driven icons in canonical order", () => {
-    expect(STUDIA_ICONS).toHaveLength(121);
+  it("exports all 127 unique feature-driven icons in canonical order", () => {
+    expect(STUDIA_ICONS).toHaveLength(127);
+    expect(STUDIA_ICON_COUNT).toBe(STUDIA_ICONS.length);
     const names = STUDIA_ICONS.map((entry) => entry.name);
-    expect(new Set(names).size).toBe(121);
+    expect(STUDIA_ICON_NAMES).toEqual(names);
+    expect(new Set(names).size).toBe(127);
     for (const entry of STUDIA_ICONS) {
       expect(typeof entry.component).toBe("function");
     }
   });
 
-  it("renders all 121 icons in hybrid, duotone, and luminous modes with clean SVG semantics", () => {
+  it("renders all 127 icons in hybrid, duotone, and luminous modes with clean SVG semantics", () => {
     for (const entry of STUDIA_ICONS) {
       const Icon = entry.component;
       const htmlDefault = renderToString(() => <Icon />);
@@ -111,6 +122,12 @@ describe("studia-ui/icons", () => {
         <StudiaIcon name="wings-shield" size={20} active />
         <StudiaIcon name="redo" size={20} />
         <StudiaIcon name="paragraph-format" size={20} />
+        <StudiaIcon name="send" size={20} />
+        <StudiaIcon name="merge" size={20} />
+        <StudiaIcon name="compress" size={20} />
+        <StudiaIcon name="scissors" size={20} />
+        <StudiaIcon name="stamp" size={20} />
+        <StudiaIcon name="file-image" size={20} />
         <StudiaIcon name="check-circle" size={20} active />
         <StudiaIcon name="vocab" size={20} active />
         <StudiaIcon name="translate" size={20} active />
@@ -154,6 +171,12 @@ describe("studia-ui/icons", () => {
       "volume-off",
       "redo",
       "paragraph-format",
+      "send",
+      "merge",
+      "compress",
+      "scissors",
+      "stamp",
+      "file-image",
       "ai",
       "review",
       "study-history",
@@ -175,6 +198,8 @@ describe("studia-ui/icons", () => {
       StudiaIcons.BankIcon,
       StudiaIcons.EditIcon,
       StudiaIcons.ParagraphFormatIcon,
+      StudiaIcons.SendIcon,
+      StudiaIcons.ScissorsIcon,
       StudiaIcons.ExamPaperIcon,
       StudiaIcons.VolumeIcon,
     ];

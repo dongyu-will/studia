@@ -1,0 +1,133 @@
+@layer components {
+  [data-slot="dialog-content"].st-auth-dialog {
+    width: min(756px, calc(100vw - 32px));
+    max-width: none;
+    overflow: auto;
+    padding: 0;
+    gap: 0;
+  }
+
+  @media (min-width: 768px) {
+    [data-slot="dialog-content"].st-auth-dialog {
+      height: min(468px, 86dvh);
+    }
+
+    .st-auth-layout {
+      min-height: 100%;
+    }
+  }
+
+  .st-auth-layout {
+    display: grid;
+    grid-template-columns: 49% 1fr;
+  }
+
+  .st-auth-illustration {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 32px;
+    background-color: color-mix(in oklab, var(--st-accent) 7%, var(--st-surface));
+    background-image: radial-gradient(
+      circle,
+      color-mix(in oklab, var(--st-accent) 17%, transparent) 0.8px,
+      transparent 1px
+    );
+    background-size: 18px 18px;
+  }
+
+  .st-auth-artwork {
+    width: calc(100% + 40px);
+    margin-inline: -20px;
+    color: var(--st-accent-text);
+  }
+
+  .st-auth-face {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 54px 38px 36px;
+  }
+
+  .st-auth-title {
+    font-size: 24px;
+    line-height: 1.28;
+    letter-spacing: -0.025em;
+  }
+
+  .st-auth-body {
+    width: 100%;
+    margin-top: 26px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    /* Reserve the taller login mode while allowing larger text to wrap. */
+    min-height: 16.75rem;
+  }
+
+  .st-auth-qr {
+    width: 184px;
+    aspect-ratio: 1;
+    padding: 10px;
+    background: var(--st-on-accent);
+    color: var(--st-foreground);
+    border-radius: 12px;
+  }
+
+  :where(:root[data-theme="dark"], [data-studia-root][data-theme="dark"]) .st-auth-qr {
+    color: var(--st-background);
+  }
+
+  .st-auth-qr > svg {
+    width: 100%;
+  }
+
+  .st-auth-link {
+    min-height: 36px;
+  }
+
+  @media (max-width: 767px) {
+    .st-auth-layout {
+      grid-template-columns: 1fr;
+    }
+
+    .st-auth-face {
+      padding-top: 20px;
+    }
+
+    .st-auth-body {
+      margin-top: 18px;
+      min-height: 15.5rem;
+    }
+
+    .st-auth-link {
+      min-height: 44px;
+    }
+
+    .st-auth-illustration {
+      width: 100%;
+      position: relative;
+      height: 112px;
+      border-radius: 12px;
+      padding: 24px 16px;
+      overflow: hidden;
+    }
+
+    .st-auth-illustration p {
+      font-size: var(--text-xs);
+    }
+
+    .st-auth-artwork {
+      position: absolute;
+      width: min(38%, 120px);
+      right: 16px;
+      top: 50%;
+      margin: 0;
+      transform: translateY(-50%);
+    }
+
+    .st-auth-qr {
+      width: 158px;
+    }
+  }
+}

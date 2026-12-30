@@ -11,14 +11,14 @@ const ASSETS_DIR = resolve(ROOT, "dist-playground/assets");
 // Baseline before splitting: ~376 KB JS raw (~132 KB gzip), ~290 KB CSS raw (~43 KB gzip).
 const MAX_ENTRY_JS_RAW_BYTES = 260 * 1024;
 const MAX_ENTRY_JS_GZIP_BYTES = 95 * 1024;
-const MAX_ENTRY_CSS_RAW_BYTES = 220 * 1024;
+const MAX_ENTRY_CSS_RAW_BYTES = 240 * 1024;
 const MAX_ENTRY_CSS_GZIP_BYTES = 36 * 1024;
 
 describe("playground production bundle boundaries", () => {
   let assetFiles: string[] = [];
 
   beforeAll(() => {
-    execFileSync("pnpm", ["exec", "vite", "build"], {
+    execFileSync(process.execPath, [resolve(ROOT, "node_modules/vite/bin/vite.js"), "build"], {
       cwd: ROOT,
       env: { ...process.env, NODE_ENV: "production" },
       stdio: "pipe",

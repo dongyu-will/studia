@@ -1,6 +1,6 @@
 import { render } from "@solidjs/web";
 import { flush } from "solid-js";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import { CommandDialog, CommandItem, CommandList } from "../src/components/Command/Command";
 import {
   Dialog,
@@ -34,6 +34,20 @@ const SCOPE_ATTRS = [
 
 describe("portaled overlay scope propagation", () => {
   const cleanups: Array<() => void> = [];
+  const origAnimate = Element.prototype.animate;
+
+  beforeAll(() => {
+    if (typeof origAnimate !== "function") return;
+    Element.prototype.animate = function (...args) {
+      const anim = origAnimate.apply(this, args);
+      anim?.finished?.catch(() => {});
+      return anim;
+    };
+  });
+
+  afterAll(() => {
+    Element.prototype.animate = origAnimate;
+  });
 
   afterEach(() => {
     while (cleanups.length > 0) {

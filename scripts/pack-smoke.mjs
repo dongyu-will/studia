@@ -15,12 +15,13 @@ import { join, resolve } from "node:path";
 const ROOT = process.cwd();
 const tmpRoot = mkdtempSync(join(tmpdir(), "studia-pack-smoke-"));
 
-function run(cmd, args, cwd) {
+function run(cmd, args, cwd, options = {}) {
   try {
     return execFileSync(cmd, args, {
       cwd,
       encoding: "utf8",
       stdio: ["ignore", "pipe", "pipe"],
+      ...options,
     });
   } catch (err) {
     const details = [err.stdout, err.stderr].filter(Boolean).join("\n");
@@ -36,7 +37,19 @@ function readInstalledVersion(pkgName) {
 
 try {
   // 1. Pack the publishable tarball into the temporary directory.
-  run("pnpm", ["pack", "--pack-destination", tmpRoot], ROOT);
+  const npmExec = process.env.npm_execpath;
+  if (npmExec && /\.(?:m?js|cjs)$/i.test(npmExec)) {
+    run(process.execPath, [npmExec, "pack", "--pack-destination", tmpRoot], ROOT);
+  } else if (npmExec) {
+    run(npmExec, ["pack", "--pack-destination", tmpRoot], ROOT);
+  } else {
+    run(
+      process.platform === "win32" ? "pnpm.cmd" : "pnpm",
+      ["pack", "--pack-destination", tmpRoot],
+      ROOT,
+      { shell: process.platform === "win32" },
+    );
+  }
   const tarballName = readdirSync(tmpRoot).find((file) => file.endsWith(".tgz"));
   if (!tarballName) {
     throw new Error("pnpm pack did not produce a .tgz archive");
@@ -172,6 +185,12 @@ try {
     [
       'import { render } from "@solidjs/web";',
       'import { AvatarPresetPicker, Button } from "studia-ui";',
+      'import { AiSettingsSection, createAiServiceStore } from "studia-ui/ai";',
+      'import { normalizeByokEndpointBinding, requestOpenAiCompletionStream } from "studia-ui/ai/core";',
+      'import { AuthSampleQr, WeChatAuthDialog } from "studia-ui/auth";',
+      'import { createWeChatAuthHttpAdapter, validateWeChatLoginCode } from "studia-ui/auth/core";',
+      'import { BillingCenterDialog } from "studia-ui/billing";',
+      'import { computeBillingDebtShortfall, isBeijingOffPeakAt } from "studia-ui/billing/core";',
       'import { MetricCard } from "studia-ui/cards";',
       "import {",
       "  ChatAgentPlan,",
@@ -186,6 +205,7 @@ try {
       "  ChatFloatingDock,",
       "  ChatFollowUpSuggestions,",
       "  ChatInlinePanel,",
+      "  ChatInlinePromptsDialog,",
       "  ChatOptionList,",
       "  ChatPageLayout,",
       "  ChatQuotePreview,",
@@ -198,6 +218,7 @@ try {
       "  ChatToolGroup,",
       "  ChatUserMessage,",
       "  createChatStickToBottom,",
+      "  createInlinePromptsStore,",
       "  isSafeChatHref,",
       '} from "studia-ui/chat";',
       'import { Dialog } from "studia-ui/dialog";',
@@ -226,7 +247,7 @@ try {
       'import { StudiaProvider, useStudia } from "studia-ui/provider";',
       'import { Slider } from "studia-ui/slider";',
       'import { AttemptBarcode, InlineTimerControl } from "studia-ui/study";',
-      'import { AppBootScreen, initAutoHideScrollbars, OverlayBoundary, SidebarNavAction, SidebarNavItem } from "studia-ui/shell";',
+      'import { AppBootScreen, formatNotificationBadge, initAutoHideScrollbars, NotificationInboxPopover, OverlayBoundary, SidebarAccountControl, SidebarNavAction, SidebarNavItem } from "studia-ui/shell";',
       'import { ImageUploadPickerButton, ImageUploadTrigger } from "studia-ui/media";',
       'import { Switch } from "studia-ui/switch";',
       'import { TabBar } from "studia-ui/tab-bar";',
@@ -268,6 +289,7 @@ try {
       "  ChatFloatingDock,",
       "  ChatFollowUpSuggestions,",
       "  ChatInlinePanel,",
+      "  ChatInlinePromptsDialog,",
       "  ChatOptionList,",
       "  ChatPageLayout,",
       "  ChatQuotePreview,",
@@ -280,7 +302,19 @@ try {
       "  ChatToolGroup,",
       "  ChatUserMessage,",
       "  createChatStickToBottom,",
+      "  createInlinePromptsStore,",
       "  isSafeChatHref,",
+      "  AiSettingsSection,",
+      "  createAiServiceStore,",
+      "  normalizeByokEndpointBinding,",
+      "  requestOpenAiCompletionStream,",
+      "  AuthSampleQr,",
+      "  WeChatAuthDialog,",
+      "  createWeChatAuthHttpAdapter,",
+      "  validateWeChatLoginCode,",
+      "  BillingCenterDialog,",
+      "  computeBillingDebtShortfall,",
+      "  isBeijingOffPeakAt,",
       "  HandwritingDocument,",
       "  chooseDualRecognitionResult,",
       "  extractInkFeatures,",
@@ -293,6 +327,9 @@ try {
       '  lineStill(line("smoke", { w: { "2": { o: [{ key: "line", k: "line", d: "M4 12H20" }], f: [{ key: "line", k: "line", d: "M4 12H20" }] } } }).line!, { size: 24 }),',
       "  AppBootScreen,",
       "  OverlayBoundary,",
+      "  formatNotificationBadge,",
+      "  NotificationInboxPopover,",
+      "  SidebarAccountControl,",
       "  SidebarNavItem,",
       "  SidebarNavAction,",
       "  initAutoHideScrollbars,",
@@ -334,11 +371,11 @@ try {
   );
 
   // 5. Typecheck and build the isolated consumer app.
-  const tscBin = resolve(consumerNodeModules, ".bin", "tsc");
-  const viteBin = resolve(consumerNodeModules, ".bin", "vite");
+  const tscBin = resolve(consumerNodeModules, "typescript/bin/tsc");
+  const viteBin = resolve(consumerNodeModules, "vite/bin/vite.js");
 
-  run(tscBin, ["--noEmit"], consumerDir);
-  run(viteBin, ["build"], consumerDir);
+  run(process.execPath, [tscBin, "--noEmit"], consumerDir);
+  run(process.execPath, [viteBin, "build"], consumerDir);
 
   const assetsDir = join(consumerDir, "dist", "assets");
   const assets = existsSync(assetsDir) ? readdirSync(assetsDir) : [];
@@ -356,6 +393,11 @@ try {
   if (!css.includes(".border-st-border-strong") || !css.includes(".bg-st-destructive-bg\\/50")) {
     throw new Error(
       "Bento edit styles are missing from the packed CSS. Map --color-st-border-strong and --color-st-destructive-bg in src/styles/theme.css.",
+    );
+  }
+  if (!css.includes(".st-auth-dialog") || !css.includes(".st-auth-qr")) {
+    throw new Error(
+      "Auth styles are missing from the packed CSS. Check src/styles/auth.css import in src/styles/tailwind.css.",
     );
   }
   if (

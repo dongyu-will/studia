@@ -413,3 +413,161 @@ export function ParagraphFormatLuminous() {
     </>
   );
 }
+
+/** Azure-to-indigo paper plane with crisp shaded lower wing and white center fold. */
+export function SendLuminous() {
+  const uid = nextIconUid();
+  const gradMain = `${uid}-send-main`;
+  const gradWing = `${uid}-send-wing`;
+
+  return (
+    <>
+      <defs>
+        <linearGradient id={gradMain} x1="3" y1="3" x2="21" y2="21" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="var(--st-icon-accent-start, #38BDF8)" />
+          <stop offset="100%" stop-color="var(--st-icon-accent-end, #2563EB)" />
+        </linearGradient>
+        <linearGradient id={gradWing} x1="10" y1="3" x2="21" y2="21" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="var(--st-icon-accent-alt-start, #6366F1)" />
+          <stop offset="100%" stop-color="var(--st-icon-accent-end, #1D4ED8)" />
+        </linearGradient>
+      </defs>
+
+      <g class="st-ic-send-plane">
+        <path
+          d="M21 3L3 10L10 14L14 21L21 3Z"
+          fill={`url(#${gradMain})`}
+          stroke={`url(#${gradMain})`}
+          stroke-width="2"
+          stroke-linejoin="round"
+        />
+        <path
+          d="M21 3L10 14L14 21L21 3Z"
+          fill={`url(#${gradWing})`}
+          stroke={`url(#${gradWing})`}
+          stroke-width="2"
+          stroke-linejoin="round"
+        />
+        <path
+          d="M19 5L10 14"
+          fill="none"
+          stroke="#FFFFFF"
+          stroke-width="2"
+          stroke-linecap="round"
+        />
+      </g>
+    </>
+  );
+}
+
+/** Teal-to-cobalt converging merge branches uniting into a bold downward output arrow. */
+export function MergeLuminous() {
+  const uid = nextIconUid();
+  const gradRight = `${uid}-merge-r`;
+  const gradLeft = `${uid}-merge-l`;
+  const gradOut = `${uid}-merge-out`;
+
+  return (
+    <>
+      <defs>
+        <linearGradient
+          id={gradRight}
+          x1="19"
+          y1="4"
+          x2="12"
+          y2="14"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop offset="0%" stop-color="#38BDF8" />
+          <stop offset="100%" stop-color="#6366F1" />
+        </linearGradient>
+        <linearGradient id={gradLeft} x1="5" y1="4" x2="12" y2="14" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#2DD4BF" />
+          <stop offset="100%" stop-color="#0284C7" />
+        </linearGradient>
+        <linearGradient id={gradOut} x1="8" y1="14" x2="16" y2="20" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#14B8A6" />
+          <stop offset="100%" stop-color="#2563EB" />
+        </linearGradient>
+      </defs>
+
+      <path
+        class="st-ic-merge-r"
+        d="M19 4V6C19 10 12 10 12 14"
+        fill="none"
+        stroke={`url(#${gradRight})`}
+        stroke-width="2"
+        stroke-linecap="round"
+      />
+      <path
+        class="st-ic-merge-l"
+        d="M5 4V6C5 10 12 10 12 14"
+        fill="none"
+        stroke={`url(#${gradLeft})`}
+        stroke-width="2"
+        stroke-linecap="round"
+      />
+      <g class="st-ic-merge-out">
+        <path
+          d="M12 14V20M8 16L12 20L16 16"
+          fill="none"
+          stroke={`url(#${gradOut})`}
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </g>
+    </>
+  );
+}
+
+/** Indigo-violet opposing arrows squeezing a bright cyan central sheet divider. */
+export function CompressLuminous() {
+  const uid = nextIconUid();
+  const gradBar = `${uid}-cmp-bar`;
+  const gradArrow = `${uid}-cmp-arr`;
+
+  return (
+    <>
+      <defs>
+        <linearGradient id={gradBar} x1="4" y1="12" x2="20" y2="12" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#38BDF8" />
+          <stop offset="100%" stop-color="#0284C7" />
+        </linearGradient>
+        <linearGradient id={gradArrow} x1="9" y1="2" x2="15" y2="22" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#818CF8" />
+          <stop offset="100%" stop-color="#4F46E5" />
+        </linearGradient>
+      </defs>
+
+      <path
+        class="st-ic-compress-bar"
+        d="M4 12H20"
+        fill="none"
+        stroke={`url(#${gradBar})`}
+        stroke-width="2"
+        stroke-linecap="round"
+      />
+      <g class="st-ic-compress-top">
+        <path
+          d="M12 2V7M9 4L12 7L15 4"
+          fill="none"
+          stroke={`url(#${gradArrow})`}
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </g>
+      <g class="st-ic-compress-bot">
+        <path
+          d="M12 22V17M9 20L12 17L15 20"
+          fill="none"
+          stroke={`url(#${gradArrow})`}
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </g>
+    </>
+  );
+}

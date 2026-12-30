@@ -54,6 +54,18 @@ export {
   type SettingsSearchEntry,
 } from "./SettingsDialogShell";
 export {
+  formatNotificationBadge,
+  NotificationInboxPopover,
+  type NotificationInboxFilter,
+  type NotificationInboxItem,
+  type NotificationInboxPopoverProps,
+} from "./NotificationInboxPopover";
+export {
+  SidebarAccountControl,
+  type SidebarAccountControlProps,
+  type SidebarAccountProfileHeader,
+} from "./SidebarAccountControl";
+export {
   SidebarNavAction,
   SidebarNavItem,
   SidebarShell,

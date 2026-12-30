@@ -245,3 +245,124 @@ export function CropLuminous() {
     </>
   );
 }
+
+/** Azure-to-indigo dual-blade scissors with crisp translucent grip rings. */
+export function ScissorsLuminous() {
+  const uid = nextIconUid();
+  const gradBlade = `${uid}-sci-blade`;
+  const gradRing = `${uid}-sci-ring`;
+
+  return (
+    <>
+      <defs>
+        <linearGradient id={gradBlade} x1="8" y1="6" x2="20" y2="18" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="var(--st-icon-accent-start, #38BDF8)" />
+          <stop offset="100%" stop-color="var(--st-icon-accent-end, #2563EB)" />
+        </linearGradient>
+        <linearGradient id={gradRing} x1="3" y1="4" x2="9" y2="20" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="var(--st-icon-accent-alt-start, #6366F1)" />
+          <stop offset="100%" stop-color="var(--st-icon-accent-end, #2563EB)" />
+        </linearGradient>
+      </defs>
+
+      <g class="st-ic-scissors-a">
+        <circle
+          cx="6"
+          cy="7"
+          r="3"
+          fill={`url(#${gradRing})`}
+          fill-opacity="0.2"
+          stroke={`url(#${gradRing})`}
+          stroke-width="2"
+        />
+        <path
+          d="M8.2 9.1L20 18"
+          fill="none"
+          stroke={`url(#${gradBlade})`}
+          stroke-width="2"
+          stroke-linecap="round"
+        />
+      </g>
+      <g class="st-ic-scissors-b">
+        <circle
+          cx="6"
+          cy="17"
+          r="3"
+          fill={`url(#${gradRing})`}
+          fill-opacity="0.2"
+          stroke={`url(#${gradRing})`}
+          stroke-width="2"
+        />
+        <path
+          d="M8.2 14.9L20 6"
+          fill="none"
+          stroke={`url(#${gradBlade})`}
+          stroke-width="2"
+          stroke-linecap="round"
+        />
+      </g>
+    </>
+  );
+}
+
+/** Warm amber-and-coral seal stamp hovering above an ink baseline. */
+export function StampLuminous() {
+  const uid = nextIconUid();
+  const gradHandle = `${uid}-stp-handle`;
+  const gradBase = `${uid}-stp-base`;
+  const gradLine = `${uid}-stp-line`;
+
+  return (
+    <>
+      <defs>
+        <linearGradient
+          id={gradHandle}
+          x1="9"
+          y1="3"
+          x2="15"
+          y2="12"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop offset="0%" stop-color="#FBBF24" />
+          <stop offset="100%" stop-color="#F97316" />
+        </linearGradient>
+        <linearGradient id={gradBase} x1="4" y1="12" x2="20" y2="16" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#FB7185" />
+          <stop offset="100%" stop-color="#EA580C" />
+        </linearGradient>
+        <linearGradient id={gradLine} x1="4" y1="20" x2="20" y2="20" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#F59E0B" />
+          <stop offset="100%" stop-color="#EA580C" />
+        </linearGradient>
+      </defs>
+
+      <path
+        class="st-ic-stamp-line"
+        d="M4 20H20"
+        fill="none"
+        stroke={`url(#${gradLine})`}
+        stroke-width="2"
+        stroke-linecap="round"
+      />
+      <g class="st-ic-stamp-head">
+        <path
+          d="M9 12L10 8.5A3 3 0 1 1 14 8.5L15 12"
+          fill={`url(#${gradHandle})`}
+          stroke={`url(#${gradHandle})`}
+          stroke-width="2"
+          stroke-linejoin="round"
+        />
+        <rect
+          x="4"
+          y="12"
+          width="16"
+          height="4"
+          rx="2"
+          fill={`url(#${gradBase})`}
+          stroke={`url(#${gradBase})`}
+          stroke-width="2"
+        />
+      </g>
+    </>
+  );
+}

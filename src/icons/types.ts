@@ -19,128 +19,138 @@ export type StudiaIconCategory =
   | "ui";
 export type StudiaIconTone = "accent" | "orange" | "red" | "green" | "indigo" | "teal";
 
-export type StudiaIconName =
-  | "home"
-  | "star"
-  | "ai"
-  | "bell"
-  | "copy"
-  | "knowledge"
-  | "bank"
-  | "review"
-  | "list"
-  | "settings"
-  | "search"
-  | "filter"
-  | "thumbs-up"
-  | "note"
-  | "scratchpad"
-  | "lightbulb"
-  | "snap-scan"
-  | "mic"
-  | "calculus"
-  | "probability"
-  | "linear-algebra"
-  | "study-history"
-  | "target"
-  | "flame"
-  | "progress"
-  | "heatmap"
-  | "pomodoro"
-  | "vocab"
-  | "translate"
-  | "formula"
-  | "mistakes"
-  | "review-mark"
-  | "remove-from-list"
-  | "exam-paper"
-  | "split-view"
-  | "stack-view"
-  | "annotate"
-  | "suspend"
-  | "community"
-  | "import-code"
-  | "print"
-  | "pin"
-  | "layout-grid"
-  | "shortcut"
-  | "diagnostics"
-  | "question-graph"
-  | "solution-compare"
-  | "ai-history"
-  | "calendar"
-  | "timer"
-  | "edit"
-  | "trash"
-  | "refresh"
-  | "share"
-  | "upload"
-  | "sidebar"
-  | "paragraph-format"
-  | "download"
-  | "shuffle"
-  | "eye"
-  | "eye-off"
-  | "lock"
-  | "sliders"
-  | "layers"
-  | "shield"
-  | "database"
-  | "sun"
-  | "moon"
-  | "info"
-  | "warning"
-  | "warning-circle"
-  | "check-circle"
-  | "play"
-  | "pause"
-  | "stop"
-  | "play-circle"
-  | "rotate-ccw"
-  | "rotate-cw"
-  | "check-double"
-  | "volume"
-  | "volume-off"
-  | "pen"
-  | "hand"
-  | "eraser"
-  | "lasso"
-  | "crop"
-  | "user"
-  | "user-circle"
-  | "sign-out"
-  | "chat"
-  | "image"
-  | "file-text"
-  | "folder"
-  | "toc"
-  | "brain"
-  | "sparkle"
-  | "flag"
-  | "diamond"
-  | "cube"
-  | "crown"
-  | "coins"
-  | "level-up"
-  | "wings-shield"
-  | "chevron-left"
-  | "chevron-right"
-  | "chevron-down"
-  | "arrow-left"
-  | "arrow-up"
-  | "arrow-down"
-  | "external-link"
-  | "expand"
-  | "collapse"
-  | "undo"
-  | "redo"
-  | "close"
-  | "plus"
-  | "minus"
-  | "check"
-  | "more-vertical"
-  | "grip-vertical"
-  | "link";
+export const STUDIA_ICON_NAMES = [
+  "home",
+  "star",
+  "ai",
+  "bell",
+  "copy",
+  "knowledge",
+  "bank",
+  "review",
+  "list",
+  "settings",
+  "search",
+  "filter",
+  "thumbs-up",
+  "note",
+  "scratchpad",
+  "lightbulb",
+  "snap-scan",
+  "mic",
+  "calculus",
+  "probability",
+  "linear-algebra",
+  "study-history",
+  "target",
+  "flame",
+  "progress",
+  "heatmap",
+  "pomodoro",
+  "vocab",
+  "translate",
+  "formula",
+  "mistakes",
+  "review-mark",
+  "remove-from-list",
+  "exam-paper",
+  "split-view",
+  "stack-view",
+  "annotate",
+  "suspend",
+  "community",
+  "import-code",
+  "print",
+  "pin",
+  "layout-grid",
+  "shortcut",
+  "diagnostics",
+  "question-graph",
+  "solution-compare",
+  "ai-history",
+  "calendar",
+  "timer",
+  "edit",
+  "trash",
+  "refresh",
+  "share",
+  "upload",
+  "sidebar",
+  "paragraph-format",
+  "send",
+  "merge",
+  "compress",
+  "download",
+  "shuffle",
+  "eye",
+  "eye-off",
+  "lock",
+  "sliders",
+  "layers",
+  "shield",
+  "database",
+  "sun",
+  "moon",
+  "info",
+  "warning",
+  "warning-circle",
+  "check-circle",
+  "play",
+  "pause",
+  "stop",
+  "play-circle",
+  "rotate-ccw",
+  "rotate-cw",
+  "check-double",
+  "volume",
+  "volume-off",
+  "pen",
+  "hand",
+  "eraser",
+  "lasso",
+  "crop",
+  "scissors",
+  "stamp",
+  "user",
+  "user-circle",
+  "sign-out",
+  "chat",
+  "image",
+  "file-image",
+  "file-text",
+  "folder",
+  "toc",
+  "brain",
+  "sparkle",
+  "flag",
+  "diamond",
+  "cube",
+  "crown",
+  "coins",
+  "level-up",
+  "wings-shield",
+  "chevron-left",
+  "chevron-right",
+  "chevron-down",
+  "arrow-left",
+  "arrow-up",
+  "arrow-down",
+  "external-link",
+  "expand",
+  "collapse",
+  "undo",
+  "redo",
+  "close",
+  "plus",
+  "minus",
+  "check",
+  "more-vertical",
+  "grip-vertical",
+  "link",
+] as const;
+
+export type StudiaIconName = (typeof STUDIA_ICON_NAMES)[number];
+export const STUDIA_ICON_COUNT = STUDIA_ICON_NAMES.length;
 
 export interface StudiaIconProps {
   /** Whether the icon represents an active / selected state. */

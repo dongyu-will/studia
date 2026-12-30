@@ -5,6 +5,8 @@ import {
   HandLuminous,
   LassoLuminous,
   PenLuminous,
+  ScissorsLuminous,
+  StampLuminous,
 } from "./luminousCanvas";
 import type { StudiaIconProps } from "./types";
 
@@ -91,6 +93,35 @@ export function CropIcon(props: StudiaIconProps) {
         stroke-linecap="round"
         stroke-linejoin="round"
       />
+    </IconBase>
+  );
+}
+
+/** Open dual-blade scissors for splitting PDF pages and trimming clips. */
+export function ScissorsIcon(props: StudiaIconProps) {
+  return (
+    <IconBase name="scissors" durationMs={400} luminous={ScissorsLuminous} {...props}>
+      <g class="st-ic-scissors-a">
+        <circle class="st-ic-body" cx="6" cy="7" r="3" />
+        <path class="st-ic-stroke" d="M8.2 9.1L20 18" stroke-linecap="round" />
+      </g>
+      <g class="st-ic-scissors-b">
+        <circle class="st-ic-body" cx="6" cy="17" r="3" />
+        <path class="st-ic-stroke" d="M8.2 14.9L20 6" stroke-linecap="round" />
+      </g>
+    </IconBase>
+  );
+}
+
+/** Rubber seal stamp hovering above a stamped ink baseline for watermarking. */
+export function StampIcon(props: StudiaIconProps) {
+  return (
+    <IconBase name="stamp" durationMs={400} luminous={StampLuminous} {...props}>
+      <path class="st-ic-stroke-muted st-ic-stamp-line" d="M4 20H20" stroke-linecap="round" />
+      <g class="st-ic-stamp-head">
+        <path class="st-ic-body" d="M9 12L10 8.5A3 3 0 1 1 14 8.5L15 12" stroke-linejoin="round" />
+        <rect class="st-ic-body" x="4" y="12" width="16" height="4" rx="2" />
+      </g>
     </IconBase>
   );
 }

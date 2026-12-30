@@ -49,6 +49,20 @@ export {
   type ChatInlinePresetItem,
 } from "./ChatInlinePanel";
 export {
+  ChatInlinePromptsDialog,
+  type ChatInlinePromptsDialogProps,
+} from "./ChatInlinePromptsDialog";
+export {
+  createInlinePromptsStore,
+  DEFAULT_MAX_INLINE_PROMPT_LABEL,
+  DEFAULT_MAX_INLINE_PROMPT_TEXT,
+  DEFAULT_MAX_INLINE_PROMPTS,
+  type ChatInlinePromptRecord,
+  type CreateInlinePromptsStoreOptions,
+  type InlinePromptStorageAdapter,
+  type InlinePromptsStore,
+} from "./createInlinePromptsStore";
+export {
   ChatAssistantMessage,
   ChatUserMessage,
   type ChatAssistantMessageProps,

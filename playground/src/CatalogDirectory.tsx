@@ -10,7 +10,7 @@ import {
   Show,
 } from "solid-js";
 import { Button, focusRouteTarget, prefersReducedMotion } from "studia-ui";
-import { ListIcon } from "studia-ui/icons";
+import { ListIcon, STUDIA_ICON_COUNT } from "studia-ui/icons";
 import { ChevronRightIcon } from "./ChromeIcons";
 import { t } from "./language";
 
@@ -970,11 +970,11 @@ const categories = [
     examples: [
       {
         id: "icons-wall",
-        label: () => t("120 Feature icons", "120 功能图标"),
+        label: () => t(`${STUDIA_ICON_COUNT} Feature icons`, `${STUDIA_ICON_COUNT} 功能图标`),
         subtitle: () =>
           t(
-            "Browse all 120 icons across duotone, luminous, and active hybrid variants.",
-            "按分类浏览 120 枚图标的双态与炫彩切换效果。",
+            `Browse all ${STUDIA_ICON_COUNT} icons across duotone, luminous, and active hybrid variants.`,
+            `按分类浏览 ${STUDIA_ICON_COUNT} 枚图标的双态与炫彩切换效果。`,
           ),
         platform: "desktop",
         keywords: ["StudiaIcon", "STUDIA_ICONS", "icons", "duotone", "luminous", "图标"],

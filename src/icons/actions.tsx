@@ -1,8 +1,11 @@
 import { IconBase } from "./IconBase";
 import {
+  CompressLuminous,
   EditLuminous,
+  MergeLuminous,
   ParagraphFormatLuminous,
   RefreshLuminous,
+  SendLuminous,
   ShareLuminous,
   SidebarLuminous,
   TrashLuminous,
@@ -145,6 +148,65 @@ export function ParagraphFormatIcon(props: StudiaIconProps) {
       <path class="st-ic-stroke st-ic-format-l1" d="M11 7H20" stroke-linecap="round" />
       <path class="st-ic-stroke st-ic-format-l2" d="M4 13H20" stroke-linecap="round" />
       <path class="st-ic-stroke-muted st-ic-format-l3" d="M4 19H16" stroke-linecap="round" />
+    </IconBase>
+  );
+}
+
+/** Crisp paper-plane icon for sending mail, feedback, and submissions. */
+export function SendIcon(props: StudiaIconProps) {
+  return (
+    <IconBase name="send" durationMs={400} luminous={SendLuminous} {...props}>
+      <g class="st-ic-send-plane">
+        <path class="st-ic-body" d="M21 3L3 10L10 14L14 21L21 3Z" stroke-linejoin="round" />
+        <path class="st-ic-detail" d="M21 3L10 14" stroke-linecap="round" />
+      </g>
+    </IconBase>
+  );
+}
+
+/** Converging dual streams merging into a single output arrow for combining documents. */
+export function MergeIcon(props: StudiaIconProps) {
+  return (
+    <IconBase name="merge" durationMs={420} luminous={MergeLuminous} {...props}>
+      <path
+        class="st-ic-stroke-muted st-ic-merge-r"
+        d="M19 4V6C19 10 12 10 12 14"
+        stroke-linecap="round"
+      />
+      <path class="st-ic-stroke st-ic-merge-l" d="M5 4V6C5 10 12 10 12 14" stroke-linecap="round" />
+      <g class="st-ic-merge-out">
+        <path
+          class="st-ic-stroke"
+          d="M12 14V20M8 16L12 20L16 16"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </g>
+    </IconBase>
+  );
+}
+
+/** Opposing vertical arrows compressing a central sheet for file and PDF reduction. */
+export function CompressIcon(props: StudiaIconProps) {
+  return (
+    <IconBase name="compress" durationMs={400} luminous={CompressLuminous} {...props}>
+      <path class="st-ic-stroke-muted st-ic-compress-bar" d="M4 12H20" stroke-linecap="round" />
+      <g class="st-ic-compress-top">
+        <path
+          class="st-ic-stroke"
+          d="M12 2V7M9 4L12 7L15 4"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </g>
+      <g class="st-ic-compress-bot">
+        <path
+          class="st-ic-stroke"
+          d="M12 22V17M9 20L12 17L15 20"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </g>
     </IconBase>
   );
 }

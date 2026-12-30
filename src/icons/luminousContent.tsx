@@ -221,6 +221,42 @@ export function FileTextLuminous() {
   );
 }
 
+/** Teal-to-cobalt folded document sheet framing a glowing sun dot and white mountain peak. */
+export function FileImageLuminous() {
+  const uid = nextIconUid();
+  const grad = `${uid}-file-img`;
+
+  return (
+    <>
+      <defs>
+        <linearGradient id={grad} x1="5" y1="3" x2="19" y2="21" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#2DD4BF" />
+          <stop offset="100%" stop-color="#0284C7" />
+        </linearGradient>
+      </defs>
+
+      <path
+        d="M7 3H14L19 8V19C19 20.1 18.1 21 17 21H7C5.9 21 5 20.1 5 19V5C5 3.9 5.9 3 7 3Z"
+        fill={`url(#${grad})`}
+        stroke={`url(#${grad})`}
+        stroke-width="2"
+        stroke-linejoin="round"
+      />
+      <path d="M14 3V8H19" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" />
+      <circle cx="9.5" cy="11" r="1.3" fill="#FDE047" />
+      <path
+        class="st-ic-file-img-hills"
+        d="M6.5 19L13 13L18.5 18.5"
+        fill="none"
+        stroke="#FFFFFF"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+    </>
+  );
+}
+
 /** Warm amber-gold folder with crisp white crease line. */
 export function FolderLuminous() {
   const uid = nextIconUid();
