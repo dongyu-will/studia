@@ -485,6 +485,12 @@ describe("extracted stylesheet architecture & token integrity", () => {
     expect(indicatorsCss).toMatch(
       /@media \(prefers-reduced-motion: reduce\)[\s\S]*?\.st-copy-button\[data-copied="true"\] \.st-copy-button-icon\s*\{\s*animation:\s*none;/,
     );
+    const srOnlyBlock = indicatorsCss.match(/\.st-sr-only\s*\{[^}]*\}/)?.[0] ?? "";
+    expect(srOnlyBlock).toContain("position: absolute;");
+    expect(srOnlyBlock).toContain("inset-block-start: 0;");
+    expect(srOnlyBlock).toContain("inset-inline-start: 0;");
+    expect(srOnlyBlock).toContain("margin: 0;");
+    expect(srOnlyBlock).toContain("pointer-events: none;");
 
     const widgetsCss = readStyle("surfaces-widgets.css");
     expect(widgetsCss).toContain(".st-like-button-icon-wrap");
