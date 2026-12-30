@@ -272,6 +272,7 @@
     position: relative;
     display: inline-flex;
     align-items: stretch;
+    width: fit-content;
     isolation: isolate;
     padding: 2px;
     border-radius: var(--st-segmented-radius);

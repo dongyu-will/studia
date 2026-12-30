@@ -632,6 +632,10 @@ describe("extracted stylesheet architecture & token integrity", () => {
     const controlsCss = readStyle("controls.css");
     const shellCss = readStyle("surfaces-shell.css");
 
+    expect(controlsCss).toMatch(/\.st-segmented\s*\{[\s\S]*?width:\s*fit-content;[\s\S]*?\}/);
+    expect(controlsCss).toMatch(
+      /\.st-segmented\[data-full-width="true"\]\s*\{[\s\S]*?width:\s*100%;[\s\S]*?\}/,
+    );
     expect(controlsCss).toContain('.st-segmented[data-variant="flat"]');
     expect(controlsCss).toMatch(
       /\.st-segmented-item:not\(\[data-disabled\], :disabled\):active\s*\{\s*transform: scale\(var\(--st-press-scale\)\);/,
