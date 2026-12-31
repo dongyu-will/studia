@@ -182,7 +182,10 @@ export function isSafeChatHref(url?: string): boolean {
   if (!url) return false;
   const trimmed = url.trim();
   if (!trimmed) return false;
-  if (trimmed.startsWith("/") || trimmed.startsWith("#")) return true;
+  if (trimmed.startsWith("#")) return true;
+  if (trimmed.startsWith("/")) {
+    return !trimmed.startsWith("//") && !trimmed.startsWith("/\\");
+  }
   try {
     const parsed = new URL(trimmed);
     return (

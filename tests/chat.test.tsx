@@ -163,7 +163,11 @@ describe("studia-ui/chat", () => {
     expect(isSafeChatHref("http://example.com/a")).toBe(true);
     expect(isSafeChatHref("mailto:test@example.com")).toBe(true);
     expect(isSafeChatHref("/docs/guide")).toBe(true);
+    expect(isSafeChatHref("/")).toBe(true);
     expect(isSafeChatHref("#section")).toBe(true);
+    expect(isSafeChatHref("//evil.com/path")).toBe(false);
+    expect(isSafeChatHref("///evil.com")).toBe(false);
+    expect(isSafeChatHref("/\\evil.com")).toBe(false);
     expect(isSafeChatHref("javascript:alert(1)")).toBe(false);
     expect(isSafeChatHref("data:text/html,<script>alert(1)</script>")).toBe(false);
     expect(isSafeChatHref("vbscript:msgbox(1)")).toBe(false);

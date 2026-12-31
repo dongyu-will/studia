@@ -164,6 +164,30 @@ describe("studia-ui/chat (client)", () => {
     }
   });
 
+  it("hides the clear button on ChatQuotePreview when onClear is omitted", () => {
+    for (const variant of ["page", "inline", "mobile"] as const) {
+      const host = document.createElement("div");
+      document.body.appendChild(host);
+      const dispose = render(
+        () => (
+          <StudiaProvider platform={variant === "mobile" ? "mobile" : "desktop"}>
+            <ChatQuotePreview variant={variant} quote="Read-only quote" />
+          </StudiaProvider>
+        ),
+        host,
+      );
+      flush();
+
+      try {
+        expect(host.textContent).toContain("Read-only quote");
+        expect(host.querySelectorAll('button[aria-label="移除引用"]').length).toBe(0);
+      } finally {
+        dispose();
+        host.remove();
+      }
+    }
+  });
+
   it("renders ChatAssistantMessage reasoning reactively with a single renderReasoning call", () => {
     const host = document.createElement("div");
     document.body.appendChild(host);

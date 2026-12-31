@@ -21,7 +21,7 @@ export interface ChatQuotePreviewProps {
   label?: string;
   clearLabel?: string;
   clearIcon?: JSX.Element;
-  onClear: () => void;
+  onClear?: () => void;
   variant?: "page" | "dock" | "inline" | "mobile";
   class?: string;
 }
@@ -55,25 +55,27 @@ export function ChatQuotePreview(props: ChatQuotePreviewProps) {
               {props.renderQuote?.(props.quote)}
             </Show>
           </div>
-          <HintTooltip
-            label={clearAria()}
-            side="top"
-            onPress={() => props.onClear()}
-            render={(tp) => (
-              <Button
-                {...tp}
-                variant="ghost"
-                size="xs"
-                iconOnly
-                aria-label={clearAria()}
-                class="st-chat-msg-action size-5 shrink-0"
-              >
-                <Show when={props.clearIcon} fallback={<ChatCloseIcon class="size-3 shrink-0" />}>
-                  {props.clearIcon}
-                </Show>
-              </Button>
-            )}
-          />
+          <Show when={Boolean(props.onClear)}>
+            <HintTooltip
+              label={clearAria()}
+              side="top"
+              onPress={() => props.onClear?.()}
+              render={(tp) => (
+                <Button
+                  {...tp}
+                  variant="ghost"
+                  size="xs"
+                  iconOnly
+                  aria-label={clearAria()}
+                  class="st-chat-msg-action size-5 shrink-0"
+                >
+                  <Show when={props.clearIcon} fallback={<ChatCloseIcon class="size-3 shrink-0" />}>
+                    {props.clearIcon}
+                  </Show>
+                </Button>
+              )}
+            />
+          </Show>
         </div>
       }
     >
@@ -93,17 +95,19 @@ export function ChatQuotePreview(props: ChatQuotePreviewProps) {
             {props.renderQuote?.(props.quote)}
           </Show>
         </div>
-        <Button
-          type="button"
-          unstyled
-          aria-label={clearAria()}
-          onClick={() => props.onClear()}
-          class="st-chat-msg-action st-chat-quote-mobile-clear inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full"
-        >
-          <Show when={props.clearIcon} fallback={<ChatCloseIcon class="size-4 shrink-0" />}>
-            {props.clearIcon}
-          </Show>
-        </Button>
+        <Show when={Boolean(props.onClear)}>
+          <Button
+            type="button"
+            unstyled
+            aria-label={clearAria()}
+            onClick={() => props.onClear?.()}
+            class="st-chat-msg-action st-chat-quote-mobile-clear inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full"
+          >
+            <Show when={props.clearIcon} fallback={<ChatCloseIcon class="size-4 shrink-0" />}>
+              {props.clearIcon}
+            </Show>
+          </Button>
+        </Show>
       </div>
     </Show>
   );

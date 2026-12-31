@@ -1,6 +1,7 @@
 import { render } from "@solidjs/web";
 import { createSignal, flush, untrack } from "solid-js";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { AiSettingsSection, createAiServiceStore } from "../src/ai";
 import { CardSettingsDialog, QuickNoteCard } from "../src/cards";
 import {
   createInlineEditableController,
@@ -166,6 +167,41 @@ describe("SolidJS 2 setup reactivity (client)", () => {
     flush();
     expect(textarea.value).toBe("user edited note");
     expect(likeBtn.getAttribute("aria-pressed")).toBe("true");
+
+    const diagLogs = [...errorSpy.mock.calls, ...warnSpy.mock.calls].map((args) => args.join(" "));
+    expect(diagLogs).toEqual([]);
+  });
+
+  it("mounts, toggles active, and unmounts AiSettingsSection without reactive warnings or errors", () => {
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const [active, setActive] = createSignal(true);
+    const store = createAiServiceStore({
+      byokStorageKey: "test:ai-settings:byok",
+      serviceModeStorageKey: "test:ai-settings:mode",
+    });
+
+    const host = document.createElement("div");
+    document.body.appendChild(host);
+    const dispose = render(
+      () => (
+        <StudiaProvider platform="desktop">
+          <AiSettingsSection store={store} active={active()} />
+        </StudiaProvider>
+      ),
+      host,
+    );
+    flush();
+
+    try {
+      setActive(false);
+      flush();
+      setActive(true);
+      flush();
+      expect(() => dispose()).not.toThrow();
+    } finally {
+      host.remove();
+    }
 
     const diagLogs = [...errorSpy.mock.calls, ...warnSpy.mock.calls].map((args) => args.join(" "));
     expect(diagLogs).toEqual([]);

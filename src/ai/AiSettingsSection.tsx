@@ -49,25 +49,33 @@ export function AiSettingsSection(props: AiSettingsSectionProps) {
   let fetchSeq = 0;
   let testSeq = 0;
 
-  function cancelProbes() {
+  function abortProbes() {
     fetchSeq += 1;
     testSeq += 1;
     fetchAbort?.abort();
     testAbort?.abort();
     fetchAbort = null;
     testAbort = null;
+  }
+
+  function cancelProbes() {
+    abortProbes();
     setFetchingModels(false);
     setTestingKey(false);
   }
 
-  onCleanup(() => cancelProbes());
+  onCleanup(() => abortProbes());
 
   function notifyHost(message: string, type: "success" | "info" | "warning" | "error") {
     props.onNotify?.(message, type);
   }
 
-  function syncDraftFromSaved() {
-    const saved = props.store.aiByokConfig();
+  function applySavedConfig(saved: {
+    preset: string;
+    baseUrl: string;
+    model: string;
+    apiKey: string;
+  }) {
     cancelProbes();
     setDraftPreset(saved.preset);
     setDraftBaseUrl(saved.baseUrl);
@@ -79,14 +87,38 @@ export function AiSettingsSection(props: AiSettingsSectionProps) {
     setModelOpen(false);
   }
 
+  function syncDraftFromSaved() {
+    const saved = props.store.aiByokConfig();
+    applySavedConfig({
+      preset: saved.preset,
+      baseUrl: saved.baseUrl,
+      model: saved.model,
+      apiKey: saved.apiKey,
+    });
+  }
+
   createEffect(
-    () => ({
-      active: props.active ?? true,
-      version: props.store.byokConfigVersion(),
-    }),
-    ({ active }) => {
-      if (active) {
-        syncDraftFromSaved();
+    () => {
+      const active = props.active ?? true;
+      const version = props.store.byokConfigVersion();
+      if (!active) {
+        return { active: false as const, version, saved: null };
+      }
+      const saved = props.store.aiByokConfig();
+      return {
+        active: true as const,
+        version,
+        saved: {
+          preset: saved.preset,
+          baseUrl: saved.baseUrl,
+          model: saved.model,
+          apiKey: saved.apiKey,
+        },
+      };
+    },
+    (state) => {
+      if (state.active) {
+        applySavedConfig(state.saved);
       } else {
         cancelProbes();
       }
