@@ -527,3 +527,27 @@ export function LinkLuminous() {
     </>
   );
 }
+
+/** Three-bar navigation menu icon. */
+export function MenuLuminous() {
+  const uid = nextIconUid();
+  const gradBar = `${uid}-menu-bar`;
+
+  return (
+    <>
+      <defs>
+        <linearGradient id={gradBar} x1="4" y1="6" x2="20" y2="18" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="var(--st-icon-accent-start, #38BDF8)" />
+          <stop offset="100%" stop-color="var(--st-icon-accent-end, #2563EB)" />
+        </linearGradient>
+      </defs>
+      <path
+        d="M4 6H20M4 12H20M4 18H20"
+        fill="none"
+        stroke={`url(#${gradBar})`}
+        stroke-width="2"
+        stroke-linecap="round"
+      />
+    </>
+  );
+}

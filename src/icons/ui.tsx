@@ -13,6 +13,7 @@ import {
   ExternalLinkLuminous,
   GripVerticalLuminous,
   LinkLuminous,
+  MenuLuminous,
   MinusLuminous,
   MoreVerticalLuminous,
   PlusLuminous,
@@ -305,6 +306,15 @@ export function LinkIcon(props: StudiaIconProps) {
         d="M13.5 7.5L15.5 5.5C16.7 4.3 18.7 4.3 19.9 5.5C21.1 6.7 21.1 8.7 19.9 9.9L16.9 12.9C15.7 14.1 13.7 14.1 12.5 12.9"
         stroke-linecap="round"
       />
+    </IconBase>
+  );
+}
+
+/** Three-bar navigation menu icon. */
+export function MenuIcon(props: StudiaIconProps) {
+  return (
+    <IconBase name="menu" durationMs={320} luminous={MenuLuminous} {...props}>
+      <path class="st-ic-stroke" d="M4 6H20M4 12H20M4 18H20" stroke-linecap="round" />
     </IconBase>
   );
 }

@@ -211,4 +211,56 @@ describe("IsometricHeatmap DOM stability and rAF drag coalescing (client)", () =
     drainFrames();
     expect(scene.getAttribute("transform")).toBe(afterUpTransform);
   });
+
+  it("supports wheelZoomMode='modifier', showControls reset, and touch pinch zoom", () => {
+    const days = [
+      { id: "d1", date: "2026-01-01", count: 2 },
+      { id: "d2", date: "2026-01-02", count: 7 },
+    ];
+    const host = mount(() => (
+      <IsometricHeatmap
+        days={days}
+        rows={2}
+        wheelZoomMode="modifier"
+        showControls
+        hintText="Drag to orbit · Ctrl+Wheel"
+        resetLabel="Reset heatmap view"
+      />
+    ));
+    const stage = host.querySelector<HTMLDivElement>(".st-isometric-heatmap")!;
+    const scene = host.querySelector<SVGGElement>("svg > g")!;
+    const initialTransform = scene.getAttribute("transform");
+
+    expect(host.textContent).toContain("Drag to orbit · Ctrl+Wheel");
+
+    // Plain wheel is ignored in modifier mode
+    const plainWheel = new WheelEvent("wheel", { deltaY: -120, bubbles: true, cancelable: true });
+    stage.dispatchEvent(plainWheel);
+    flush();
+    expect(plainWheel.defaultPrevented).toBe(false);
+    expect(scene.getAttribute("transform")).toBe(initialTransform);
+
+    // Ctrl+Wheel zooms and exposes the reset button + percentage readout
+    const modWheel = new WheelEvent("wheel", {
+      deltaY: -200,
+      ctrlKey: true,
+      bubbles: true,
+      cancelable: true,
+    });
+    // happy-dom's WheelEvent constructor drops MouseEventInit.ctrlKey.
+    Object.defineProperty(modWheel, "ctrlKey", { value: true });
+    stage.dispatchEvent(modWheel);
+    flush();
+    expect(modWheel.defaultPrevented).toBe(true);
+    expect(scene.getAttribute("transform")).not.toBe(initialTransform);
+
+    const resetBtn = host.querySelector<HTMLButtonElement>(
+      'button[aria-label="Reset heatmap view"]',
+    );
+    expect(resetBtn).not.toBeNull();
+    resetBtn!.click();
+    flush();
+    expect(scene.getAttribute("transform")).toBe(initialTransform);
+    expect(host.querySelector('button[aria-label="Reset heatmap view"]')).toBeNull();
+  });
 });

@@ -17,10 +17,14 @@ import {
   Toggle,
   ToggleGroup,
 } from "studia-ui";
+import { DatePicker } from "studia-ui/date-picker";
+import { SearchableSelect } from "studia-ui/select";
 import { t } from "./language";
 
 export function FormControlsExample() {
   const [role, setRole] = createSignal("calculus");
+  const [school, setSchool] = createSignal("10003");
+  const [examDate, setExamDate] = createSignal<string | null>("2026-12-20");
   const [topicInput, setTopicInput] = createSignal("Integration by parts");
   const [autoReveal, setAutoReveal] = createSignal(true);
   const [mode, setMode] = createSignal<string[]>(["spaced"]);
@@ -124,6 +128,39 @@ export function FormControlsExample() {
           <Toggle value="spaced">{t("FSRS queue", "间隔复习")}</Toggle>
           <Toggle value="timed">{t("Timed sprint", "限时冲刺")}</Toggle>
         </ToggleGroup>
+      </div>
+
+      <div class="grid gap-3 border-t border-st-separator pt-3 sm:grid-cols-2">
+        <div class="flex flex-col gap-1.5">
+          <span class="text-xs font-medium text-st-foreground">
+            {t("SearchableSelect", "可搜索下拉选择器")}
+          </span>
+          <SearchableSelect
+            searchable
+            value={school()}
+            onValueChange={setSchool}
+            ariaLabel={t("Target university", "目标院校")}
+            searchPlaceholder={t("Search name or alias…", "输入校名或简称…")}
+            options={[
+              { value: "10001", label: "北京大学", keywords: ["pku", "北大"] },
+              { value: "10003", label: "清华大学", keywords: ["thu", "清华"] },
+              { value: "10248", label: "上海交通大学", keywords: ["sjtu", "交大"] },
+            ]}
+          />
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <span class="text-xs font-medium text-st-foreground">
+            {t("DatePicker", "日期选择器")}
+          </span>
+          <DatePicker
+            value={examDate()}
+            onValueChange={setExamDate}
+            inputAriaLabel={t("Target date", "目标日期")}
+            triggerAriaLabel={t("Open calendar", "打开日历")}
+            contentAriaLabel={t("Choose target date", "选择目标日期")}
+          />
+        </div>
       </div>
     </div>
   );

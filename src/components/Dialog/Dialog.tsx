@@ -143,6 +143,19 @@ export function DialogClose(props: DialogCloseProps) {
   );
 }
 
+export { ConfirmDialogHost, type ConfirmDialogHostProps } from "./ConfirmDialogHost";
+export {
+  confirmAction,
+  createConfirmController,
+  createDismissGuard,
+  defaultConfirmController,
+  type ConfirmController,
+  type ConfirmDialogEntry,
+  type ConfirmDialogOptions,
+  type DismissGuard,
+  type DismissGuardOpenChangeDetails,
+  type DismissGuardOptions,
+} from "./confirmState";
 export {
   createDialogController,
   UiDialogShortcut as DialogShortcut,

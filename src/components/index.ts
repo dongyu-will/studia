@@ -76,7 +76,12 @@ export {
   type TransientTimerController,
 } from "./CopyButton/CopyButton";
 export {
+  ConfirmDialogHost,
+  confirmAction,
+  createConfirmController,
   createDialogController,
+  createDismissGuard,
+  defaultConfirmController,
   Dialog,
   DialogBackdrop,
   DialogClose,
@@ -86,6 +91,10 @@ export {
   DialogTitle,
   DialogTrigger,
   DialogViewport,
+  type ConfirmController,
+  type ConfirmDialogEntry,
+  type ConfirmDialogHostProps,
+  type ConfirmDialogOptions,
   type DialogBackdropProps,
   type DialogBackdropState,
   type DialogCloseActionDetails,
@@ -102,6 +111,9 @@ export {
   type DialogTitleProps,
   type DialogTriggerState,
   type DialogViewportState,
+  type DismissGuard,
+  type DismissGuardOpenChangeDetails,
+  type DismissGuardOptions,
 } from "./Dialog/Dialog";
 export {
   DialogActionButton,

@@ -1,12 +1,16 @@
 import { IconBase } from "./IconBase";
 import {
+  CalculatorLuminous,
+  ContrastLuminous,
   DatabaseLuminous,
   DownloadLuminous,
   EyeLuminous,
   EyeOffLuminous,
   LayersLuminous,
   LockLuminous,
+  MapPinLuminous,
   MoonLuminous,
+  PaletteLuminous,
   ShieldLuminous,
   ShuffleLuminous,
   SlidersLuminous,
@@ -200,6 +204,62 @@ export function MoonIcon(props: StudiaIconProps) {
         d="M20 14A8.2 8.2 0 1 1 10 4A7.2 7.2 0 0 0 20 14Z"
         stroke-linejoin="round"
       />
+    </IconBase>
+  );
+}
+
+/** Score calculator icon with display screen, keypad grid, and wide equals bar. */
+export function CalculatorIcon(props: StudiaIconProps) {
+  return (
+    <IconBase name="calculator" durationMs={400} luminous={CalculatorLuminous} {...props}>
+      <rect class="st-ic-body" x="5" y="3" width="14" height="18" rx="3" />
+      <rect class="st-ic-cut" x="8" y="6" width="8" height="3" rx="1" />
+      <rect class="st-ic-cut" x="8" y="11" width="2" height="2" rx="0.6" />
+      <rect class="st-ic-cut" x="11" y="11" width="2" height="2" rx="0.6" />
+      <rect class="st-ic-cut" x="14" y="11" width="2" height="2" rx="0.6" />
+      <rect class="st-ic-cut" x="8" y="15" width="2" height="2" rx="0.6" />
+      <rect class="st-ic-cut" x="11" y="15" width="5" height="2" rx="0.8" />
+    </IconBase>
+  );
+}
+
+/** Location map pin icon for campus, city, and address metadata. */
+export function MapPinIcon(props: StudiaIconProps) {
+  return (
+    <IconBase name="map-pin" durationMs={400} luminous={MapPinLuminous} {...props}>
+      <path
+        class="st-ic-body"
+        d="M12 21C12 21 19 15.2 19 10A7 7 0 1 0 5 10C5 15.2 12 21 12 21Z"
+        stroke-linejoin="round"
+      />
+      <circle class="st-ic-cut" cx="12" cy="10" r="2" />
+    </IconBase>
+  );
+}
+
+/** Artist palette icon for accent color and theme customization controls. */
+export function PaletteIcon(props: StudiaIconProps) {
+  return (
+    <IconBase name="palette" durationMs={420} luminous={PaletteLuminous} {...props}>
+      <path
+        class="st-ic-body"
+        d="M12 3C7 3 3 6.8 3 11.5C3 16.2 6.8 20 11.5 20C13 20 14 19.2 14 18C14 17.4 13.8 17 13.4 16.6C13 16.2 12.8 15.8 12.8 15.3C12.8 14 13.5 13 14.5 13H17C19.2 13 21 11.7 21 9.5C21 5.9 17 3 12 3Z"
+        stroke-linejoin="round"
+      />
+      <circle class="st-ic-cut" cx="8" cy="11.5" r="1.3" />
+      <circle class="st-ic-cut" cx="9.6" cy="7.7" r="1.3" />
+      <circle class="st-ic-cut" cx="13.8" cy="7.3" r="1.3" />
+      <circle class="st-ic-cut" cx="16.7" cy="10.2" r="1.25" />
+    </IconBase>
+  );
+}
+
+/** Split circle contrast icon for monochrome print preview and contrast toggles. */
+export function ContrastIcon(props: StudiaIconProps) {
+  return (
+    <IconBase name="contrast" durationMs={420} luminous={ContrastLuminous} {...props}>
+      <circle class="st-ic-body" cx="12" cy="12" r="9" />
+      <path class="st-ic-cut" d="M12 3A9 9 0 0 1 12 21Z" />
     </IconBase>
   );
 }

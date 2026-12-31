@@ -91,6 +91,10 @@ export const STUDIA_ICON_NAMES = [
   "database",
   "sun",
   "moon",
+  "calculator",
+  "map-pin",
+  "palette",
+  "contrast",
   "info",
   "warning",
   "warning-circle",
@@ -129,6 +133,13 @@ export const STUDIA_ICON_NAMES = [
   "coins",
   "level-up",
   "wings-shield",
+  "university",
+  "major-lookup",
+  "mentor",
+  "resume",
+  "mail",
+  "phone",
+  "award",
   "chevron-left",
   "chevron-right",
   "chevron-down",
@@ -147,6 +158,7 @@ export const STUDIA_ICON_NAMES = [
   "more-vertical",
   "grip-vertical",
   "link",
+  "menu",
 ] as const;
 
 export type StudiaIconName = (typeof STUDIA_ICON_NAMES)[number];

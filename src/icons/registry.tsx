@@ -45,13 +45,17 @@ import {
 } from "./study";
 import type { StudiaIconMeta, StudiaIconName, StudiaIconProps } from "./types";
 import {
+  CalculatorIcon,
+  ContrastIcon,
   DatabaseIcon,
   DownloadIcon,
   EyeIcon,
   EyeOffIcon,
   LayersIcon,
   LockIcon,
+  MapPinIcon,
   MoonIcon,
+  PaletteIcon,
   ShieldIcon,
   ShuffleIcon,
   SlidersIcon,
@@ -101,6 +105,7 @@ import {
   StampIcon,
 } from "./canvas";
 import {
+  AwardIcon,
   BrainIcon,
   ChatIcon,
   CoinsIcon,
@@ -113,9 +118,15 @@ import {
   FolderIcon,
   ImageIcon,
   LevelUpIcon,
+  MailIcon,
+  MajorLookupIcon,
+  MentorIcon,
+  PhoneIcon,
+  ResumeIcon,
   SignOutIcon,
   SparkleIcon,
   TocIcon,
+  UniversityIcon,
   UserCircleIcon,
   UserIcon,
   WingsShieldIcon,
@@ -134,6 +145,7 @@ import {
   ExternalLinkIcon,
   GripVerticalIcon,
   LinkIcon,
+  MenuIcon,
   MinusIcon,
   MoreVerticalIcon,
   PlusIcon,
@@ -264,6 +276,10 @@ export const STUDIA_ICONS: readonly StudiaIconMeta[] = [
   { name: "database", category: "utility", tone: "teal", component: DatabaseIcon },
   { name: "sun", category: "utility", tone: "orange", component: SunIcon },
   { name: "moon", category: "utility", tone: "indigo", component: MoonIcon },
+  { name: "calculator", category: "utility", tone: "accent", component: CalculatorIcon },
+  { name: "map-pin", category: "utility", tone: "accent", component: MapPinIcon },
+  { name: "palette", category: "utility", tone: "accent", component: PaletteIcon },
+  { name: "contrast", category: "utility", tone: "accent", component: ContrastIcon },
 
   // Status & Media Playback
   { name: "info", category: "status", tone: "accent", component: InfoIcon },
@@ -308,6 +324,13 @@ export const STUDIA_ICONS: readonly StudiaIconMeta[] = [
   { name: "coins", category: "content", tone: "orange", component: CoinsIcon },
   { name: "level-up", category: "content", tone: "indigo", component: LevelUpIcon },
   { name: "wings-shield", category: "content", tone: "accent", component: WingsShieldIcon },
+  { name: "university", category: "content", tone: "accent", component: UniversityIcon },
+  { name: "major-lookup", category: "content", tone: "accent", component: MajorLookupIcon },
+  { name: "mentor", category: "content", tone: "accent", component: MentorIcon },
+  { name: "resume", category: "content", tone: "accent", component: ResumeIcon },
+  { name: "mail", category: "content", tone: "accent", component: MailIcon },
+  { name: "phone", category: "content", tone: "accent", component: PhoneIcon },
+  { name: "award", category: "content", tone: "orange", component: AwardIcon },
 
   // UI Navigation & Chrome Symbols
   { name: "chevron-left", category: "ui", tone: "accent", component: ChevronLeftIcon },
@@ -328,6 +351,7 @@ export const STUDIA_ICONS: readonly StudiaIconMeta[] = [
   { name: "more-vertical", category: "ui", tone: "accent", component: MoreVerticalIcon },
   { name: "grip-vertical", category: "ui", tone: "accent", component: GripVerticalIcon },
   { name: "link", category: "ui", tone: "teal", component: LinkIcon },
+  { name: "menu", category: "ui", tone: "accent", component: MenuIcon },
 ];
 
 const ICON_MAP: Record<StudiaIconName, StudiaIconMeta["component"]> = Object.fromEntries(

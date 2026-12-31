@@ -23,6 +23,7 @@ import {
   CHECKLIST_SIZES,
   ChecklistCard,
   computeCountdownDays,
+  CountdownCard,
   createBentoGridEditor,
   createPomodoroTimer,
   DEFAULT_POMODORO_PRESETS,
@@ -349,6 +350,28 @@ export function MetricCardExample() {
           />
         </BentoPreviewSlot>
       </BentoPreviewGrid>
+
+      <div class="mt-2 flex flex-col gap-2">
+        <span class="text-xs font-medium text-st-muted">
+          {t(
+            "CountdownCard — adaptive 4-size exam/goal countdown",
+            "CountdownCard — 4 档自适应目标倒计时卡",
+          )}
+        </span>
+        <div class="max-w-xs">
+          <CountdownCard
+            icon={<CalendarIcon variant="luminous" size={16} />}
+            title={resolvedTitle()}
+            targetDate={targetDate()}
+            days={daysLeft()}
+            dateLabel={t("Date", "目标日期")}
+            hint={weeksBadge()}
+            size={metricSize()}
+            onCardClick={() => setSettingsOpen(true)}
+            cardClickAriaLabel={t("Edit countdown target date", "修改倒计时目标日期")}
+          />
+        </div>
+      </div>
 
       <CardSettingsDialog
         trigger={null}

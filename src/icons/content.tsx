@@ -1,5 +1,6 @@
 import { IconBase } from "./IconBase";
 import {
+  AwardLuminous,
   BrainLuminous,
   ChatLuminous,
   CoinsLuminous,
@@ -12,9 +13,15 @@ import {
   FolderLuminous,
   ImageLuminous,
   LevelUpLuminous,
+  MailLuminous,
+  MajorLookupLuminous,
+  MentorLuminous,
+  PhoneLuminous,
+  ResumeLuminous,
   SignOutLuminous,
   SparkleLuminous,
   TocLuminous,
+  UniversityLuminous,
   UserCircleLuminous,
   UserLuminous,
   WingsShieldLuminous,
@@ -296,6 +303,117 @@ export function WingsShieldIcon(props: StudiaIconProps) {
         class="st-ic-cut"
         d="M12.8 9.2Q14.8 7 17.5 6.5Q16.5 10.2 13.4 11.6L13.3 12.9Q15.4 12.1 17 11.5Q15.8 15.2 12.8 17.2Q12.6 13.4 12.8 9.2Z"
       />
+    </IconBase>
+  );
+}
+
+/** Classical academy hall icon for university directories and institutional headings. */
+export function UniversityIcon(props: StudiaIconProps) {
+  return (
+    <IconBase name="university" durationMs={400} luminous={UniversityLuminous} {...props}>
+      <path class="st-ic-body" d="M3 9L12 4L21 9H3Z" stroke-linejoin="round" />
+      <path class="st-ic-stroke" d="M7 9V17M12 9V17M17 9V17" />
+      <path class="st-ic-stroke" d="M4 17H20" stroke-linecap="round" />
+      <path class="st-ic-stroke-muted" d="M3 20H21" stroke-linecap="round" />
+    </IconBase>
+  );
+}
+
+/** Catalog index card with magnifying lens for major or record reverse-lookup. */
+export function MajorLookupIcon(props: StudiaIconProps) {
+  return (
+    <IconBase name="major-lookup" durationMs={400} luminous={MajorLookupLuminous} {...props}>
+      <path
+        class="st-ic-body"
+        d="M10 20H6C4.3 20 3 18.7 3 17V6C3 4.3 4.3 3 6 3H14C15.7 3 17 4.3 17 6V9"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+      <path class="st-ic-cut-stroke" d="M6 7H14" stroke-linecap="round" />
+      <path class="st-ic-stroke-muted" d="M6 11H10" stroke-linecap="round" />
+      <g class="st-ic-search-group">
+        <circle class="st-ic-body" cx="15" cy="15" r="4" />
+        <path class="st-ic-stroke" d="M18 18L21 21" stroke-linecap="round" />
+      </g>
+    </IconBase>
+  );
+}
+
+/** Senior mentor scholar bust with mortarboard cap. */
+export function MentorIcon(props: StudiaIconProps) {
+  return (
+    <IconBase name="mentor" durationMs={400} luminous={MentorLuminous} {...props}>
+      <path class="st-ic-body" d="M12 3L19 6L12 9L5 6L12 3Z" stroke-linejoin="round" />
+      <path class="st-ic-stroke" d="M19 6V10" stroke-linecap="round" />
+      <path class="st-ic-body" d="M8 9V10A4 4 0 0 0 16 10V9" />
+      <path
+        class="st-ic-body st-ic-user-shoulders"
+        d="M5 21C5 17.7 8.1 15 12 15C15.9 15 19 17.7 19 21Z"
+        stroke-linejoin="round"
+      />
+    </IconBase>
+  );
+}
+
+/** One-page CV sheet icon with portrait bust and text lines. */
+export function ResumeIcon(props: StudiaIconProps) {
+  return (
+    <IconBase name="resume" durationMs={400} luminous={ResumeLuminous} {...props}>
+      <rect class="st-ic-body" x="4" y="3" width="16" height="18" rx="3" />
+      <circle class="st-ic-cut" cx="9" cy="8" r="1.5" />
+      <path
+        class="st-ic-cut-stroke"
+        d="M7 11.8C7.5 10.6 8.2 10.2 9 10.2C9.8 10.2 10.5 10.6 11 11.8"
+        stroke-linecap="round"
+      />
+      <path class="st-ic-detail" d="M13 8H17" stroke-linecap="round" />
+      <path class="st-ic-stroke-muted" d="M13 11H16" stroke-linecap="round" />
+      <path class="st-ic-detail" d="M7 15H17" stroke-linecap="round" />
+      <path class="st-ic-stroke-muted" d="M7 18H14" stroke-linecap="round" />
+    </IconBase>
+  );
+}
+
+/** Envelope mail icon for messaging and contact actions. */
+export function MailIcon(props: StudiaIconProps) {
+  return (
+    <IconBase name="mail" durationMs={380} luminous={MailLuminous} {...props}>
+      <rect class="st-ic-body" x="3" y="5" width="18" height="14" rx="3" />
+      <path
+        class="st-ic-detail"
+        d="M4 8L12 13L20 8"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+    </IconBase>
+  );
+}
+
+/** Rounded telephone handset icon for contact metadata. */
+export function PhoneIcon(props: StudiaIconProps) {
+  return (
+    <IconBase name="phone" durationMs={380} luminous={PhoneLuminous} {...props}>
+      <path
+        class="st-ic-body"
+        d="M6 4H9C9.5 4 10 4.4 10.2 4.9L11 7.5C11.2 8 11 8.5 10.5 8.8L9 10A11 11 0 0 0 14 15L15.2 13.5C15.5 13 16 12.8 16.5 13L19.1 13.8C19.6 14 20 14.5 20 15V18C20 19.1 19.1 20 18 20C10.3 19.5 4.5 13.7 4 6C4 4.9 4.9 4 6 4Z"
+        stroke-linejoin="round"
+      />
+    </IconBase>
+  );
+}
+
+/** Medal and ribbon icon for honors, awards, and competitions. */
+export function AwardIcon(props: StudiaIconProps) {
+  return (
+    <IconBase name="award" durationMs={400} luminous={AwardLuminous} {...props}>
+      <path
+        class="st-ic-stroke-muted"
+        d="M9 14L7 21L12 18.5L17 21L15 14"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+      <circle class="st-ic-body" cx="12" cy="9" r="5" />
+      <circle class="st-ic-cut" cx="12" cy="9" r="2" />
     </IconBase>
   );
 }

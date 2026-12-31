@@ -166,4 +166,10 @@ export {
   type CardSettingsFieldProps,
 } from "./CardSettingsDialog";
 
+export {
+  COUNTDOWN_SIZES,
+  CountdownCard,
+  type CountdownCardProps,
+  type CountdownCardSize,
+} from "./CountdownCard";
 export { IsometricHeatmap, type IsometricHeatmapProps } from "./IsometricHeatmap";

@@ -38,6 +38,7 @@ export {
   initAutoHideScrollbars,
   type AutoHideScrollbarsOptions,
 } from "./scrollActivity";
+export { ProfileEditDialog, type ProfileEditDialogProps } from "./ProfileEditDialog";
 export {
   filterSettingsSearchEntries,
   SettingRow,

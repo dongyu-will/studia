@@ -40,9 +40,17 @@
       "types": "./src/components/Command/Command.tsx",
       "default": "./src/components/Command/Command.tsx"
     },
+    "./dialog/confirm": {
+      "types": "./src/components/Dialog/confirmState.ts",
+      "default": "./src/components/Dialog/confirmState.ts"
+    },
     "./dialog": {
       "types": "./src/components/Dialog/Dialog.tsx",
       "default": "./src/components/Dialog/Dialog.tsx"
+    },
+    "./date-picker": {
+      "types": "./src/components/DatePicker/DatePicker.tsx",
+      "default": "./src/components/DatePicker/DatePicker.tsx"
     },
     "./dialog-parts": {
       "types": "./src/components/Dialog/DialogParts.tsx",

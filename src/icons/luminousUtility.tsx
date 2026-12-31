@@ -561,3 +561,139 @@ export function MoonLuminous() {
     </>
   );
 }
+
+/** Azure calculator shell with frosted display and amber equals bar. */
+export function CalculatorLuminous() {
+  const uid = nextIconUid();
+  const gradBody = `${uid}-calc-body`;
+  const gradDisplay = `${uid}-calc-disp`;
+  const gradEquals = `${uid}-calc-eq`;
+
+  return (
+    <>
+      <defs>
+        <linearGradient id={gradBody} x1="5" y1="3" x2="19" y2="21" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="var(--st-icon-accent-start, #38BDF8)" />
+          <stop offset="100%" stop-color="var(--st-icon-accent-end, #2563EB)" />
+        </linearGradient>
+        <linearGradient
+          id={gradDisplay}
+          x1="8"
+          y1="6"
+          x2="16"
+          y2="9"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop offset="0%" stop-color="#FFFFFF" />
+          <stop offset="100%" stop-color="var(--st-icon-accent-soft, #DBEAFE)" />
+        </linearGradient>
+        <linearGradient
+          id={gradEquals}
+          x1="11"
+          y1="15"
+          x2="16"
+          y2="17"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop offset="0%" stop-color="#FBBF24" />
+          <stop offset="100%" stop-color="#F97316" />
+        </linearGradient>
+      </defs>
+      <rect
+        x="5"
+        y="3"
+        width="14"
+        height="18"
+        rx="3"
+        fill={`url(#${gradBody})`}
+        stroke={`url(#${gradBody})`}
+        stroke-width="2"
+      />
+      <rect x="8" y="6" width="8" height="3" rx="1" fill={`url(#${gradDisplay})`} />
+      <rect x="8" y="11" width="2" height="2" rx="0.6" fill="#FFFFFF" />
+      <rect x="11" y="11" width="2" height="2" rx="0.6" fill="#FFFFFF" />
+      <rect x="14" y="11" width="2" height="2" rx="0.6" fill="#FFFFFF" />
+      <rect x="8" y="15" width="2" height="2" rx="0.6" fill="#FFFFFF" />
+      <rect x="11" y="15" width="5" height="2" rx="0.8" fill={`url(#${gradEquals})`} />
+    </>
+  );
+}
+
+/** Azure map pin marker with white center dot. */
+export function MapPinLuminous() {
+  const uid = nextIconUid();
+  const gradPin = `${uid}-pin`;
+
+  return (
+    <>
+      <defs>
+        <linearGradient id={gradPin} x1="5" y1="3" x2="19" y2="21" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="var(--st-icon-accent-start, #38BDF8)" />
+          <stop offset="100%" stop-color="var(--st-icon-accent-end, #2563EB)" />
+        </linearGradient>
+      </defs>
+      <path
+        d="M12 21C12 21 19 15.2 19 10A7 7 0 1 0 5 10C5 15.2 12 21 12 21Z"
+        fill={`url(#${gradPin})`}
+        stroke={`url(#${gradPin})`}
+        stroke-width="2"
+        stroke-linejoin="round"
+      />
+      <circle cx="12" cy="10" r="2.2" fill="#FFFFFF" />
+    </>
+  );
+}
+
+/** Azure palette silhouette with vivid pigment dots. */
+export function PaletteLuminous() {
+  const uid = nextIconUid();
+  const gradBody = `${uid}-pal-body`;
+
+  return (
+    <>
+      <defs>
+        <linearGradient id={gradBody} x1="3" y1="3" x2="21" y2="20" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="var(--st-icon-accent-start, #38BDF8)" />
+          <stop offset="100%" stop-color="var(--st-icon-accent-end, #2563EB)" />
+        </linearGradient>
+      </defs>
+      <path
+        d="M12 3C7 3 3 6.8 3 11.5C3 16.2 6.8 20 11.5 20C13 20 14 19.2 14 18C14 17.4 13.8 17 13.4 16.6C13 16.2 12.8 15.8 12.8 15.3C12.8 14 13.5 13 14.5 13H17C19.2 13 21 11.7 21 9.5C21 5.9 17 3 12 3Z"
+        fill={`url(#${gradBody})`}
+        stroke={`url(#${gradBody})`}
+        stroke-width="2"
+        stroke-linejoin="round"
+      />
+      <circle cx="8" cy="11.5" r="1.4" fill="#FBBF24" />
+      <circle cx="9.6" cy="7.7" r="1.4" fill="#FB7185" />
+      <circle cx="13.8" cy="7.3" r="1.4" fill="#34D399" />
+      <circle cx="16.7" cy="10.2" r="1.3" fill="#FFFFFF" />
+    </>
+  );
+}
+
+/** Split circle contrast badge filled on the right arc. */
+export function ContrastLuminous() {
+  const uid = nextIconUid();
+  const gradFill = `${uid}-ct-fill`;
+
+  return (
+    <>
+      <defs>
+        <linearGradient id={gradFill} x1="3" y1="3" x2="21" y2="21" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="var(--st-icon-accent-start, #38BDF8)" />
+          <stop offset="100%" stop-color="var(--st-icon-accent-end, #2563EB)" />
+        </linearGradient>
+      </defs>
+      <circle
+        cx="12"
+        cy="12"
+        r="9"
+        fill="var(--st-icon-accent-soft, #DBEAFE)"
+        stroke={`url(#${gradFill})`}
+        stroke-width="2"
+      />
+      <path d="M12 3A9 9 0 0 1 12 21Z" fill={`url(#${gradFill})`} />
+    </>
+  );
+}

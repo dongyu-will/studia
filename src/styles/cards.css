@@ -264,6 +264,7 @@
   }
 
   .st-isometric-heatmap {
+    position: relative;
     display: flex;
     align-items: center;
     flex: 1;

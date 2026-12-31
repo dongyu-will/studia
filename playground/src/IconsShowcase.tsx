@@ -192,6 +192,17 @@ const ICON_LABELS: Record<StudiaIconName, () => string> = {
   coins: () => t("Credits / Billing", "积分账单"),
   "level-up": () => t("Level up", "等级跃升"),
   "wings-shield": () => t("Wings shield", "飞翼盾徽"),
+  university: () => t("University", "高校院校"),
+  "major-lookup": () => t("Major lookup", "专业反查"),
+  mentor: () => t("Mentor", "直系学长"),
+  resume: () => t("Resume", "个人简历"),
+  mail: () => t("Mail", "邮件"),
+  phone: () => t("Phone", "电话"),
+  award: () => t("Award", "荣誉奖项"),
+  calculator: () => t("Calculator", "成绩计算"),
+  "map-pin": () => t("Location pin", "地点坐标"),
+  palette: () => t("Palette", "主题色盘"),
+  contrast: () => t("Contrast", "黑白对比"),
   "chevron-left": () => t("Chevron left", "向左折叠"),
   "chevron-right": () => t("Chevron right", "向右展开"),
   "chevron-down": () => t("Chevron down", "下拉展开"),
@@ -210,6 +221,7 @@ const ICON_LABELS: Record<StudiaIconName, () => string> = {
   "more-vertical": () => t("More actions", "更多操作"),
   "grip-vertical": () => t("Drag handle", "拖拽排序"),
   link: () => t("Copy link", "关联链接"),
+  menu: () => t("Menu", "菜单"),
 };
 
 export function IconsWallExample() {

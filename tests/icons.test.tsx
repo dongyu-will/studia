@@ -15,18 +15,18 @@ const {
 } = StudiaIcons;
 
 describe("studia-ui/icons", () => {
-  it("exports all 127 unique feature-driven icons in canonical order", () => {
-    expect(STUDIA_ICONS).toHaveLength(127);
+  it("exports all 139 unique feature-driven icons in canonical order", () => {
+    expect(STUDIA_ICONS).toHaveLength(139);
     expect(STUDIA_ICON_COUNT).toBe(STUDIA_ICONS.length);
     const names = STUDIA_ICONS.map((entry) => entry.name);
     expect(STUDIA_ICON_NAMES).toEqual(names);
-    expect(new Set(names).size).toBe(127);
+    expect(new Set(names).size).toBe(139);
     for (const entry of STUDIA_ICONS) {
       expect(typeof entry.component).toBe("function");
     }
   });
 
-  it("renders all 127 icons in hybrid, duotone, and luminous modes with clean SVG semantics", () => {
+  it("renders all 139 icons in hybrid, duotone, and luminous modes with clean SVG semantics", () => {
     for (const entry of STUDIA_ICONS) {
       const Icon = entry.component;
       const htmlDefault = renderToString(() => <Icon />);
@@ -120,6 +120,18 @@ describe("studia-ui/icons", () => {
         <StudiaIcon name="coins" size={20} />
         <StudiaIcon name="level-up" size={20} active />
         <StudiaIcon name="wings-shield" size={20} active />
+        <StudiaIcon name="university" size={20} />
+        <StudiaIcon name="major-lookup" size={20} />
+        <StudiaIcon name="mentor" size={20} />
+        <StudiaIcon name="resume" size={20} />
+        <StudiaIcon name="mail" size={20} />
+        <StudiaIcon name="phone" size={20} />
+        <StudiaIcon name="award" size={20} />
+        <StudiaIcon name="calculator" size={20} />
+        <StudiaIcon name="map-pin" size={20} />
+        <StudiaIcon name="palette" size={20} />
+        <StudiaIcon name="contrast" size={20} />
+        <StudiaIcon name="menu" size={20} />
         <StudiaIcon name="redo" size={20} />
         <StudiaIcon name="paragraph-format" size={20} />
         <StudiaIcon name="send" size={20} />
@@ -165,6 +177,18 @@ describe("studia-ui/icons", () => {
       "coins",
       "level-up",
       "wings-shield",
+      "university",
+      "major-lookup",
+      "mentor",
+      "resume",
+      "mail",
+      "phone",
+      "award",
+      "calculator",
+      "map-pin",
+      "palette",
+      "contrast",
+      "menu",
       "vocab",
       "translate",
       "volume",

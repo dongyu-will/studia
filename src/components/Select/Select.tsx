@@ -219,6 +219,13 @@ export function SelectSeparator(props: SelectSeparatorProps) {
 }
 
 export {
+  matchesSelectOption,
+  SearchableSelect,
+  type SearchableSelectProps,
+  type SelectOptionGroup,
+  type SelectOptionItem,
+} from "./SearchableSelect";
+export {
   createSelectController,
   resolveSelectPresentation,
   UiSelectClear as SelectClear,
