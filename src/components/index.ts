@@ -3,6 +3,7 @@ export {
   AvatarFallback,
   AvatarImage,
   AvatarPresetPicker,
+  UserAvatar,
   type AvatarColorPreset,
   type AvatarFallbackProps,
   type AvatarImagePreset,
@@ -17,6 +18,8 @@ export {
   type AvatarState,
   type AvatarTone,
   type StudiaAvatarFallbackProps,
+  type UserAvatarProps,
+  type UserAvatarSize,
 } from "./Avatar/Avatar";
 export {
   Command,

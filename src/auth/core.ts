@@ -1,5 +1,12 @@
 export {
+  DEFAULT_AUTH_BASE_PATH,
+  parseAuthUser,
+  type ParseAuthUserOptions,
+  type ParsedAuthUser,
+} from "./user.js";
+export {
   buildWeChatOAuthStartUrl,
+  createDefaultWeChatAuthAdapter,
   createWeChatAuthHttpAdapter,
   createWeChatQrSessionCache,
   DEFAULT_ACCOUNT_SUSPENDED_MESSAGE,
@@ -11,6 +18,7 @@ export {
   validateWeChatLoginCode,
   type AuthErrorCode,
   type CachedWeChatQrSession,
+  type CreateDefaultWeChatAuthAdapterOptions,
   type WeChatAuthDialogAdapter,
   type WeChatAuthHttpAdapterOptions,
   type WeChatCodeVerifyResult,

@@ -34,6 +34,7 @@ export {
   createBillingWatchStorage,
   formatBillingClockTime,
   formatBillingDateTime,
+  formatCny,
   isSafeAlipayPaymentUrl,
   type BillingAccountSnapshot,
   type BillingBonusGrantEntry,

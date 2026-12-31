@@ -209,6 +209,7 @@ describe("studia-ui public core exports", () => {
       ".",
       "./a11y",
       "./avatar",
+      "./brand",
       "./button",
       "./command",
       "./copy-button",
@@ -277,6 +278,7 @@ describe("studia-ui public core exports", () => {
       "./optics",
       "./optics/math",
       "./provider",
+      "./auth/user",
       "./styles.css",
       "./tailwind.css",
       "./base.css",
@@ -291,6 +293,8 @@ describe("studia-ui public core exports", () => {
     const expectedSymbols: Record<string, string[]> = {
       ".": ["StudiaProvider", "useStudia", "Button", "Dialog"],
       "./a11y": ["StepLiveRegion", "createStepAnnouncer", "handleDirectionalKeyStep"],
+      "./brand": ["BrandMark"],
+      "./auth/user": ["DEFAULT_AUTH_BASE_PATH", "parseAuthUser"],
       "./dialog": ["Dialog"],
       "./input": ["Input"],
       "./menu": ["Menu"],
@@ -398,6 +402,7 @@ describe("studia-ui public core exports", () => {
       "src/components/Toast/toastFeedback.ts",
       "src/icons/kubai/core/index.ts",
       "src/optics/math.ts",
+      "src/auth/user.js",
     ];
 
     for (const rel of pureEntries) {

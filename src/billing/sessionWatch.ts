@@ -199,6 +199,15 @@ export function formatBillingDateTime(value: string | number): string {
   });
 }
 
+const CNY_FORMAT = new Intl.NumberFormat("zh-CN", {
+  style: "currency",
+  currency: "CNY",
+});
+
+export function formatCny(amount: number | string): string {
+  return CNY_FORMAT.format(Number(amount));
+}
+
 export function formatBillingClockTime(iso: string): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return iso;

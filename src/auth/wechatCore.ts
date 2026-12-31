@@ -1,3 +1,5 @@
+import { DEFAULT_AUTH_BASE_PATH, parseAuthUser, type ParsedAuthUser } from "./user.js";
+
 export type AuthErrorCode =
   | "INVALID_CODE"
   | "UNAVAILABLE"
@@ -456,4 +458,33 @@ export function createWeChatAuthHttpAdapter<TUser = unknown>(
       }
     },
   };
+}
+
+export interface CreateDefaultWeChatAuthAdapterOptions<TUser = ParsedAuthUser> {
+  basePath?: string;
+  fetch?: typeof globalThis.fetch;
+  parseUser?: (raw: unknown) => TUser | null;
+  onAuthenticated?: (user: TUser) => void;
+  enableDevLocalFallback?: boolean;
+  onOfflineLocalLogin?: () => void;
+}
+
+export function createDefaultWeChatAuthAdapter<TUser = ParsedAuthUser>(
+  options?: CreateDefaultWeChatAuthAdapterOptions<TUser>,
+): ReturnType<typeof createWeChatAuthHttpAdapter<TUser>> {
+  const parseUser = options?.parseUser ?? ((raw: unknown) => parseAuthUser(raw) as TUser | null);
+
+  return createWeChatAuthHttpAdapter<TUser>({
+    basePath: options?.basePath ?? DEFAULT_AUTH_BASE_PATH,
+    fetch: options?.fetch,
+    parseUser,
+    onAuthenticated: options?.onAuthenticated,
+    ...(options?.enableDevLocalFallback && options?.onOfflineLocalLogin
+      ? {
+          canOfflineLocalLogin: (code) =>
+            (code === "UNAVAILABLE" || code === "NETWORK") && isLocalDevHostname(),
+          loginAsOfflineLocalUser: options.onOfflineLocalLogin,
+        }
+      : {}),
+  });
 }

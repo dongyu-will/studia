@@ -36,6 +36,10 @@
       "types": "./src/components/Avatar/Avatar.tsx",
       "default": "./src/components/Avatar/Avatar.tsx"
     },
+    "./brand": {
+      "types": "./src/brand/BrandMark.tsx",
+      "default": "./src/brand/BrandMark.tsx"
+    },
     "./command": {
       "types": "./src/components/Command/Command.tsx",
       "default": "./src/components/Command/Command.tsx"
@@ -187,6 +191,10 @@
     "./auth/core": {
       "types": "./src/auth/core.ts",
       "default": "./src/auth/core.ts"
+    },
+    "./auth/user": {
+      "types": "./src/auth/user.d.ts",
+      "default": "./src/auth/user.js"
     },
     "./auth": {
       "types": "./src/auth/index.ts",

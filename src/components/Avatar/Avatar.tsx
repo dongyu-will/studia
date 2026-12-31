@@ -204,6 +204,7 @@ export function AvatarPresetPicker<ID extends string = string>(props: AvatarPres
   );
 }
 
+export { UserAvatar, type UserAvatarProps, type UserAvatarSize } from "./UserAvatar";
 export {
   type AvatarLoadingStatus,
   type AvatarLoadingStatusChangeReason,
