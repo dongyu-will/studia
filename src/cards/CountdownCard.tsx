@@ -118,8 +118,43 @@ export function CountdownCard(props: CountdownCardProps) {
     </Show>
   );
 
+  const renderHeading = (
+    textClass = "text-sm font-semibold text-st-foreground",
+    showIcon = true,
+  ) => (
+    <Show
+      when={isInteractive()}
+      fallback={
+        <span class={["flex min-w-0 items-center gap-1.5", textClass]}>
+          <Show when={showIcon}>{renderHeaderIcon()}</Show>
+          <span class="truncate">{heading()}</span>
+        </span>
+      }
+    >
+      <button
+        type="button"
+        aria-label={
+          props.cardClickAriaLabel ??
+          (typeof props.title === "string" ? props.title : "Countdown settings")
+        }
+        onClick={() => props.onCardClick?.()}
+        class={["st-card-click-trigger", textClass]}
+      >
+        <Show when={showIcon}>{renderHeaderIcon()}</Show>
+        <span class="truncate">{heading()}</span>
+      </button>
+    </Show>
+  );
+
   const renderAction = (size: "xs" | "sm", variant: "ghost" | "secondary" = "secondary") => (
-    <Show when={props.onAction && props.actionLabel}>
+    <Show
+      when={props.onAction && props.actionLabel}
+      fallback={
+        <Show when={isInteractive() && props.actionLabel}>
+          <span class="text-xs font-medium text-st-accent-text">{props.actionLabel}</span>
+        </Show>
+      }
+    >
       <Button
         variant={variant}
         size={size}
@@ -149,10 +184,7 @@ export function CountdownCard(props: CountdownCardProps) {
           when={isWide()}
           fallback={
             <div class="flex h-full min-h-0 flex-col justify-between gap-2">
-              <span class="flex min-w-0 items-center gap-1.5 text-sm font-semibold text-st-foreground">
-                {renderHeaderIcon()}
-                <span class="truncate">{heading()}</span>
-              </span>
+              {renderHeading()}
 
               <Show
                 when={isUpcoming()}
@@ -193,10 +225,7 @@ export function CountdownCard(props: CountdownCardProps) {
           }
         >
           <div class="flex h-full min-h-0 flex-col justify-between gap-2.5">
-            <span class="flex min-w-0 shrink-0 items-center gap-1.5 text-sm font-semibold text-st-foreground">
-              {renderHeaderIcon()}
-              <span class="truncate">{heading()}</span>
-            </span>
+            {renderHeading()}
 
             <Show
               when={isUpcoming()}
@@ -252,7 +281,7 @@ export function CountdownCard(props: CountdownCardProps) {
         when={!isMicro()}
         fallback={
           <div class="flex h-full min-h-0 flex-col items-center justify-center text-center">
-            <span class="text-xs font-medium text-st-muted">{heading()}</span>
+            {renderHeading("text-xs font-medium text-st-muted", false)}
             <Show
               when={isUpcoming()}
               fallback={<div class="mt-1">{renderAction("xs", "ghost")}</div>}
@@ -281,10 +310,7 @@ export function CountdownCard(props: CountdownCardProps) {
                 isShallow() ? "gap-0" : "gap-1.5",
               ]}
             >
-              <span class="flex min-w-0 items-center gap-1.5 text-sm font-semibold text-st-foreground">
-                {renderHeaderIcon()}
-                <span class="truncate">{heading()}</span>
-              </span>
+              {renderHeading()}
               <Show
                 when={isUpcoming()}
                 fallback={
@@ -294,18 +320,7 @@ export function CountdownCard(props: CountdownCardProps) {
                         {props.targetDate}
                       </span>
                     </Show>
-                    <Show
-                      when={props.onAction && props.actionLabel}
-                      fallback={
-                        <Show when={isInteractive() && props.actionLabel}>
-                          <span class="text-xs font-medium text-st-accent-text">
-                            {props.actionLabel}
-                          </span>
-                        </Show>
-                      }
-                    >
-                      {renderAction("xs")}
-                    </Show>
+                    {renderAction("xs")}
                   </div>
                 }
               >
@@ -338,10 +353,7 @@ export function CountdownCard(props: CountdownCardProps) {
         >
           <div class="flex h-full min-h-0 items-center justify-between gap-4">
             <div class="flex h-full min-w-0 flex-col justify-between gap-1.5">
-              <span class="flex min-w-0 items-center gap-1.5 text-sm font-semibold text-st-foreground">
-                {renderHeaderIcon()}
-                <span class="truncate">{heading()}</span>
-              </span>
+              {renderHeading()}
               <div class="flex items-center gap-2.5">
                 <Show when={props.targetDate}>
                   <span class="text-sm font-medium text-st-foreground tabular-nums">
@@ -355,23 +367,7 @@ export function CountdownCard(props: CountdownCardProps) {
                 </Show>
               </div>
             </div>
-            <Show
-              when={isUpcoming()}
-              fallback={
-                <Show
-                  when={props.onAction && props.actionLabel}
-                  fallback={
-                    <Show when={isInteractive() && props.actionLabel}>
-                      <span class="text-xs font-medium text-st-accent-text">
-                        {props.actionLabel}
-                      </span>
-                    </Show>
-                  }
-                >
-                  {renderAction("sm")}
-                </Show>
-              }
-            >
+            <Show when={isUpcoming()} fallback={renderAction("sm")}>
               <div class="flex shrink-0 items-baseline gap-1.5">
                 <span
                   class={[
@@ -404,19 +400,7 @@ export function CountdownCard(props: CountdownCardProps) {
         props.class,
       ]}
     >
-      <Show when={isInteractive()} fallback={content()}>
-        <button
-          type="button"
-          aria-label={
-            props.cardClickAriaLabel ??
-            (typeof props.title === "string" ? props.title : "Countdown settings")
-          }
-          onClick={() => props.onCardClick?.()}
-          class="st-plain-button flex h-full w-full min-w-0 cursor-pointer flex-col text-left focus-visible:rounded-xl focus-visible:outline-2 focus-visible:outline-st-focus"
-        >
-          {content()}
-        </button>
-      </Show>
+      {content()}
     </section>
   );
 }

@@ -6,7 +6,6 @@ import * as StudiaCards from "../src/cards/index";
 import * as StudiaCore from "../src/index";
 import * as StudiaOptics from "../src/optics/index";
 import * as StudiaProviderEntry from "../src/provider/index";
-import * as StudiaStudy from "../src/study/index";
 
 const ROOT_DIR = resolve(import.meta.dirname, "..");
 
@@ -37,7 +36,7 @@ function expectPortalScopeTag(tag: string, label: string) {
 }
 
 describe("runtime barrel entrypoint smoke tests", () => {
-  it("loads core, study, optics, and provider entrypoints at runtime with expected exports", () => {
+  it("loads core, optics, and provider entrypoints at runtime with expected exports", () => {
     expect(typeof StudiaCore.StudiaProvider).toBe("function");
     expect(typeof StudiaCore.useStudia).toBe("function");
     expect(typeof StudiaCore.Button).toBe("function");
@@ -49,20 +48,6 @@ describe("runtime barrel entrypoint smoke tests", () => {
     expect(typeof StudiaCore.Sheet).toBe("function");
     expect(typeof StudiaCore.ToastRegion).toBe("function");
     expect(typeof StudiaCore.TooltipContent).toBe("function");
-
-    expect(typeof StudiaStudy.AttemptBarcode).toBe("function");
-    expect(typeof StudiaStudy.InlineTimerControl).toBe("function");
-    expect(typeof StudiaStudy.formatElapsedClock).toBe("function");
-    expect(typeof StudiaStudy.createOptionEliminateGesture).toBe("function");
-    expect(typeof StudiaStudy.createAdaptiveOptionColumns).toBe("function");
-    expect(typeof StudiaStudy.getCachedOptionMinTwoColWidth).toBe("function");
-    expect(typeof StudiaStudy.setCachedOptionMinTwoColWidth).toBe("function");
-    expect(typeof StudiaStudy.clearOptionLayoutCache).toBe("function");
-    expect(typeof StudiaStudy.estimateOptionTextWeight).toBe("function");
-    expect(typeof StudiaStudy.estimateOptionFallbackMinTwoColPx).toBe("function");
-    expect(StudiaStudy).not.toHaveProperty("QuestionCard");
-    expect(StudiaStudy).not.toHaveProperty("OptionList");
-    expect(StudiaStudy).not.toHaveProperty("ReviewBar");
 
     expect(Array.isArray(StudiaCards.CARD_SIZES)).toBe(true);
     expect(typeof StudiaCards.ProgressBreakdownCard).toBe("function");
@@ -226,10 +211,11 @@ describe("runtime barrel entrypoint smoke tests", () => {
     expect(StudiaCore).not.toHaveProperty("ActionListCard");
     expect(StudiaCore).not.toHaveProperty("CalloutCard");
     expect(StudiaCore).not.toHaveProperty("ScratchpadSurface");
+    expect(StudiaCore).not.toHaveProperty("GraphCanvas");
     expect(StudiaCore).not.toHaveProperty("TransferBoard");
   });
 
-  it("renders StudiaProvider, every portaled overlay part, and study components with consistent scope attrs", () => {
+  it("renders StudiaProvider and every portaled overlay part with consistent scope attrs", () => {
     const {
       Button,
       Dialog,
@@ -252,7 +238,6 @@ describe("runtime barrel entrypoint smoke tests", () => {
       TooltipContent,
       useStudia,
     } = StudiaCore;
-    const { AttemptBarcode, InlineTimerControl } = StudiaStudy;
 
     let fallbackScope: StudiaProviderEntry.StudiaScopeAttrs | undefined;
 
@@ -306,10 +291,6 @@ describe("runtime barrel entrypoint smoke tests", () => {
         <Tooltip open>
           <TooltipContent data-testid="tooltip-content">Tip</TooltipContent>
         </Tooltip>
-        <InlineTimerControl elapsedSec={42} paused onTogglePause={() => {}} onReset={() => {}} />
-        <AttemptBarcode
-          entries={[{ id: "1", dateKey: "2026-12-14", tone: "success", durationSec: 45 }]}
-        />
       </StudiaProvider>
     ));
 
@@ -337,8 +318,6 @@ describe("runtime barrel entrypoint smoke tests", () => {
     expect(sheetTag).not.toContain('data-platform="desktop"');
 
     expect(html).toContain("Submit");
-    expect(html).toContain("00:42");
-    expect(html).toContain("data-attempt-barcode");
   });
 });
 
@@ -381,7 +360,6 @@ describe("portal scope forwarding & packaging invariants", () => {
       return undefined;
     };
 
-    expect(resolveAlias("studia-ui/study")).toBe(resolve(ROOT_DIR, "src/study/index.ts"));
     expect(resolveAlias("studia-ui/cards")).toBe(resolve(ROOT_DIR, "src/cards/index.ts"));
     expect(resolveAlias("studia-ui/icons")).toBe(resolve(ROOT_DIR, "src/icons/index.ts"));
     expect(resolveAlias("studia-ui/optics")).toBe(resolve(ROOT_DIR, "src/optics/index.ts"));

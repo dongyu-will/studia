@@ -67,8 +67,8 @@ export function createConfirmController(
 
   async function runConfirm(options: ConfirmDialogOptions): Promise<boolean> {
     const merged: ConfirmDialogOptions = {
-      confirmLabel: defaults.confirmLabel ?? "Confirm",
-      cancelLabel: defaults.cancelLabel ?? "Cancel",
+      ...(defaults.confirmLabel !== undefined ? { confirmLabel: defaults.confirmLabel } : {}),
+      ...(defaults.cancelLabel !== undefined ? { cancelLabel: defaults.cancelLabel } : {}),
       ...options,
     };
     if (mountedHosts > 0) {
@@ -84,7 +84,11 @@ export function createConfirmController(
     if (merged.confirmPhrase?.trim()) {
       return false;
     }
-    return confirm(merged);
+    return confirm({
+      confirmLabel: "Confirm",
+      cancelLabel: "Cancel",
+      ...merged,
+    });
   }
 
   return {

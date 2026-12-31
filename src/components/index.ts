@@ -31,6 +31,7 @@ export {
   CommandItemText,
   CommandList,
   CommandPage,
+  CommandScopeBar,
   CommandSeparator,
   CommandShortcut,
   CommandStatus,
@@ -51,6 +52,8 @@ export {
   type CommandItemProps,
   type CommandListProps,
   type CommandProps,
+  type CommandScopeBarProps,
+  type CommandScopeOption,
   type StudiaCommandProps,
 } from "./Command/Command";
 export {
@@ -533,19 +536,6 @@ export {
   type HeatmapGridOptions,
   type HeatmapGridState,
 } from "./HeatmapGrid/HeatmapGrid";
-export {
-  computeRectsBounds,
-  GraphCanvas,
-  resolveReadableFitPlan,
-  type CanvasRect,
-  type GraphCanvasApi,
-  type GraphCanvasOptions,
-  type GraphCanvasState,
-  type ReadableFitOptions,
-  type ReadableFitPlan,
-  type Viewport,
-  type ViewportReason,
-} from "./GraphCanvas/GraphCanvas";
 export {
   clearBrowserSelection,
   createSelectionAnchor,

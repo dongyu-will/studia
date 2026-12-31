@@ -6,14 +6,12 @@ import {
   CommandEmpty,
   CommandItem,
   CommandList,
-  computeRectsBounds,
   CopyButton,
   createInlineEditableController,
   createSharedTooltip,
   ExpandableSearch,
   filterBaselineOption,
   FilterPopover,
-  GraphCanvas,
   HeatmapCell,
   HeatmapGrid,
   HeatmapRow,
@@ -22,7 +20,6 @@ import {
   nonButtonTooltipProps,
   Popover,
   PopoverContent,
-  resolveReadableFitPlan,
   resolveVisibleFilterSections,
   SelectionFloatingToolbar,
   SharedTooltip,
@@ -395,7 +392,7 @@ describe("extracted primitives pure logic & SSR", () => {
     expect(nativeDisabledTooltipHtml).not.toContain("aria-describedby");
   });
 
-  it("renders InlineEditableText, HeatmapGrid, GraphCanvas, and SelectionFloatingToolbar", () => {
+  it("renders InlineEditableText, HeatmapGrid, and SelectionFloatingToolbar", () => {
     const html = renderInProvider(() => (
       <div>
         <InlineEditableText id="row-1" value="Linear Algebra" onCommit={() => {}} />
@@ -409,9 +406,6 @@ describe("extracted primitives pure logic & SSR", () => {
             </HeatmapCell>
           </HeatmapRow>
         </HeatmapGrid>
-        <GraphCanvas aria-label="Concept graph" overlay={<span>HUD</span>}>
-          <div data-graph-node="">Node 1</div>
-        </GraphCanvas>
         <SelectionFloatingToolbar
           ariaLabel="Selection actions"
           selection={null}
@@ -433,8 +427,6 @@ describe("extracted primitives pure logic & SSR", () => {
     expect(html).toContain('role="grid"');
     expect(html).toContain('role="row"');
     expect(html).toContain('role="gridcell"');
-    expect(html).toContain("Node 1");
-    expect(html).toContain("HUD");
     expect(html).not.toContain(">Hidden<");
     expect(html).toContain("st-floating st-selection-toolbar");
     expect(html).toContain(">selected<");
@@ -527,90 +519,5 @@ describe("extracted primitives pure logic & SSR", () => {
 
     expect(scopedOverlayHtml).toMatch(/data-testid="scoped-popover"[^>]*data-theme="light"/);
     expect(scopedOverlayHtml).toMatch(/data-testid="scoped-tooltip"[^>]*data-theme="light"/);
-  });
-
-  it("computes GraphCanvas bounds and readable adaptive fit plans", () => {
-    expect(computeRectsBounds([])).toBeNull();
-    const fullBounds = computeRectsBounds([
-      { left: 10, top: 20, right: 110, bottom: 70 },
-      { left: 400, top: 300, right: 620, bottom: 480 },
-    ]);
-    expect(fullBounds).toEqual({ left: 10, top: 20, right: 620, bottom: 480 });
-
-    const focusBounds = { left: 120, top: 100, right: 320, bottom: 200 };
-
-    // Small graph fits comfortably inside a wide viewport -> fit full bounds.
-    expect(
-      resolveReadableFitPlan({
-        fullBounds: { left: 0, top: 0, right: 400, bottom: 240 },
-        focusBounds,
-        viewportWidth: 800,
-        viewportHeight: 600,
-      }),
-    ).toEqual({
-      kind: "fit",
-      bounds: { left: 0, top: 0, right: 400, bottom: 240 },
-      padding: 28,
-      maxZoom: 1.35,
-    });
-
-    // Huge graph shrinks below 0.85 -> fits readable focus bounds instead.
-    expect(
-      resolveReadableFitPlan({
-        fullBounds: { left: 0, top: 0, right: 2000, bottom: 1400 },
-        focusBounds,
-        viewportWidth: 600,
-        viewportHeight: 400,
-      }),
-    ).toEqual({
-      kind: "fit",
-      bounds: focusBounds,
-      padding: 36,
-      maxZoom: 1.25,
-    });
-
-    // Even local focus bounds would shrink below 0.85 -> fallback zoom and center on focusBounds.
-    expect(
-      resolveReadableFitPlan({
-        fullBounds: { left: 0, top: 0, right: 2000, bottom: 1400 },
-        focusBounds: { left: 0, top: 0, right: 900, bottom: 600 },
-        viewportWidth: 400,
-        viewportHeight: 300,
-      }),
-    ).toEqual({
-      kind: "center",
-      bounds: { left: 0, top: 0, right: 900, bottom: 600 },
-      zoom: 0.95,
-    });
-
-    // When fallbackAnchorRect is provided and focusBounds is unreadable, center on the anchor node rect.
-    const fallbackAnchorRect = { left: 100, top: 80, right: 220, bottom: 130 };
-    expect(
-      resolveReadableFitPlan({
-        fullBounds: { left: 0, top: 0, right: 2000, bottom: 1400 },
-        focusBounds: { left: 0, top: 0, right: 900, bottom: 600 },
-        fallbackAnchorRect,
-        viewportWidth: 400,
-        viewportHeight: 300,
-      }),
-    ).toEqual({
-      kind: "center",
-      bounds: fallbackAnchorRect,
-      zoom: 0.95,
-    });
-
-    // When only fallbackAnchorRect is supplied on an unreadable full graph, fall back cleanly to it.
-    expect(
-      resolveReadableFitPlan({
-        fullBounds: { left: 0, top: 0, right: 2000, bottom: 1400 },
-        fallbackAnchorRect,
-        viewportWidth: 400,
-        viewportHeight: 300,
-      }),
-    ).toEqual({
-      kind: "center",
-      bounds: fallbackAnchorRect,
-      zoom: 0.95,
-    });
   });
 });

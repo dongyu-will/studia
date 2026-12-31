@@ -66,7 +66,7 @@ const RUNTIME_OR_OPTIONAL_ST_VARS = new Set([
 ]);
 
 describe("extracted stylesheet architecture & token integrity", () => {
-  it("bundles Studia layers without global SDK slot skins and preserves the core + study entry", () => {
+  it("bundles Studia layers without global SDK slot skins and preserves the core entry", () => {
     const tailwind = readStyle("tailwind.css");
     expect(tailwind.match(/^@import .+;$/gm)).toEqual([
       '@import "./core.css";',
@@ -74,14 +74,10 @@ describe("extracted stylesheet architecture & token integrity", () => {
       '@import "./cards.css";',
       '@import "./auth.css";',
       '@import "./chat.css";',
-      '@import "./study.css";',
       '@import "./icons.css";',
     ]);
     expect(tailwind).toContain('@source "../**/*.{ts,tsx}";');
-    expect(readStyle("index.css").match(/^@import .+;$/gm)).toEqual([
-      '@import "./core.css";',
-      '@import "./study.css";',
-    ]);
+    expect(readStyle("index.css").match(/^@import .+;$/gm)).toEqual(['@import "./core.css";']);
   });
 
   it("wires surfaces.css into core.css while keeping cards.css, ui-sdk.css, and mobile.css opt-in", () => {
@@ -153,7 +149,7 @@ describe("extracted stylesheet architecture & token integrity", () => {
     expect(readStyle("icons-motion.css")).not.toMatch(/var\(\s*--st-[a-z0-9-]+\s*\)/);
   });
 
-  it("exposes expected extracted selectors across surfaces, ui-sdk, mobile, and study layers", () => {
+  it("exposes expected extracted selectors across surfaces, ui-sdk, and mobile layers", () => {
     const surfacesCss = readStyleBundle("surfaces.css");
     for (const selector of [
       ".st-surface-interactive",
@@ -184,7 +180,6 @@ describe("extracted stylesheet architecture & token integrity", () => {
       ".st-responsive-nav-tabs",
       ".st-paper-dot",
       ".st-paper-grid",
-      ".st-scratchpad-surface",
       ".st-scan-image",
     ]) {
       expect(surfacesCss).toContain(selector);
@@ -231,18 +226,6 @@ describe("extracted stylesheet architecture & token integrity", () => {
       ".st-mobile-floating-shift",
     ]) {
       expect(mobileCss).toContain(selector);
-    }
-
-    const studyCss = readStyle("study.css");
-    for (const selector of [
-      ".st-annotation-mark",
-      ".st-annotation-mark--block",
-      ".st-annotation-badge",
-      ".st-annotation-pulse",
-      ".st-mastery-pill",
-      ".st-mastery-pill-dot",
-    ]) {
-      expect(studyCss).toContain(selector);
     }
   });
 
@@ -326,7 +309,6 @@ describe("extracted stylesheet architecture & token integrity", () => {
     expect(uiSdkCss).not.toContain("0 0 0 3px var(--st-input-ring-focus)");
 
     const mobileCss = readStyle("mobile.css");
-    const studyCss = readStyle("study.css");
     const tokensCss = readStyle("tokens.css");
     expect(uiSdkCss).toContain(':is([data-invalid], [aria-invalid="true"])');
     expect(tokensCss).toContain("--st-input-border: #8e8e93;");
@@ -348,10 +330,6 @@ describe("extracted stylesheet architecture & token integrity", () => {
     expect(mobileCss).not.toContain('[data-material="glass"]\n      [data-material="solid"]');
     expect(materialsCss).toContain(".st-slider-thumb:not([data-disabled], [data-dragging]):hover");
     expect(mobileCss).toContain('[data-slot="menu-radio-item"]');
-    expect(studyCss).toContain('[data-platform="mobile"] .st-mastery-pill');
-    expect(studyCss).toContain('.st-mastery-pill[data-suggested="true"]');
-    expect(studyCss).toContain(".st-attempt-barcode-bar");
-    expect(studyCss).toContain(".st-annotation-mark");
     expect(surfacesCss).toContain("min(94vw, 1440px)");
     expect(surfacesCss).toContain("max-height: 94dvh;");
     expect(readStyleBundle("icons.css")).not.toMatch(/var\(\s*--st-[a-z0-9-]+\s*\)/);
@@ -685,7 +663,6 @@ describe("extracted stylesheet architecture & token integrity", () => {
       '[data-slot="color-picker-area"]',
       '[data-slot="color-picker-slider"]',
       '[data-slot="image-cropper-viewport"]',
-      '[data-slot="graph-canvas"]',
       ".st-nav-item",
       ".st-keycap",
     ]) {
@@ -751,21 +728,6 @@ describe("extracted stylesheet architecture & token integrity", () => {
 
     const sheetCss = readStyle("sheet.css");
     expectNonSelectableBlock(sheetCss, "\n  .st-sheet-handle {");
-
-    const studyCss = readStyle("study.css");
-    const annotationIdx = studyCss.indexOf(".st-annotation-mark {");
-    const annotationBlock = studyCss.slice(annotationIdx, studyCss.indexOf("}", annotationIdx) + 1);
-    expect(annotationBlock).toContain("user-select: text;");
-    expect(annotationBlock).toContain("-webkit-user-select: text;");
-    expect(annotationBlock).toContain("-webkit-touch-callout: default;");
-
-    const handwritingDoc = readFileSync(
-      join(ROOT_DIR, "src/components/Handwriting/HandwritingDocument.tsx"),
-      "utf8",
-    );
-    expect(handwritingDoc).toContain(
-      '"cursor-text select-text rounded-md focus-visible:outline-2 focus-visible:outline-st-focus"',
-    );
   });
 
   it("pairs every user-select: none declaration with -webkit-user-select: none across src/styles", () => {

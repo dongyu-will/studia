@@ -8,13 +8,6 @@ import {
   type BentoGridItem,
   type BentoWidgetSpec,
 } from "../src/cards";
-import { Dialog } from "../src/components/Dialog/Dialog";
-import { DocumentImageCropper } from "../src/components/DocumentCropper";
-import { GraphCanvas, type GraphCanvasApi } from "../src/components/GraphCanvas/GraphCanvas";
-import {
-  ScratchpadSurface,
-  type ScratchpadSurfaceApi,
-} from "../src/components/Scratchpad/ScratchpadSurface";
 import {
   createSplitPaneController,
   SplitPane,
@@ -171,114 +164,6 @@ describe("shared step-control primitives across drag widgets (client)", () => {
 
     const liveRegion = host.querySelector('[role="status"][aria-live="polite"]');
     expect(liveRegion?.textContent).toContain("40% / 60%");
-  });
-
-  it("DocumentImageCropper: omits floating step toolbars while keeping rotate and crop handles", () => {
-    const host = mount(() => (
-      <Dialog open={false}>
-        <DocumentImageCropper
-          src="data:image/png;base64,iVBORw0KGgo="
-          file={new Blob(["test"])}
-          title="Crop test"
-          onConfirm={() => {}}
-          onSkipOriginal={() => {}}
-          onCancel={() => {}}
-        />
-      </Dialog>
-    ));
-
-    // Simulate image loaded with natural dimensions so the cropper initializes crop state
-    const img = host.querySelector<HTMLImageElement>("img");
-    expect(img).not.toBeNull();
-    Object.defineProperty(img!, "naturalWidth", { value: 400, configurable: true });
-    Object.defineProperty(img!, "naturalHeight", { value: 300, configurable: true });
-    img!.dispatchEvent(new Event("load"));
-    flush();
-
-    expect(host.querySelector('[role="toolbar"]')).toBeNull();
-    expect(host.querySelector(".st-step-pad")).toBeNull();
-    expect(host.querySelector(".st-step-pair")).toBeNull();
-    expect(host.textContent).toContain("Rotate 90°");
-    expect(host.querySelectorAll('[data-slot="image-cropper-handle"]').length).toBeGreaterThan(0);
-  });
-
-  it("GraphCanvas: omits floating pad by default and supports keyboard pan and API zoom/reset", () => {
-    let api: GraphCanvasApi | undefined;
-
-    const host = mount(() => (
-      <GraphCanvas
-        aria-label="Knowledge graph"
-        onApiReady={(a) => {
-          api = a;
-        }}
-      >
-        <div data-graph-node="">Node A</div>
-      </GraphCanvas>
-    ));
-
-    const root = host.querySelector<HTMLDivElement>(
-      '[role="region"][aria-label="Knowledge graph"]',
-    );
-    expect(root).not.toBeNull();
-    expect(root?.getAttribute("tabindex")).toBe("0");
-    expect(api).toBeDefined();
-
-    expect(host.querySelector("[data-viewport-control]")).toBeNull();
-    expect(host.querySelector('[role="toolbar"]')).toBeNull();
-
-    // Arrow key pan on focused root
-    root!.focus();
-    root!.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
-    flush();
-    expect(api!.viewport.get().x).toBeLessThan(0);
-
-    api!.viewport.zoomBy(1.2);
-    flush();
-    expect(api!.viewport.get().zoom).toBeGreaterThan(1);
-
-    api!.viewport.setViewport({ x: 0, y: 0, zoom: 1 });
-    flush();
-    expect(api!.viewport.get()).toEqual({ x: 0, y: 0, zoom: 1 });
-  });
-
-  it("ScratchpadSurface: omits floating pad by default while keeping panBy, resetViewport, and keyboard pan", () => {
-    let api: ScratchpadSurfaceApi | undefined;
-
-    const host = mount(() => (
-      <ScratchpadSurface
-        strokes={[]}
-        tool="pen"
-        colorId="ink"
-        strokeSize={2}
-        apiRef={(next) => {
-          api = next;
-        }}
-      />
-    ));
-
-    expect(api).toBeDefined();
-    expect(host.querySelector("[data-viewport-control]")).toBeNull();
-    expect(host.querySelector('[role="toolbar"]')).toBeNull();
-
-    api!.panBy(30, -20);
-    flush();
-    expect(api!.getViewport().x).toBe(30);
-    expect(api!.getViewport().y).toBe(-20);
-
-    const container = host.querySelector<HTMLDivElement>(
-      '[role="region"][aria-label="Scratchpad canvas"]',
-    );
-    expect(container).not.toBeNull();
-    expect(container?.getAttribute("tabindex")).toBe("0");
-
-    container!.focus();
-    container!.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true }));
-    flush();
-    expect(api!.getViewport().x).toBeGreaterThan(30);
-
-    api!.resetViewport();
-    flush();
-    expect(api!.getViewport()).toEqual({ x: 0, y: 0, zoom: 1 });
   });
 
   it("IsometricHeatmap: orbits, pans, zooms, and resets via keyboard without a redundant toolbar", () => {

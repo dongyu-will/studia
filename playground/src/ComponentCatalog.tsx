@@ -40,13 +40,6 @@ const ProgressBreakdownCardExample = lazy(loadDashboardCards, {
 const QuickNoteCardExample = lazy(loadDashboardCards, { export: "QuickNoteCardExample" });
 const TrendCardExample = lazy(loadDashboardCards, { export: "TrendCardExample" });
 
-const loadStudyShowcase = () => import("./StudyShowcase");
-const StudyTimerBarcodeExample = lazy(loadStudyShowcase, { export: "StudyTimerBarcodeExample" });
-const loadHandwritingShowcase = () => import("./HandwritingShowcase");
-const HandwritingDocumentExample = lazy(loadHandwritingShowcase, {
-  export: "HandwritingDocumentExample",
-});
-
 const loadExtractedShowcase = () => import("./ExtractedExtensionsShowcase");
 const FileDropzoneExample = lazy(loadExtractedShowcase, { export: "FileDropzoneExample" });
 const MediaViewerExample = lazy(loadExtractedShowcase, { export: "MediaViewerExample" });
@@ -72,10 +65,8 @@ const ExtractedControlsExample = lazy(loadExtractedPrimitivesShowcase, {
   export: "ExtractedControlsExample",
 });
 const FilterPopoverExample = lazy(loadPrimitivesShowcase, { export: "FilterPopoverExample" });
-const GraphCanvasExample = lazy(loadPrimitivesShowcase, { export: "GraphCanvasExample" });
 const HeatmapGridExample = lazy(loadPrimitivesShowcase, { export: "HeatmapGridExample" });
 const InlineEditableExample = lazy(loadPrimitivesShowcase, { export: "InlineEditableExample" });
-const ScratchpadExample = lazy(loadPrimitivesShowcase, { export: "ScratchpadExample" });
 const SelectionToolbarExample = lazy(loadPrimitivesShowcase, {
   export: "SelectionToolbarExample",
 });
@@ -84,13 +75,11 @@ const TooltipsExample = lazy(loadPrimitivesShowcase, { export: "TooltipsExample"
 
 const loadStylesShowcase = () => import("./StylesShowcase");
 const AnchoredDialogExample = lazy(loadStylesShowcase, { export: "AnchoredDialogExample" });
-const AnnotationsExample = lazy(loadStylesShowcase, { export: "AnnotationsExample" });
 const CanvasPaperExample = lazy(loadStylesShowcase, { export: "CanvasPaperExample" });
 const CardsNavExample = lazy(loadStylesShowcase, { export: "CardsNavExample" });
 const ComposerExample = lazy(loadStylesShowcase, { export: "ComposerExample" });
 const ExpandableSearchExample = lazy(loadStylesShowcase, { export: "ExpandableSearchExample" });
 const HeaderFrostExample = lazy(loadStylesShowcase, { export: "HeaderFrostExample" });
-const MasteryPillsExample = lazy(loadStylesShowcase, { export: "MasteryPillsExample" });
 const MobileGlassSearchExample = lazy(loadStylesShowcase, { export: "MobileGlassSearchExample" });
 const MorphMenuExample = lazy(loadStylesShowcase, { export: "MorphMenuExample" });
 const ToastsExample = lazy(loadStylesShowcase, { export: "ToastsExample" });
@@ -398,14 +387,6 @@ export function ComponentCatalog(props: {
           <HeatmapGridExample />
         </Example>
 
-        <Example id="graph-canvas">
-          <GraphCanvasExample />
-        </Example>
-
-        <Example id="scratchpad">
-          <ScratchpadExample />
-        </Example>
-
         {/* Overlays & feedback */}
         <Example id="toasts">
           <ToastsExample />
@@ -474,15 +455,6 @@ export function ComponentCatalog(props: {
           <BentoGridEditorExample />
         </Example>
 
-        {/* Study components */}
-        <Example id="timer-barcode">
-          <StudyTimerBarcodeExample />
-        </Example>
-
-        <Example id="handwriting-document">
-          <HandwritingDocumentExample />
-        </Example>
-
         {/* Shell, media, virtual list & mobile */}
         <Example id="shell-primitives">
           <ShellPrimitivesExample />
@@ -506,15 +478,6 @@ export function ComponentCatalog(props: {
 
         <Example id="mobile-suite">
           <MobileSuiteExample />
-        </Example>
-
-        {/* Study styles */}
-        <Example id="annotations">
-          <AnnotationsExample />
-        </Example>
-
-        <Example id="mastery">
-          <MasteryPillsExample />
         </Example>
 
         {/* Icons */}

@@ -20,7 +20,6 @@
     [data-slot="color-picker-area"],
     [data-slot="color-picker-slider"],
     [data-slot="image-cropper-viewport"],
-    [data-slot="graph-canvas"],
     .st-nav-item,
     .st-keycap
   ) {

@@ -1,6 +1,6 @@
 # Studia — UI and study tools for Solid
 
-Studia provides 33 adaptive UI primitives along with dedicated dashboard cards, study tools, and feature icons for SolidJS 2. Generic headless primitives (`Checkbox`, `Accordion`, `Tabs`, `Command`, `DatePicker`, etc.) can be used directly from `@ui-sdk/solid` with `studia-ui/ui-sdk.css`. Use the same API for compact desktop controls and touch-friendly mobile layouts, and choose a theme, an accent color and a surface material for each part of your app.
+Studia provides 32 adaptive UI primitives along with dedicated dashboard cards and feature icons for SolidJS 2. Generic headless primitives (`Checkbox`, `Accordion`, `Tabs`, `Command`, `DatePicker`, etc.) can be used directly from `@ui-sdk/solid` with `studia-ui/ui-sdk.css`. Use the same API for compact desktop controls and touch-friendly mobile layouts, and choose a theme, an accent color and a surface material for each part of your app.
 
 [Playground](https://dongyu-will.github.io/studia/) · [Component exports](src/components/index.ts) · [Design guidelines](DESIGN.md)
 
@@ -52,7 +52,7 @@ export default defineConfig({
 
 ### 2. Add styles
 
-Use this as `src/app.css` for all examples below. The order preserves the SDK layer and loads Tailwind once. The Studia entry scans its own sources and includes core, mobile, cards, study and icons. Put host overrides for `--st-*` after the imports.
+Use this as `src/app.css` for all examples below. The order preserves the SDK layer and loads Tailwind once. The Studia entry scans its own sources and includes core, mobile, cards and icons. Put host overrides for `--st-*` after the imports.
 
 ```css
 @import "@ui-sdk/core/layer.css";
@@ -211,9 +211,8 @@ For a smaller build, replace the full `src/app.css` above with the layers your h
 | `studia-ui/shell.css`  | Tokens, themes, base, controls, `forms-basic.css`, `overlays-basic.css`, and shell surfaces (including settings navigation tabs and search) |
 | `studia-ui/mobile.css` | Mobile glass, sliding loupes and trigger menus                                                                                              |
 | `studia-ui/cards.css`  | Dashboard cards and layout editors                                                                                                          |
-| `studia-ui/study.css`  | Reading annotations, mastery pills, and attempt barcode styles                                                                              |
 | `studia-ui/icons.css`  | Luminous and animated feature icons (`@layer components`, safe to import directly alongside Tailwind 4)                                     |
-| `studia-ui/styles.css` | Existing combined entry for core and study only                                                                                             |
+| `studia-ui/styles.css` | Compatibility alias for `core.css`                                                                                                          |
 
 If you also use bare `@ui-sdk/solid` controls, append these optional imports in order. The SDK rules target shared slots and can change control dimensions. SDK triggers can use `st-button-primary`, `st-button-secondary` or `st-button-ghost`.
 
@@ -310,57 +309,6 @@ export function OverviewCardsExample() {
 }
 ```
 
-## Study tools
-
-The full Tailwind entry includes study styles. For modular builds, import `studia-ui/study.css` after `studia-ui/core.css`, or use `studia-ui/styles.css` for both. The `studia-ui/study` entry provides `InlineTimerControl`, `AttemptBarcode`, `createAdaptiveOptionColumns`, and `createOptionEliminateGesture` so host apps can assemble their own question and review layouts.
-
-```tsx
-import { createSignal } from "solid-js";
-import { StudiaProvider } from "studia-ui";
-import { AttemptBarcode, InlineTimerControl } from "studia-ui/study";
-
-export function StudyExample() {
-  const [elapsedSec, setElapsedSec] = createSignal(42);
-  const [paused, setPaused] = createSignal(true);
-
-  return (
-    <StudiaProvider>
-      <InlineTimerControl
-        elapsedSec={elapsedSec()}
-        paused={paused()}
-        onTogglePause={() => setPaused((p) => !p)}
-        onReset={() => {
-          setPaused(true);
-          setElapsedSec(0);
-        }}
-        labels={{ start: "Start", pause: "Pause", resume: "Resume", reset: "Reset" }}
-      />
-      <AttemptBarcode
-        entries={[
-          {
-            id: "a1",
-            dateKey: "2026-12-01",
-            tone: "danger",
-            durationSec: 38,
-            statusLabel: "Again",
-          },
-          {
-            id: "a2",
-            dateKey: "2026-12-05",
-            tone: "success",
-            durationSec: 132,
-            statusLabel: "Good",
-          },
-        ]}
-        labels={{ ariaLabel: "Attempt history", untimedLabel: "Untimed" }}
-      />
-    </StudiaProvider>
-  );
-}
-```
-
-Use `createAdaptiveOptionColumns` with your own option list markup (and optional `cacheKey`, `readExternalCache`, and `writeExternalCache` callbacks) to measure and cache responsive two-column thresholds, and `createOptionEliminateGesture` to handle right-click, touch hold, and Delete-key elimination without submitting an answer. Pass `labels` on `InlineTimerControl` and `AttemptBarcode` to localize accessible names and tooltips; omitted fields keep the default Chinese strings.
-
 ## Companion project: Figra
 
 [**Figra**](https://github.com/dongyu-will/figra) (_Mermaid for Math & STEM_) is an open-source (MIT / Apache-2.0), AI-native diagram language and Rust/WASM engine that compiles concise declarative text into interactive, verifiable 2D and 3D scientific diagrams. Because Studia containers stay renderer-agnostic, you can drop Figra's `<figra-diagram>` Web Component straight into `SurfaceCard` or your own reading card slots without coupling Studia to any diagram runtime.
@@ -379,10 +327,6 @@ pnpm dev       # Start the component playground on http://localhost:4173
 pnpm check     # Typecheck, oxlint (Solid 2.0), token/icon checks, format check, unit tests, and build
 pnpm test:e2e  # Playwright browser regression tests (Chromium, WebKit, and mobile WebKit)
 ```
-
-## Scratchpad rendering
-
-For long handwriting sessions, set `immutableStrokes` on `ScratchpadSurface` from `studia-ui/scratchpad` when each edit replaces the affected stroke or the entire list. Solid store arrays can still use push and splice. Leave this option off if you mutate point coordinates in place. Freehand previews and eraser hover/sweeps coalesce movement within a frame, hit-testing uses cached stroke bounds without walking reactive proxies, and erase-only edits clip redraws to the affected regions. Pen-up commits the sampled stroke immediately, and pointer-up flushes pending erase points even before the next frame.
 
 ## License
 

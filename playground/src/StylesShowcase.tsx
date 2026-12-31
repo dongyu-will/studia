@@ -20,7 +20,6 @@ import {
   MenuRadioGroup,
   MenuRadioItem,
   MenuTrigger,
-  Switch,
   Toast,
   ToastClose,
   ToastDescription,
@@ -29,7 +28,6 @@ import {
 } from "studia-ui";
 import { AiIcon, BellIcon, HomeIcon, KnowledgeIcon, SearchIcon, StarIcon } from "studia-ui/icons";
 import "studia-ui/mobile.css";
-import "studia-ui/study.css";
 import { t } from "./language";
 
 export function ExpandableSearchExample() {
@@ -443,107 +441,6 @@ export function MobileGlassSearchExample() {
         />
         <InputClear aria-label={t("Clear search", "清空搜索")} />
       </InputGroup>
-    </div>
-  );
-}
-
-export function AnnotationsExample() {
-  const [activeNote, setActiveNote] = createSignal<"cond" | "pitfall" | "strategy">("cond");
-
-  return (
-    <div class="rounded-xl border border-st-separator bg-st-surface p-3.5 text-sm leading-relaxed text-st-foreground">
-      <span>{t("Given ", "设函数 ")}</span>
-      <button
-        type="button"
-        class="st-plain-button st-annotation-mark st-annotation-mark--info"
-        data-tone="info"
-        data-active={activeNote() === "cond" ? "true" : "false"}
-        onClick={() => setActiveNote("cond")}
-      >
-        <span>{t("f(x) is continuous on [0, 1]", "f(x) 在 [0, 1] 上连续")}</span>
-        <sup class="st-annotation-badge">1</sup>
-      </button>
-      <span>{t(" and ", "，且 ")}</span>
-      <button
-        type="button"
-        class="st-plain-button st-annotation-mark st-annotation-mark--warning"
-        data-tone="warning"
-        data-active={activeNote() === "pitfall" ? "true" : "false"}
-        onClick={() => setActiveNote("pitfall")}
-      >
-        <span>{t("check boundary endpoints", "注意端点不可导情形")}</span>
-        <sup class="st-annotation-badge">2</sup>
-      </button>
-      <span>{t(", apply ", "，可构造辅助函数使用 ")}</span>
-      <button
-        type="button"
-        class="st-plain-button st-annotation-mark st-annotation-mark--success"
-        data-tone="success"
-        data-active={activeNote() === "strategy" ? "true" : "false"}
-        onClick={() => setActiveNote("strategy")}
-      >
-        <span>{t("Rolle's theorem", "罗尔中值定理")}</span>
-        <sup class="st-annotation-badge">3</sup>
-      </button>
-      <span>.</span>
-    </div>
-  );
-}
-
-export function MasteryPillsExample() {
-  const [mastery, setMastery] = createSignal<"unfamiliar" | "fuzzy" | "mastered">("fuzzy");
-  const [showSuggested, setShowSuggested] = createSignal(true);
-
-  return (
-    <div class="flex flex-wrap items-center justify-between gap-3">
-      <div class="flex flex-wrap items-center gap-3">
-        <span class="text-xs text-st-muted">
-          {t("Compact mastery selector", "紧凑掌握度圆点胶囊")}
-        </span>
-        <Switch checked={showSuggested()} onCheckedChange={setShowSuggested}>
-          <span class="text-xs text-st-muted">{t("Suggested ring", "推荐态提示")}</span>
-        </Switch>
-      </div>
-      <div
-        class="inline-flex items-center gap-1 rounded-lg bg-st-surface-subtle p-1"
-        role="group"
-        aria-label={t("Mastery level", "掌握程度")}
-      >
-        <button
-          type="button"
-          class="st-mastery-pill"
-          data-tone="danger"
-          data-active-tone={mastery() === "unfamiliar" ? "danger" : undefined}
-          aria-pressed={mastery() === "unfamiliar" ? "true" : "false"}
-          onClick={() => setMastery("unfamiliar")}
-        >
-          <span class="st-mastery-pill-dot" aria-hidden="true" />
-          <span>{t("Again", "生疏")}</span>
-        </button>
-        <button
-          type="button"
-          class="st-mastery-pill"
-          data-tone="warning"
-          data-active-tone={mastery() === "fuzzy" ? "warning" : undefined}
-          aria-pressed={mastery() === "fuzzy" ? "true" : "false"}
-          onClick={() => setMastery("fuzzy")}
-        >
-          <span class="st-mastery-pill-dot" aria-hidden="true" />
-          <span>{t("Fuzzy", "模糊")}</span>
-        </button>
-        <button
-          type="button"
-          class="st-mastery-pill"
-          data-tone="success"
-          data-active-tone={mastery() === "mastered" ? "success" : undefined}
-          data-suggested={showSuggested() && mastery() !== "mastered" ? "true" : undefined}
-          aria-pressed={mastery() === "mastered" ? "true" : "false"}
-          onClick={() => setMastery("mastered")}
-        >
-          <span class="st-mastery-pill-dot" aria-hidden="true" />
-          <span>{t("Mastered", "掌握")}</span>
-        </button>
-      </div>
     </div>
   );
 }

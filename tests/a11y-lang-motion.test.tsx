@@ -8,7 +8,6 @@ import { AppBootScreen, ErrorBoundaryFallback, SidebarShell } from "../src/compo
 import { AppToastHost } from "../src/components/Toast/AppToast";
 import { FileDropzone } from "../src/media";
 import { StudiaProvider } from "../src/provider";
-import { AttemptBarcode, InlineTimerControl } from "../src/study";
 
 describe("WCAG 3.1.2 language of parts & reduced-motion CSS guards", () => {
   it("tags leaf zh-CN controls without stamping lang='zh-CN' onto consumer-wrapping containers", () => {
@@ -67,7 +66,7 @@ describe("WCAG 3.1.2 language of parts & reduced-motion CSS guards", () => {
     expect(html).toMatch(/aria-label="Close sheet"[^>]*lang="fr"/);
   });
 
-  it("tags unoverridden en defaults with lang='en' and study widget defaults with lang='zh-CN'", () => {
+  it("tags unoverridden en defaults with lang='en'", () => {
     const html = renderToString(() => (
       <StudiaProvider>
         <ErrorBoundaryFallback error={new Error("Boom")} onReset={() => {}} />
@@ -75,10 +74,6 @@ describe("WCAG 3.1.2 language of parts & reduced-motion CSS guards", () => {
         <FileDropzone />
         <QuickNoteCard />
         <TrendCard title="Trend" value="0" points={[]} />
-        <InlineTimerControl elapsedSec={12} paused onTogglePause={() => {}} onReset={() => {}} />
-        <AttemptBarcode
-          entries={[{ id: "1", dateKey: "2026-12-14", tone: "success", durationSec: 45 }]}
-        />
       </StudiaProvider>
     ));
 
@@ -87,8 +82,6 @@ describe("WCAG 3.1.2 language of parts & reduced-motion CSS guards", () => {
     expect(html).toContain('lang="en">Drop files here</div>');
     expect(html).toContain('lang="en">Quick note</span>');
     expect(html).toMatch(/<div[^>]*lang="en"[^>]*>No data<\/div>/);
-    expect(html).toMatch(/aria-label="继续计时"[^>]*lang="zh-CN"/);
-    expect(html).toMatch(/aria-label="练习时长与掌握条形码"[^>]*lang="zh-CN"/);
   });
 
   it("removes infinite reduced-motion breathing loops in icons-motion.css and disables .st-toast-progress under reduced motion", () => {

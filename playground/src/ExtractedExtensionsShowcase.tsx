@@ -1,12 +1,17 @@
 import { createMemo, createSignal, For, onCleanup, Show } from "solid-js";
-import { Button, Dialog, DialogBackdrop, DialogContent, Switch } from "studia-ui";
-import { DocumentImageCropper } from "studia-ui/document-cropper";
+import { Avatar, AvatarFallback, Button, ConfirmDialogHost, Switch } from "studia-ui";
+import { createConfirmController } from "studia-ui/dialog/confirm";
 import {
   AppBootScreen,
+  createScopedSelection,
   createSidebarState,
   EmptyState,
+  FeedbackDialog,
   OverlayBoundary,
   PageHeader,
+  ProfileEditDialog,
+  SelectableListHeader,
+  SettingChoiceMenu,
   SettingsDialogShell,
   ShortcutsDialog,
   SidebarNavAction,
@@ -14,6 +19,8 @@ import {
   SidebarShell,
   StatusDot,
   SurfaceCard,
+  ViewTab,
+  ViewTabs,
 } from "studia-ui/shell";
 import {
   FileDropzone,
@@ -36,7 +43,12 @@ import {
   MobileSubpage,
 } from "studia-ui/mobile";
 import "studia-ui/mobile.css";
-import { VirtualList, type VirtualListController } from "studia-ui/virtual-list";
+import {
+  AutoBatchSentinel,
+  createAutoBatch,
+  VirtualList,
+  type VirtualListController,
+} from "studia-ui/virtual-list";
 import { t } from "./language";
 
 const SAMPLE_CARD_A =
@@ -62,6 +74,21 @@ export function ShellPrimitivesExample() {
   const [bootDemoRun, setBootDemoRun] = createSignal(0);
   const [showBootDemo, setShowBootDemo] = createSignal(false);
   const [inlineCrash, setInlineCrash] = createSignal(false);
+  const [profileOpen, setProfileOpen] = createSignal(false);
+  const [profileName, setProfileName] = createSignal("Lin");
+  const [profileBio, setProfileBio] = createSignal("Exploring unified Studia primitives.");
+  const [profilePreset, setProfilePreset] = createSignal<"blue" | "emerald" | "amber">("blue");
+  const [feedbackOpen, setFeedbackOpen] = createSignal(false);
+  const [feedbackTab, setFeedbackTab] = createSignal<"compose" | "history">("compose");
+  const [feedbackCategory, setFeedbackCategory] = createSignal("feature");
+  const [feedbackDetail, setFeedbackDetail] = createSignal("");
+  const [viewTab, setViewTab] = createSignal<"all" | "active" | "done">("all");
+  const [choiceMode, setChoiceMode] = createSignal<"balanced" | "compact" | "focus">("balanced");
+  const [confirmOutcome, setConfirmOutcome] = createSignal<string>("");
+  const demoConfirm = createConfirmController();
+  const sampleIds = ["item-1", "item-2", "item-3"];
+  const selection = createScopedSelection(() => sampleIds);
+  const batch = createAutoBatch(() => 12, { initial: 4, step: 4 });
 
   function SimulatedOverlayCrash(): null {
     throw new Error(t("Simulated lazy overlay error", "模拟懒加载浮层异常"));
@@ -390,6 +417,198 @@ export function ShellPrimitivesExample() {
           </OverlayBoundary>
         </SurfaceCard>
       </div>
+
+      <SurfaceCard padded="md" class="flex flex-col gap-3">
+        <PageHeader
+          variant="hero"
+          title={t("Hero PageHeader", "Hero 风格页头")}
+          description={t(
+            "In-flow heading with optional inline status and action slot.",
+            "文档流式大标题页头，配套内联状态点与右侧操作区。",
+          )}
+          actions={
+            <div class="flex flex-wrap items-center gap-2">
+              <StatusDot variant="inline" tone="success" label={t("Available", "可联系")} />
+              <SettingChoiceMenu
+                label={t("Mode", "模式")}
+                options={[
+                  { id: "balanced", label: t("Balanced", "均衡") },
+                  { id: "compact", label: t("Compact", "紧凑") },
+                  { id: "focus", label: t("Focus", "专注") },
+                ]}
+                value={choiceMode()}
+                onChange={setChoiceMode}
+              />
+            </div>
+          }
+        />
+
+        <ViewTabs
+          aria-label={t("Demo view tabs", "示例标签栏")}
+          value={viewTab()}
+          onValueChange={setViewTab}
+        >
+          <ViewTab value="all">{t("All", "全部")}</ViewTab>
+          <ViewTab value="active">{t("Active", "进行中")}</ViewTab>
+          <ViewTab value="done">{t("Done", "已完成")}</ViewTab>
+        </ViewTabs>
+
+        <SelectableListHeader
+          checked={selection.headerChecked()}
+          selectedCount={selection.count()}
+          selectAllLabel={t("Select all items", "全选示例条目")}
+          onToggleAll={selection.toggleAll}
+          onClear={selection.clear}
+          formatSelectedCount={(n) => t(`${n} selected`, `已选 ${n} 项`)}
+          clearLabel={t("Clear", "取消选择")}
+          title={<span>{t("3 sample rows", "共 3 条示例")}</span>}
+          bulkActions={
+            <Button variant="secondary" size="xs" onClick={selection.clear}>
+              {t("Archive", "批量归档")}
+            </Button>
+          }
+        />
+
+        <div class="flex flex-wrap items-center gap-2">
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => {
+              void demoConfirm
+                .confirm({ title: t("Confirm action?", "确认执行该操作？") })
+                .then((ok) =>
+                  setConfirmOutcome(ok ? t("Confirmed", "已确认") : t("Cancelled", "已取消")),
+                );
+            }}
+          >
+            {t("Localized Confirm", "本地化确认弹窗")}
+          </Button>
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => {
+              void demoConfirm
+                .confirm({
+                  title: t("Delete sample?", "删除示例记录？"),
+                  description: t("Type DELETE to continue.", "输入 DELETE 确认删除。"),
+                  confirmPhrase: "DELETE",
+                })
+                .then((ok) =>
+                  setConfirmOutcome(ok ? t("Confirmed", "已确认") : t("Cancelled", "已取消")),
+                );
+            }}
+          >
+            {t("Phrase Confirm", "口令危险确认")}
+          </Button>
+          <Button variant="secondary" size="sm" onClick={() => setProfileOpen(true)}>
+            {t("ProfileEditDialog", "编辑资料弹窗")}
+          </Button>
+          <Button variant="secondary" size="sm" onClick={() => setFeedbackOpen(true)}>
+            {t("FeedbackDialog", "反馈弹窗")}
+          </Button>
+          <Show when={confirmOutcome()}>
+            {(msg) => <span class="text-xs text-st-muted">{msg()}</span>}
+          </Show>
+        </div>
+
+        <div class="flex items-center justify-between gap-2 text-xs text-st-muted">
+          <span class="tabular-nums">
+            {t(
+              `AutoBatchSentinel: showing ${batch.visibleCount()} / 12`,
+              `增量加载哨兵：已显示 ${batch.visibleCount()} / 12`,
+            )}
+          </span>
+          <Show
+            when={batch.hasMore()}
+            fallback={
+              <Button variant="ghost" size="xs" onClick={batch.reset}>
+                {t("Reset", "重置")}
+              </Button>
+            }
+          >
+            <Button variant="ghost" size="xs" onClick={batch.loadMore}>
+              {t("Load more", "加载更多")}
+            </Button>
+          </Show>
+        </div>
+        <AutoBatchSentinel hasMore={batch.hasMore()} onLoadMore={batch.loadMore} />
+      </SurfaceCard>
+
+      <ConfirmDialogHost
+        controller={demoConfirm}
+        defaultConfirmLabel={t("Confirm", "确认")}
+        defaultCancelLabel={t("Cancel", "取消")}
+        phrasePrompt={(p) => t(`Type "${p}" to confirm`, `请输入「${p}」以确认`)}
+      />
+
+      <ProfileEditDialog
+        open={profileOpen()}
+        onOpenChange={setProfileOpen}
+        profileKey="demo-user"
+        nickname={profileName()}
+        bio={profileBio()}
+        avatarPreset={profilePreset()}
+        colorPresets={[
+          { id: "blue", label: t("Blue", "经典蓝"), color: "var(--st-system-blue)" },
+          { id: "emerald", label: t("Green", "松石绿"), color: "var(--st-system-green)" },
+          { id: "amber", label: t("Amber", "琥珀金"), color: "var(--st-system-orange)" },
+        ]}
+        renderAvatar={({ nickname }) => (
+          <Avatar size="xl">
+            <AvatarFallback tone="accent">
+              {(Array.from(nickname.trim())[0] ?? "L").toUpperCase()}
+            </AvatarFallback>
+          </Avatar>
+        )}
+        onSave={(draft) => {
+          setProfileName(draft.nickname);
+          setProfileBio(draft.bio);
+          setProfilePreset(draft.avatarPreset);
+        }}
+      />
+
+      <FeedbackDialog
+        open={feedbackOpen()}
+        onOpenChange={setFeedbackOpen}
+        title={t("Feedback", "意见反馈")}
+        subtitle={t("Share suggestions or report issues", "提交功能建议或体验问题")}
+        showCloseButton
+        closeLabel={t("Close", "关闭")}
+        categoryLabel={t("Category", "反馈分类")}
+        tabs={{
+          value: feedbackTab(),
+          onChange: setFeedbackTab,
+          composeLabel: t("Compose", "提交反馈"),
+          historyLabel: t("History", "历史记录"),
+        }}
+        categories={[
+          { id: "feature", label: t("Feature", "功能建议") },
+          { id: "ux", label: t("UX", "体验优化") },
+        ]}
+        category={feedbackCategory()}
+        onCategoryChange={setFeedbackCategory}
+        categoryStyle="pills"
+        detailLabel={t("Details", "详细说明")}
+        detailValue={feedbackDetail()}
+        onDetailChange={setFeedbackDetail}
+        detailPlaceholder={t("Describe your idea…", "描述遇到的问题或建议…")}
+        submitLabel={t("Submit", "提交反馈")}
+        onSubmit={(e) => {
+          e.preventDefault();
+          setFeedbackDetail("");
+          setFeedbackTab("history");
+        }}
+        historyItems={[
+          {
+            id: "fb-1",
+            categoryLabel: t("Feature", "功能建议"),
+            statusLabel: t("Recorded", "已记录"),
+            statusTone: "success",
+            timeLabel: "10:24",
+            detail: t("Sample history record.", "示例反馈记录。"),
+          },
+        ]}
+      />
     </div>
   );
 }
@@ -752,7 +971,6 @@ export function FileDropzoneExample() {
   const [rejectMessage, setRejectMessage] = createSignal<string | null>(null);
   const [lightboxOpen, setLightboxOpen] = createSignal(false);
   const [activeIndex, setActiveIndex] = createSignal(0);
-  const [croppingId, setCroppingId] = createSignal<string | null>(null);
   const objectUrls = new Set<string>();
 
   const trackUrl = (blob: Blob) => {
@@ -821,15 +1039,13 @@ export function FileDropzoneExample() {
     })),
   );
 
-  const croppingItem = createMemo(() => items().find((item) => item.id === croppingId()));
-
   return (
     <div ref={pasteContainer} class="flex flex-col gap-3">
       <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-st-muted">
         <span>
           {t(
-            "FileDropzone + ImageThumbnailStrip + DocumentImageCropper + ImageLightbox",
-            "拖拽 / 粘贴上传区与裁切修图、缩略图条、灯箱完整闭环",
+            "FileDropzone + ImageThumbnailStrip + ImageLightbox",
+            "拖拽 / 粘贴上传区与缩略图条、灯箱完整闭环",
           )}
         </span>
         <div class="flex items-center gap-2">
@@ -876,16 +1092,7 @@ export function FileDropzoneExample() {
               }}
               onRemove={removeItem}
             />
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex flex-wrap items-center gap-1.5">
-                <For each={items()}>
-                  {(item, idx) => (
-                    <Button variant="secondary" size="xs" onClick={() => setCroppingId(item.id)}>
-                      {t(`Crop #${idx() + 1}`, `裁切 / 修图 #${idx() + 1}`)}
-                    </Button>
-                  )}
-                </For>
-              </div>
+            <div class="flex flex-wrap items-center justify-end gap-2">
               <Show when={items().length < MAX_DEMO_PHOTOS}>
                 <ImageUploadTrigger
                   variant="ghost"
@@ -913,40 +1120,6 @@ export function FileDropzoneExample() {
         index={activeIndex()}
         onIndexChange={setActiveIndex}
       />
-
-      <Dialog open={Boolean(croppingItem())} onOpenChange={(open) => !open && setCroppingId(null)}>
-        <DialogBackdrop />
-        <DialogContent class="flex h-[min(680px,88dvh)] w-[880px] max-w-[calc(100vw-2rem)] flex-col gap-3 overflow-hidden p-5">
-          <Show when={croppingItem()}>
-            {(target) => (
-              <DocumentImageCropper
-                src={target().previewUrl}
-                file={target().rawBlob}
-                title={t("Crop & Enhance Scan", "裁切与清晰度增强")}
-                enableDocumentTools
-                confirmLabel={t("Apply", "更新此图")}
-                skipLabel={t("Use original", "保留原图")}
-                cancelLabel={t("Cancel", "取消")}
-                onCancel={() => setCroppingId(null)}
-                onSkipOriginal={() => setCroppingId(null)}
-                onConfirm={(result) => {
-                  const nextUrl = trackUrl(result.blob);
-                  const oldUrl = target().previewUrl;
-                  setItems((prev) =>
-                    prev.map((entry) =>
-                      entry.id === target().id
-                        ? { ...entry, previewUrl: nextUrl, documentTone: result.documentTone }
-                        : entry,
-                    ),
-                  );
-                  releaseUrl(oldUrl);
-                  setCroppingId(null);
-                }}
-              />
-            )}
-          </Show>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }

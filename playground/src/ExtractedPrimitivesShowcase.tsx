@@ -49,6 +49,7 @@ const SAMPLE_AVATAR_SVG =
 export function AvatarHoverCommandExample() {
   const [paletteOpen, setPaletteOpen] = createSignal(false);
   const [paletteQuery, setPaletteQuery] = createSignal("");
+  const [paletteScope, setPaletteScope] = createSignal("all");
   const [lastCmd, setLastCmd] = createSignal<string | null>(null);
   const [avatarPreset, setAvatarPreset] = createSignal<"badge" | "blue" | "teal" | "amber">(
     "badge",
@@ -147,6 +148,14 @@ export function AvatarHoverCommandExample() {
         }}
         query={paletteQuery()}
         onQueryChange={setPaletteQuery}
+        scopes={[
+          { id: "all", label: t("All", "全部") },
+          { id: "nav", label: t("Navigation", "跳转") },
+          { id: "action", label: t("Actions", "操作") },
+        ]}
+        scope={paletteScope()}
+        onScopeChange={setPaletteScope}
+        scopeAriaLabel={t("Filter command scope", "按类型筛选命令范围")}
         headerActions={
           <Show when={paletteQuery().length > 0}>
             <Button variant="ghost" size="xs" onClick={() => setPaletteQuery("")}>

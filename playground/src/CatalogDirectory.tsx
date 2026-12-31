@@ -50,7 +50,7 @@ export const DOC_SECTIONS: readonly DocSectionMeta[] = [
   {
     id: "styles",
     label: () => t("Stylesheet setup", "2. 样式接入"),
-    keywords: ["css", "tailwind.css", "core.css", "cards.css", "study.css", "样式", "按需"],
+    keywords: ["css", "tailwind.css", "core.css", "cards.css", "样式", "按需"],
   },
   {
     id: "provider",
@@ -70,7 +70,7 @@ export const DOC_SECTIONS: readonly DocSectionMeta[] = [
   {
     id: "entrypoints",
     label: () => t("Package entrypoints", "4. 公开子入口一览"),
-    keywords: ["exports", "entrypoints", "cards", "study", "icons", "子入口", "导出"],
+    keywords: ["exports", "entrypoints", "cards", "icons", "子入口", "导出"],
   },
   {
     id: "design",
@@ -237,11 +237,7 @@ const categories = [
     id: "data",
     group: "core",
     label: () => t("Data & canvas", "数据与画布"),
-    description: () =>
-      t(
-        "Search highlighting, heatmap grids, transfer boards, and node-link graph canvases.",
-        "分词匹配高亮、热力网格、跨栏看板与节点关系画布。",
-      ),
+    description: () => t("Search highlighting and heatmap grids.", "分词匹配高亮与热力网格。"),
     importPath: "studia-ui",
     cssPath: "studia-ui/core.css",
     examples: [
@@ -266,28 +262,6 @@ const categories = [
           ),
         platform: "desktop",
         keywords: ["HeatmapGrid", "HeatmapCell", "heatmap", "热力图", "calendar"],
-      },
-      {
-        id: "graph-canvas",
-        label: () => t("Graph canvas", "关系画布"),
-        subtitle: () =>
-          t(
-            "Pan & zoom SVG node-link canvas with semantic node highlighting.",
-            "支持缩放、平移与语义选中的轻量节点关系图画布。",
-          ),
-        platform: "desktop",
-        keywords: ["GraphCanvas", "graph", "canvas", "关系图"],
-      },
-      {
-        id: "scratchpad",
-        label: () => t("Scratchpad surface", "手写演草画布"),
-        subtitle: () =>
-          t(
-            "Dual-layer canvas with pen, stroke eraser, lasso move/delete, hold-to-snap lines, and multi-touch gestures.",
-            "双层画布演草纸：画笔、整笔橡皮、套索拖拽删除、长按直线吸附与双指/三指手势。",
-          ),
-        platform: "both",
-        keywords: ["ScratchpadSurface", "scratchpad", "canvas", "ink", "演草纸", "手写"],
       },
     ],
   },
@@ -663,59 +637,6 @@ const categories = [
     ],
   },
   {
-    id: "study",
-    group: "extensions",
-    label: () => t("Study components", "学习组件"),
-    description: () =>
-      t(
-        "Inline timer, spaced-interval attempt barcode, and headless option layout / eliminate-gesture primitives.",
-        "行内学习计时器、跨日间隔作答条形码与无头选项排版/排除手势原语。",
-      ),
-    importPath: "studia-ui/study",
-    cssPath: "studia-ui/study.css",
-    examples: [
-      {
-        id: "timer-barcode",
-        label: () => t("Timer & attempt barcode", "计时与条形码"),
-        subtitle: () =>
-          t(
-            "Inline stopwatch control and spaced-interval attempt history barcode strip.",
-            "行内学习计时器与跨日间隔作答条形码原语。",
-          ),
-        platform: "both",
-        keywords: [
-          "InlineTimerControl",
-          "AttemptBarcode",
-          "timer",
-          "barcode",
-          "history",
-          "计时",
-          "条形码",
-        ],
-      },
-      {
-        id: "handwriting-document",
-        label: () => t("Handwriting document", "手写文本编辑器"),
-        subtitle: () =>
-          t(
-            "Continuous handwritten-text paper with inline editing, collapsible writing band, async recognition queue, alternate switching, and undo/redo.",
-            "连续答题纸行内编辑、可收起手写输入带、异步识别队列、备选互切与撤销重做。",
-          ),
-        platform: "both",
-        keywords: [
-          "HandwritingDocument",
-          "handwriting",
-          "ocr",
-          "latex",
-          "scratchpad",
-          "手写",
-          "公式",
-          "识别",
-        ],
-      },
-    ],
-  },
-  {
     id: "app-shell-media",
     group: "extensions",
     label: () => t("Shell, media & virtual list", "壳层、媒体与虚拟列表"),
@@ -765,8 +686,8 @@ const categories = [
         label: () => t("File dropzone", "拖拽与粘贴上传"),
         subtitle: () =>
           t(
-            "Drag-and-drop and clipboard paste upload zone paired with thumbnail strip and document cropper.",
-            "支持拖拽与剪贴板粘贴图片，与缩略图条和裁切弹窗形成完整录题闭环。",
+            "Drag-and-drop and clipboard paste upload zone paired with thumbnail strip and lightbox preview.",
+            "支持拖拽与剪贴板粘贴图片，与缩略图条和灯箱预览形成完整闭环。",
           ),
         platform: "both",
         keywords: [
@@ -910,49 +831,6 @@ const categories = [
           ),
         platform: "mobile",
         keywords: ["MobileList", "MobileSubpage", "FilterChipBar", "MobileSearchPill", "mobile"],
-      },
-    ],
-  },
-  {
-    id: "study-styles",
-    group: "extensions",
-    label: () => t("Study styles", "学习样式"),
-    description: () =>
-      t(
-        "CSS-only reading annotation highlights and compact mastery rating pills from study.css.",
-        "来自 study.css 的阅读行内批注高亮与紧凑掌握度胶囊样式原语。",
-      ),
-    importPath: "studia-ui/study.css",
-    cssPath: "studia-ui/study.css",
-    examples: [
-      {
-        id: "annotations",
-        label: () => t("Inline annotations", "内联批注样式"),
-        subtitle: () =>
-          t(
-            "High-contrast .st-annotation-mark highlights and superscript .st-annotation-badge markers on solid paper.",
-            "实色纸面上的 .st-annotation-mark 语义高亮标注与 .st-annotation-badge 角标。",
-          ),
-        platform: "desktop",
-        keywords: [
-          "st-annotation-mark",
-          "st-annotation-badge",
-          "annotation",
-          "highlight",
-          "note",
-          "批注",
-        ],
-      },
-      {
-        id: "mastery",
-        label: () => t("Mastery pills", "掌握度胶囊样式"),
-        subtitle: () =>
-          t(
-            "Compact .st-mastery-pill segmented rating buttons with semantic indicator dots.",
-            "带语义圆点的 .st-mastery-pill 紧凑掌握度评价按钮样式。",
-          ),
-        platform: "both",
-        keywords: ["st-mastery-pill", "st-mastery-pill-dot", "mastery", "pill", "掌握度", "胶囊"],
       },
     ],
   },

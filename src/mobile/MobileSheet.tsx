@@ -12,7 +12,10 @@ import {
 
 export interface MobileSheetProps {
   open: boolean;
-  onOpenChange: (next: boolean) => void;
+  onOpenChange: (
+    next: boolean,
+    details?: Parameters<NonNullable<SheetProps["onOpenChange"]>>[1],
+  ) => void;
   ariaLabel: string;
   title?: JSX.Element | string;
   subtitle?: JSX.Element | string;

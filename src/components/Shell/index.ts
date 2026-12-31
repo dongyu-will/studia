@@ -22,6 +22,14 @@ export {
 } from "./CreditsDialogShell";
 export { EmptyState, type EmptyStateProps } from "./EmptyState";
 export { ErrorBoundaryFallback, type ErrorBoundaryFallbackProps } from "./ErrorBoundaryFallback";
+export {
+  FeedbackDialog,
+  type FeedbackCategoryOption,
+  type FeedbackDialogProps,
+  type FeedbackDialogTabsConfig,
+  type FeedbackDialogTitleFieldConfig,
+  type FeedbackHistoryItem,
+} from "./FeedbackDialog";
 export { OverlayBoundary, type OverlayBoundaryProps } from "./OverlayBoundary";
 export {
   formatOverlayErrorDescription,
@@ -39,6 +47,17 @@ export {
   type AutoHideScrollbarsOptions,
 } from "./scrollActivity";
 export { ProfileEditDialog, type ProfileEditDialogProps } from "./ProfileEditDialog";
+export {
+  createScopedSelection,
+  SelectableListHeader,
+  type ScopedSelectionController,
+  type SelectableListHeaderProps,
+} from "./SelectableListHeader";
+export {
+  SettingChoiceMenu,
+  type SettingChoiceMenuProps,
+  type SettingChoiceOption,
+} from "./SettingChoiceMenu";
 export {
   filterSettingsSearchEntries,
   SettingRow,
@@ -104,3 +123,4 @@ export {
   type SurfaceCardProps,
   type SurfaceCardRadius,
 } from "./SurfaceCard";
+export { ViewTab, ViewTabPanel, ViewTabs, type ViewTabsProps } from "./ViewTabs";

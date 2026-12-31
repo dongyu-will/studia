@@ -64,6 +64,36 @@ describe("CountdownCard", () => {
     expect(emptyHtml).toContain("去设置");
   });
 
+  it("renders sibling buttons without nesting when both onCardClick and onAction are set", () => {
+    const cases = [
+      ...COUNTDOWN_SIZES.map((size) => ({
+        size,
+        boxSize: undefined as { w: number; h: number } | undefined,
+      })),
+      { size: "compact" as const, boxSize: { w: 160, h: 110 } },
+    ];
+    for (const { size, boxSize } of cases) {
+      const html = renderToString(() => (
+        <StudiaProvider platform="desktop">
+          <CountdownCard
+            title="距初试"
+            pastTitle="考试日期已过"
+            days={-3}
+            size={size}
+            boxSize={boxSize}
+            actionLabel="更新日期"
+            onAction={() => undefined}
+            onCardClick={() => undefined}
+          />
+        </StudiaProvider>
+      ));
+      const buttonOpenings = html.match(/<button\b/g) ?? [];
+      expect(buttonOpenings).toHaveLength(2);
+      expect(html).not.toMatch(/<button\b(?:(?!<\/button>).)*<button\b/s);
+      expect(html).toContain("更新日期");
+    }
+  });
+
   it("adapts to micro boxSize containers", () => {
     const html = renderToString(() => (
       <StudiaProvider platform="desktop">

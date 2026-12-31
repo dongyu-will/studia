@@ -1,4 +1,3 @@
-import { createUndoStack } from "@ui-sdk/core";
 import { createSignal, For, Show } from "solid-js";
 import {
   Button,
@@ -9,7 +8,6 @@ import {
   createSplitPaneController,
   filterBaselineOption,
   FilterPopover,
-  GraphCanvas,
   HeatmapCell,
   HeatmapGrid,
   HeatmapRow,
@@ -26,16 +24,8 @@ import {
   ToolbarButton,
   TruncatedTextTooltip,
   type FilterSection,
-  type GraphCanvasApi,
   type GridCell,
 } from "studia-ui";
-import {
-  ScratchpadSurface,
-  type ScratchpadPaper,
-  type ScratchpadStroke,
-  type ScratchpadTool,
-} from "studia-ui/scratchpad";
-import { useStudia } from "studia-ui/provider";
 import { t } from "./language";
 import { PgBadge } from "./PlaygroundPrimitives";
 
@@ -296,73 +286,6 @@ export function HeatmapGridExample() {
   );
 }
 
-export function GraphCanvasExample() {
-  const [zoom, setZoom] = createSignal(1);
-  let canvasApi: GraphCanvasApi | undefined;
-
-  return (
-    <div class="flex flex-col gap-2.5">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <span class="text-xs text-st-muted">
-          {t(
-            "Drag blank space to pan, scroll/pinch or use controls to zoom.",
-            "拖拽空白处平移，滚轮或控制按钮缩放。",
-          )}
-        </span>
-        <div class="flex items-center gap-1.5">
-          <span class="min-w-10 text-right text-[11px] tabular-nums text-st-muted">
-            {Math.round(zoom() * 100)}%
-          </span>
-          <Button
-            size="xs"
-            variant="secondary"
-            onClick={() =>
-              canvasApi?.fitReadable({
-                fullBounds: { left: 16, top: 16, right: 300, bottom: 132 },
-                focusBounds: { left: 16, top: 16, right: 260, bottom: 116 },
-                fallbackAnchorRect: { left: 128, top: 48, right: 216, bottom: 84 },
-              })
-            }
-          >
-            {t("Fit", "自适应")}
-          </Button>
-        </div>
-      </div>
-      <GraphCanvas
-        aria-label={t("Concept dependency canvas", "知识点关系画布")}
-        minZoom={0.6}
-        maxZoom={1.6}
-        onApiReady={(api) => {
-          canvasApi = api;
-        }}
-        onViewportChange={(vp) => setZoom(vp.zoom)}
-        class="st-paper-dot h-48 w-full rounded-xl border border-st-separator bg-st-background"
-      >
-        <div class="relative h-36 w-80">
-          <div
-            data-graph-node=""
-            class="absolute top-4 left-4 rounded-lg border border-st-separator bg-st-surface px-2.5 py-1.5 text-xs font-medium text-st-foreground shadow-xs"
-          >
-            {t("Limits", "极限")}
-          </div>
-          <div
-            data-graph-node=""
-            class="absolute top-12 left-32 rounded-lg border border-st-accent bg-st-accent-bg px-2.5 py-1.5 text-xs font-medium text-st-accent-text"
-          >
-            {t("Derivatives", "导数")}
-          </div>
-          <div
-            data-graph-node=""
-            class="absolute top-24 left-56 rounded-lg border border-st-separator bg-st-surface px-2.5 py-1.5 text-xs font-medium text-st-foreground shadow-xs"
-          >
-            {t("Integrals", "积分")}
-          </div>
-        </div>
-      </GraphCanvas>
-    </div>
-  );
-}
-
 export function SelectionToolbarExample() {
   const [savedExcerpt, setSavedExcerpt] = createSignal<string | null>(null);
   const anchor = createSelectionAnchor({
@@ -417,145 +340,6 @@ export function SelectionToolbarExample() {
           </>
         )}
       </SelectionFloatingToolbar>
-    </div>
-  );
-}
-
-export function ScratchpadExample() {
-  const studia = useStudia();
-  const [strokes, setStrokes] = createSignal<ScratchpadStroke[]>([]);
-  const [tool, setTool] = createSignal<ScratchpadTool>("pen");
-  const [paper, setPaper] = createSignal<ScratchpadPaper>("dot");
-  const [zoom, setZoom] = createSignal(1);
-  const [rev, setRev] = createSignal(0);
-  const history = createUndoStack<ScratchpadStroke[]>([], { limit: 40 });
-
-  function commitList(next: ScratchpadStroke[]) {
-    setStrokes(next);
-    history.record(next);
-    setRev((r) => r + 1);
-  }
-
-  return (
-    <div class="flex flex-col gap-2.5">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <SegmentedControl<ScratchpadTool>
-          aria-label={t("Scratchpad tool", "演草工具")}
-          value={tool()}
-          onValueChange={(next) => {
-            if (next) setTool(next);
-          }}
-        >
-          <SegmentedControlItem value="pen">{t("Pen", "画笔")}</SegmentedControlItem>
-          <SegmentedControlItem value="eraser">{t("Eraser", "橡皮")}</SegmentedControlItem>
-          <SegmentedControlItem value="lasso">{t("Lasso", "套索")}</SegmentedControlItem>
-          <SegmentedControlItem value="pan">{t("Pan", "平移")}</SegmentedControlItem>
-        </SegmentedControl>
-
-        <div class="flex flex-wrap items-center gap-1.5">
-          <SegmentedControl<ScratchpadPaper>
-            aria-label={t("Paper style", "纸张底纹")}
-            value={paper()}
-            onValueChange={(next) => {
-              if (next) setPaper(next);
-            }}
-          >
-            <SegmentedControlItem value="dot">{t("Dot", "点阵")}</SegmentedControlItem>
-            <SegmentedControlItem value="grid">{t("Grid", "方格")}</SegmentedControlItem>
-            <SegmentedControlItem value="blank">{t("Blank", "空白")}</SegmentedControlItem>
-          </SegmentedControl>
-
-          <Button
-            size="xs"
-            variant="secondary"
-            disabled={(void rev(), !history.canUndo())}
-            onClick={() => {
-              const prev = history.undo();
-              if (prev) {
-                setStrokes(prev);
-                setRev((r) => r + 1);
-              }
-            }}
-          >
-            {t("Undo", "撤销")}
-          </Button>
-          <Button
-            size="xs"
-            variant="secondary"
-            disabled={(void rev(), !history.canRedo())}
-            onClick={() => {
-              const next = history.redo();
-              if (next) {
-                setStrokes(next);
-                setRev((r) => r + 1);
-              }
-            }}
-          >
-            {t("Redo", "重做")}
-          </Button>
-          <Button
-            size="xs"
-            variant="ghost"
-            disabled={strokes().length === 0}
-            onClick={() => commitList([])}
-          >
-            {t("Clear", "清空")}
-          </Button>
-        </div>
-      </div>
-
-      <div class="relative flex h-64 overflow-hidden rounded-xl border border-st-separator">
-        <ScratchpadSurface
-          pageKey="playground-demo"
-          immutableStrokes
-          strokes={strokes()}
-          tool={tool()}
-          onToolChange={setTool}
-          colorId="ink"
-          strokeSize={2.6}
-          paper={paper()}
-          theme={studia.theme()}
-          onViewportChange={(vp) => setZoom(vp.zoom)}
-          onCommitStroke={(stroke) => commitList([...strokes(), stroke])}
-          onEraseStrokes={(ids) => commitList(strokes().filter((s) => !ids.has(s.id)))}
-          onDeleteStrokes={(ids) => commitList(strokes().filter((s) => !ids.has(s.id)))}
-          onTranslateStrokes={(ids, dx, dy) => {
-            commitList(
-              strokes().map((s) =>
-                ids.has(s.id)
-                  ? { ...s, points: s.points.map((pt) => ({ ...pt, x: pt.x + dx, y: pt.y + dy })) }
-                  : s,
-              ),
-            );
-            return true;
-          }}
-          onUndo={() => {
-            const prev = history.undo();
-            if (prev) {
-              setStrokes(prev);
-              setRev((r) => r + 1);
-            }
-          }}
-          onRedo={() => {
-            const next = history.redo();
-            if (next) {
-              setStrokes(next);
-              setRev((r) => r + 1);
-            }
-          }}
-          emptyHint={t(
-            "Draw, hold to snap lines, pinch to zoom, or two-finger tap to undo",
-            "手写推导、停顿吸附直线、双指缩放或双指轻点撤销",
-          )}
-        >
-          <span
-            data-viewport-control=""
-            class="pointer-events-none absolute top-2.5 right-2.5 z-10 rounded-md border border-st-separator bg-st-surface/90 px-2 py-0.5 text-[11px] tabular-nums text-st-muted shadow-xs"
-          >
-            {Math.round(zoom() * 100)}%
-          </span>
-        </ScratchpadSurface>
-      </div>
     </div>
   );
 }

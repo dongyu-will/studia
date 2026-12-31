@@ -1,5 +1,5 @@
 import { render } from "@solidjs/web";
-import { flush } from "solid-js";
+import { createSignal, flush } from "solid-js";
 import { describe, expect, it, vi } from "vitest";
 import { ConfirmDialogHost } from "../src/components/Dialog/ConfirmDialogHost";
 import { createConfirmController, createDismissGuard } from "../src/components/Dialog/confirmState";
@@ -84,6 +84,113 @@ describe("studia-ui/dialog/confirm", () => {
       ctrl.resolve(ctrl.active()!, false);
       flush();
       expect(await pending).toBe(false);
+    } finally {
+      dispose();
+      host.remove();
+    }
+  });
+
+  it("lets ConfirmDialogHost defaultConfirmLabel and defaultCancelLabel take effect", async () => {
+    const ctrl = createConfirmController();
+    const host = document.createElement("div");
+    document.body.appendChild(host);
+    const dispose = render(
+      () => (
+        <StudiaProvider platform="desktop">
+          <ConfirmDialogHost
+            controller={ctrl}
+            defaultConfirmLabel="确定删除"
+            defaultCancelLabel="暂不"
+          />
+        </StudiaProvider>
+      ),
+      host,
+    );
+    try {
+      flush();
+      const pending = ctrl.confirm({ title: "确认操作？" });
+      flush();
+      const content = document.querySelector('[data-slot="alert-dialog-content"]');
+      expect(content?.textContent).toContain("确定删除");
+      expect(content?.textContent).toContain("暂不");
+      expect(content?.textContent).not.toContain("Confirm");
+      expect(content?.textContent).not.toContain("Cancel");
+      ctrl.resolve(ctrl.active()!, true);
+      flush();
+      expect(await pending).toBe(true);
+    } finally {
+      dispose();
+      host.remove();
+    }
+  });
+
+  it("preserves data-agent-confirm using effective confirm labels for phrase-protected actions", async () => {
+    const check = async (defaultConfirmLabel: string | undefined, expected: string) => {
+      const ctrl = createConfirmController();
+      const host = document.createElement("div");
+      document.body.appendChild(host);
+      const dispose = render(
+        () => (
+          <StudiaProvider platform="desktop">
+            <ConfirmDialogHost controller={ctrl} defaultConfirmLabel={defaultConfirmLabel} />
+          </StudiaProvider>
+        ),
+        host,
+      );
+      try {
+        flush();
+        const pending = ctrl.confirm({ title: "清空数据？", confirmPhrase: "DELETE" });
+        flush();
+        const btn = document.querySelector("[data-agent-confirm]");
+        expect(btn?.getAttribute("data-agent-confirm")).toBe(expected);
+        expect(btn?.textContent?.trim()).toBe(expected);
+        ctrl.resolve(ctrl.active()!, false);
+        flush();
+        expect(await pending).toBe(false);
+      } finally {
+        dispose();
+        host.remove();
+      }
+    };
+
+    await check("确定删除", "确定删除");
+    await check(undefined, "Confirm");
+  });
+
+  it("re-registers cleanly when the controller prop switches", async () => {
+    const firstCtrl = createConfirmController();
+    const secondCtrl = createConfirmController();
+    const [activeCtrl, setActiveCtrl] = createSignal(firstCtrl);
+    const host = document.createElement("div");
+    document.body.appendChild(host);
+    const dispose = render(
+      () => (
+        <StudiaProvider platform="desktop">
+          <ConfirmDialogHost controller={activeCtrl()} />
+        </StudiaProvider>
+      ),
+      host,
+    );
+    try {
+      flush();
+      const p1 = firstCtrl.confirm({ title: "旧队列", destructive: true });
+      flush();
+      expect(document.querySelector('[data-slot="alert-dialog-content"]')?.textContent).toContain(
+        "旧队列",
+      );
+
+      setActiveCtrl(secondCtrl);
+      flush();
+      expect(await p1).toBe(false);
+
+      const p2 = secondCtrl.confirm({ title: "新队列", destructive: true });
+      flush();
+      expect(document.querySelector('[data-slot="alert-dialog-content"]')?.textContent).toContain(
+        "新队列",
+      );
+      secondCtrl.resolve(secondCtrl.active()!, true);
+      flush();
+      expect(await p2).toBe(true);
     } finally {
       dispose();
       host.remove();

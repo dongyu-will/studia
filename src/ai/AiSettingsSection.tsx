@@ -1,68 +1,15 @@
 import type { JSX } from "@solidjs/web";
-import {
-  Autocomplete,
-  AutocompleteContent,
-  AutocompleteEmpty,
-  AutocompleteInput,
-  AutocompleteItem,
-  AutocompleteList,
-} from "@ui-sdk/solid/autocomplete";
-import { Field, FieldLabel } from "@ui-sdk/solid/field";
-import { Input } from "@ui-sdk/solid/input";
-import {
-  PasswordInput,
-  PasswordInputControl,
-  PasswordInputToggle,
-} from "@ui-sdk/solid/password-input";
-import { createEffect, createMemo, createSignal, For, onCleanup, Show } from "solid-js";
-import { Button } from "../components/Button/Button";
+import { createEffect, createMemo, createSignal, onCleanup, Show } from "solid-js";
 import {
   SegmentedControl,
   SegmentedControlItem,
 } from "../components/SegmentedControl/SegmentedControl";
 import { SettingRow, SettingSection } from "../components/Shell/SettingsDialogShell";
 import { StatusDot } from "../components/Shell/StatusDot";
+import { AiByokForm } from "./AiByokForm";
 import { extractByokOrigin } from "./byokSecurity";
 import type { AiServiceMode } from "./byokTypes";
 import type { createAiServiceStore } from "./createAiServiceStore";
-
-function EyeInlineIcon() {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="2"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-      class="size-4 shrink-0"
-    >
-      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
-      <circle cx="12" cy="12" r="3" />
-    </svg>
-  );
-}
-
-function EyeOffInlineIcon() {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="2"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-      class="size-4 shrink-0"
-    >
-      <path d="m3 3 18 18" />
-      <path d="M10.58 10.58a2 2 0 1 0 2.84 2.84" />
-      <path d="M9.88 5.09A10.94 10.94 0 0 1 12 5c6.5 0 10 7 10 7a17.6 17.6 0 0 1-2.16 3.19" />
-      <path d="M6.61 6.61A17.7 17.7 0 0 0 2 12s3.5 7 10 7a10.9 10.9 0 0 0 4.39-.9" />
-    </svg>
-  );
-}
 
 export interface AiSettingsSectionController {
   isDirty: () => boolean;
@@ -72,6 +19,7 @@ export interface AiSettingsSectionController {
 export interface AiSettingsSectionProps {
   store: ReturnType<typeof createAiServiceStore>;
   title?: string;
+  mobile?: boolean;
   officialBadge?: JSX.Element;
   officialSlot?: JSX.Element;
   active?: boolean;
@@ -334,222 +282,73 @@ export function AiSettingsSection(props: AiSettingsSectionProps) {
               </Show>
             }
           >
-            <div class="flex min-w-0 flex-col gap-3 rounded-xl bg-st-surface/75 p-3.5">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <span class="text-xs font-medium text-st-muted">服务商预设</span>
-                <SegmentedControl
-                  aria-label="服务商预设"
-                  class="h-7.5"
-                  value={draftPreset()}
-                  onValueChange={(next) => {
-                    if (next) handlePresetSelect(next);
-                  }}
-                >
-                  <For each={props.store.presets}>
-                    {(preset) => (
-                      <SegmentedControlItem value={preset.id}>{preset.label}</SegmentedControlItem>
-                    )}
-                  </For>
-                  <SegmentedControlItem value="custom">自定义</SegmentedControlItem>
-                </SegmentedControl>
-              </div>
-
-              <Field>
-                <FieldLabel class="text-xs font-medium text-st-muted">Base URL</FieldLabel>
-                <Input
-                  value={draftBaseUrl()}
-                  onValueChange={(v) => {
-                    const prevOrigin = extractByokOrigin(draftBaseUrl());
-                    const nextOrigin = extractByokOrigin(v);
-                    setTestResult(null);
-                    setDraftBaseUrl(v);
-                    if (
-                      prevOrigin &&
-                      nextOrigin &&
-                      prevOrigin !== nextOrigin &&
-                      draftApiKey().trim().length > 0
-                    ) {
-                      setDraftApiKey("");
-                      setKeyClearedNotice(true);
-                    }
-                  }}
-                  placeholder={props.store.presets[0]?.baseUrl ?? "https://api.openai.com/v1"}
-                  class="h-9 w-full rounded-lg font-mono text-xs"
-                />
-              </Field>
-
-              <Field>
-                <FieldLabel class="text-xs font-medium text-st-muted">API Key</FieldLabel>
-                <div class="flex items-center gap-1.5">
-                  <PasswordInput
-                    autoComplete="off"
-                    value={draftApiKey()}
-                    onValueChange={(v) => {
-                      setTestResult(null);
-                      setDraftApiKey(v);
-                      if (v.trim().length > 0) setKeyClearedNotice(false);
-                    }}
-                    class="flex h-9 min-w-0 flex-1 items-center gap-1 rounded-lg pr-1"
-                  >
-                    <PasswordInputControl
-                      placeholder="sk-..."
-                      class="h-full min-w-0 flex-1 font-mono text-xs"
-                    />
-                    <PasswordInputToggle aria-label="显示 API Key">
-                      {(state) => (
-                        <Show when={state.visible} fallback={<EyeInlineIcon />}>
-                          <EyeOffInlineIcon />
-                        </Show>
-                      )}
-                    </PasswordInputToggle>
-                  </PasswordInput>
-                  <Show
-                    when={
-                      props.store.aiByokConfig().apiKey.trim().length > 0 ||
-                      draftApiKey().trim().length > 0
-                    }
-                  >
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      class="h-9 shrink-0 px-2 text-xs text-st-muted [@media(hover:hover)]:hover:text-st-destructive"
-                      onClick={() => {
-                        setTestResult(null);
-                        const ok = props.store.clearByokApiKey();
-                        if (!ok) {
-                          notifyHost("无法清空本机 API Key，请检查存储权限", "warning");
-                          return;
-                        }
-                        setDraftApiKey("");
-                        setKeyClearedNotice(false);
-                        notifyHost("已清空 API Key", "success");
-                      }}
-                    >
-                      清空
-                    </Button>
-                  </Show>
-                </div>
-                <Show when={keyClearedNotice()}>
-                  <p class="mt-1 text-xs text-st-warning">地址已变更，请重填 API Key</p>
-                </Show>
-              </Field>
-
-              <div class="flex min-w-0 flex-col gap-1.5">
-                <div class="flex items-center justify-between gap-2">
-                  <span class="text-xs font-medium text-st-muted">模型名称</span>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="xs"
-                    disabled={fetchingModels()}
-                    onClick={() => void handleFetchModels()}
-                    class="h-5! min-h-0! shrink-0 px-1.5 text-xs! text-st-accent-text!"
-                  >
-                    {fetchingModels() ? "拉取中…" : "拉取列表"}
-                  </Button>
-                </div>
-                <Show
-                  when={modelSuggestions().length > 0}
-                  fallback={
-                    <Input
-                      aria-label="模型名称"
-                      value={draftModel()}
-                      onValueChange={(v) => {
-                        setTestResult(null);
-                        setDraftModel(v);
-                      }}
-                      placeholder={props.store.presets[0]?.model ?? "gpt-4o-mini"}
-                      class="h-9 w-full rounded-lg font-mono text-xs"
-                    />
-                  }
-                >
-                  <Autocomplete
-                    items={modelSuggestions()}
-                    value={draftModel()}
-                    onValueChange={(v) => {
-                      setTestResult(null);
-                      setDraftModel(v);
-                    }}
-                    open={modelOpen()}
-                    onOpenChange={setModelOpen}
-                    openOnFocus
-                    modal={false}
-                  >
-                    <AutocompleteInput
-                      aria-label="模型名称"
-                      placeholder="输入或选择模型 ID"
-                      class="h-9 w-full rounded-lg font-mono text-xs"
-                    />
-                    <AutocompleteContent
-                      side="bottom"
-                      align="start"
-                      sideOffset={4}
-                      class="st-floating z-60 max-h-56 w-(--anchor-width) overflow-y-auto overscroll-contain rounded-xl bg-st-surface p-1 shadow-floating"
-                    >
-                      <AutocompleteEmpty class="px-2.5 py-2 text-xs text-st-subtle-foreground">
-                        无匹配项，可直接输入
-                      </AutocompleteEmpty>
-                      <AutocompleteList class="flex flex-col gap-0.5">
-                        {(state) => (
-                          <For each={state.items as string[]}>
-                            {(id) => (
-                              <AutocompleteItem
-                                value={id}
-                                class="flex min-h-8 cursor-pointer items-center rounded-lg px-2.5 text-xs text-st-foreground data-highlighted:bg-st-surface-subtle data-highlighted:text-st-foreground"
-                              >
-                                <span class="min-w-0 flex-1 truncate font-mono">{id}</span>
-                              </AutocompleteItem>
-                            )}
-                          </For>
-                        )}
-                      </AutocompleteList>
-                    </AutocompleteContent>
-                  </Autocomplete>
-                </Show>
-              </div>
-
-              <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
-                <div class="min-w-0 flex-1 break-words">
-                  <Show
-                    when={testResult()}
-                    fallback={
-                      <span class="text-xs text-st-subtle-foreground">
-                        兼容 OpenAI 接口 · 密钥仅存本机
-                      </span>
-                    }
-                  >
-                    {(res) => (
-                      <StatusDot tone={res().ok ? "success" : "danger"} label={res().message} />
-                    )}
-                  </Show>
-                </div>
-                <div class="flex shrink-0 items-center gap-1.5">
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    size="sm"
-                    disabled={testingKey()}
-                    onClick={() => void handleTestByok()}
-                  >
-                    {testingKey()
-                      ? "测试中…"
-                      : byokDirty() || !props.store.aiByokConfig().enabled
-                        ? "测试并保存"
-                        : "测试连接"}
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="primary"
-                    size="sm"
-                    disabled={!byokDirty() && props.store.aiByokConfig().enabled}
-                    onClick={() => saveByokDraft(true)}
-                  >
-                    {!byokDirty() && !props.store.aiByokConfig().enabled ? "启用" : "保存"}
-                  </Button>
-                </div>
-              </div>
-            </div>
+            <AiByokForm
+              mobile={props.mobile}
+              providerPresets={{
+                presets: props.store.presets,
+                selectedId: draftPreset(),
+                onSelect: handlePresetSelect,
+              }}
+              baseUrl={draftBaseUrl()}
+              onBaseUrlChange={(v) => {
+                const prevOrigin = extractByokOrigin(draftBaseUrl());
+                const nextOrigin = extractByokOrigin(v);
+                setTestResult(null);
+                setDraftBaseUrl(v);
+                if (
+                  prevOrigin &&
+                  nextOrigin &&
+                  prevOrigin !== nextOrigin &&
+                  draftApiKey().trim().length > 0
+                ) {
+                  setDraftApiKey("");
+                  setKeyClearedNotice(true);
+                }
+              }}
+              baseUrlPlaceholder={props.store.presets[0]?.baseUrl ?? "https://api.openai.com/v1"}
+              apiKey={draftApiKey()}
+              onApiKeyChange={(v) => {
+                setTestResult(null);
+                setDraftApiKey(v);
+                if (v.trim().length > 0) setKeyClearedNotice(false);
+              }}
+              canClearApiKey={
+                props.store.aiByokConfig().apiKey.trim().length > 0 ||
+                draftApiKey().trim().length > 0
+              }
+              onClearApiKey={() => {
+                setTestResult(null);
+                const ok = props.store.clearByokApiKey();
+                if (!ok) {
+                  notifyHost("无法清空本机 API Key，请检查存储权限", "warning");
+                  return;
+                }
+                setDraftApiKey("");
+                setKeyClearedNotice(false);
+                notifyHost("已清空 API Key", "success");
+              }}
+              keyClearedNotice={keyClearedNotice()}
+              model={draftModel()}
+              onModelChange={(v) => {
+                setTestResult(null);
+                setDraftModel(v);
+              }}
+              modelPlaceholder={props.store.presets[0]?.model ?? "gpt-4o-mini"}
+              fetchingModels={fetchingModels()}
+              onFetchModels={() => void handleFetchModels()}
+              modelSuggestions={modelSuggestions()}
+              modelOpen={modelOpen()}
+              onModelOpenChange={setModelOpen}
+              testing={testingKey()}
+              testLabel={
+                byokDirty() || !props.store.aiByokConfig().enabled ? "测试并保存" : "测试连接"
+              }
+              onTest={() => void handleTestByok()}
+              testResult={testResult()}
+              saveLabel={!byokDirty() && !props.store.aiByokConfig().enabled ? "启用" : "保存"}
+              saveDisabled={!byokDirty() && props.store.aiByokConfig().enabled}
+              onSave={() => saveByokDraft(true)}
+            />
           </Show>
         }
       />

@@ -28,8 +28,9 @@ import {
   type CommandItemProps,
 } from "@ui-sdk/solid/command";
 import type { JSX } from "@solidjs/web";
-import { omit, onFlush, Show } from "solid-js";
+import { For, omit, onFlush, Show } from "solid-js";
 import { Dialog, DialogBackdrop, DialogContent, DialogTitle } from "../Dialog/Dialog";
+import { Toggle, ToggleGroup } from "../Toggle/Toggle";
 
 export {
   createCommandController,
@@ -116,6 +117,62 @@ export function CommandList(props: CommandListProps) {
   );
 }
 
+export interface CommandScopeOption<T extends string = string> {
+  id: T;
+  label: JSX.Element;
+}
+
+export interface CommandScopeBarProps<T extends string = string> {
+  scopes: readonly CommandScopeOption<T>[];
+  value: T;
+  onValueChange: (next: T) => void;
+  ariaLabel?: string;
+  fallbackValue?: T;
+  class?: string;
+  itemClass?: string;
+}
+
+/** Compact scope filter bar placed below the CommandDialog search header. */
+export function CommandScopeBar<T extends string = string>(props: CommandScopeBarProps<T>) {
+  return (
+    <ToggleGroup
+      aria-label={props.ariaLabel ?? "Filter search scope"}
+      variant="ghost"
+      size="sm"
+      deselectable={false}
+      value={[props.value]}
+      onValueChange={(vals) => {
+        const next = (vals[0] as T | undefined) ?? props.fallbackValue ?? props.scopes[0]?.id;
+        if (next !== undefined && next !== props.value) {
+          props.onValueChange(next);
+        }
+      }}
+      class={
+        props.class
+          ? `flex flex-wrap items-center gap-1 border-b border-st-separator bg-st-surface-subtle px-3 py-1.5 ${props.class}`
+          : "flex flex-wrap items-center gap-1 border-b border-st-separator bg-st-surface-subtle px-3 py-1.5"
+      }
+    >
+      <For each={props.scopes}>
+        {(item) => (
+          <Toggle
+            value={item.id}
+            variant="ghost"
+            size="sm"
+            class={
+              props.itemClass
+                ? `h-6 min-h-0 rounded-md px-2 py-0 text-xs font-medium text-st-muted data-pressed:bg-st-accent-bg data-pressed:font-semibold data-pressed:text-st-accent-text ${props.itemClass}`
+                : "h-6 min-h-0 rounded-md px-2 py-0 text-xs font-medium text-st-muted data-pressed:bg-st-accent-bg data-pressed:font-semibold data-pressed:text-st-accent-text"
+            }
+          >
+            {item.label}
+          </Toggle>
+        )}
+      </For>
+    </ToggleGroup>
+  );
+}
+
 export interface CommandDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -124,6 +181,11 @@ export interface CommandDialogProps {
   inputAriaLabel?: string;
   searchIcon?: JSX.Element | null;
   headerActions?: JSX.Element;
+  scopes?: readonly CommandScopeOption<string>[];
+  scope?: string;
+  onScopeChange?: (next: string) => void;
+  scopeAriaLabel?: string;
+  scopeBarClass?: string;
   footer?: JSX.Element;
   onAction?: (value: string, details: CommandActionDetails) => void;
   closeOnAction?: boolean;
@@ -195,6 +257,15 @@ export function CommandDialog(props: CommandDialogProps) {
               <div class="st-command-dialog-header-actions">{props.headerActions}</div>
             </Show>
           </div>
+          <Show when={props.scopes && props.scope !== undefined && props.onScopeChange}>
+            <CommandScopeBar
+              scopes={props.scopes!}
+              value={props.scope!}
+              onValueChange={(next) => props.onScopeChange?.(next)}
+              ariaLabel={props.scopeAriaLabel}
+              class={props.scopeBarClass}
+            />
+          </Show>
           {props.children}
           <Show when={props.footer !== undefined}>
             <div class="st-command-dialog-footer">{props.footer}</div>

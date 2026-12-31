@@ -1,6 +1,6 @@
 {
   "name": "studia-ui",
-  "version": "0.3.3",
+  "version": "0.4.0",
   "description": "Adaptive UI primitives and study tools for SolidJS 2",
   "homepage": "https://dongyu-will.github.io/studia/",
   "license": "MIT",
@@ -168,29 +168,9 @@
       "types": "./src/components/HeatmapGrid/HeatmapGrid.tsx",
       "default": "./src/components/HeatmapGrid/HeatmapGrid.tsx"
     },
-    "./graph-canvas": {
-      "types": "./src/components/GraphCanvas/GraphCanvas.tsx",
-      "default": "./src/components/GraphCanvas/GraphCanvas.tsx"
-    },
     "./selection-floating-toolbar": {
       "types": "./src/components/SelectionFloatingToolbar/SelectionFloatingToolbar.tsx",
       "default": "./src/components/SelectionFloatingToolbar/SelectionFloatingToolbar.tsx"
-    },
-    "./scratchpad/core": {
-      "types": "./src/components/Scratchpad/core.ts",
-      "default": "./src/components/Scratchpad/core.ts"
-    },
-    "./scratchpad": {
-      "types": "./src/components/Scratchpad/index.ts",
-      "default": "./src/components/Scratchpad/index.ts"
-    },
-    "./handwriting/core": {
-      "types": "./src/components/Handwriting/core.ts",
-      "default": "./src/components/Handwriting/core.ts"
-    },
-    "./handwriting": {
-      "types": "./src/components/Handwriting/index.ts",
-      "default": "./src/components/Handwriting/index.ts"
     },
     "./cards": {
       "types": "./src/cards/index.ts",
@@ -227,10 +207,6 @@
     "./chat": {
       "types": "./src/chat/index.ts",
       "default": "./src/chat/index.ts"
-    },
-    "./study": {
-      "types": "./src/study/index.ts",
-      "default": "./src/study/index.ts"
     },
     "./optics/math": {
       "types": "./src/optics/math.ts",
@@ -288,14 +264,6 @@
       "types": "./src/media/FileDropzone.tsx",
       "default": "./src/media/FileDropzone.tsx"
     },
-    "./document-cropper/processor": {
-      "types": "./src/components/DocumentCropper/processor.ts",
-      "default": "./src/components/DocumentCropper/processor.ts"
-    },
-    "./document-cropper": {
-      "types": "./src/components/DocumentCropper/index.ts",
-      "default": "./src/components/DocumentCropper/index.ts"
-    },
     "./virtual-list": {
       "types": "./src/components/VirtualList/index.ts",
       "default": "./src/components/VirtualList/index.ts"
@@ -321,7 +289,6 @@
     "./styles.css": "./src/styles/index.css",
     "./tailwind.css": "./src/styles/tailwind.css",
     "./base.css": "./src/styles/base.css",
-    "./study.css": "./src/styles/study.css",
     "./cards.css": "./src/styles/cards.css",
     "./auth.css": "./src/styles/auth.css",
     "./chat.css": "./src/styles/chat.css",

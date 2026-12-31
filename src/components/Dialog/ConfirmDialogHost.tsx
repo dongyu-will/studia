@@ -8,7 +8,7 @@ import {
 } from "@ui-sdk/solid/alert-dialog";
 import { Field, FieldLabel } from "@ui-sdk/solid/field";
 import { Input } from "@ui-sdk/solid/input";
-import { createEffect, createSignal, onSettled, Show } from "solid-js";
+import { createEffect, createSignal, Show } from "solid-js";
 import { useOptionalStudia } from "../../provider";
 import { Button } from "../Button/Button";
 import { defaultConfirmController, type ConfirmController } from "./confirmState";
@@ -27,7 +27,10 @@ export function ConfirmDialogHost(props: ConfirmDialogHostProps) {
   const ctrl = () => props.controller ?? defaultConfirmController;
   const entry = () => ctrl().active();
 
-  onSettled(() => ctrl().registerHost());
+  createEffect(
+    () => ctrl(),
+    (controller) => controller.registerHost(),
+  );
 
   createEffect(
     () => entry()?.id ?? null,
@@ -42,6 +45,10 @@ export function ConfirmDialogHost(props: ConfirmDialogHostProps) {
         const phrase = () => current.options.confirmPhrase?.trim() || "";
         const isDestructive = () => Boolean(current.options.destructive || phrase());
         const canConfirm = () => !phrase() || typed().trim() === phrase();
+        const confirmLabel = () =>
+          current.options.confirmLabel ?? props.defaultConfirmLabel ?? "Confirm";
+        const cancelLabel = () =>
+          current.options.cancelLabel ?? props.defaultCancelLabel ?? "Cancel";
         const formatPrompt = (requiredPhrase: string) =>
           current.options.confirmPhrasePrompt?.(requiredPhrase) ??
           props.phrasePrompt?.(requiredPhrase) ??
@@ -94,13 +101,13 @@ export function ConfirmDialogHost(props: ConfirmDialogHostProps) {
                   onClick={() => ctrl().resolve(current, false)}
                   class="st-button st-focus-ring h-8 rounded-lg px-3 text-xs max-sm:min-h-11"
                 >
-                  {current.options.cancelLabel ?? props.defaultCancelLabel ?? "Cancel"}
+                  {cancelLabel()}
                 </AlertDialogClose>
                 <Button
                   variant={isDestructive() ? "secondary" : "primary"}
                   size="sm"
                   disabled={!canConfirm()}
-                  data-agent-confirm={phrase() ? current.options.confirmLabel : undefined}
+                  data-agent-confirm={phrase() ? confirmLabel() : undefined}
                   onClick={() => {
                     if (canConfirm()) ctrl().resolve(current, true);
                   }}
@@ -110,7 +117,7 @@ export function ConfirmDialogHost(props: ConfirmDialogHostProps) {
                       "border-st-destructive-border! bg-st-destructive-bg! text-st-destructive-text! disabled:opacity-45 [@media(hover:hover)]:hover:opacity-90",
                   ]}
                 >
-                  {current.options.confirmLabel ?? props.defaultConfirmLabel ?? "Confirm"}
+                  {confirmLabel()}
                 </Button>
               </div>
             </AlertDialogContent>

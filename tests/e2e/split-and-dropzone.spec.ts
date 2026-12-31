@@ -55,7 +55,7 @@ test.describe("SplitPane and FileDropzone", () => {
     tracker.assertNoErrors();
   });
 
-  test("completes dropzone upload, rejection feedback, thumbnail strip, and cropper loop", async ({
+  test("completes dropzone upload, rejection feedback, thumbnail strip, and lightbox loop", async ({
     page,
   }) => {
     const tracker = trackPageErrors(page);
@@ -84,12 +84,11 @@ test.describe("SplitPane and FileDropzone", () => {
     });
     await expect(section.getByRole("button", { name: "Preview image 1" })).toBeVisible();
 
-    // Open DocumentImageCropper modal and dismiss cleanly
-    await section.getByRole("button", { name: "Crop #1" }).click();
+    // Open ImageLightbox preview and dismiss cleanly
+    await section.getByRole("button", { name: "Preview image 1" }).click();
     const dialog = page.getByRole("dialog");
     await expect(dialog).toBeVisible();
-    await expect(dialog.getByText("Crop & Enhance Scan")).toBeVisible();
-    await dialog.getByRole("button", { name: "Use original" }).click();
+    await page.keyboard.press("Escape");
     await expect(dialog).toBeHidden();
 
     // Remove thumbnail
@@ -121,9 +120,9 @@ test.describe("SplitPane and FileDropzone", () => {
     expect(style.opacity).toBe("1");
     expect(style.cursor).not.toBe("not-allowed");
 
-    const cropFirst = section.getByRole("button", { name: "Crop #1" });
-    await expect(cropFirst).toBeVisible();
-    await expect(cropFirst).toBeEnabled();
+    const previewFirst = section.getByRole("button", { name: "Preview image 1" });
+    await expect(previewFirst).toBeVisible();
+    await expect(previewFirst).toBeEnabled();
 
     const removeButtons = section.getByRole("button", { name: "Remove image" });
     await expect(removeButtons).toHaveCount(4);

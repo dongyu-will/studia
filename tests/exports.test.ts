@@ -110,7 +110,6 @@ const EXPECTED_CORE_EXPORTS = [
   "HeatmapGrid",
   "HeatmapRow",
   "HeatmapCell",
-  "GraphCanvas",
   "SelectionFloatingToolbar",
   "createSelectionAnchor",
   "toSelectionVirtualAnchor",
@@ -146,7 +145,6 @@ const COMPONENT_MODULES = [
   "Dialog/DialogParts.tsx",
   "ExpandableSearch/ExpandableSearch.tsx",
   "FilterPopover/FilterPopover.tsx",
-  "GraphCanvas/GraphCanvas.tsx",
   "GroupPicker/GroupPicker.tsx",
   "HeatmapGrid/HeatmapGrid.tsx",
   "HighlightedText/HighlightedText.tsx",
@@ -174,14 +172,14 @@ const COMPONENT_MODULES = [
 ] as const;
 
 describe("studia-ui public core exports", () => {
-  it("keeps all 33 component modules and barrel exports wired", () => {
+  it("keeps all 32 component modules and barrel exports wired", () => {
     const rootDir = resolve(import.meta.dirname, "..");
     const indexTs = readFileSync(resolve(rootDir, "src/index.ts"), "utf8");
     const componentsBarrel = readFileSync(resolve(rootDir, "src/components/index.ts"), "utf8");
 
     expect(indexTs).toContain('export * from "./components"');
     expect(indexTs).toContain('export * from "./provider"');
-    expect(COMPONENT_MODULES).toHaveLength(33);
+    expect(COMPONENT_MODULES).toHaveLength(32);
 
     for (const moduleRel of COMPONENT_MODULES) {
       expect(existsSync(resolve(rootDir, "src/components", moduleRel))).toBe(true);
@@ -209,6 +207,7 @@ describe("studia-ui public core exports", () => {
 
     const requiredSubpaths = [
       ".",
+      "./a11y",
       "./avatar",
       "./button",
       "./command",
@@ -242,12 +241,7 @@ describe("studia-ui public core exports", () => {
       "./filter-popover",
       "./inline-editable-text",
       "./heatmap-grid",
-      "./graph-canvas",
       "./selection-floating-toolbar",
-      "./scratchpad",
-      "./scratchpad/core",
-      "./handwriting",
-      "./handwriting/core",
       "./cards",
       "./cards.css",
       "./shell.css",
@@ -265,7 +259,6 @@ describe("studia-ui public core exports", () => {
       "./components/indicators.css",
       "./ui-sdk.css",
       "./mobile.css",
-      "./study",
       "./icons",
       "./icons/kubai",
       "./icons/kubai/core",
@@ -280,8 +273,6 @@ describe("studia-ui public core exports", () => {
       "./shell/shortcuts",
       "./media",
       "./file-dropzone",
-      "./document-cropper",
-      "./document-cropper/processor",
       "./virtual-list",
       "./optics",
       "./optics/math",
@@ -289,7 +280,6 @@ describe("studia-ui public core exports", () => {
       "./styles.css",
       "./tailwind.css",
       "./base.css",
-      "./study.css",
       "./tokens.css",
       "./theme.css",
     ];
@@ -300,6 +290,7 @@ describe("studia-ui public core exports", () => {
 
     const expectedSymbols: Record<string, string[]> = {
       ".": ["StudiaProvider", "useStudia", "Button", "Dialog"],
+      "./a11y": ["StepLiveRegion", "createStepAnnouncer", "handleDirectionalKeyStep"],
       "./dialog": ["Dialog"],
       "./input": ["Input"],
       "./menu": ["Menu"],
@@ -337,34 +328,6 @@ describe("studia-ui public core exports", () => {
       ],
       "./media": ["ImageUploadTrigger", "ImageUploadPickerButton"],
       "./file-dropzone": ["ImageUploadTrigger", "ImageUploadPickerButton"],
-      "./study": [
-        "AttemptBarcode",
-        "InlineTimerControl",
-        "createAdaptiveOptionColumns",
-        "createOptionEliminateGesture",
-      ],
-      "./handwriting": [
-        "HandwritingDocument",
-        "extractInkFeatures",
-        "splitInkIntoLines",
-        "chooseDualRecognitionResult",
-        "splitPastedMathLines",
-        "remapQueuedCursorTarget",
-      ],
-      "./handwriting/core": [
-        "extractInkFeatures",
-        "splitInkIntoLines",
-        "parsePpocrDict",
-        "rasterizeStrokesForPpocr",
-        "decodePpocrCtc",
-        "analyzeStrokeGeometry",
-        "chooseDualRecognitionResult",
-        "shouldUseDisplayMath",
-        "wrapInlineMathInZhText",
-        "spliceInlineRecognition",
-        "splitPastedMathLines",
-        "remapQueuedCursorTarget",
-      ],
       "./icons/kubai": ["KubaiIcon", "createKubaiIcon", "line", "animate"],
       "./icons/kubai/core": ["line", "lineMarkup", "lineStill", "animate", "parseSvgFragment"],
       "./optics": ["liquidGlass", "detectSvgBackdropSupport", "evaluateOpticsSupport"],
@@ -435,9 +398,6 @@ describe("studia-ui public core exports", () => {
       "src/components/Toast/toastFeedback.ts",
       "src/icons/kubai/core/index.ts",
       "src/optics/math.ts",
-      "src/components/DocumentCropper/processor.ts",
-      "src/components/Scratchpad/core.ts",
-      "src/components/Handwriting/core.ts",
     ];
 
     for (const rel of pureEntries) {
@@ -452,8 +412,7 @@ describe("studia-ui public core exports", () => {
         rel === "src/icons/kubai/core/index.ts" ||
         rel === "src/optics/math.ts" ||
         rel === "src/components/Shell/scrollActivity.ts" ||
-        rel === "src/components/Shell/overlayBoundaryHelpers.ts" ||
-        rel === "src/components/Handwriting/core.ts"
+        rel === "src/components/Shell/overlayBoundaryHelpers.ts"
       ) {
         expect(deps, `${rel} must not depend on solid-js`).not.toContain("solid-js");
       }
@@ -464,36 +423,5 @@ describe("studia-ui public core exports", () => {
     await expect(import("../src/components/Shell/scrollActivity")).resolves.toBeDefined();
     await expect(import("../src/components/Toast/toastFeedback")).resolves.toBeDefined();
     await expect(import("../src/optics/math")).resolves.toBeDefined();
-    const cropper = await import("../src/components/DocumentCropper/processor");
-    const scratchpad = await import("../src/components/Scratchpad/core");
-
-    await expect(cropper.loadImageFromBlob(new Blob())).rejects.toThrow(
-      /requires a browser environment/,
-    );
-    await expect(
-      cropper.exportProcessedCanvasBlob(
-        {} as HTMLCanvasElement,
-        { preset: "original", strength: 50, removeColorInk: false },
-        [],
-      ),
-    ).rejects.toThrow(/requires a browser environment/);
-    expect(() =>
-      scratchpad.renderScratchpadCanvasWithBounds({
-        strokes: [],
-        width: 100,
-        height: 100,
-        paper: "blank",
-        theme: "light",
-      }),
-    ).toThrow(/requires a browser environment/);
-    expect(() =>
-      scratchpad.exportScratchpadPng("out.png", {
-        strokes: [],
-        width: 100,
-        height: 100,
-        paper: "blank",
-        theme: "light",
-      }),
-    ).toThrow(/requires a browser environment/);
   });
 });

@@ -45,9 +45,8 @@ Studia（`studia-ui`）是面向 SolidJS 2 的基础组件与学习工具组件�
 
 ```text
 src/
-  components/       # 33 个精选通用原语及 Shell / DocumentCropper / VirtualList 独立子入口
-  cards/            # studia-ui/cards 8 个数据卡片模板 + Bento 网格编排器
-  study/            # studia-ui/study 计时器、条形码与无头选项排版/排除手势原语
+  components/       # 32 个精选通用原语及 Shell / VirtualList 独立子入口
+  cards/            # studia-ui/cards 数据卡片模板 + Bento 网格编排器
   media/            # studia-ui/media 拖拽粘贴上传区、图片灯箱、缩略图条带与文档图像列表
   mobile/           # studia-ui/mobile 移动端液态玻璃、列表、搜索胶囊、筛选条与子页面
   icons/            # studia-ui/icons 120 个零依赖双态与微动效图标组件
@@ -63,7 +62,7 @@ DESIGN.md
 PRODUCT.md
 ```
 
-- 当前 Solid 2 + Tailwind 4 宿主优先使用 `studia-ui/tailwind.css` 自动扫描包内源码。按需组合时使用 `@source`、`studia-ui/core.css` 和各模块样式。`studia-ui/styles.css` 保留核心和学习样式的组合。对外正式发布前提供不依赖 Tailwind 的预编译独立样式（隔离前缀、不注入全局 Preflight，且限制默认规则作用域）。
+- 当前 Solid 2 + Tailwind 4 宿主优先使用 `studia-ui/tailwind.css` 自动扫描包内源码。按需组合时使用 `@source`、`studia-ui/core.css` 和各模块样式。`studia-ui/styles.css` 作为 `core.css` 的兼容别名保留。对外正式发布前提供不依赖 Tailwind 的预编译独立样式（隔离前缀、不注入全局 Preflight，且限制默认规则作用域）。
 - `src/optics/` 为轻量级渐进增强引擎（零外部依赖的 SVG `feDisplacementMap` 折射与阻尼弹簧物理），仅在受支持浏览器且 `optics` 开启时作用于标志性交互控件，不引入 WebGL 或第三方动画库，不支持时自动无损退回纯 CSS 玻璃。
 - 实际兼容性验证后才对外发布。常规 bug 修复直接提交并推送到 `main`，无需每次修改 `package.json` 版本号或打补丁 tag；下游宿主通过 `github:dongyu-will/studia#main` 追踪主干并用 `pnpm-lock.yaml` 锁定精确 commit SHA（通过 `pnpm up studia-ui` 同步更新），仅在破坏性 API 变更或里程碑节点才升级版本号并打 `vX.Y.Z` tag。
 
@@ -87,8 +86,8 @@ PRODUCT.md
 
 本仓库（**Studia**，`studia-ui`，MIT 协议）为面向 SolidJS 2 的开源基础组件与学习工具组件库，采用单包仓库结构（`src/`、`playground/`、`tests/`、`scripts/`）：
 
-- **公开 API 形态**：统一自适应组件 API（`<StudiaProvider>`、`useStudia`、`<Button>`、`<Switch>` 等 33 个精选核心原语）与独立领域/模块子入口 `studia-ui/split-pane`、`studia-ui/file-dropzone`、`studia-ui/cards`、`studia-ui/study`、`studia-ui/icons`、`studia-ui/mobile`、`studia-ui/shell`、`studia-ui/media`、`studia-ui/document-cropper`、`studia-ui/virtual-list`，通用无头控件直接采用 `@ui-sdk/solid` + `studia-ui/ui-sdk.css`，不拆分为两套独立的桌面 / 移动公开组件库。
-- **领域解耦（Domain-Agnostic Study Layer）**：`studia-ui/study` 仅封装学习交互与视觉语义，必须采用插槽（`JSX.Element`）和数据驱动 Props；严禁在库内硬编码特定考纲分类、FSRS/SM-2 排程计算、后端 Schema 或固定的 Markdown / LaTeX / 图标库依赖。
+- **公开 API 形态**：统一自适应组件 API（`<StudiaProvider>`、`useStudia`、`<Button>`、`<Switch>` 等 32 个精选核心原语）与独立领域/模块子入口 `studia-ui/split-pane`、`studia-ui/file-dropzone`、`studia-ui/cards`、`studia-ui/icons`、`studia-ui/mobile`、`studia-ui/shell`、`studia-ui/media`、`studia-ui/virtual-list`，通用无头控件直接采用 `@ui-sdk/solid` + `studia-ui/ui-sdk.css`，不拆分为两套独立的桌面 / 移动公开组件库。
+- **领域解耦**：`studia-ui` 仅封装跨产品通用交互与视觉语义，必须采用插槽（`JSX.Element`）和数据驱动 Props；单产品学科引擎（演草板、手写识别、试卷裁切、关系画布与计时/条形码/选项排版手势）留在宿主应用维护，严禁在库内硬编码特定考纲分类、FSRS/SM-2 排程计算、后端 Schema 或固定的 Markdown / LaTeX / 图标库依赖。
 - **内容实色红线（Content Surface Redline）**：阅读正文、题干、选项与解析表面保持实色高对比，不对正文卡片使用毛玻璃或模糊；玻璃材质与 `optics` 按需作用于浮动导航、操作栏、弹层和控件指示器。
 - **Solid 2.0 具体约束**：Never destructure `props`. Read reactive props inside JSX, `createMemo`, or 2-argument `createEffect(compute, apply)`. Use `<Show>` instead of early returns. Prefer `@ui-sdk/solid/*` primitives over bare interactive HTML elements.
 - **图标零依赖（Icon Independence）**：`studia-ui` core must not depend on any third-party icon package (inline SVGs for default chrome + `JSX.Element` icon slots); optional feature icons live in zero-dependency `studia-ui/icons` (`24×24` integer grid, `stroke-width: 2`, guarded by `scripts/check-icons.mjs`).

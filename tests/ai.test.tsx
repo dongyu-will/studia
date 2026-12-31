@@ -2,6 +2,7 @@ import { renderToString } from "@solidjs/web";
 import { createRoot } from "solid-js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
+  AiByokForm,
   AiSettingsSection,
   createAiServiceStore,
   extractByokOrigin,
@@ -283,5 +284,110 @@ describe("studia-ui/chat inline prompts", () => {
       expect(html).toContain("思路提示");
       dispose();
     });
+  });
+
+  it("renders AiByokForm with provider presets, saved presets, reasoning efforts, and mobile mode", () => {
+    const providerHtml = renderToString(() => (
+      <StudiaProvider platform="desktop">
+        <AiByokForm
+          providerPresets={{
+            presets: [
+              {
+                id: "deepseek",
+                label: "DeepSeek",
+                baseUrl: "https://api.deepseek.com/v1",
+                model: "deepseek-chat",
+              },
+            ],
+            selectedId: "deepseek",
+            onSelect: () => {},
+          }}
+          baseUrl="https://api.deepseek.com/v1"
+          onBaseUrlChange={() => {}}
+          apiKey=""
+          onApiKeyChange={() => {}}
+          model="deepseek-chat"
+          onModelChange={() => {}}
+          modelSuggestions={[]}
+          modelOpen={false}
+          onModelOpenChange={() => {}}
+          testResult={null}
+          onTest={() => {}}
+          onSave={() => {}}
+        />
+      </StudiaProvider>
+    ));
+    expect(providerHtml).toContain("服务商预设");
+    expect(providerHtml).toContain("DeepSeek");
+
+    const savedHtml = renderToString(() => (
+      <StudiaProvider platform="desktop">
+        <AiByokForm
+          markSecret
+          savedPresets={{
+            name: "主力预设",
+            onNameChange: () => {},
+            presets: [{ id: "p1", label: "主力预设" }],
+            activeId: "p1",
+            canDelete: true,
+            onSwitch: () => {},
+            onNew: () => {},
+            onDelete: () => {},
+          }}
+          reasoningEfforts={{
+            open: true,
+            onOpenChange: () => {},
+            available: ["low", "medium", "high"],
+            selected: ["medium"],
+            onChange: () => {},
+            formatLabel: (e) => ({ none: "关", low: "低", medium: "中", high: "高" })[e],
+          }}
+          baseUrl="https://example.com/v1"
+          onBaseUrlChange={() => {}}
+          apiKey="sk-test"
+          onApiKeyChange={() => {}}
+          canClearApiKey
+          onClearApiKey={() => {}}
+          model="gpt-4o-mini"
+          onModelChange={() => {}}
+          modelSuggestions={[]}
+          modelOpen={false}
+          onModelOpenChange={() => {}}
+          testResult={{ ok: true, message: "连接正常" }}
+        />
+      </StudiaProvider>
+    ));
+    expect(savedHtml).toContain("切换预设");
+    expect(savedHtml).toContain("data-agent-secret");
+    expect(savedHtml).toContain("支持的思考档位");
+    expect(savedHtml).toContain("连接正常");
+
+    const mobileHtml = renderToString(() => (
+      <StudiaProvider platform="mobile">
+        <AiByokForm
+          mobile
+          savedPresets={{
+            name: "隐藏预设栏",
+            onNameChange: () => {},
+            presets: [],
+            onSwitch: () => {},
+            onNew: () => {},
+            onDelete: () => {},
+          }}
+          baseUrl=""
+          onBaseUrlChange={() => {}}
+          apiKey=""
+          onApiKeyChange={() => {}}
+          model=""
+          onModelChange={() => {}}
+          modelSuggestions={[]}
+          modelOpen={false}
+          onModelOpenChange={() => {}}
+          testResult={null}
+        />
+      </StudiaProvider>
+    ));
+    expect(mobileHtml).not.toContain("切换预设");
+    expect(mobileHtml).toContain("h-11");
   });
 });

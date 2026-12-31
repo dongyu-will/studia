@@ -119,13 +119,6 @@ export function DocsShowcase(props: DocsShowcaseProps) {
       ),
     },
     {
-      path: "studia-ui/study.css",
-      desc: t(
-        "Inline reading annotations, mastery pills, and attempt barcode styles.",
-        "内联阅读批注、掌握度胶囊与作答条形码样式。",
-      ),
-    },
-    {
       path: "studia-ui/icons.css",
       desc: t(
         "Luminous gradients and pure-CSS semantic micro-motion keyframes for feature icons.",
@@ -149,8 +142,8 @@ export function DocsShowcase(props: DocsShowcaseProps) {
     {
       path: "studia-ui/styles.css",
       desc: t(
-        "Combined core.css + study.css entry (mobile.css, ui-sdk.css, cards.css, and icons.css remain opt-in).",
-        "合并入口（仅包含 core.css + study.css；mobile.css、ui-sdk.css、cards.css 与 icons.css 均按需单独引入）。",
+        "Alias for core.css (mobile.css, ui-sdk.css, cards.css, and icons.css remain opt-in).",
+        "core.css 兼容别名（mobile.css、ui-sdk.css、cards.css 与 icons.css 均按需单独引入）。",
       ),
     },
   ];
@@ -160,8 +153,8 @@ export function DocsShowcase(props: DocsShowcaseProps) {
       entry: "studia-ui",
       categoryId: "inputs",
       summary: t(
-        "33 polished core primitives (adaptive controls, split pane, optical glass, and rich interactive primitives) + StudiaProvider + subpaths; pair generic @ui-sdk/solid primitives with studia-ui/ui-sdk.css.",
-        "33 个精选核心原语（光学双端标杆件、可拖拽分栏、高阶交互原语与扩展底座）及 StudiaProvider；通用无头控件可直接使用 @ui-sdk/solid + studia-ui/ui-sdk.css。",
+        "32 polished core primitives (adaptive controls, split pane, optical glass, and rich interactive primitives) + StudiaProvider + subpaths; pair generic @ui-sdk/solid primitives with studia-ui/ui-sdk.css.",
+        "32 个精选核心原语（光学双端标杆件、可拖拽分栏、高阶交互原语与扩展底座）及 StudiaProvider；通用无头控件可直接使用 @ui-sdk/solid + studia-ui/ui-sdk.css。",
       ),
     },
     {
@@ -188,14 +181,6 @@ export function DocsShowcase(props: DocsShowcaseProps) {
       summary: t(
         "Domain-agnostic AI chat workbench, inline card panel, token composer, attachments, context meter, branch picker, tool calls/groups, agent plan, sources, approval card, option list, elicitation form, and sortable data table.",
         "领域无关的 AI 对话工作台、题卡内嵌追问面板、富输入框、附件、上下文用量指示器、分支切换、工具组、执行计划、安全引用、审批卡、选项列表、信息收集表单与响应式数据表。",
-      ),
-    },
-    {
-      entry: "studia-ui/study",
-      categoryId: "study",
-      summary: t(
-        "InlineTimerControl, AttemptBarcode, createAdaptiveOptionColumns, and createOptionEliminateGesture.",
-        "行内计时器、作答条形码以及无头选项自适应列宽与长按/右键排除手势原语。",
       ),
     },
     {
@@ -232,23 +217,6 @@ export function DocsShowcase(props: DocsShowcaseProps) {
       summary: t(
         "Standalone FileDropzone, FileDropzoneTrigger, ImageUploadTrigger, and ImageUploadPickerButton subpath for drag-and-drop and clipboard paste uploads.",
         "拖拽与剪贴板粘贴上传区独立子入口（FileDropzone / FileDropzoneTrigger / ImageUploadTrigger）。",
-      ),
-    },
-    {
-      entry: "studia-ui/document-cropper",
-      categoryId: "app-shell-media",
-      summary: t(
-        "4-point perspective & black-and-white document image cropper dialog + Web Worker processor (studia-ui/document-cropper/processor).",
-        "四点透视与文档黑白扫描增强裁切弹窗及纯图像处理器（./processor）。",
-      ),
-    },
-    {
-      entry: "studia-ui/handwriting",
-      categoryId: "study",
-      exampleId: "handwriting-document",
-      summary: t(
-        "HandwritingDocument continuous paper editor with collapsible writing band, injectable recognizer/render slots, and pure-TS core (studia-ui/handwriting/core).",
-        "连续手写文本编辑器（可注入识别器与公式渲染插槽）及纯算法内核（./core）。",
       ),
     },
     {

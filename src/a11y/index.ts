@@ -7,3 +7,13 @@ export {
   type RouteFocusOptions,
   type RouteFocusTarget,
 } from "./useRouteFocus";
+export {
+  createStepAnnouncer,
+  handleDirectionalKeyStep,
+  resolveDirectionalStep,
+  StepLiveRegion,
+  type DirectionalKeyStepOptions,
+  type DirectionalStepDelta,
+  type StepAnnouncer,
+  type StepLiveRegionProps,
+} from "../components/StepControls";
