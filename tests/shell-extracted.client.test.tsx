@@ -1,7 +1,9 @@
-import { createRoot, flush } from "solid-js";
-import { describe, expect, it } from "vitest";
-import { createScopedSelection } from "../src/components/Shell";
+import { render } from "@solidjs/web";
+import { createRoot, createSignal, flush } from "solid-js";
+import { describe, expect, it, vi } from "vitest";
+import { createScopedSelection, FeedbackDialog } from "../src/components/Shell";
 import { createAutoBatch } from "../src/components/VirtualList";
+import { StudiaProvider } from "../src/provider";
 
 describe("scoped selection and auto-batch controllers", () => {
   it("tracks scoped multi-selection and tri-state header status", () => {
@@ -49,6 +51,67 @@ describe("scoped selection and auto-batch controllers", () => {
       expect(batch.visibleCount()).toBe(2);
     } finally {
       dispose();
+    }
+  });
+
+  it("renders FeedbackDialog renderComposer reactively in desktop and mobile modes without warnings", () => {
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const [mobile, setMobile] = createSignal(false);
+    const [composer, setComposer] = createSignal<(() => unknown) | undefined>(() => () => (
+      <div data-testid="custom-composer">Composer A</div>
+    ));
+
+    const host = document.createElement("div");
+    document.body.appendChild(host);
+    const dispose = render(
+      () => (
+        <StudiaProvider platform={mobile() ? "mobile" : "desktop"}>
+          <FeedbackDialog
+            open
+            mobile={mobile()}
+            onOpenChange={() => {}}
+            title="Feedback"
+            renderComposer={composer() as (() => never) | undefined}
+          />
+        </StudiaProvider>
+      ),
+      host,
+    );
+
+    try {
+      flush();
+      expect(document.body.querySelector("[data-testid='custom-composer']")?.textContent).toBe(
+        "Composer A",
+      );
+
+      setComposer(() => () => <div data-testid="custom-composer">Composer B</div>);
+      flush();
+      expect(document.body.querySelector("[data-testid='custom-composer']")?.textContent).toBe(
+        "Composer B",
+      );
+
+      setComposer(undefined);
+      flush();
+      expect(document.body.querySelector("[data-testid='custom-composer']")).toBeNull();
+      expect(document.body.querySelector("textarea")).not.toBeNull();
+
+      setComposer(() => () => <div data-testid="custom-composer">Composer Mobile</div>);
+      setMobile(true);
+      flush();
+      expect(document.body.querySelector("[data-testid='custom-composer']")?.textContent).toBe(
+        "Composer Mobile",
+      );
+
+      const diagLogs = [...errorSpy.mock.calls, ...warnSpy.mock.calls].map((args) =>
+        args.join(" "),
+      );
+      expect(diagLogs).toEqual([]);
+    } finally {
+      dispose();
+      host.remove();
+      document.body.innerHTML = "";
+      vi.restoreAllMocks();
     }
   });
 });

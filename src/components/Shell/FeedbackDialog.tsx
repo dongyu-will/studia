@@ -380,7 +380,7 @@ export function FeedbackDialog(props: FeedbackDialogProps) {
                   />
                 }
               >
-                {(composer) => composer()()}
+                {props.renderComposer?.()}
               </Show>
               <Show when={props.detailHint}>
                 <p class="mt-1.5 text-xs text-st-subtle-foreground">{props.detailHint}</p>

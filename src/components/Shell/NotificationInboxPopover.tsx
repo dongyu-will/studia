@@ -398,7 +398,7 @@ export function NotificationInboxPopover<
                       </Show>
                     }
                   >
-                    {(renderBody) => renderBody()(detail())}
+                    {props.renderDetailBody?.(detail())}
                   </Show>
                 </div>
 
@@ -419,7 +419,7 @@ export function NotificationInboxPopover<
                     </Show>
                   }
                 >
-                  {(renderFooter) => renderFooter()(detail())}
+                  {props.renderDetailFooter?.(detail())}
                 </Show>
               </>
             )}

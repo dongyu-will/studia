@@ -281,4 +281,112 @@ describe("studia-ui/shell controls", () => {
     await tick(20);
     expect(onSettings).toHaveBeenCalledTimes(1);
   });
+
+  it("renders NotificationInboxPopover custom detail body and footer reactively without warnings", async () => {
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const [items, setItems] = createSignal<NotificationInboxItem[]>([
+      {
+        id: "n-1",
+        title: "批改完成",
+        previewBody: "第一条预览",
+        body: "第一条详情",
+        categoryLabel: "写作",
+        timeLabel: "刚刚",
+        read: false,
+      },
+      {
+        id: "n-2",
+        title: "系统通知",
+        previewBody: "第二条预览",
+        body: "第二条详情",
+        categoryLabel: "系统",
+        timeLabel: "昨天",
+        read: true,
+      },
+    ]);
+
+    const mount = document.createElement("div");
+    document.body.appendChild(mount);
+
+    disposers.push(
+      render(
+        () => (
+          <StudiaProvider>
+            <NotificationInboxPopover
+              items={items()}
+              renderDetailBody={(item) => <div data-testid="custom-detail-body">{item.body}</div>}
+              renderDetailFooter={(item) => (
+                <div data-testid="custom-detail-footer">{item.title}</div>
+              )}
+            />
+          </StudiaProvider>
+        ),
+        mount,
+      ),
+    );
+
+    flush();
+    await tick(20);
+
+    const trigger = mount.querySelector("button[aria-label='通知，1 条未读']") as HTMLButtonElement;
+    trigger.click();
+    flush();
+    await tick(40);
+
+    const firstRow = [...document.body.querySelectorAll("button")].find((el) =>
+      el.textContent?.includes("批改完成"),
+    );
+    expect(firstRow).toBeDefined();
+    firstRow?.click();
+    flush();
+    await tick(20);
+
+    expect(document.body.querySelector("[data-testid='custom-detail-body']")?.textContent).toBe(
+      "第一条详情",
+    );
+    expect(document.body.querySelector("[data-testid='custom-detail-footer']")?.textContent).toBe(
+      "批改完成",
+    );
+
+    // Update the currently viewed item reactively and also switch to the second item.
+    setItems((prev) =>
+      prev.map((item) =>
+        item.id === "n-1" ? { ...item, title: "批改已更新", body: "更新后的详情" } : item,
+      ),
+    );
+    flush();
+    await tick(20);
+
+    expect(document.body.querySelector("[data-testid='custom-detail-body']")?.textContent).toBe(
+      "更新后的详情",
+    );
+    expect(document.body.querySelector("[data-testid='custom-detail-footer']")?.textContent).toBe(
+      "批改已更新",
+    );
+
+    const backBtn = document.body.querySelector(
+      "button[aria-label='返回通知列表']",
+    ) as HTMLButtonElement;
+    backBtn.click();
+    flush();
+    await tick(20);
+
+    const secondRow = [...document.body.querySelectorAll("button")].find((el) =>
+      el.textContent?.includes("系统通知"),
+    );
+    secondRow?.click();
+    flush();
+    await tick(20);
+
+    expect(document.body.querySelector("[data-testid='custom-detail-body']")?.textContent).toBe(
+      "第二条详情",
+    );
+    expect(document.body.querySelector("[data-testid='custom-detail-footer']")?.textContent).toBe(
+      "系统通知",
+    );
+
+    const diagLogs = [...errorSpy.mock.calls, ...warnSpy.mock.calls].map((args) => args.join(" "));
+    expect(diagLogs).toEqual([]);
+  });
 });
