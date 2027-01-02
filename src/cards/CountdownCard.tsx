@@ -101,12 +101,22 @@ export function CountdownCard(props: CountdownCardProps) {
     return props.title;
   };
 
-  const numberClass = () => {
-    if (isTall()) return isWide() ? "text-[68px]" : "text-[60px]";
-    if (isMicro()) return "text-[28px]";
-    if (isShallow() || isTight()) return "text-[32px]";
-    return isWide() ? "text-[48px]" : "text-[38px]";
+  const numberSize = () => {
+    if (isTall()) return isWide() ? "large" : "tall";
+    if (isMicro()) return "micro";
+    if (isShallow() || isTight()) return "tight";
+    return isWide() ? "wide" : "compact";
   };
+
+  const renderNumber = () => (
+    <span
+      data-slot="countdown-number"
+      data-size={numberSize()}
+      class="st-countdown-number font-semibold tracking-[-0.03em] text-st-foreground tabular-nums"
+    >
+      {displayDays()}
+    </span>
+  );
 
   const renderHeaderIcon = () => (
     <Show when={props.icon !== null && !isMicro()}>
@@ -197,14 +207,7 @@ export function CountdownCard(props: CountdownCardProps) {
               >
                 <div class="flex min-h-0 flex-1 flex-col items-start justify-center gap-1.5">
                   <div class="flex items-baseline gap-1.5">
-                    <span
-                      class={[
-                        "leading-none font-semibold tracking-[-0.03em] text-st-foreground tabular-nums",
-                        numberClass(),
-                      ]}
-                    >
-                      {displayDays()}
-                    </span>
+                    {renderNumber()}
                     <span class="text-base font-medium text-st-muted">{props.unit ?? "天"}</span>
                   </div>
                   <Show when={props.hint !== undefined}>
@@ -237,14 +240,7 @@ export function CountdownCard(props: CountdownCardProps) {
               }
             >
               <div class="flex min-h-0 flex-1 items-center gap-2">
-                <span
-                  class={[
-                    "leading-none font-semibold tracking-[-0.03em] text-st-foreground tabular-nums",
-                    numberClass(),
-                  ]}
-                >
-                  {displayDays()}
-                </span>
+                {renderNumber()}
                 <span class="mt-4 text-lg font-medium text-st-muted">{props.unit ?? "天"}</span>
               </div>
             </Show>
@@ -287,14 +283,7 @@ export function CountdownCard(props: CountdownCardProps) {
               fallback={<div class="mt-1">{renderAction("xs", "ghost")}</div>}
             >
               <div class="mt-1 flex items-baseline gap-0.5">
-                <span
-                  class={[
-                    "leading-none font-semibold tracking-[-0.03em] text-st-foreground tabular-nums",
-                    numberClass(),
-                  ]}
-                >
-                  {displayDays()}
-                </span>
+                {renderNumber()}
                 <span class="text-xs text-st-muted">{props.unit ?? "天"}</span>
               </div>
             </Show>
@@ -326,14 +315,7 @@ export function CountdownCard(props: CountdownCardProps) {
               >
                 <div class="flex items-end justify-between gap-2">
                   <div class="flex shrink-0 items-baseline gap-1">
-                    <span
-                      class={[
-                        "leading-[1.05] font-semibold tracking-[-0.03em] text-st-foreground tabular-nums",
-                        numberClass(),
-                      ]}
-                    >
-                      {displayDays()}
-                    </span>
+                    {renderNumber()}
                     <span class="text-sm font-medium text-st-muted">{props.unit ?? "天"}</span>
                   </div>
                   <div class="flex min-w-0 flex-col items-end gap-0.5 text-right">
@@ -369,14 +351,7 @@ export function CountdownCard(props: CountdownCardProps) {
             </div>
             <Show when={isUpcoming()} fallback={renderAction("sm")}>
               <div class="flex shrink-0 items-baseline gap-1.5">
-                <span
-                  class={[
-                    "leading-[1.05] font-semibold tracking-[-0.03em] text-st-foreground tabular-nums",
-                    numberClass(),
-                  ]}
-                >
-                  {displayDays()}
-                </span>
+                {renderNumber()}
                 <span class="text-base font-medium text-st-muted">{props.unit ?? "天"}</span>
               </div>
             </Show>

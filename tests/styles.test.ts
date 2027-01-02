@@ -39,6 +39,8 @@ const RUNTIME_OR_OPTIONAL_ST_VARS = new Set([
   "--st-button-tracking",
   "--st-chat-dock-bottom",
   "--st-chat-dock-right",
+  "--st-countdown-number-size",
+  "--st-countdown-number-line-height",
   "--st-dialog-limit",
   "--st-dialog-top",
   "--st-drawer-progress",

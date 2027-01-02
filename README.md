@@ -287,6 +287,8 @@ import { IsometricHeatmap } from "studia-ui/cards";
 
 Supply unique day IDs or dates. Drag to rotate, Shift-drag to pan, use the wheel or +/− to zoom and double-click or press 0 to reset. Touch users can pan after zooming in. Arrow keys skip disabled days, Home/End move to the first/last enabled day and Enter/Space select.
 
+The day count in `CountdownCard` adapts to the available space by default. Set `--st-countdown-number-size` and `--st-countdown-number-line-height` on a card or its parent to match dashboard metrics across layouts. For example, use `style={{ "--st-countdown-number-size": "2.125rem", "--st-countdown-number-line-height": "1" }}`. The unit, date and title keep their own styles.
+
 Use `studia-ui/cards` to render individual cards on desktop or mobile. The module includes eight templates and the [desktop grid editor](#desktop-dashboard). The full Tailwind entry includes all card styles. For modular builds, add `studia-ui/cards.css` after `studia-ui/core.css`.
 
 ```tsx

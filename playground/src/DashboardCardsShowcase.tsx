@@ -358,6 +358,9 @@ export function MetricCardExample() {
             "CountdownCard — 4 档自适应目标倒计时卡",
           )}
         </span>
+        <code class="text-xs wrap-anywhere text-st-muted">
+          --st-countdown-number-size · --st-countdown-number-line-height
+        </code>
         <div class="max-w-xs">
           <CountdownCard
             icon={<CalendarIcon variant="luminous" size={16} />}

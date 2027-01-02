@@ -251,12 +251,24 @@ test.describe("extracted primitives and dashboard card customizer", () => {
     await metricGroup.getByRole("radio", { name: /Compact|小卡/i }).click();
     await expect(metricCard).toHaveAttribute("data-size", "compact");
     await expect(metricTiles).toHaveCount(0);
+    const countdown = metricSection.locator('[data-slot="countdown-card"]');
+    const number = countdown.locator('[data-slot="countdown-number"]');
+    await expect(number).toHaveCSS("font-size", "38px");
+    await countdown.evaluate((card) => {
+      card.style.setProperty("--st-countdown-number-size", "34px");
+      card.style.setProperty("--st-countdown-number-line-height", "1");
+    });
+    await expect(number).toHaveCSS("font-size", "34px");
+    await expect(number).toHaveCSS("line-height", "34px");
     const metricBoxCompact = await metricCard.boundingBox();
     expect(metricBoxCompact).not.toBeNull();
 
     await metricGroup.getByRole("radio", { name: /Wide|宽卡/i }).click();
     await expect(metricCard).toHaveAttribute("data-size", "wide");
     await expect(metricTiles).toHaveCount(2);
+    await expect(number).toHaveCSS("font-size", "34px");
+    await countdown.evaluate((card) => card.style.removeProperty("--st-countdown-number-size"));
+    await expect(number).toHaveCSS("font-size", "48px");
     const metricBoxWide = await metricCard.boundingBox();
     expect(metricBoxWide).not.toBeNull();
     expect(metricBoxWide!.width).toBeGreaterThan(metricBoxCompact!.width * 1.5);

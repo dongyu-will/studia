@@ -101,7 +101,8 @@ describe("CountdownCard", () => {
       </StudiaProvider>
     ));
     expect(html).toContain('data-surface="plain"');
-    expect(html).toContain("text-[28px]");
+    expect(html).toContain('data-slot="countdown-number"');
+    expect(html).toContain('data-size="micro"');
     expect(html).toContain("10");
   });
 });

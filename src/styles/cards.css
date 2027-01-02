@@ -9,6 +9,36 @@
     min-height: 0;
   }
 
+  .st-countdown-number {
+    --_number-size: 38px;
+    --_number-leading: 1.05;
+    font-size: var(--st-countdown-number-size, var(--_number-size));
+    line-height: var(--st-countdown-number-line-height, var(--_number-leading));
+
+    &[data-size="micro"] {
+      --_number-size: 28px;
+      --_number-leading: 1;
+    }
+
+    &[data-size="tight"] {
+      --_number-size: 32px;
+    }
+
+    &[data-size="wide"] {
+      --_number-size: 48px;
+    }
+
+    &[data-size="tall"] {
+      --_number-size: 60px;
+      --_number-leading: 1;
+    }
+
+    &[data-size="large"] {
+      --_number-size: 68px;
+      --_number-leading: 1;
+    }
+  }
+
   .st-home-card[data-surface="card"] {
     padding: 0.625rem 0.75rem;
   }
